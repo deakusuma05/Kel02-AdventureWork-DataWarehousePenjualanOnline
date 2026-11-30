@@ -1,0 +1,2 @@
+-- Q1 — Tren nilai penjualan bulanan
+SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS, NON EMPTY [Tanggal.Kalender].[Bulan].Members ON ROWS FROM [OnlineSalesCube]

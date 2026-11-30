@@ -1,0 +1,2 @@
+-- Q6 — Penjualan dan pesanan menurut metode pengiriman
+SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Pengiriman.Layanan].[Metode].Members ON ROWS FROM [OnlineSalesCube]

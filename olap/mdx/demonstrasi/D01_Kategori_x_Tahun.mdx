@@ -1,0 +1,5 @@
+-- D01: Penjualan per kategori dan tahun (contoh MDX vs SQL dosen, disesuaikan cube Kel02)
+SELECT NON EMPTY [Tanggal.Kalender].[Tahun].Members ON COLUMNS,
+       NON EMPTY [Produk.Katalog].[Kategori].Members ON ROWS
+FROM [OnlineSalesCube]
+WHERE ([Measures].[Sales Amount])

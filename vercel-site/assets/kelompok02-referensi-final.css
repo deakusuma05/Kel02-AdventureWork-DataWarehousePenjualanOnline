@@ -1,0 +1,164 @@
+/* KELOMPOK 02 - EXACT REFERENCE LAYOUT, 2026-12-01.
+   The supplied horizontal-navigation screenshot is the layout contract.
+   Source analytics, seven questions, filters, SQL and OLAP files are unchanged. */
+:root{--kel02-deep:#142b4b;--kel02-blue:#2778fa;--kel02-border:#dbe9fd}
+body{background:#d5e6ff;color:var(--kel02-deep);font-family:Inter,"Segoe UI",Arial,sans-serif}
+.app-shell{max-width:1540px;margin:18px auto 30px;background:#fff;border-radius:27px;overflow:hidden;min-height:calc(100vh - 40px)}
+.app-shell .sidebar{display:none}
+.app-shell .main-shell{margin:0;min-width:0}
+.app-shell .topbar{display:flex;min-height:72px;height:auto;gap:15px;padding:12px 25px;background:#fff;align-items:center;justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid #e7f0fc}
+.app-shell .site-brand{display:flex;align-items:baseline;gap:10px;flex:0 0 auto;white-space:nowrap}
+.app-shell .site-brand-name{font-size:19px;letter-spacing:-.5px;font-weight:850;color:#0e2444}
+.app-shell .site-brand small{color:#647e9b;font-size:9.5px;letter-spacing:0;white-space:nowrap}
+.app-shell .top-navigation{display:flex;align-items:center;gap:2px;justify-content:center;flex:1 1 auto;min-width:0}
+.app-shell .top-link{font-size:10.5px;font-weight:720;border:0;border-radius:20px;padding:10px 10px;color:#4c6b91;background:transparent;white-space:nowrap;line-height:1.1;transition:background-color .15s,color .15s}
+.app-shell .top-link:hover{background:#e8f2ff;color:#1666cc}
+.app-shell .top-link.active{background:#2778fa;color:#fff;box-shadow:0 3px 12px #2778fa25}
+.app-shell .top-actions-refresh{flex:0 0 auto;gap:7px}
+.app-shell .top-actions-refresh .status-chip{font-size:9.5px;color:#fff;background:#101828;border:0;padding:9px 11px;border-radius:18px}
+.app-shell .top-actions-refresh .toolbar-button{font-size:10.5px;font-weight:760;padding:9px 12px;border-radius:18px;background:#078de2;color:#fff;border:0}
+/* Reference layout: hero and filters appear side-by-side at top, not as two full-width banners. */
+.app-shell main{display:grid;grid-template-columns:minmax(0,.85fr) minmax(670px,1.15fr);column-gap:20px;row-gap:0;padding:30px 32px 44px;max-width:none}
+.app-shell main>*{grid-column:1/-1;min-width:0}
+.app-shell .hero{grid-column:1;min-height:128px;margin:0 0 20px;padding:9px 0 0;background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;display:flex;align-items:center}
+.app-shell .hero::before,.app-shell .hero::after,.app-shell .hero-glow,.app-shell .hero-art{display:none!important}
+.app-shell .hero-content{padding:0;max-width:100%;position:relative}
+.app-shell .hero h1{font-size:clamp(27px,2.35vw,36px);letter-spacing:-1.15px;line-height:1.07;font-weight:880;color:#142d4e;margin:0 0 9px}
+.app-shell .hero h1 #kel02-hero-first{display:block;color:#142d4e}
+.app-shell .hero h1 #kel02-hero-accent{display:block;color:#2478fa}
+.app-shell .hero h1 #kel02-hero-accent:empty{display:none}
+.app-shell .hero p{font-size:11px;line-height:1.55;color:#6a83a4;max-width:570px}
+.app-shell .hero-pills{display:none}
+/* Filter matches original ordering; labels and fields never overlap. */
+.app-shell .filter-deck{grid-column:2;margin:0 0 20px;min-height:104px;padding:13px 15px;background:#f2f6ff;border:1px solid #e0ebfc;border-radius:17px;box-shadow:none;display:grid;grid-template-columns:106px minmax(0,1fr) 83px;gap:10px;align-items:center}
+.app-shell .filter-head{display:block;min-width:0;flex:none;padding:0;margin:0}
+.app-shell .filter-head strong{display:block;font-size:11px;color:#263d5d}
+.app-shell .filter-head small{display:block;color:#6a83a4;max-width:96px;font-size:9px;line-height:1.5;margin-top:5px}
+.app-shell .filter-fields{display:grid;grid-template-columns:minmax(222px,1.48fr) minmax(118px,1fr) minmax(118px,1fr);gap:8px;align-items:center;min-width:0;flex:none}
+.app-shell .filter-fields label{font-size:9px;font-weight:800;color:#395f8b;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.1}
+.app-shell .filter-fields label select{margin:0;width:100%;min-width:0;min-height:34px;padding:7px 9px;font-size:10px;color:#2d4e74;border:1px solid #d6e5fb;background:#fff;border-radius:10px}
+.app-shell .filter-fields label.native-year-filter{display:none!important}
+.app-shell .year-pills{display:flex;width:100%;min-width:0;min-height:36px;padding:3px 4px;align-items:center;justify-content:space-between;gap:1px;border:1px solid #dce7f7;border-radius:11px;background:#fff;overflow:hidden}
+.app-shell .year-pills span{margin:0 3px;font-size:9.5px;color:#173657;font-weight:800;flex:0 0 auto}
+.app-shell .year-pills .year-pill{padding:7px 5px;border:0;background:transparent;font-size:9.5px;font-weight:650;border-radius:8px;flex:1 1 0;white-space:nowrap;min-width:0;line-height:1.1}
+.app-shell .year-pills .year-pill.active{color:#fff;background:#2778fa;font-weight:790}
+.app-shell .reset-button{font-size:10px;color:#fff;background:#111b2e;border:0;border-radius:10px;padding:10px 7px;min-width:0;width:100%;white-space:nowrap;line-height:1.2}
+.app-shell .source-row{font-size:9px;margin:4px 0 18px;display:flex;gap:8px}
+.app-shell .source-notice{font-size:9.5px}
+.app-shell .live-filter-chip{font-size:9px;padding:5px 8px;background:#f5f8ff;border-color:#e6effd;border-radius:16px}
+.app-shell .quick-panel{display:none}
+/* Reintroduce the screenshot's tight, four-across KPI strip and secondary decisions. */
+.app-shell .section-top{margin:8px 0 13px;align-items:end}
+.app-shell .section-top h2{font-size:24px;letter-spacing:-.6px;margin:3px 0 0;color:#122e52}
+.app-shell .section-index{font-size:9px;font-weight:840;letter-spacing:.8px;color:#3171b8}
+.app-shell .section-note{font-size:10px;color:#56799e}
+.app-shell .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.app-shell .kpi{min-height:157px;padding:17px 18px;border-radius:17px;border:1px solid #d8e7ff;box-shadow:none;overflow:hidden;color:#101d32;position:relative}
+.app-shell .kpi:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff2a 1px,transparent 1px),linear-gradient(90deg,#ffffff2a 1px,transparent 1px);background-size:21px 21px;pointer-events:none}
+.app-shell .kpi:nth-child(1){background:#f4f8ff}
+.app-shell .kpi:nth-child(2){background:linear-gradient(130deg,#a7c9ff,#bcd4ff)}
+.app-shell .kpi:nth-child(3){background:linear-gradient(130deg,#c4dcff,#d5e5ff)}
+.app-shell .kpi:nth-child(4){background:#2678fb;color:white;border-color:#2678fb}
+.app-shell .kpi-top{position:relative;font-size:10.5px;font-weight:760;line-height:1.35;min-height:21px;color:inherit}
+.app-shell .kpi>strong{display:block;font-size:clamp(21px,2.13vw,33px);font-weight:870;letter-spacing:-.75px;line-height:1.2;margin:20px 0 13px;color:inherit;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:visible}
+.app-shell .kpi p{border-top:1px solid #7ba4d148;margin:0;padding-top:11px;font-size:10px;color:inherit;opacity:.91;line-height:1.3;min-height:32px;position:relative}
+.app-shell .kpi p strong{font-size:10px;font-weight:800}
+.app-shell .kpi .kpi-shine,.app-shell .kpi .kpi-accent{display:none}
+.app-shell .summary-note{font-size:9.5px;margin:8px 0 12px;color:#6a83a4}
+.app-shell .decision-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 18px}
+.app-shell .decision-tile{min-height:91px;border:1px solid #e2ebfb;border-radius:14px;background:#f5f8ff;padding:13px 14px;box-shadow:none}
+.app-shell .decision-tile span{display:block;font-size:9px;letter-spacing:.6px;color:#56779b;font-weight:800}
+.app-shell .decision-tile strong{display:block;font-size:clamp(18px,1.65vw,24px);line-height:1.15;font-weight:850;margin:8px 0 6px;color:#122e54}
+.app-shell .decision-tile small{display:block;font-size:9px;line-height:1.45;color:#6f87a7}
+/* Chart follows growth strip; no answer panel ahead of the four KPIs. */
+.app-shell .card{border:1px solid #e0ebfb;border-radius:18px;background:#f4f8ff;padding:21px 22px;box-shadow:none}
+.app-shell .card-head h3{font-size:18px;color:#142b4c;letter-spacing:-.35px}
+.app-shell .card-head p{font-size:11px;color:#68819f}
+.app-shell .chart-feature{padding:24px 24px 16px;background:#f4f8ff}
+.app-shell .chart-meta strong{font-size:22px;color:#2778fa}
+.app-shell .dual-legend{background:white;border:1px solid #dce9fc;border-radius:12px;padding:10px 12px;font-size:10px;gap:13px}
+.app-shell .line-wrap{border:1px solid #dce9fa;border-radius:13px;background:#fff;padding:8px 12px}
+.app-shell .line-wrap svg{width:100%;min-height:230px;max-height:340px}
+.app-shell .two-col{gap:13px}
+.app-shell .table-scroller{overflow-x:auto}
+.app-shell .small-note{font-size:10px;color:#6982a2;line-height:1.55}
+/* Q1-Q7 fully retained and placed after the charts, rather than pushing KPIs down. */
+.kel02-answer-panel{margin:23px 0 0;padding:20px;border:1px solid #dceafa;border-radius:17px;background:#f4f8ff}
+.kel02-answer-panel>h3{font-size:16px;color:#153d63;margin:0 0 13px}
+.kel02-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kel02-answer{background:white;border:1px solid #dfebfa;border-radius:11px;padding:12px;min-height:84px}
+.kel02-answer-top{display:flex;gap:9px;align-items:center;margin-bottom:7px}
+.kel02-question{font-size:10px;color:#1575d1;background:#eaf4ff;border-radius:7px;padding:4px 7px}
+.kel02-answer-top b{font-size:12px;color:#17436a}
+.kel02-answer p{font-size:11px;color:#58728f;line-height:1.5}
+.kel02-proof-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:11px 0 16px}
+.kel02-proof-grid>div{padding:12px;border:1px solid #e1ecfb;border-radius:12px;background:#edf5ff}
+.kel02-proof-grid span{display:block;font-size:10px;color:#617d9a}
+.kel02-proof-grid strong{display:block;margin-top:4px;font-size:18px;color:#163f6a}
+/* Keep OLAP live-status clearly distinguished from snapshot data. */
+.app-shell .upgrade-mondrian,.app-shell .kel02-olap-proof{background:#f4f8ff}
+.app-shell #olap-live-message,.app-shell .kel02-support-note{font-size:11px;line-height:1.5}
+/* Responsive adjustments without changing the desktop reference composition. */
+@media(max-width:1470px){
+ .app-shell .site-brand small{display:none}
+ .app-shell .topbar{gap:10px;padding:11px 20px}
+ .app-shell .top-link{font-size:10px;padding:9px 7px}
+ .app-shell main{grid-template-columns:minmax(0,.8fr) minmax(630px,1.2fr);padding:25px 25px 37px;column-gap:18px}
+ .app-shell .filter-deck{grid-template-columns:90px minmax(0,1fr) 78px;padding:11px;gap:8px}
+ .app-shell .filter-fields{grid-template-columns:minmax(205px,1.48fr) minmax(115px,1fr) minmax(115px,1fr);gap:6px}
+ .app-shell .kpi>strong{font-size:clamp(20px,2.15vw,30px)}
+}
+@media(max-width:1190px){
+ .app-shell main{display:block}
+ .app-shell .hero{min-height:0;padding:5px 0 9px;margin-bottom:8px}
+ .app-shell .filter-deck{margin:0 0 18px;grid-template-columns:115px minmax(0,1fr) 90px}
+ .app-shell .filter-fields{grid-template-columns:minmax(235px,1.3fr) minmax(140px,1fr) minmax(140px,1fr)}
+ .app-shell .top-navigation{justify-content:flex-start;overflow-x:auto}
+ .app-shell .topbar{gap:9px}
+ .app-shell .top-actions-refresh .status-chip{display:none}
+}
+@media(max-width:1000px){
+ .app-shell .top-navigation{display:none}
+ .app-shell .topbar .mobile-menu{display:block;flex:0 0 auto;font-size:12px;padding:8px}
+ .app-shell .sidebar{display:block;position:fixed;z-index:60;inset:0 auto 0 0;width:min(285px,86vw);overflow:auto;transform:translateX(-110%);transition:transform .2s ease;background:linear-gradient(160deg,#159fe5,#047dcc)}
+ .app-shell .sidebar.open{transform:translateX(0)}
+ .app-shell .main-shell{margin-left:0}
+ .app-shell .filter-deck{display:block}
+ .app-shell .filter-head{margin-bottom:9px}
+ .app-shell .filter-head small{max-width:none}
+ .app-shell .filter-fields{display:grid;grid-template-columns:minmax(225px,1.3fr) repeat(2,minmax(120px,1fr))}
+ .app-shell .reset-button{width:auto;margin-top:9px}
+ .app-shell .kpi-grid,.app-shell .decision-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ body{background:#fff}
+ .app-shell{margin:0;border-radius:0;min-height:100vh}
+ .app-shell .topbar{padding:12px 13px}
+ .app-shell .site-brand{display:block;min-width:0}
+ .app-shell .site-brand-name{font-size:17px}
+ .app-shell .site-brand small{display:block;font-size:9px}
+ .app-shell .top-actions-refresh .toolbar-button{font-size:10px;padding:8px 9px}
+ .app-shell main{padding:17px 13px 30px}
+ .app-shell .hero h1{font-size:27px;letter-spacing:-.8px}
+ .app-shell .hero p{font-size:11px}
+ .app-shell .filter-deck{padding:12px}
+ .app-shell .filter-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .app-shell .filter-fields .year-pills{grid-column:1/-1}
+ .app-shell .filter-fields label select{font-size:11px;min-height:35px}
+ .app-shell .reset-button{width:100%;margin-top:10px}
+ .app-shell .kpi-grid,.app-shell .decision-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .app-shell .kpi{min-height:137px;padding:13px 12px}
+ .app-shell .kpi>strong{font-size:clamp(17px,4.75vw,25px);white-space:normal;overflow-wrap:anywhere;margin:17px 0 12px}
+ .app-shell .kpi p{font-size:9px;min-height:0}
+ .app-shell .decision-tile{min-height:90px;padding:11px}
+ .app-shell .decision-tile strong{font-size:18px}
+ .app-shell .decision-tile small{font-size:9px}
+ .app-shell .section-top h2{font-size:21px}
+ .app-shell .card{padding:14px}
+ .app-shell .card-head h3{font-size:16px}
+ .app-shell .line-wrap svg{min-height:180px}
+ .kel02-answer-grid,.kel02-proof-grid{grid-template-columns:1fr}
+ .app-shell .footer{padding:16px}
+}
+@media(max-width:380px){.app-shell .kpi-grid{grid-template-columns:1fr}.app-shell .year-pills .year-pill{font-size:9px;padding:6px 3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}

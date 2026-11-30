@@ -1,0 +1,2 @@
+-- Q2 — Sepuluh produk dengan nilai penjualan tertinggi
+SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity]} ON COLUMNS, NON EMPTY TopCount([Produk.Katalog].[Produk].Members,10,[Measures].[Sales Amount]) ON ROWS FROM [OnlineSalesCube]

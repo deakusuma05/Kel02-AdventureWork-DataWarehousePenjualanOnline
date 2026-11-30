@@ -1,0 +1,101 @@
+/* KELOMPOK 02 / PALET WARNA DAN TIPOGRAFI TERAKHIR
+   Dipasang sesudah stylesheet referensi; navigasi horizontal, urutan section,
+   ID elemen, event listener, Q1-Q7, dan data snapshot tidak diubah.
+   Warna KPI terinspirasi referensi pengguna. Tidak ada emoji, huruf A, atau ATLAS. */
+:root { --k02-ink:#163657; --k02-blue:#1672d9; --k02-border:#d5e6f9; }
+body { background:#d9e9ff; color:var(--k02-ink); }
+.app-shell { background:#fff; box-shadow:0 18px 50px rgba(26,72,136,.09); }
+.app-shell .topbar { border-bottom:1px solid #e0ebfa; }
+.app-shell .site-brand-name { font-size:20px; }
+.app-shell .site-brand small { font-size:11px; }
+.app-shell .top-link { font-size:11.5px; padding:10px 10px; }
+.app-shell .top-actions-refresh .status-chip { font-size:10.5px; padding:10px 12px; }
+.app-shell .top-actions-refresh .toolbar-button { font-size:11.5px; padding:10px 13px; }
+/* Referensi: hero biru muda, tidak menambah ikon dekoratif. */
+.app-shell .hero { border:1px solid #d6e8ff!important; border-radius:17px; background:linear-gradient(108deg,#f7fbff,#e5f3ff); padding:22px 24px; min-height:136px; box-shadow:none; }
+.app-shell .hero h1 { font-size:clamp(29px,2.4vw,36px); line-height:1.12; margin:0 0 10px; }
+.app-shell .hero p { font-size:13px; line-height:1.53; color:#526e8f; }
+.app-shell .filter-deck { background:#f2f7ff; border-color:#d9e9fc; min-height:112px; }
+.app-shell .filter-head strong { font-size:13px; }
+.app-shell .filter-head small { font-size:10.5px; max-width:none; }
+.app-shell .filter-fields label { font-size:11px; gap:6px; }
+.app-shell .filter-fields label select { font-size:12px; min-height:37px; }
+.app-shell .year-pills { min-height:38px; }
+.app-shell .year-pills span { font-size:10.5px; }
+.app-shell .year-pills .year-pill { font-size:11px; padding:8px 4px; }
+.app-shell .reset-button { font-size:11.5px; padding:12px 8px; }
+.app-shell .source-row, .app-shell .source-notice, .app-shell .live-filter-chip { font-size:10.5px; }
+.app-shell .section-index { font-size:10.5px; }
+.app-shell .section-top h2 { font-size:25px; }
+.app-shell .section-note { font-size:11.5px; }
+/* Empat kartu persis SATU baris di desktop lebar, warna mengikuti screenshot. */
+.app-shell .kpi-grid { gap:13px; }
+.app-shell .kpi { min-height:164px; padding:18px 17px; color:#fff; border:0; box-shadow:0 5px 15px rgba(24,79,149,.09); }
+.app-shell .kpi:nth-child(1) { background:linear-gradient(145deg,#168be5,#1268c0); color:#fff; }
+.app-shell .kpi:nth-child(2) { background:linear-gradient(145deg,#ee5a75,#cf315b); color:#fff; }
+.app-shell .kpi:nth-child(3) { background:linear-gradient(145deg,#17b7a7,#067e76); color:#fff; }
+.app-shell .kpi:nth-child(4) { background:linear-gradient(145deg,#f1a22b,#af620a); color:#fff; }
+.app-shell .kpi::before { opacity:.32; }
+.app-shell .kpi .kpi-top { font-size:12.5px; line-height:1.3; min-height:25px; font-weight:750; }
+.app-shell .kpi>strong { font-size:clamp(23px,2.15vw,33px); margin:19px 0 14px; line-height:1.2; letter-spacing:-.6px; font-weight:850; font-variant-numeric:tabular-nums; text-shadow:0 1px 1px #00000012; }
+.app-shell .kpi p { border-color:#ffffff60; opacity:1; font-size:11.5px; padding-top:11px; line-height:1.35; }
+.app-shell .kpi p strong { font-size:11.5px; }
+.app-shell .summary-note { font-size:11.5px; line-height:1.45; }
+.app-shell .decision-strip { gap:13px; }
+.app-shell .decision-tile { min-height:103px; padding:15px 16px; background:#f4f8ff; }
+.app-shell .decision-tile span { font-size:10.5px; line-height:1.4; }
+.app-shell .decision-tile strong { font-size:clamp(19px,1.65vw,25px); margin:9px 0 5px; }
+.app-shell .decision-tile small { font-size:11px; line-height:1.45; }
+/* Grafik, tabel dan panel analisis: terbaca tanpa mengubah komponen atau hasil. */
+.app-shell .card-head h3 { font-size:19px; }
+.app-shell .card-head p { font-size:12.5px; }
+.app-shell .chart-feature { background:#f1f7ff; }
+.app-shell .dual-legend { font-size:12px; }
+.app-shell .card .small-note, .app-shell .small-note { font-size:11.5px; }
+.app-shell .kel02-answer-panel>h3 { font-size:18px; }
+.app-shell .kel02-question { font-size:11.5px; }
+.app-shell .kel02-answer-top b { font-size:13.5px; }
+.app-shell .kel02-answer p { font-size:12.5px; }
+.app-shell .kel02-proof-grid span { font-size:11.5px; }
+.app-shell .kel02-proof-grid strong { font-size:19px; }
+.app-shell .upgrade-mondrian .small-note, .app-shell .kel02-support-note { font-size:12px; }
+.app-shell button, .app-shell input, .app-shell select { font-family:inherit; }
+.app-shell button:focus-visible, .app-shell input:focus-visible, .app-shell select:focus-visible { outline:3px solid #f09a29; outline-offset:2px; }
+@media (max-width:1470px) {
+ .app-shell .top-link { font-size:11px; padding:9px 8px; }
+ .app-shell .hero { min-height:144px; padding:18px; }
+ .app-shell .filter-deck { grid-template-columns:91px minmax(0,1fr) 82px; gap:8px; }
+ .app-shell .filter-fields { grid-template-columns:minmax(215px,1.4fr) minmax(122px,1fr) minmax(122px,1fr); }
+ .app-shell .kpi>strong { font-size:clamp(21px,2.05vw,30px); }
+}
+@media(max-width:1190px) {
+ .app-shell .hero { margin-bottom:14px; }
+ .app-shell .filter-deck { margin-bottom:18px; }
+}
+@media (max-width:1000px) {
+ .app-shell .hero { padding:16px 17px; min-height:0; }
+ .app-shell .kpi-grid,.app-shell .decision-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .app-shell .kpi>strong { font-size:clamp(24px,3.5vw,32px); }
+ .app-shell .filter-fields { grid-template-columns:minmax(220px,1.3fr) repeat(2,minmax(120px,1fr)); }
+}
+@media(max-width:650px) {
+ .app-shell .topbar { padding:12px 14px; }
+ .app-shell .site-brand-name { font-size:17px; }
+ .app-shell .hero h1 { font-size:27px; }
+ .app-shell .hero p { font-size:12px; }
+ .app-shell .filter-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .app-shell .filter-fields label select { font-size:12px; }
+ .app-shell .year-pills .year-pill { font-size:11px; }
+ .app-shell .kpi-grid { gap:9px; }
+ .app-shell .kpi { min-height:145px; padding:13px 12px; }
+ .app-shell .kpi>strong { font-size:clamp(16px,4.4vw,24px); overflow-wrap:anywhere; white-space:normal; margin:18px 0 12px; }
+ .app-shell .kpi .kpi-top { font-size:11.5px; }
+ .app-shell .kpi p,.app-shell .kpi p strong { font-size:10.5px; }
+ .app-shell .decision-tile { min-height:100px; padding:12px; }
+ .app-shell .decision-tile span { font-size:10.5px; }
+ .app-shell .decision-tile small { font-size:10.5px; }
+ .app-shell .card-head h3 { font-size:17px; }
+ .app-shell .card-head p { font-size:12px; }
+ .app-shell .kel02-answer p { font-size:12px; }
+}
+@media(max-width:380px){.app-shell .kpi-grid{grid-template-columns:1fr}.app-shell .kpi>strong{font-size:24px}}

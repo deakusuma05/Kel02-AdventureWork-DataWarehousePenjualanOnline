@@ -1,0 +1,2 @@
+-- Q7b — Distribusi kode mata uang tujuan
+SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Kurs.Referensi].[Kode Tujuan].Members ON ROWS FROM [OnlineSalesCube]
