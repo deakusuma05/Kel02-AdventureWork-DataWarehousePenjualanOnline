@@ -133,16 +133,23 @@ Pengujian skema XML [`olap/schema.xml`](../olap/schema.xml) dilakukan dengan mem
 - **Integritas Metadata:** Seluruh nama tabel (`dim_date`, `dim_product`, `dim_customer`, `dim_territory`, `dim_promotion`, `dim_currency`, `dim_ship_method`, `fact_online_sales`) dan atribut kolom terdeteksi valid secara otomatis oleh Schema Workbench.
 - **Status Validasi:** **Lolos Penuh (Tanpa Elemen Merah / 0 Error)**.
 
+* **Tangkapan Layar Validasi Skema & Pengujian Kueri pada Pentaho Schema Workbench:**  
+  ![Validasi Skema Mondrian di Pentaho Schema Workbench](../bukti/olap/query%20MDX%20Sales%20Amount%20%28sudah%20berhasil%29.png)
+
 ---
 
 ## 6. Pembuktian Kueri MDX vs SQL Pembanding (`olap/query.mdx`)
 
-Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pada masing-masing pertanyaan bisnis (PB-01 s.d. PB-07), dilengkapi berkas tangkapan layar bukti eksekusi langsung dari Pentaho Schema Workbench dan DBMS:
+Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pada masing-masing pertanyaan bisnis (PB-01 s.d. PB-07), dilengkapi tangkapan layar bukti eksekusi langsung dari Pentaho Schema Workbench dan DBMS:
 
 ### 6.0 Validasi Base Measures & Kontrol Skema
 Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calculated members telah divalidasi kesesuaiannya antara MDX dan SQL:
-* **Bukti Tangkapan Layar MDX:** [`bukti/olap/query MDX Sales Amount (sudah berhasil).png`](../bukti/olap/query%20MDX%20Sales%20Amount%20(sudah%20berhasil).png)
-* **Bukti Tangkapan Layar SQL Pembanding:** [`bukti/olap/SQL untuk measure.png`](../bukti/olap/SQL%20untuk%20measure.png)
+
+* **Tangkapan Layar Bukti MDX Kontrol Measures (Sales Amount, Qty, Distinct Orders, AOV, Unit Price):**  
+  ![Bukti MDX Sales Amount dan Measures](../bukti/olap/query%20MDX%20Sales%20Amount%20%28sudah%20berhasil%29.png)
+
+* **Tangkapan Layar Bukti SQL Pembanding Kontrol Measures:**  
+  ![Bukti SQL untuk Measure](../bukti/olap/SQL%20untuk%20measure.png)
 
 ---
 
@@ -177,8 +184,11 @@ Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calcu
   | **2014** | $8.372.829,73 | $8.372.829,73 | 11.131 | 11.131 | $752,21 | $752,21 | **Rp 0,00 (Cocok)** |
   | **TOTAL** | **$29.358.677,22** | **$29.358.677,22** | **27.659** | **27.659** | **$1.061,45** | **$1.061,45** | **Rp 0,00 (Cocok)** |
 
-* **Bukti Tangkapan Layar MDX Tahunan:** [`bukti/olap/PB-01A_Tren penjualan tahunan.png`](../bukti/olap/PB-01A_Tren%20penjualan%20tahunan.png)
-* **Bukti Tangkapan Layar MDX Bulanan:** [`bukti/olap/PB-01B_Tren bulanan anggota bulan memuat konteks hierarki tahunsemesterkuartal.png`](../bukti/olap/PB-01B_Tren%20bulanan%20anggota%20bulan%20memuat%20konteks%20hierarki%20tahunsemesterkuartal.png)
+* **Tangkapan Layar Bukti MDX PB-01A (Tren Penjualan Tahunan):**  
+  ![Bukti MDX PB-01A Tren Penjualan Tahunan](../bukti/olap/PB-01A_Tren%20penjualan%20tahunan.png)
+
+* **Tangkapan Layar Bukti MDX PB-01B (Tren Penjualan Bulanan dengan Konteks Hierarki Kalender):**  
+  ![Bukti MDX PB-01B Tren Bulanan](../bukti/olap/PB-01B_Tren%20bulanan%20anggota%20bulan%20memuat%20konteks%20hierarki%20tahunsemesterkuartal.png)
 
 ---
 
@@ -211,7 +221,8 @@ Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calcu
   | **3. Clothing** | $339.772,61 | $339.772,61 | 9.101 | $37,33 | $37,33 | **Cocok 100%** |
   | **TOTAL** | **$29.358.677,22** | **$29.358.677,22** | **60.398** | **$486,09** | **$486,09** | **Cocok 100%** |
 
-* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-02_Kontribusi kategori produk.png`](../bukti/olap/PB-02_Kontribusi%20kategori%20produk.png)
+* **Tangkapan Layar Bukti MDX PB-02 (Kontribusi Kategori Produk):**  
+  ![Bukti MDX PB-02 Kontribusi Kategori Produk](../bukti/olap/PB-02_Kontribusi%20kategori%20produk.png)
 
 ---
 
@@ -252,7 +263,8 @@ Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calcu
   | **#9** | 12296 — Francisco A Sara | $13.164,64 | $13.164,64 | 5 | $2.632,93 | $2.632,93 | **Sama** |
   | **#10** | 11433 — Maurice M Shan | $12.909,67 | $12.909,67 | 6 | $2.151,61 | $2.151,61 | **Sama** |
 
-* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-03_Top 10 pelanggan dengan Sales Amount  10000.png`](../bukti/olap/PB-03_Top%2010%20pelanggan%20dengan%20Sales%20Amount%20%2010000.png)
+* **Tangkapan Layar Bukti MDX PB-03 (Top 10 Pelanggan VIP):**  
+  ![Bukti MDX PB-03 Top 10 Pelanggan VIP](../bukti/olap/PB-03_Top%2010%20pelanggan%20dengan%20Sales%20Amount%20%2010000.png)
 
 ---
 
@@ -280,7 +292,9 @@ Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calcu
   - **North America:** MDX `$11.367.634,37` = SQL `$11.367.634,37` (12.942 Pesanan, AOV `$878,35`).
   - **Pacific:** MDX `$9.061.000,58` = SQL `$9.061.000,58` (6.718 Pesanan, AOV `$1.348,76`).
   - **Europe:** MDX `$8.930.042,26` = SQL `$8.930.042,26` (7.999 Pesanan, AOV `$1.116,39`).
-* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-04_Penjualan menurut grup wilayah.png`](../bukti/olap/PB-04_Penjualan%20menurut%20grup%20wilayah.png)
+
+* **Tangkapan Layar Bukti MDX PB-04 (Penjualan per Grup Wilayah):**  
+  ![Bukti MDX PB-04 Penjualan menurut Grup Wilayah](../bukti/olap/PB-04_Penjualan%20menurut%20grup%20wilayah.png)
 
 ---
 
@@ -311,7 +325,9 @@ Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calcu
   - **Volume Discount 11 to 14 (2%):** $2.005.230,23 | 2.118 Unit (2.118 baris).
   - **Touring-1000 Promotion (20%):** $30.992,91 | 13 Unit (13 baris).
   - **Touring-3000 Promotion (15%):** $14.847,00 | 20 Unit (20 baris).
-* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-05_Kontribusi menurut penawaran promosi.png`](../bukti/olap/PB-05_Kontribusi%20menurut%20penawaran%20promosi.png)
+
+* **Tangkapan Layar Bukti MDX PB-05 (Kontribusi Promosi Penjualan):**  
+  ![Bukti MDX PB-05 Kontribusi Promosi](../bukti/olap/PB-05_Kontribusi%20menurut%20penawaran%20promosi.png)
 
 ---
 
@@ -340,8 +356,12 @@ Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calcu
   - **Tanpa Kurs (Default USD):** 14.860 Pesanan (53,73%) | $14.693.465,32 (Kecocokan 100%).
   - **Dengan Kurs (AUD/CAD/EUR/GBP):** 12.799 Pesanan (46,27%) | $14.665.211,90 (Kecocokan 100%).
   - **TOTAL:** 27.659 Pesanan (100,0%) | $29.358.677,22 (Selisih Rp 0,00).
-* **Bukti Tangkapan Layar MDX Mata Uang Tujuan:** [`bukti/olap/PB-06A_Mata uang tujuan, dalam konteks mata uang asal (bukan klasifikasi kurs).png`](../bukti/olap/PB-06A_Mata%20uang%20tujuan,%20dalam%20konteks%20mata%20uang%20asal%20(bukan%20klasifikasi%20kurs).png)
-* **Bukti Tangkapan Layar MDX Proksi ID Kurs:** [`bukti/olap/PB-06B_Status kurs diproksikan oleh level ID Kurs, tampilkan kunci aktual..png`](../bukti/olap/PB-06B_Status%20kurs%20diproksikan%20oleh%20level%20ID%20Kurs,%20tampilkan%20kunci%20aktual..png)
+
+* **Tangkapan Layar Bukti MDX PB-06A (Mata Uang Tujuan dalam Konteks Asal):**  
+  ![Bukti MDX PB-06A Mata Uang Tujuan](../bukti/olap/PB-06A_Mata%20uang%20tujuan%2C%20dalam%20konteks%20mata%20uang%20asal%20%28bukan%20klasifikasi%20kurs%29.png)
+
+* **Tangkapan Layar Bukti MDX PB-06B (Status Kurs Diproksikan ID Kurs):**  
+  ![Bukti MDX PB-06B Status Kurs Proksi](../bukti/olap/PB-06B_Status%20kurs%20diproksikan%20oleh%20level%20ID%20Kurs,%20tampilkan%20kunci%20aktual..png)
 
 ---
 
@@ -369,7 +389,9 @@ Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calcu
   ```
 * **Hasil Rekonsiliasi Angka (Kecocokan 100%):**
   - **XRQ - TRUCK GROUND (ID: 1):** MDX 27.659 Pesanan (100,0%) | 60.398 Unit | $29.358.677,22 = SQL 27.659 Pesanan | 60.398 Unit | $29.358.677,22 (Selisih 0 baris, Rp 0,00).
-* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-07_Distribusi metode pengiriman.png`](../bukti/olap/PB-07_Distribusi%20metode%20pengiriman.png)
+
+* **Tangkapan Layar Bukti MDX PB-07 (Distribusi Metode Pengiriman):**  
+  ![Bukti MDX PB-07 Distribusi Metode Pengiriman](../bukti/olap/PB-07_Distribusi%20metode%20pengiriman.png)
 
 ---
 
@@ -411,7 +433,12 @@ Sebagai langkah antisipasi deployment modern, tim juga menyiapkan artefak dashbo
 * **Data Snapshot Terverifikasi:** Membaca data agregasi terpadu pada [`vercel-site/assets/data/snapshot.json`](../vercel-site/assets/data/snapshot.json) (mencakup 60.398 detail, 27.659 pesanan, 18.484 pelanggan aktif, 60.398 unit, dan nilai omzet $29.358.677,22).
 * **Kueri Modular MDX & SQL:** Disertai koleksi kueri per pertanyaan bisnis pada [`olap/mdx/`](../olap/mdx/) (`Q0.mdx` s.d. `Q7b.mdx`) dan [`olap/sql/pembanding/`](../olap/sql/pembanding/) (`Q0.sql` s.d. `Q7b.sql`).
 * **Dokumentasi Integrasi Terpadu:** Panduan arsitektur dan tata kelola rilis dicatat pada [`docs/INTEGRASI-KELOMPOK02-20261201.md`](../docs/INTEGRASI-KELOMPOK02-20261201.md) serta pemetaan bisnis pada [`laporan/PETA-PERTANYAAN-BISNIS-Q1-Q7.md`](PETA-PERTANYAAN-BISNIS-Q1-Q7.md).
-* **Bukti Audit UI/UX:** Tersimpan pada tangkapan layar [`bukti/audit-final/desktop-overview.png`](../bukti/audit-final/desktop-overview.png) dan [`bukti/audit-final/responsive-375.png`](../bukti/audit-final/responsive-375.png).
+
+* **Tangkapan Layar Audit UI/UX Dashboard (Tampilan Layar Desktop):**  
+  ![Audit Dashboard Desktop](../bukti/audit-final/desktop-overview.png)
+
+* **Tangkapan Layar Audit UI/UX Dashboard (Tampilan Mobile Responsive 375px):**  
+  ![Audit Dashboard Mobile Responsive](../bukti/audit-final/responsive-375.png)
 
 ---
 
