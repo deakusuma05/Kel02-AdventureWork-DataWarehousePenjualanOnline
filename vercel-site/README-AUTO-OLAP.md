@@ -30,4 +30,4 @@ Jangan simpan password di GitHub, JavaScript, atau `.env` yang di-commit. **Jang
 - Cek halaman OLAP: badge `MDX LIVE` hanya setelah query sukses dan parsed XMLA memuat CellData.
 
 ## Lokal
-Jalankan `python -m http.server 8903` dari dalam `vercel-site`. Pada server statis lokal, `/api` bukan fungsi Vercel; dashboard otomatis fallback ke snapshot. Untuk menguji API gunakan Node.js test mock pada `tests/` atau `vercel dev` dengan project terhubung.
+Jalankan `python -m http.server 8911` dari dalam `vercel-site`. Pada server statis lokal, `/api` bukan fungsi Vercel; dashboard otomatis fallback ke snapshot. Untuk menguji API gunakan Node.js test mock pada `tests/` atau `vercel dev` dengan project terhubung.

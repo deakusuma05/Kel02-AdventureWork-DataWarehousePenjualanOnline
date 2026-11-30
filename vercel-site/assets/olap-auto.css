@@ -9,3 +9,13 @@
 .kel02-auto-olap #olap-live-results[hidden]{display:none!important}
 .kel02-auto-olap #olap-live-results th,.kel02-auto-olap #olap-live-results td{font-size:13px;padding:10px 12px}
 @media(max-width:650px){.kel02-auto-olap .card-head{align-items:flex-start}.kel02-auto-olap .olap-connection-tag{font-size:11px}.kel02-auto-olap #olap-live-results th,.kel02-auto-olap #olap-live-results td{font-size:12px}}
+
+/* Q0-Q7 snapshot query results update on each selector/filter change. */
+.kel02-query-heading{margin:16px 0 10px;display:flex;flex-direction:column;gap:4px}
+.kel02-query-heading h4{margin:0;font-size:1.08rem;color:#16375e;font-weight:800}
+.kel02-query-heading p{margin:0;color:#60799a;font-size:.87rem;line-height:1.5}
+#olap-live-results{margin-top:10px;max-height:410px;overflow:auto;border:1px solid #dce9fa;border-radius:13px;background:#fff}
+#olap-live-results thead{position:sticky;top:0;z-index:1;background:#ecf4ff}
+#olap-live-results td,#olap-live-results th{padding:11px 14px;font-size:.89rem}
+#olap-live-results[data-source="snapshot"]{border-left:3px solid #2384ed}
+#olap-live-results[data-source="mondrian"]{border-left:3px solid #0fae9c}
