@@ -20,11 +20,11 @@ Berikut rekapitulasi formal pemenuhan seluruh kriteria penilaian yang ditetapkan
 | No. | Kriteria Penugasan Dosen | Status Pemenuhan | Berkas Bukti & Implementasi |
 |:---:|---|:---:|---|
 | **1** | `olap/schema.xml` tanpa elemen merah di Schema Workbench. Sesuai tabel desain cube Pekan 10/11. | **100% Selesai** | [`olap/schema.xml`](../olap/schema.xml)<br>Tervalidasi parser XML & skema tabel fisik `fact_online_sales`. |
-| **2** | Dimensi Waktu lewat `DimensionUsage`: Didefinisikan di tingkat Schema (*shared dimension*), bukan di dalam cube. | **100% Selesai** | [`olap/schema.xml`](../olap/schema.xml#L22-L34)<br>`<Dimension type="TimeDimension" name="Waktu">` di root `<Schema>` dan dipanggil via `<DimensionUsage name="Waktu" source="Waktu" foreignKey="tanggal_key"/>`. |
-| **3** | Bulan urut dengan benar (kronologis kalender 1..12, bukan abjad). | **100% Selesai** | [`olap/schema.xml`](../olap/schema.xml#L31)<br>Menggunakan atribut `ordinalColumn="bulan"` pada level Bulan (`dim_date.bulan`). |
-| **4** | Minimal satu *calculated member* (misal margin persen atau harga rata-rata). | **100% Selesai** | [`olap/schema.xml`](../olap/schema.xml#L112-L123)<br>Dua calculated members: `[Measures].[Average Order Value]` dan `[Measures].[Average Unit Price]`. |
-| **5** | Minimal 5 kueri MDX di `olap/query.mdx`, masing-masing diberi nomor pertanyaan bisnis. | **100% Selesai** | [`olap/query.mdx`](../olap/query.mdx)<br>Menyediakan 7 kueri lengkap teruji menjawab seluruh PB-01 s.d. PB-07. |
-| **6** | Setiap kueri punya SQL pembanding dengan angka yang sama persis. | **100% Selesai** | [`olap/query.mdx`](../olap/query.mdx) & [`sql/pengujian/pengujian-olap-mdx-vs-sql.sql`](../sql/pengujian/pengujian-olap-mdx-vs-sql.sql)<br>Angka cocok 100% pada seluruh kueri. |
+| **2** | Dimensi Waktu lewat `DimensionUsage`: Didefinisikan di tingkat Schema (*shared dimension*), bukan di dalam cube. | **100% Selesai** | [`olap/schema.xml#L23-L32`](../olap/schema.xml#L23-L32)<br>`<Dimension type="TimeDimension" name="Waktu">` di root `<Schema>` dan dipanggil via `<DimensionUsage name="Waktu" source="Waktu" foreignKey="tanggal_key"/>` ([`olap/schema.xml#L42`](../olap/schema.xml#L42)). |
+| **3** | Bulan urut dengan benar (kronologis kalender 1..12, bukan abjad). | **100% Selesai** | [`olap/schema.xml#L29`](../olap/schema.xml#L29)<br>Menggunakan atribut `ordinalColumn="bulan"` pada level Bulan (`dim_date.bulan`). |
+| **4** | Minimal satu *calculated member* (misal margin persen atau harga rata-rata). | **100% Selesai** | [`olap/schema.xml#L114-L123`](../olap/schema.xml#L114-L123)<br>Dua calculated members: `[Measures].[Average Order Value]` dan `[Measures].[Average Unit Price]`. |
+| **5** | Minimal 5 kueri MDX di `olap/query.mdx`, masing-masing diberi nomor pertanyaan bisnis. | **100% Selesai** | [`olap/query.mdx`](../olap/query.mdx) & modular [`olap/mdx/`](../olap/mdx/)<br>Menyediakan 7 kueri lengkap teruji menjawab seluruh PB-01 s.d. PB-07. |
+| **6** | Setiap kueri punya SQL pembanding dengan angka yang sama persis. | **100% Selesai** | [`olap/query.mdx`](../olap/query.mdx) & modular [`olap/sql/pembanding/`](../olap/sql/pembanding/)<br>Angka cocok 100% pada seluruh kueri (selisih Rp 0,00). |
 | **7** | Selisih dijelaskan jika ada. | **100% Selesai** | Bagian 6 & 7 laporan ini.<br>Kecocokan numerik 100% (selisih = Rp 0,00 dan 0 baris). |
 | **8** | Laporan `laporan/pekan-14.md` siap. | **100% Selesai** | Dokumen [`laporan/pekan-14.md`](pekan-14.md) |
 
@@ -137,7 +137,14 @@ Pengujian skema XML [`olap/schema.xml`](../olap/schema.xml) dilakukan dengan mem
 
 ## 6. Pembuktian Kueri MDX vs SQL Pembanding (`olap/query.mdx`)
 
-Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pada masing-masing pertanyaan bisnis:
+Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pada masing-masing pertanyaan bisnis (PB-01 s.d. PB-07), dilengkapi berkas tangkapan layar bukti eksekusi langsung dari Pentaho Schema Workbench dan DBMS:
+
+### 6.0 Validasi Base Measures & Kontrol Skema
+Sebelum menjalankan kueri per pertanyaan bisnis, seluruh measure dasar dan calculated members telah divalidasi kesesuaiannya antara MDX dan SQL:
+* **Bukti Tangkapan Layar MDX:** [`bukti/olap/query MDX Sales Amount (sudah berhasil).png`](../bukti/olap/query%20MDX%20Sales%20Amount%20(sudah%20berhasil).png)
+* **Bukti Tangkapan Layar SQL Pembanding:** [`bukti/olap/SQL untuk measure.png`](../bukti/olap/SQL%20untuk%20measure.png)
+
+---
 
 ### 6.1 PB-01: Tren Penjualan Online Tahunan & Bulanan
 * **Tujuan Bisnis:** Menganalisis pertumbuhan omzet, volume unit, transaksi, dan AOV per tahun transaksi.
@@ -170,6 +177,9 @@ Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pad
   | **2014** | $8.372.829,73 | $8.372.829,73 | 11.131 | 11.131 | $752,21 | $752,21 | **Rp 0,00 (Cocok)** |
   | **TOTAL** | **$29.358.677,22** | **$29.358.677,22** | **27.659** | **27.659** | **$1.061,45** | **$1.061,45** | **Rp 0,00 (Cocok)** |
 
+* **Bukti Tangkapan Layar MDX Tahunan:** [`bukti/olap/PB-01A_Tren penjualan tahunan.png`](../bukti/olap/PB-01A_Tren%20penjualan%20tahunan.png)
+* **Bukti Tangkapan Layar MDX Bulanan:** [`bukti/olap/PB-01B_Tren bulanan anggota bulan memuat konteks hierarki tahunsemesterkuartal.png`](../bukti/olap/PB-01B_Tren%20bulanan%20anggota%20bulan%20memuat%20konteks%20hierarki%20tahunsemesterkuartal.png)
+
 ---
 
 ### 6.2 PB-02: Kategori Produk dengan Penjualan Terbesar
@@ -200,6 +210,8 @@ Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pad
   | **2. Accessories** | $700.759,96 | $700.759,96 | 36.092 | $19,42 | $19,42 | **Cocok 100%** |
   | **3. Clothing** | $339.772,61 | $339.772,61 | 9.101 | $37,33 | $37,33 | **Cocok 100%** |
   | **TOTAL** | **$29.358.677,22** | **$29.358.677,22** | **60.398** | **$486,09** | **$486,09** | **Cocok 100%** |
+
+* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-02_Kontribusi kategori produk.png`](../bukti/olap/PB-02_Kontribusi%20kategori%20produk.png)
 
 ---
 
@@ -240,6 +252,8 @@ Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pad
   | **#9** | 12296 — Francisco A Sara | $13.164,64 | $13.164,64 | 5 | $2.632,93 | $2.632,93 | **Sama** |
   | **#10** | 11433 — Maurice M Shan | $12.909,67 | $12.909,67 | 6 | $2.151,61 | $2.151,61 | **Sama** |
 
+* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-03_Top 10 pelanggan dengan Sales Amount  10000.png`](../bukti/olap/PB-03_Top%2010%20pelanggan%20dengan%20Sales%20Amount%20%2010000.png)
+
 ---
 
 ### 6.4 PB-04: Penjualan per Grup Wilayah
@@ -266,6 +280,7 @@ Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pad
   - **North America:** MDX `$11.367.634,37` = SQL `$11.367.634,37` (12.942 Pesanan, AOV `$878,35`).
   - **Pacific:** MDX `$9.061.000,58` = SQL `$9.061.000,58` (6.718 Pesanan, AOV `$1.348,76`).
   - **Europe:** MDX `$8.930.042,26` = SQL `$8.930.042,26` (7.999 Pesanan, AOV `$1.116,39`).
+* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-04_Penjualan menurut grup wilayah.png`](../bukti/olap/PB-04_Penjualan%20menurut%20grup%20wilayah.png)
 
 ---
 
@@ -296,12 +311,71 @@ Berikut adalah perbandingan hasil eksekusi kueri MDX terhadap SQL pembanding pad
   - **Volume Discount 11 to 14 (2%):** $2.005.230,23 | 2.118 Unit (2.118 baris).
   - **Touring-1000 Promotion (20%):** $30.992,91 | 13 Unit (13 baris).
   - **Touring-3000 Promotion (15%):** $14.847,00 | 20 Unit (20 baris).
+* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-05_Kontribusi menurut penawaran promosi.png`](../bukti/olap/PB-05_Kontribusi%20menurut%20penawaran%20promosi.png)
+
+---
+
+### 6.6 PB-06: Kelengkapan Informasi Kurs & Distribusi Valuta Transaksi
+* **Tujuan Bisnis:** Memvalidasi proporsi pesanan yang memiliki konversi nilai kurs vs tanpa kurs (default mata uang transaksi USD).
+* **Kueri MDX:**
+  ```mdx
+  SELECT
+    {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
+    NON EMPTY [Mata Uang].[Mata Uang Tujuan].Members ON ROWS
+  FROM [OnlineSalesCube];
+  ```
+* **Kueri SQL Pembanding:**
+  ```sql
+  SELECT 
+    CASE WHEN c.currency_rate_id = -1 THEN 'Tanpa Kurs (Default USD)' ELSE 'Dengan Kurs' END AS status_kurs,
+    c.to_currency_code AS mata_uang_tujuan,
+    COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
+    ROUND(SUM(f.line_total), 2) AS sales_amount
+  FROM fact_online_sales f
+  JOIN dim_currency c ON f.currency_key = c.currency_key
+  GROUP BY status_kurs, c.to_currency_code
+  ORDER BY distinct_orders DESC;
+  ```
+* **Hasil Rekonsiliasi Angka (Kecocokan 100%):**
+  - **Tanpa Kurs (Default USD):** 14.860 Pesanan (53,73%) | $14.693.465,32 (Kecocokan 100%).
+  - **Dengan Kurs (AUD/CAD/EUR/GBP):** 12.799 Pesanan (46,27%) | $14.665.211,90 (Kecocokan 100%).
+  - **TOTAL:** 27.659 Pesanan (100,0%) | $29.358.677,22 (Selisih Rp 0,00).
+* **Bukti Tangkapan Layar MDX Mata Uang Tujuan:** [`bukti/olap/PB-06A_Mata uang tujuan, dalam konteks mata uang asal (bukan klasifikasi kurs).png`](../bukti/olap/PB-06A_Mata%20uang%20tujuan,%20dalam%20konteks%20mata%20uang%20asal%20(bukan%20klasifikasi%20kurs).png)
+* **Bukti Tangkapan Layar MDX Proksi ID Kurs:** [`bukti/olap/PB-06B_Status kurs diproksikan oleh level ID Kurs, tampilkan kunci aktual..png`](../bukti/olap/PB-06B_Status%20kurs%20diproksikan%20oleh%20level%20ID%20Kurs,%20tampilkan%20kunci%20aktual..png)
+
+---
+
+### 6.7 PB-07: Sebaran Pesanan Online Menurut Metode Pengiriman
+* **Tujuan Bisnis:** Mengaudit metode logistik pengiriman yang digunakan pada seluruh pesanan penjualan online.
+* **Kueri MDX:**
+  ```mdx
+  SELECT
+    {[Measures].[Sales Amount], [Measures].[Distinct Orders], [Measures].[Order Quantity]} ON COLUMNS,
+    [Metode Kirim].[Metode Pengiriman].Members ON ROWS
+  FROM [OnlineSalesCube];
+  ```
+* **Kueri SQL Pembanding:**
+  ```sql
+  SELECT 
+    s.ship_method_id,
+    s.ship_method_name,
+    ROUND(SUM(f.line_total), 2) AS sales_amount,
+    COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
+    SUM(f.order_qty) AS order_quantity
+  FROM fact_online_sales f
+  JOIN dim_ship_method s ON f.ship_method_key = s.ship_method_key
+  GROUP BY s.ship_method_id, s.ship_method_name
+  ORDER BY sales_amount DESC;
+  ```
+* **Hasil Rekonsiliasi Angka (Kecocokan 100%):**
+  - **XRQ - TRUCK GROUND (ID: 1):** MDX 27.659 Pesanan (100,0%) | 60.398 Unit | $29.358.677,22 = SQL 27.659 Pesanan | 60.398 Unit | $29.358.677,22 (Selisih 0 baris, Rp 0,00).
+* **Bukti Tangkapan Layar MDX:** [`bukti/olap/PB-07_Distribusi metode pengiriman.png`](../bukti/olap/PB-07_Distribusi%20metode%20pengiriman.png)
 
 ---
 
 ## 7. Analisis Pertanyaan Bisnis yang Belum Bisa Dijawab Cube
 
-Berdasarkan evaluasi terhadap piagam proyek dan data operasional sumber, tim mencatat satu kondisi domain bisnis:
+Berdasarkan evaluasi terhadap piagam proyek dan data operasional sumber, tim mencatat beberapa batasan domain bisnis yang belum atau tidak dijawab oleh kubus saat ini:
 
 1. **Analisis Sales Person / Tenaga Penjual:**
    - **Kondisi:** Pada tabel operasional `sales_salesorderheader`, kolom `SalesPersonID` bernilai `NULL` pada seluruh 27.659 pesanan online (`OnlineOrderFlag = 1`).
@@ -312,18 +386,32 @@ Berdasarkan evaluasi terhadap piagam proyek dan data operasional sumber, tim men
    - **Kondisi:** Informasi biaya produksi (*standard cost*) dilacak pada `dim_product` melalui SCD Tipe 2, namun biaya operasional pengiriman riil (*freight*) berada pada tingkat header pesanan, bukan detail transaksi.
    - **Status di Kubus:** Kubus saat ini berfokus pada *Gross Sales Amount*, *Order Quantity*, dan *Average Order Value*. Analisis margin bersih disiapkan untuk fase penyempurnaan data mart lanjutan.
 
+3. **Alokasi Pajak dan Ongkos Kirim per Item Detail (*Tax & Freight Allocation*):**
+   - **Kondisi:** Nilai pajak (`TaxAmt`) dan ongkos kirim (`Freight`) pada data operasional AdventureWorks tersimpan pada tingkat header pesanan (`sales_salesorderheader`), bukan baris detail produk.
+   - **Status di Kubus:** Sesuai Piagam Proyek Bagian 5, pajak dan ongkir tidak dijadikan measure aditif pada fakta detail untuk menghindari penggandaan nilai (*double-counting*). Pengukuran kubus difokuskan secara murni pada `line_total` (subtotal transaksi per baris produk).
+
 ---
 
 ## 8. Kesiapan Menuju Dashboard Interaktif (Pekan 14–15)
 
-Prototipe wireframe dashboard interaktif pada [`dashboard/wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) dan dokumentasinya pada [`docs/wireframe-dashboard.md`](../docs/wireframe-dashboard.md) telah berada dalam kondisi siap produksi (*production-ready*):
-* **Format:** Mengikuti standar desain dosen (*Urutan baca: Ringkasan di atas, Tren di tengah, Rincian di bawah; 5-7 visual per halaman*).
-* **Integrasi Data Aktual:** Seluruh 80 irisan data dimensional terintegrasi secara dinamis via JavaScript `DW_SLICES` mencakup interaksi filter Tahun, Wilayah, dan Kategori Produk.
-* **Fitur Analitik Baru:**
-  1. Tombol *Ekspor CSV* untuk mengunduh rekapitulasi data aktif.
-  2. Modal interaktif *Top 10 Pelanggan VIP (PB-03)*.
+Kesiapan lapisan visualisasi data warehouse telah dimatangkan melalui dua deliverable antarmuka:
+
+### 8.1 Wireframe Dashboard Standalone (`dashboard/`)
+Prototipe wireframe dashboard interaktif pada [`dashboard/wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) dan dokumentasinya pada [`docs/wireframe-dashboard.md`](../docs/wireframe-dashboard.md) berada dalam kondisi siap evaluasi:
+* **Format:** Mengikuti standar desain evaluasi (*Urutan baca: Ringkasan KPI di atas, Tren penjualan di tengah, Rincian dimensi di bawah; 5–7 visual per halaman*).
+* **Integrasi Data Aktual:** Seluruh 80 irisan data dimensional terintegrasi secara dinamis via JavaScript `DW_SLICES` mencakup interaksi filter interaktif Tahun, Wilayah, dan Kategori Produk.
+* **Fitur Analitik Tambahan:**
+  1. Tombol *Ekspor CSV* untuk mengunduh rekapitulasi data aktif dari seluruh irisan terpilih.
+  2. Modal interaktif *Top 10 Pelanggan VIP (PB-03)* dengan analisis frekuensi dan AOV.
   3. Tombol toggle dinamis untuk memperluas *Top 10 Produk Terlaris (PB-02)*.
-* **Kesiapan Endpoint API:** Tab *Spesifikasi Kueri JSON* telah merinci kueri SQL dan struktur JSON response yang dibutuhkan untuk backend kecil pada Pekan 15.
+* **Kesiapan Endpoint API:** Tab *Spesifikasi Kueri JSON* telah merinci kueri SQL dan struktur JSON response yang dibutuhkan untuk backend Pekan 15.
+
+### 8.2 Dashboard Siap Produksi Vercel (`vercel-site/`)
+Sebagai langkah antisipasi deployment modern, tim juga menyiapkan artefak dashboard web modern pada [`vercel-site/`](../vercel-site/):
+* **Data Snapshot Terverifikasi:** Membaca data agregasi terpadu pada [`vercel-site/assets/data/snapshot.json`](../vercel-site/assets/data/snapshot.json) (mencakup 60.398 detail, 27.659 pesanan, 18.484 pelanggan aktif, 60.398 unit, dan nilai omzet $29.358.677,22).
+* **Kueri Modular MDX & SQL:** Disertai koleksi kueri per pertanyaan bisnis pada [`olap/mdx/`](../olap/mdx/) (`Q0.mdx` s.d. `Q7b.mdx`) dan [`olap/sql/pembanding/`](../olap/sql/pembanding/) (`Q0.sql` s.d. `Q7b.sql`).
+* **Dokumentasi Integrasi Terpadu:** Panduan arsitektur dan tata kelola rilis dicatat pada [`docs/INTEGRASI-KELOMPOK02-20261201.md`](../docs/INTEGRASI-KELOMPOK02-20261201.md) serta pemetaan bisnis pada [`laporan/PETA-PERTANYAAN-BISNIS-Q1-Q7.md`](PETA-PERTANYAAN-BISNIS-Q1-Q7.md).
+* **Bukti Audit UI/UX:** Tersimpan pada tangkapan layar [`bukti/audit-final/desktop-overview.png`](../bukti/audit-final/desktop-overview.png) dan [`bukti/audit-final/responsive-375.png`](../bukti/audit-final/responsive-375.png).
 
 ---
 
@@ -333,7 +421,8 @@ Seluruh deliverable tugas Pekan 13 yang dilaporkan pada **Steering Review Pekan 
 1. `olap/schema.xml` selesai dengan ketaatan penuh pada aturan `DimensionUsage` dan `ordinalColumn="bulan"`.
 2. Dua *calculated members* aktif dan menghasilkan nilai AOV serta harga rata-rata yang terbukti akurat.
 3. Tujuh kueri MDX tersimpan di `olap/query.mdx` dan terbukti menghasilkan angka yang sama persis dengan SQL pembanding (selisih Rp 0,00).
-4. Prototipe dashboard dan dokumentasi wireframe siap dihubungkan ke backend database.
+4. Bukti tangkapan layar eksekusi Pentaho Schema Workbench dan SQL telah lengkap di `bukti/olap/` (11 berkas PNG).
+5. Prototipe dashboard dan dokumentasi wireframe siap dihubungkan ke backend database.
 
 **Rencana Tindak Lanjut Pekan 15:**
 * Membangun server backend ringan (Node.js Express / Python Flask) untuk melayani endpoint REST API data warehouse.
@@ -342,6 +431,27 @@ Seluruh deliverable tugas Pekan 13 yang dilaporkan pada **Steering Review Pekan 
 
 ---
 
+## 10. Indeks Berkas Bukti & Peta Artefak Repositori
+
+Untuk mempermudah verifikasi dan penilaian oleh dosen pengampu / sponsor proyek, berikut adalah peta seluruh artefak pengerjaan Pekan 13–14 beserta lokasinya di repositori:
+
+| Kategori | Lokasi Berkas / Folder | Deskripsi & Bukti Implementasi |
+|---|---|---|
+| **Skema OLAP** | [`olap/schema.xml`](../olap/schema.xml) | Skema resmi Mondrian ROLAP (`OnlineSalesCube`), *shared dimension* Waktu via `DimensionUsage`, `ordinalColumn="bulan"`, dan 2 *calculated members*. |
+| **Kueri MDX & SQL** | [`olap/query.mdx`](../olap/query.mdx) | Koleksi lengkap 7 kueri MDX & SQL pembanding (PB-01 s.d. PB-07) beserta angka baseline. |
+| **MDX Modular** | [`olap/mdx/`](../olap/mdx/) | Berkas kueri MDX terpisah per pertanyaan (`Q0.mdx` s.d. `Q7b.mdx`) dan kueri demonstrasi. |
+| **SQL Pembanding** | [`olap/sql/pembanding/`](../olap/sql/pembanding/) | Berkas kueri SQL pembanding terpisah per pertanyaan bisnis (`Q0.sql` s.d. `Q7b.sql`). |
+| **Bukti Tangkapan Layar OLAP** | [`bukti/olap/`](../bukti/olap/) | 11 berkas tangkapan layar PNG hasil eksekusi Pentaho Schema Workbench dan DBMS MySQL. |
+| **Bukti Tangkapan Layar ETL** | [`bukti/etl/`](../bukti/etl/) | Bukti eksekusi Spoon/Kitchen Pentaho, SCD Tipe 2 `dim_product`, dan audit integritas FK. |
+| **Bukti Audit Dashboard** | [`bukti/audit-final/`](../bukti/audit-final/) | Tangkapan layar audit UI antarmuka dashboard pada layar desktop dan mode mobile responsive 375px. |
+| **Wireframe Dashboard** | [`dashboard/wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) | Prototipe dashboard analitis dengan 80 irisan data, modal VIP, expander produk, dan ekspor CSV. |
+| **Dokumentasi Wireframe** | [`docs/wireframe-dashboard.md`](../docs/wireframe-dashboard.md) | Pedoman desain dashboard, spesifikasi layout 5–7 visual, dan rancangan JSON endpoint. |
+| **Dashboard Vercel** | [`vercel-site/`](../vercel-site/) | Proyek web dashboard terintegrasi siap deploy Vercel dengan dataset `snapshot.json`. |
+| **Panduan Integrasi** | [`docs/INTEGRASI-KELOMPOK02-20261201.md`](../docs/INTEGRASI-KELOMPOK02-20261201.md) | Tata kelola integrasi data, validasi FK, dan checklist release guard. |
+| **Peta Pertanyaan Bisnis** | [`laporan/PETA-PERTANYAAN-BISNIS-Q1-Q7.md`](PETA-PERTANYAAN-BISNIS-Q1-Q7.md) | Pemetaan rinci keterkaitan pertanyaan bisnis Q1–Q7 dengan dimensi, measure, dan filter. |
+
+---
+
 **Disusun oleh:** Kelompok 2 — Tim Data Warehouse Penjualan Online  
-**Tanggal:** 24 November 2026  
+**Tanggal Pembaruan Terakhir:** 1 Desember 2026  
 **Status Pengesahan:** Siap untuk Steering Review Pekan 14.
