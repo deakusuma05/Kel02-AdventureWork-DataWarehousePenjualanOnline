@@ -1,0 +1,11 @@
+/* Auto OLAP: additional styles; keep the established Kelompok 02 visual language intact. */
+.kel02-auto-olap .olap-live-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.kel02-auto-olap .olap-live-controls label{max-width:680px;width:100%}
+.kel02-auto-olap .olap-live-controls select{max-width:100%;min-width:0}
+.kel02-auto-olap .kel02-auto-source{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#175c88}
+.kel02-auto-olap .kel02-scope-warning{margin-top:14px;line-height:1.55}
+.kel02-auto-olap .olap-connection-tag{white-space:nowrap}
+.kel02-auto-olap #olap-live-results{margin-top:18px;max-width:100%;overflow-x:auto}
+.kel02-auto-olap #olap-live-results[hidden]{display:none!important}
+.kel02-auto-olap #olap-live-results th,.kel02-auto-olap #olap-live-results td{font-size:13px;padding:10px 12px}
+@media(max-width:650px){.kel02-auto-olap .card-head{align-items:flex-start}.kel02-auto-olap .olap-connection-tag{font-size:11px}.kel02-auto-olap #olap-live-results th,.kel02-auto-olap #olap-live-results td{font-size:12px}}

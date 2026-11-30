@@ -145,77 +145,68 @@
     // Yearly MDX evidence intentionally withheld until corresponding runtime screenshots exist.
   });
 
-  // The live integration is **disabled unless a secure remote XMLA endpoint is configured**.
-  // A Vercel function is the intermediary; never send XMLA credentials to the browser.
-  const live={configured:false,local:false,busy:false};
-  const status=$('olap-live-state'), message=$('olap-live-message'), result=$('olap-live-results');
-  const setState=(label,explain,active)=>{status.textContent=label;status.classList.toggle('connected',Boolean(active));message.textContent=explain;};
+  // Auto-OLAP: snapshot works without infrastructure. Live MDX is optional and verified by executing a whitelisted aggregate query.
+  const live={configured:false,statusAt:0,seq:0,busy:false};
+  const status=$('olap-live-state'), message=$('olap-live-message'), result=$('olap-live-results'), source=$('olap-auto-source');
+  const setState=(label,detail,connected=false)=>{status.textContent=label;status.classList.toggle('connected',connected);message.textContent=detail;source.textContent=connected?'Sumber hasil tabel ini: server Mondrian XMLA':'Sumber eksplorasi: snapshot anonim (otomatis)';};
   const localName=node=>(node.localName||node.nodeName||'').replace(/^.*:/,'');
   const children=(node,name)=>[...(node?.children||[])].filter(child=>localName(child)===name);
   const first=(node,name)=>children(node,name)[0];
   const descendants=(node,name)=>[...(node?.getElementsByTagName('*')||[])].filter(child=>localName(child)===name);
-  async function checkLive(){
-    $('olap-live-run').disabled=true;
-    live.configured=false;
-    setState('MEMERIKSA','Memeriksa konfigurasi gateway OLAP ...',false);
-    try{
-      const res=await fetch('/api/olap/status',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});
-      if(!res.ok)throw Error('Endpoint gateway OLAP belum diterbitkan');
-      const info=await res.json();
-      if(info.mode!=='mondrian-xmla'||info.configured!==true)throw Error('Gateway belum memiliki koneksi XMLA HTTPS yang lengkap');
-      live.configured=true;live.local=info.local===true;
-      $('olap-live-run').disabled=false;
-      setState('SIAP DIUJI',live.local?'Gateway lokal tersedia. Klik Jalankan MDX untuk menguji Mondrian.':'Konfigurasi gateway HTTPS tersedia. Jalankan MDX untuk membuktikan koneksi dan hasil server.',false);
-    }catch(error){
-      setState('SNAPSHOT SAJA',`${error.message}. Eksplorasi snapshot tetap dapat digunakan.`,false);
-    }
-  }
   function parseXmla(xml){
-    const documentXML=new DOMParser().parseFromString(xml,'application/xml');
-    if(descendants(documentXML,'parsererror').length)throw Error('XMLA tidak mengembalikan dokumen XML yang valid');
-    const fault=descendants(documentXML,'Fault')[0];
-    if(fault)throw Error('Server XMLA mengembalikan kesalahan saat menjalankan MDX');
-    const axes=descendants(documentXML,'Axis');
-    const axis0=axes.find(x=>x.getAttribute('name')==='Axis0');
-    const axis1=axes.find(x=>x.getAttribute('name')==='Axis1');
-    const axisTuples=axis=>axis?descendants(first(axis,'Tuples')||axis,'Tuple'):[];
-    const label=tuple=>descendants(tuple,'Caption').map(e=>e.textContent).filter(Boolean).join(' / ')||descendants(tuple,'UName').map(e=>e.textContent).join(' / ')||'Ukuran';
-    const cols=axisTuples(axis0).map(label);
-    const rows=axisTuples(axis1).map(label);
-    if(!cols.length)throw Error('Tidak ditemukan anggota ukuran pada Axis0 XMLA');
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    if(descendants(doc,'parsererror').length||descendants(doc,'Fault').length)throw Error('Hasil server MDX tidak valid');
+    const axes=descendants(doc,'Axis');
+    const tuples=axis=>axis?descendants(first(axis,'Tuples')||axis,'Tuple'):[];
+    const label=t=>descendants(t,'Caption').map(n=>n.textContent).filter(Boolean).join(' / ')||descendants(t,'UName').map(n=>n.textContent).join(' / ')||'Nilai';
+    const cols=tuples(axes.find(a=>a.getAttribute('name')==='Axis0')).map(label);
+    const rows=tuples(axes.find(a=>a.getAttribute('name')==='Axis1')).map(label);
+    if(!cols.length)throw Error('Tidak ada measure pada Axis0');
     if(!rows.length)rows.push('Total cube');
     const cells=new Map();
-    for(const cell of descendants(documentXML,'Cell')){
-      const ord=Number(cell.getAttribute('CellOrdinal'));
-      const value=first(cell,'FmtValue')?.textContent || first(cell,'Value')?.textContent || '—';
-      if(Number.isInteger(ord))cells.set(ord,value);
-    }
-    if(!cells.size)throw Error('XMLA tidak mengembalikan CellData hasil MDX');
+    for(const cell of descendants(doc,'Cell')){const ord=Number(cell.getAttribute('CellOrdinal'));const val=first(cell,'FmtValue')?.textContent||first(cell,'Value')?.textContent||'—';if(Number.isInteger(ord))cells.set(ord,val);}
+    if(!cells.size)throw Error('Hasil MDX tidak memiliki CellData');
     return {cols,rows,cells};
   }
-  async function executeLive(){
-    if(!live.configured||live.busy)return;
-    live.busy=true;$('olap-live-run').disabled=true;result.hidden=true;
-    setState('MENJALANKAN','Mengambil hasil MDX melalui gateway XMLA terproteksi ...',false);
-    try{
-      const token=$('olap-live-token').value;
-      if(!token && !live.local)throw Error('Masukkan kunci akses demo OLAP terlebih dahulu');
-      const res=await fetch('/api/olap/query',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-OLAP-Viewer-Token':token},body:JSON.stringify({queryId:$('olap-live-query').value}),cache:'no-store',signal:AbortSignal.timeout(17000)});
-      const body=await res.json().catch(()=>({error:'Respons gateway tidak dapat diproses'}));
-      if(!res.ok)throw Error(body.error||`Gateway mengembalikan HTTP ${res.status}`);
-      if(body.mode!=='mondrian-xmla'||typeof body.xml!=='string')throw Error('Respons bukan hasil Mondrian XMLA yang diharapkan');
-      const parsed=parseXmla(body.xml);
-      const head=$('olap-live-head'),table=$('olap-live-body');head.replaceChildren();table.replaceChildren();
-      const tr=el('tr');tr.append(el('th','Dimensi / Level'));parsed.cols.forEach(c=>tr.append(el('th',c)));head.append(tr);
-      for(const [ri,r] of parsed.rows.entries()){
-        const row=el('tr');row.append(el('td',r));for(let ci=0;ci<parsed.cols.length;ci++)row.append(el('td',parsed.cells.get(ri*parsed.cols.length+ci)||'—','numeric'));table.append(row);
-      }
-      result.hidden=false;
-      setState('MDX LIVE · BERHASIL',`${parsed.rows.length} baris hasil langsung dari Mondrian XMLA. Query global cube tanpa filter snapshot.`,true);
-    }catch(error){
-      setState('GAGAL DIUJI',`${error.message}. Data snapshot di halaman lain tidak berubah.`,false);
-    }finally{live.busy=false;$('olap-live-run').disabled=!live.configured;}
+  function showTable(parsed){
+    const head=$('olap-live-head'),body=$('olap-live-body');head.replaceChildren();body.replaceChildren();
+    const heading=el('tr');heading.append(el('th','Dimensi / Level'));parsed.cols.forEach(c=>heading.append(el('th',c)));head.append(heading);
+    for(const [ri,r] of parsed.rows.entries()){
+      const tr=el('tr');tr.append(el('td',r));for(let ci=0;ci<parsed.cols.length;ci++)tr.append(el('td',parsed.cells.get(ri*parsed.cols.length+ci)||'—','numeric'));body.append(tr);
+    }
+    result.hidden=false;
   }
-  $('olap-live-check').addEventListener('click',checkLive);
-  $('olap-live-run').addEventListener('click',executeLive);
+  async function executeLive(){
+    if(!live.configured)return;
+    const seq=++live.seq;live.busy=true;result.hidden=true;
+    setState('MENGAMBIL MDX','Mengambil agregasi dari cube Mondrian secara otomatis...',false);
+    try{
+      const res=await fetch('/api/olap/query',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({queryId:$('olap-live-query').value}),cache:'no-store',signal:AbortSignal.timeout(15000)});
+      const body=await res.json().catch(()=>({error:'Respons server bukan JSON'}));
+      if(seq!==live.seq)return;
+      if(!res.ok)throw Error(body.error||`HTTP ${res.status}`);
+      if(body.mode!=='mondrian-xmla'||body.verified!==true||typeof body.xml!=='string')throw Error('Respons bukan hasil XMLA yang tervalidasi');
+      const parsed=parseXmla(body.xml);showTable(parsed);
+      setState('MDX LIVE',`Berhasil otomatis: ${parsed.rows.length} baris hasil dari Mondrian. Tabel ini menampilkan agregasi global cube.`,true);
+    }catch(error){
+      if(seq!==live.seq)return;
+      result.hidden=true;setState('SNAPSHOT AKTIF',`Server MDX belum tersedia (${error.message}). Drill-down snapshot tetap otomatis berjalan.`,false);
+    }finally{if(seq===live.seq)live.busy=false;}
+  }
+  async function checkLive(force=false){
+    const now=Date.now();
+    if(!force && now-live.statusAt<45000){if(live.configured)await executeLive();return;}
+    live.statusAt=now;live.configured=false;live.seq++;
+    result.hidden=true;setState('MEMERIKSA','Mencari koneksi Mondrian otomatis; tidak perlu memasukkan kunci akses.',false);
+    try{
+      const res=await fetch('/api/olap/status',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(6000)});
+      if(!res.ok)throw Error('Backend tidak tersedia');
+      const info=await res.json();
+      if(info.configured!==true){setState('SNAPSHOT AKTIF','OLAP snapshot siap; server Mondrian live belum dikonfigurasi. Semua filter dan drill-down tetap berfungsi.',false);return;}
+      live.configured=true;await executeLive();
+    }catch(error){setState('SNAPSHOT AKTIF','Mode snapshot berjalan otomatis. Koneksi Mondrian HTTPS belum dapat diverifikasi.',false);}
+  }
+  document.addEventListener('kel02:view-change',event=>{if(event.detail?.view==='olap')checkLive();});
+  $('olap-live-query').addEventListener('change',()=>{if(live.configured)executeLive();});
+
 })();
