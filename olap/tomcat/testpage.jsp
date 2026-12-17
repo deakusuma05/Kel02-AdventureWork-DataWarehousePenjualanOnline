@@ -29,6 +29,14 @@
           else if ("aw_kurs".equals(activeQuery))    { analysisAnchor = "kurs";    analysisLabel = "Kurs & Pengiriman"; }
           else if ("aw_kirim".equals(activeQuery))   { analysisAnchor = "kurs";    analysisLabel = "Kurs & Pengiriman"; }
 
+          int srvPort = request.getServerPort();
+          String dashBase = (srvPort == 80 || srvPort == 443)
+              ? ""
+              : (request.getScheme() + "://" + request.getServerName() + ":3333");
+          String dashUrl        = dashBase + "/wireframe-dashboard.html";
+          String analysisUrl    = dashBase + "/analysis.html#" + analysisAnchor;
+          String analysisAllUrl = dashBase + "/analysis.html";
+
           String htmlCls      = isEmbed ? "aw-in-iframe" : "";
           String formAction   = isEmbed ? "testpage.jsp?embed=1" : "testpage.jsp";
           String clsRingkasan = "adventureworks".equals(activeQuery) ? "aw-btn-back active" : "aw-btn-back";
@@ -75,8 +83,57 @@
                   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
                   background-color: #C9DFFF !important;
                   color: #17324F !important;
-                  padding: 24px 16px !important;
+                  padding: 0 !important;
                   margin: 0 !important;
+                }
+
+                /* Navigasi Utama 3 Laman (Identik dengan Dashboard & Analysis) */
+                .app-topnav {
+                  position: relative;
+                  z-index: 20;
+                  background: rgba(255, 255, 255, 0.96);
+                  border-bottom: 1px solid #DCEBFE;
+                }
+                .app-topnav-inner {
+                  max-width: 1320px;
+                  margin: 0 auto;
+                  padding: 12px 24px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 16px;
+                  flex-wrap: wrap;
+                }
+                .app-brand {
+                  display: inline-flex;
+                  align-items: baseline;
+                  gap: 10px;
+                  text-decoration: none;
+                  color: #111318;
+                  white-space: nowrap;
+                }
+                .app-brand strong { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+                .app-brand span { font-size: 12px; font-weight: 600; color: #64748B; border-left: 1px solid #DCEBFE; padding-left: 10px; }
+                .app-nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+                .app-nav-link {
+                  text-decoration: none;
+                  font-size: 13px;
+                  font-weight: 700;
+                  color: #64748B;
+                  padding: 7px 16px;
+                  border-radius: 999px;
+                  white-space: nowrap;
+                  transition: all 0.15s ease;
+                }
+                .app-nav-link:hover { color: #111318; background: #F5F9FF; }
+                .app-nav-link.active { background: #2379F5; color: #FFFFFF; }
+                .app-nav-badges { display: flex; align-items: center; gap: 6px; }
+                .app-pill-dark, .app-pill-blue { font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+                .app-pill-dark { background: #111318; color: #FFFFFF; }
+                .app-pill-blue { background: #E8F2FF; color: #2379F5; }
+
+                .aw-page-pad {
+                  padding: 20px 16px 32px;
                 }
 
                 .aw-canvas {
@@ -494,6 +551,8 @@
                   box-shadow: none !important;
                 }
 
+                html.aw-in-iframe .app-topnav,
+                html.aw-in-iframe .aw-query-bar,
                 html.aw-in-iframe .aw-header,
                 html.aw-in-iframe .aw-title-row,
                 html.aw-in-iframe .aw-kpi-grid,
@@ -502,6 +561,9 @@
                 html.aw-in-iframe .aw-box-header,
                 html.aw-in-iframe .aw-footer-bar {
                   display: none !important;
+                }
+                html.aw-in-iframe .aw-page-pad {
+                  padding: 0 !important;
                 }
               </style>
 
@@ -575,41 +637,46 @@
                     <%-- TAMPILAN MODERN KHUSUS ADVENTUREWORKS (SOFT GEOMETRIC BLUE BENTO) --%>
                       <%--=========================================================================--%>
                         <% if (isAw) { %>
+                          <% if (!isEmbed) { %>
+                          <!-- NAVIGASI UTAMA 3 LAMAN (IDENTIK DENGAN DASHBOARD & ANALYSIS) -->
+                          <nav class="app-topnav" aria-label="Navigasi tiga laman utama">
+                            <div class="app-topnav-inner">
+                              <a href="<%= dashUrl %>" class="app-brand">
+                                <strong>AdventureWorks.</strong>
+                                <span>Online Sales DW · Kelompok 2</span>
+                              </a>
+                              <div class="app-nav-links">
+                                <a href="<%= dashUrl %>" class="app-nav-link">Dashboard</a>
+                                <a href="<%= analysisAllUrl %>" class="app-nav-link">Analysis</a>
+                                <a href="testpage.jsp?query=aw_waktu" class="app-nav-link active">OLAP View</a>
+                              </div>
+                              <div class="app-nav-badges">
+                                <span class="app-pill-dark">● Mondrian Live</span>
+                                <span class="app-pill-blue">Star Schema V2</span>
+                              </div>
+                            </div>
+                          </nav>
+                          <% } %>
+
+                          <div class="aw-page-pad">
                           <div class="aw-canvas">
 
                             <% if (!isEmbed) { %>
-                              <!-- Header + Navigasi 3 Laman 1-Klik -->
-                              <div class="aw-header">
-                                <div style="display: flex; align-items: center;">
-                                  <span class="aw-brand">AdventureWorks.</span>
-                                  <span class="aw-subbrand">OLAP View · Kelompok 2</span>
+                              <!-- Switcher Query OLAP per Bagian Analysis (6+ Queries) + Link Balik 2 Arah -->
+                              <div class="aw-query-bar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:22px; padding:10px 14px; background:#F5F9FF; border:1px solid #DCEBFE; border-radius:14px;">
+                                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                                  <span style="font-size:12px; font-weight:800; color:#17324F; margin-right:4px;">Query OLAP:</span>
+                                  <a href="testpage.jsp?query=adventureworks" class="<%= clsRingkasan %>">Ringkasan</a>
+                                  <a href="testpage.jsp?query=aw_waktu" class="<%= clsWaktu %>">1. Waktu</a>
+                                  <a href="testpage.jsp?query=aw_produk" class="<%= clsProduk %>">2. Produk</a>
+                                  <a href="testpage.jsp?query=aw_wilayah" class="<%= clsWilayah %>">3. Wilayah</a>
+                                  <a href="testpage.jsp?query=aw_promosi" class="<%= clsPromosi %>">4. Promosi</a>
+                                  <a href="testpage.jsp?query=aw_kurs" class="<%= clsKurs %>">5. Kurs</a>
+                                  <a href="testpage.jsp?query=aw_kirim" class="<%= clsKirim %>">6. Kirim</a>
                                 </div>
-                                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                                  <a href="http://localhost:3333/wireframe-dashboard.html" class="aw-btn-back">
-                                    ← Dashboard
-                                  </a>
-                                  <a href="http://localhost:3333/analysis.html#<%= analysisAnchor %>"
-                                    class="aw-btn-back" style="border-color:#2379F5; color:#2379F5;">
-                                    ← Analysis (<%= analysisLabel %>)
-                                  </a>
-                                  <span class="aw-badge-pill blue">
-                                    <span class="aw-live-dot"></span> OLAP View (Aktif)
-                                  </span>
-                                </div>
-                              </div>
-
-                              <!-- Switcher Query OLAP per Bagian Analysis (6+ Queries) -->
-                              <div
-                                style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:20px; padding:10px 14px; background:#F5F9FF; border:1px solid #DCEBFE; border-radius:14px;">
-                                <span style="font-size:12px; font-weight:800; color:#17324F; margin-right:6px;">Pilih
-                                  Query OLAP:</span>
-                                <a href="testpage.jsp?query=adventureworks" class="<%= clsRingkasan %>">Ringkasan</a>
-                                <a href="testpage.jsp?query=aw_waktu" class="<%= clsWaktu %>">1. Waktu (PB-01)</a>
-                                <a href="testpage.jsp?query=aw_produk" class="<%= clsProduk %>">2. Produk (PB-02)</a>
-                                <a href="testpage.jsp?query=aw_wilayah" class="<%= clsWilayah %>">3. Wilayah (PB-04)</a>
-                                <a href="testpage.jsp?query=aw_promosi" class="<%= clsPromosi %>">4. Promosi (PB-05)</a>
-                                <a href="testpage.jsp?query=aw_kurs" class="<%= clsKurs %>">5. Kurs (PB-06)</a>
-                                <a href="testpage.jsp?query=aw_kirim" class="<%= clsKirim %>">6. Metode Kirim (PB-07)</a>
+                                <a href="<%= analysisUrl %>" class="aw-btn-back" style="border-color:#2379F5; color:#2379F5;">
+                                  ← Kembali ke Analysis: <%= analysisLabel %>
+                                </a>
                               </div>
 
                               <!-- Title -->
@@ -800,6 +867,7 @@
                                   </div>
                                   <% } %>
 
+                          </div>
                           </div>
                           <% } else { %>
                             <h2>

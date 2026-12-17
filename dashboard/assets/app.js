@@ -114,8 +114,8 @@ function gambar(canvasId, type, data, extraOptions = {}) {
 }
 
 /**
- * Navigasi 3 Laman (1 klik dari laman mana pun):
- * Dashboard (wireframe-dashboard.html) <-> Analysis (analysis.html) <-> OLAP View (Tomcat JPivot)
+ * Navigasi 3 Laman Utama (IDENTIK di Dashboard, Analysis, dan OLAP View Tomcat):
+ * Dashboard <-> Analysis <-> OLAP View (1 klik di tab yang sama)
  */
 function renderNav(aktif) {
   const host = document.getElementById('appnav');
@@ -134,10 +134,10 @@ function renderNav(aktif) {
         <div class="app-nav-links">
           <a href="${dashHref}" class="app-nav-link ${aktif === 'dashboard' ? 'active' : ''}">Dashboard</a>
           <a href="${anaHref}" class="app-nav-link ${aktif === 'analysis' ? 'active' : ''}">Analysis</a>
-          <a href="${olapHref}" class="app-nav-link ${aktif === 'olap' ? 'active' : ''}">OLAP View (Tomcat) ↗</a>
+          <a href="${olapHref}" class="app-nav-link ${aktif === 'olap' ? 'active' : ''}">OLAP View</a>
         </div>
         <div class="app-nav-badges">
-          <span class="app-pill-dark">MySQL PDO Live</span>
+          <span class="app-pill-dark" id="api-status-pill">● MySQL PDO Live</span>
           <span class="app-pill-blue">Star Schema V2</span>
         </div>
       </div>

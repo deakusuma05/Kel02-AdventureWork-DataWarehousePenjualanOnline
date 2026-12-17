@@ -129,58 +129,84 @@
       outline: 2px solid var(--primary-blue);
       outline-offset: 2px;
     }
+
+    /* Navigasi Utama 3 Laman (Identik dengan analysis.html & Tomcat testpage.jsp) */
+    .app-topnav {
+      position: relative;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid #DCEBFE;
+    }
+    .app-topnav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .app-brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: #111318;
+      white-space: nowrap;
+    }
+    .app-brand strong { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+    .app-brand span { font-size: 12px; font-weight: 600; color: #64748B; border-left: 1px solid #DCEBFE; padding-left: 10px; }
+    .app-nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .app-nav-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748B;
+      padding: 7px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .app-nav-link:hover { color: #111318; background: #F5F9FF; }
+    .app-nav-link.active { background: #2379F5; color: #FFFFFF; }
+    .app-nav-badges { display: flex; align-items: center; gap: 6px; }
+    .app-pill-dark, .app-pill-blue { font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+    .app-pill-dark { background: #111318; color: #FFFFFF; }
+    .app-pill-blue { background: #E8F2FF; color: #2379F5; }
   </style>
 </head>
-<body class="min-h-screen p-3 sm:p-6 lg:p-10 antialiased">
+<body class="min-h-screen antialiased">
 
+  <!-- NAVIGASI UTAMA 3 LAMAN (IDENTIK DI DASHBOARD, ANALYSIS, & OLAP VIEW) -->
+  <div id="appnav"></div>
+
+  <div class="p-3 sm:p-6 lg:px-8 lg:py-6">
   <!-- ========================================================================= -->
   <!-- MAIN WHITE CANVAS (Paragina Studio Spacious White Board on Powder Blue)   -->
   <!-- ========================================================================= -->
-  <div class="main-canvas max-w-[1360px] mx-auto px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+  <div class="main-canvas max-w-[1340px] mx-auto px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-8">
 
     <!-- ========================================== -->
-    <!-- BAGIAN 1: HEADER & NAVIGASI KORPORAT       -->
+    <!-- BAGIAN 1: HEADER & SUB-TAB INTERNAL        -->
     <!-- ========================================== -->
-    <header class="mb-8">
-      <!-- Top Corporate Navigation Bar (Matches Paragina Studio Header Layout) -->
-      <div class="flex flex-col lg:flex-row lg:items-center lg:flex-nowrap justify-between gap-3 pb-6 border-b border-[#E8F1FD]">
-        <!-- Left: Clean Geometric Wordmark -->
-        <div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
-          <span class="text-[19px] font-extrabold tracking-tight text-[#111318]">
-            AdventureWorks.
-          </span>
-          <span class="text-[11px] font-semibold text-[#64748B] hidden 2xl:inline-block border-l border-[#DCEBFE] pl-2.5">
-            Online Sales Data Warehouse
-          </span>
-        </div>
-
-        <!-- Center: Minimal Pill & Text Navigation (3 Laman 1-Klik) -->
-        <nav aria-label="Navigasi Halaman Dashboard" class="flex items-center gap-1 xl:gap-1.5 flex-wrap lg:flex-nowrap">
+    <header class="mb-7">
+      <!-- Sub-Tab Internal Khusus Dashboard (terpisah tegas dari Navigasi 3 Laman Utama) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E8F1FD]">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11.5px] font-extrabold uppercase tracking-wider text-[#64748B] mr-1">Bagian Dashboard:</span>
           <button onclick="navigateToPage('page-1')" id="nav-page-1" class="active-page px-3.5 py-1.5 rounded-full text-[12.5px] font-bold whitespace-nowrap transition-colors duration-150">
-            Dashboard
+            Penjualan &amp; Produk
           </button>
           <button onclick="navigateToPage('page-2')" id="nav-page-2" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
             Pengiriman &amp; Kurs
           </button>
-          <a href="analysis.html" class="px-3 py-1.5 rounded-full text-[12.5px] font-bold text-[#17324F] bg-[#F5F9FF] border border-[#DCEBFE] hover:bg-[#2379F5] hover:text-white whitespace-nowrap transition-colors duration-150">
-            Analysis
-          </a>
-          <button onclick="navigateToPage('page-olap')" id="nav-page-olap" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
-            OLAP Cube
-          </button>
-          <button onclick="navigateToPage('page-spec')" id="nav-page-spec" class="px-2.5 py-1.5 rounded-full text-[12px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
+          <button onclick="navigateToPage('page-spec')" id="nav-page-spec" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
             SQL Spec
           </button>
-        </nav>
-
-        <!-- Right: Dark Ink Contrast Pills -->
-        <div class="flex items-center gap-1.5 self-start lg:self-auto shrink-0 whitespace-nowrap">
-          <span id="api-status-pill" class="px-3 py-1.5 rounded-full bg-[#111318] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap">
-            ● MySQL PDO Live
-          </span>
-          <a href="http://localhost:8080/mondrian/testpage.jsp?query=aw_waktu" target="_blank" class="px-3 py-1.5 rounded-full bg-[#2379F5] hover:bg-[#111318] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap transition-colors duration-150">
-            OLAP Tomcat ↗
-          </a>
+        </div>
+        <div class="text-[12px] text-[#64748B]">
+          Butuh narasi lengkap? <a href="analysis.html" class="font-bold text-[#2379F5] hover:underline">Buka Laman Analysis →</a>
         </div>
       </div>
 
@@ -936,6 +962,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     </footer>
 
   </div>
+  </div>
 
   <!-- ========================================== -->
   <!-- MODAL DETAIL KUERI PER PERTANYAAN BISNIS   -->
@@ -953,6 +980,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
   <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
   <script>
+    renderNav('dashboard');
     let currentYear = 'ALL';
     let pembandingText = '';
 
@@ -989,15 +1017,13 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       document.getElementById('view-page-1').classList.add('hidden');
       document.getElementById('view-page-2').classList.add('hidden');
       document.getElementById('view-page-spec').classList.add('hidden');
-      document.getElementById('view-page-olap').classList.add('hidden');
 
       const inactiveClass = "px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150";
       const activeClass = "active-page px-3.5 py-1.5 rounded-full text-[12.5px] font-bold whitespace-nowrap transition-colors duration-150";
 
       document.getElementById('nav-page-1').className = inactiveClass;
       document.getElementById('nav-page-2').className = inactiveClass;
-      document.getElementById('nav-page-spec').className = "px-2.5 py-1.5 rounded-full text-[12px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150";
-      document.getElementById('nav-page-olap').className = inactiveClass;
+      document.getElementById('nav-page-spec').className = inactiveClass;
 
       if (pageId === 'page-1') {
         document.getElementById('view-page-1').classList.remove('hidden');
@@ -1008,11 +1034,6 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       } else if (pageId === 'page-spec') {
         document.getElementById('view-page-spec').classList.remove('hidden');
         document.getElementById('nav-page-spec').className = activeClass;
-      } else if (pageId === 'page-olap') {
-        document.getElementById('view-page-olap').classList.remove('hidden');
-        document.getElementById('nav-page-olap').className = activeClass;
-        ensureMondrianLoaded();
-        renderOlapTable();
       }
     }
 
@@ -1505,7 +1526,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     let olapCurrentDim = 'waktu';
     let olapCollapsedGroups = new Set();
     let mondrianFrameLoaded = false;
-    const MONDRIAN_EMBED_URL = 'http://localhost:8080/mondrian/testpage.jsp?query=adventureworks&embed=1';
+    const MONDRIAN_EMBED_URL = olapLink('ringkasan') + '&embed=1';
 
     function ensureMondrianLoaded() {
       const frame = document.getElementById('mondrian-live-frame');
