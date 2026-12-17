@@ -96,7 +96,8 @@
     }
 
     /* Navigation Active State (Solid Primary Blue Pill) */
-    .active-page {
+    .active-page,
+    .olap-active-pill {
       background-color: var(--primary-blue) !important;
       color: var(--pure-white) !important;
     }
@@ -141,36 +142,39 @@
     <!-- ========================================== -->
     <header class="mb-8">
       <!-- Top Corporate Navigation Bar (Matches Paragina Studio Header Layout) -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#E8F1FD]">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:flex-nowrap justify-between gap-3 pb-6 border-b border-[#E8F1FD]">
         <!-- Left: Clean Geometric Wordmark -->
-        <div class="flex items-center gap-3">
-          <span class="text-[20px] font-extrabold tracking-tight text-[#111318]">
+        <div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+          <span class="text-[19px] font-extrabold tracking-tight text-[#111318]">
             AdventureWorks.
           </span>
-          <span class="text-[12px] font-semibold text-[#64748B] hidden sm:inline-block">
+          <span class="text-[11px] font-semibold text-[#64748B] hidden 2xl:inline-block border-l border-[#DCEBFE] pl-2.5">
             Online Sales Data Warehouse
           </span>
         </div>
 
         <!-- Center: Minimal Pill & Text Navigation -->
-        <nav aria-label="Navigasi Halaman Dashboard" class="flex items-center gap-2 sm:gap-6 flex-wrap">
-          <button onclick="navigateToPage('page-1')" id="nav-page-1" class="active-page px-5 py-2 rounded-full text-[13px] font-bold transition-colors duration-150">
+        <nav aria-label="Navigasi Halaman Dashboard" class="flex items-center gap-1 xl:gap-2 flex-wrap lg:flex-nowrap">
+          <button onclick="navigateToPage('page-1')" id="nav-page-1" class="active-page px-3.5 py-1.5 rounded-full text-[12.5px] font-bold whitespace-nowrap transition-colors duration-150">
             Penjualan &amp; Produk
           </button>
-          <button onclick="navigateToPage('page-2')" id="nav-page-2" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#111318] transition-colors duration-150">
+          <button onclick="navigateToPage('page-2')" id="nav-page-2" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
             Pengiriman &amp; Kualitas Kurs
           </button>
-          <button onclick="navigateToPage('page-spec')" id="nav-page-spec" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#111318] transition-colors duration-150">
+          <button onclick="navigateToPage('page-spec')" id="nav-page-spec" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
             Spesifikasi SQL &amp; JSON
+          </button>
+          <button onclick="navigateToPage('page-olap')" id="nav-page-olap" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
+            OLAP Cube
           </button>
         </nav>
 
         <!-- Right: Dark Ink Contrast Pills (Matches Login / Sign Up Pill Accent) -->
-        <div class="flex items-center gap-2 self-start lg:self-auto">
-          <span class="px-4 py-1.5 rounded-full bg-[#111318] text-white text-[12px] font-bold tracking-tight">
+        <div class="flex items-center gap-1.5 self-start lg:self-auto shrink-0 whitespace-nowrap">
+          <span class="px-3 py-1.5 rounded-full bg-[#111318] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap">
             DW Snapshot
           </span>
-          <button onclick="navigateToPage('page-spec')" class="px-4 py-1.5 rounded-full bg-[#111318] hover:bg-[#2379F5] text-white text-[12px] font-bold tracking-tight transition-colors duration-150">
+          <button onclick="navigateToPage('page-spec')" class="px-3 py-1.5 rounded-full bg-[#111318] hover:bg-[#2379F5] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap transition-colors duration-150">
             Star Schema V2
           </button>
         </div>
@@ -947,6 +951,227 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       </div>
     </section>
 
+    <!-- ========================================================================= -->
+    <!-- HALAMAN 4: OLAP CUBE MULTIDIMENSI MODERN (TERINTEGRASI LANGSUNG)          -->
+    <!-- ========================================================================= -->
+    <section id="view-page-olap" class="hidden space-y-6">
+
+      <!-- OLAP Title & Engine Switcher -->
+      <div class="bento-panel p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#DCEBFE] text-[11.5px] font-bold text-[#2379F5] mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+            Mondrian Live Engine • JPivot (Tomcat 9)
+          </div>
+          <h2 class="text-[22px] font-extrabold tracking-tight text-[#111318] leading-tight">
+            Online Sales Cube Explorer.
+          </h2>
+          <p class="text-[12.5px] text-[#64748B] mt-1">
+            Skema Mondrian XML (<code class="text-[#2379F5]">olap/schema.xml</code>) • Basis Data <strong class="text-[#111318]">adventureworks_dw</strong> (60.398 baris fakta)
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center gap-1 bg-white p-1 rounded-2xl border border-[#DCEBFE] text-[12px]" role="tablist">
+            <button onclick="setOlapEngineMode('mondrian')" id="olap-mode-mondrian" class="olap-active-pill px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-colors">
+              Mondrian Live (Tomcat)
+            </button>
+            <button onclick="setOlapEngineMode('snapshot')" id="olap-mode-snapshot" class="px-3.5 py-1.5 rounded-xl font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors">
+              Snapshot Offline (JS)
+            </button>
+          </div>
+          <button onclick="reloadMondrianIframe()" title="Muat ulang kueri Mondrian dari awal" class="px-3 py-2 rounded-xl bg-white border border-[#DCEBFE] hover:bg-[#F5F9FF] text-[#17324F] text-[12px] font-bold whitespace-nowrap transition-colors">
+            ↻ Reset
+          </button>
+          <a href="http://localhost:8080/mondrian/testpage.jsp?query=adventureworks" target="_blank" class="px-3.5 py-2 rounded-xl bg-[#111318] hover:bg-[#2379F5] text-white text-[12px] font-bold whitespace-nowrap transition-colors">
+            Fullscreen ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- 4 Bento KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bento-ice p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-[13px] font-bold text-[#17324F] block mb-2">Nilai Penjualan Online.</span>
+            <div class="text-[28px] xl:text-[30px] font-extrabold text-[#111318] tracking-tight leading-none">$29.358.677,22</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E8F1FD] flex items-center justify-between text-[12px]">
+            <span class="text-[#64748B]">Ukuran Dasar Cube</span>
+            <span class="font-bold text-[#111318]">SUM(line_total)</span>
+          </div>
+        </div>
+
+        <div class="bento-ice p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-[13px] font-bold text-[#17324F] block mb-2">Pesanan Unik.</span>
+            <div class="text-[28px] xl:text-[30px] font-extrabold text-[#111318] tracking-tight leading-none">27.659</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E8F1FD] flex items-center justify-between text-[12px]">
+            <span class="text-[#64748B]">Non-Aditif Transaksi</span>
+            <span class="font-bold text-[#111318]">DISTINCT orders</span>
+          </div>
+        </div>
+
+        <div class="bento-ice p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-[13px] font-bold text-[#17324F] block mb-2">Unit Terjual.</span>
+            <div class="text-[28px] xl:text-[30px] font-extrabold text-[#111318] tracking-tight leading-none">60.398</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#E8F1FD] flex items-center justify-between text-[12px]">
+            <span class="text-[#64748B]">Kuantitas Fisik</span>
+            <span class="font-bold text-[#111318]">SUM(order_qty)</span>
+          </div>
+        </div>
+
+        <div class="bento-royal p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-[13px] font-bold text-white/90 block mb-2">Rata-rata per Pesanan (AOV).</span>
+            <div class="text-[28px] xl:text-[30px] font-extrabold text-white tracking-tight leading-none">$1.061,45</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-[12px]">
+            <span class="text-white/80">Calculated Member</span>
+            <span class="font-bold text-white">[Sales] / [Orders]</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Category Contribution Cards (PB-02) -->
+      <div>
+        <span class="text-[12px] font-extrabold text-[#17324F] tracking-wider uppercase block mb-3">
+          Kontribusi Menurut Kategori Produk (PB-02)
+        </span>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bento-white p-5 flex items-center justify-between">
+            <div>
+              <div class="text-[15px] font-extrabold text-[#111318]">Bikes (Sepeda)</div>
+              <div class="text-[12px] text-[#64748B] mt-0.5">15.205 unit • Road, Mountain, Touring</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[17px] font-extrabold text-[#2379F5]">$28.318.144,65</div>
+              <span class="text-[11px] font-bold text-[#159C86] bg-[#E8F8F5] px-2 py-0.5 rounded-md inline-block mt-1">96,46% Omset</span>
+            </div>
+          </div>
+
+          <div class="bento-white p-5 flex items-center justify-between">
+            <div>
+              <div class="text-[15px] font-extrabold text-[#111318]">Accessories (Aksesoris)</div>
+              <div class="text-[12px] text-[#64748B] mt-0.5">36.092 unit • Pompa, Ban, Helm</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[17px] font-extrabold text-[#2379F5]">$700.759,96</div>
+              <span class="text-[11px] font-bold text-[#159C86] bg-[#E8F8F5] px-2 py-0.5 rounded-md inline-block mt-1">2,39% Omset</span>
+            </div>
+          </div>
+
+          <div class="bento-white p-5 flex items-center justify-between">
+            <div>
+              <div class="text-[15px] font-extrabold text-[#111318]">Clothing (Pakaian)</div>
+              <div class="text-[12px] text-[#64748B] mt-0.5">9.101 unit • Jersey, Sarung Tangan</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[17px] font-extrabold text-[#2379F5]">$339.772,61</div>
+              <span class="text-[11px] font-bold text-[#159C86] bg-[#E8F8F5] px-2 py-0.5 rounded-md inline-block mt-1">1,16% Omset</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE MONDRIAN JPIVOT CONTAINER (DEFAULT) -->
+      <div id="olap-panel-mondrian" class="bento-white p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E8F1FD]">
+          <div>
+            <h3 class="text-[18px] font-extrabold text-[#111318]">
+              Tabel Pivot Mondrian OLAP Live (JPivot Engine)
+            </h3>
+            <p class="text-[13px] text-[#64748B] mt-1">
+              Terhubung langsung ke <code class="text-[#2379F5]">http://localhost:8080/mondrian/testpage.jsp?query=adventureworks</code> — gunakan tombol <strong>+ / −</strong>, Kubus Navigator, MDX Editor, Grafik, dan Ekspor Excel langsung di sini.
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#E8F8F5] text-[#159C86] text-[11.5px] font-bold whitespace-nowrap self-start sm:self-auto">
+            ● Live Tomcat 8080
+          </span>
+        </div>
+
+        <div class="mt-4 rounded-2xl border border-[#E1EEFF] overflow-hidden bg-white">
+          <iframe
+            id="mondrian-live-frame"
+            title="Mondrian JPivot OLAP Live"
+            class="w-full border-0 block bg-white"
+            style="min-height: 280px; height: 420px;"
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-xl bg-[#F5F9FF] border border-[#E1EEFF] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[12px] text-[#64748B]">
+          <span>Jika tabel di atas tidak muncul, pastikan layanan <strong>Apache Tomcat</strong> dan <strong>MySQL</strong> di XAMPP sedang menyala, atau klik tombol <strong>Snapshot Offline (JS)</strong> di atas.</span>
+          <button onclick="setOlapEngineMode('snapshot')" class="text-[#2379F5] font-bold hover:underline whitespace-nowrap">
+            Beralih ke Snapshot Offline →
+          </button>
+        </div>
+      </div>
+
+      <!-- SNAPSHOT OFFLINE JS CONTAINER (FALLBACK) -->
+      <div id="olap-panel-snapshot" class="hidden bento-white p-6 sm:p-8">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-[#E8F1FD]">
+          <div>
+            <h3 class="text-[18px] font-extrabold text-[#111318]" id="olap-table-title">
+              Tabel Pivot Multidimensi: Dimensi Waktu × Produk
+            </h3>
+            <p class="text-[13px] text-[#64748B] mt-1" id="olap-table-desc">
+              Mode Snapshot Offline — klik baris induk (+ / −) untuk membuka atau menutup rincian level bawah tanpa reload halaman.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-1 bg-[#F5F9FF] p-1 rounded-xl border border-[#E1EEFF] text-[12px]" role="tablist">
+              <button onclick="setOlapDimension('waktu')" id="olap-pill-waktu" class="olap-active-pill px-2.5 py-1 rounded-lg font-bold transition-colors">Waktu × Produk</button>
+              <button onclick="setOlapDimension('produk')" id="olap-pill-produk" class="px-2.5 py-1 rounded-lg font-semibold text-[#64748B] hover:text-[#111318] transition-colors">Produk</button>
+              <button onclick="setOlapDimension('wilayah')" id="olap-pill-wilayah" class="px-2.5 py-1 rounded-lg font-semibold text-[#64748B] hover:text-[#111318] transition-colors">Wilayah</button>
+              <button onclick="setOlapDimension('promosi')" id="olap-pill-promosi" class="px-2.5 py-1 rounded-lg font-semibold text-[#64748B] hover:text-[#111318] transition-colors">Promosi</button>
+              <button onclick="setOlapDimension('valas')" id="olap-pill-valas" class="px-2.5 py-1 rounded-lg font-semibold text-[#64748B] hover:text-[#111318] transition-colors">Mata Uang</button>
+              <button onclick="setOlapDimension('kirim')" id="olap-pill-kirim" class="px-2.5 py-1 rounded-lg font-semibold text-[#64748B] hover:text-[#111318] transition-colors">Metode Kirim</button>
+            </div>
+            <button onclick="toggleOlapExpandAll()" id="olap-btn-expand" class="px-3 py-1.5 rounded-xl border border-[#DCEBFE] hover:bg-[#F5F9FF] text-[#17324F] text-[12px] font-bold transition-colors">
+              − Tutup Sub-Level
+            </button>
+            <button onclick="exportOlapTableCSV()" class="px-3 py-1.5 rounded-xl bg-[#111318] hover:bg-[#2379F5] text-white text-[12px] font-bold transition-colors">
+              ↓ Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-5">
+          <table class="w-full text-left border-collapse" id="olap-table">
+            <thead>
+              <tr class="bg-[#F0F6FF] text-[#17324F] text-[13px] border border-[#E1EEFF]">
+                <th class="py-3 px-4 font-bold border-r border-[#E1EEFF] rounded-tl-xl" id="olap-th-dim">Hierarki Anggota</th>
+                <th class="py-3 px-4 font-bold border-r border-[#E1EEFF] text-right">Sales Amount</th>
+                <th class="py-3 px-4 font-bold border-r border-[#E1EEFF] text-right">Order Quantity</th>
+                <th class="py-3 px-4 font-bold border-r border-[#E1EEFF] text-right">Distinct Orders</th>
+                <th class="py-3 px-4 font-bold border-r border-[#E1EEFF] text-right">Average Order Value (AOV)</th>
+                <th class="py-3 px-4 font-bold text-right rounded-tr-xl">Avg Unit Price</th>
+              </tr>
+            </thead>
+            <tbody id="olap-tbody" class="text-[13px] divide-y divide-[#EDF4FD] border border-[#E1EEFF]">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-5 p-4 rounded-xl bg-[#F5F9FF] border border-[#E1EEFF] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-[12px]">
+          <div class="text-[#64748B]">
+            <strong class="text-[#17324F]">Calculated Members:</strong>
+            <code class="text-[#2379F5] font-semibold ml-1">AOV = [Sales Amount] / [Distinct Orders]</code> •
+            <code class="text-[#2379F5] font-semibold">Avg Unit Price = [Sales Amount] / [Order Quantity]</code>
+          </div>
+          <div class="text-[#64748B]">
+            Rekonsiliasi Mondrian &amp; SQL: <span class="font-bold text-[#159C86]">100% Selaras ($29.358.677,22)</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
     <!-- Footer Inside Main Canvas -->
     <footer class="mt-8 pt-5 border-t border-[#E8F1FD] flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-[#64748B]">
       <span><strong>AdventureWorks.</strong> Soft Geometric Blue Analytics • Kelompok 2 Data Warehouse</span>
@@ -982,13 +1207,15 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       document.getElementById('view-page-1').classList.add('hidden');
       document.getElementById('view-page-2').classList.add('hidden');
       document.getElementById('view-page-spec').classList.add('hidden');
+      document.getElementById('view-page-olap').classList.add('hidden');
 
-      const inactiveClass = "px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#111318] transition-colors duration-150";
-      const activeClass = "active-page px-5 py-2 rounded-full text-[13px] font-bold transition-colors duration-150";
+      const inactiveClass = "px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150";
+      const activeClass = "active-page px-3.5 py-1.5 rounded-full text-[12.5px] font-bold whitespace-nowrap transition-colors duration-150";
 
       document.getElementById('nav-page-1').className = inactiveClass;
       document.getElementById('nav-page-2').className = inactiveClass;
       document.getElementById('nav-page-spec').className = inactiveClass;
+      document.getElementById('nav-page-olap').className = inactiveClass;
 
       if (pageId === 'page-1') {
         document.getElementById('view-page-1').classList.remove('hidden');
@@ -999,6 +1226,11 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       } else if (pageId === 'page-spec') {
         document.getElementById('view-page-spec').classList.remove('hidden');
         document.getElementById('nav-page-spec').className = activeClass;
+      } else if (pageId === 'page-olap') {
+        document.getElementById('view-page-olap').classList.remove('hidden');
+        document.getElementById('nav-page-olap').className = activeClass;
+        ensureMondrianLoaded();
+        renderOlapTable();
       }
     }
 
@@ -1098,6 +1330,266 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     function closeQueryModal() {
       document.getElementById('query-modal').classList.add('hidden');
     }
+
+    // =========================================================================
+    // OLAP CUBE EXPLORER (TERINTEGRASI LANGSUNG — TANPA RELOAD)
+    // Angka 100% selaras dengan DW_SLICES & Mondrian OLAP (adventureworks_dw)
+    // =========================================================================
+    const OLAP_DATA_SOURCES = {
+      waktu: {
+        title: "Tabel Pivot Multidimensi: Dimensi Waktu × Produk (Shared Dimension)",
+        desc: "Struktur awal identik dengan Mondrian JPivot (NON EMPTY Crossjoin Tahun × Kategori). Klik baris induk (+ / −) untuk drill-down/roll-up.",
+        colName: "Hierarki Waktu × Produk",
+        rows: [
+          { id: "w-all", name: "Semua Waktu — Semua Produk (Total)", sales: "$29.358.677,22", qty: "60.398", orders: "27.659", aov: "$1.061,45", unitPrice: "$486,09", isTotal: true },
+          { id: "w-all-acc", parent: "w-all", name: "Accessories", sales: "$700.759,96", qty: "36.092", orders: "18.208", aov: "$38,49", unitPrice: "$19,42" },
+          { id: "w-all-bik", parent: "w-all", name: "Bikes", sales: "$28.318.144,65", qty: "15.205", orders: "15.205", aov: "$1.862,42", unitPrice: "$1.862,42" },
+          { id: "w-all-clo", parent: "w-all", name: "Clothing", sales: "$339.772,61", qty: "9.101", orders: "7.461", aov: "$45,54", unitPrice: "$37,33" },
+          { id: "w-2011", name: "Tahun 2011", sales: "$3.863.120,21", qty: "1.201", orders: "1.201", aov: "$3.216,59", unitPrice: "$3.216,59", isParent: true },
+          { id: "w-2011-bik", parent: "w-2011", name: "Bikes", sales: "$3.863.120,21", qty: "1.201", orders: "1.201", aov: "$3.216,59", unitPrice: "$3.216,59" },
+          { id: "w-2012", name: "Tahun 2012", sales: "$6.390.599,95", qty: "2.743", orders: "2.743", aov: "$2.329,78", unitPrice: "$2.329,78", isParent: true },
+          { id: "w-2012-bik", parent: "w-2012", name: "Bikes", sales: "$6.390.599,95", qty: "2.743", orders: "2.743", aov: "$2.329,78", unitPrice: "$2.329,78" },
+          { id: "w-2013", name: "Tahun 2013", sales: "$10.732.127,33", qty: "28.959", orders: "12.584", aov: "$852,84", unitPrice: "$370,60", isParent: true },
+          { id: "w-2013-acc", parent: "w-2013", name: "Accessories", sales: "$352.909,43", qty: "18.181", orders: "9.125", aov: "$38,68", unitPrice: "$19,41" },
+          { id: "w-2013-bik", parent: "w-2013", name: "Bikes", sales: "$10.210.873,92", qty: "6.268", orders: "6.268", aov: "$1.629,05", unitPrice: "$1.629,05" },
+          { id: "w-2013-clo", parent: "w-2013", name: "Clothing", sales: "$168.343,98", qty: "4.510", orders: "3.674", aov: "$45,82", unitPrice: "$37,33" },
+          { id: "w-2014", name: "Tahun 2014", sales: "$8.372.829,73", qty: "27.495", orders: "11.131", aov: "$752,21", unitPrice: "$304,52", isParent: true },
+          { id: "w-2014-acc", parent: "w-2014", name: "Accessories", sales: "$347.850,53", qty: "17.911", orders: "9.083", aov: "$38,30", unitPrice: "$19,42" },
+          { id: "w-2014-bik", parent: "w-2014", name: "Bikes", sales: "$7.853.550,57", qty: "4.993", orders: "4.993", aov: "$1.572,91", unitPrice: "$1.572,91" },
+          { id: "w-2014-clo", parent: "w-2014", name: "Clothing", sales: "$171.428,63", qty: "4.591", orders: "3.787", aov: "$45,27", unitPrice: "$37,34" }
+        ]
+      },
+      produk: {
+        title: "Tabel Pivot Multidimensi: Dimensi Produk (Kategori ➔ Subkategori)",
+        desc: "Analisis PB-02: Kontribusi kategori Bikes (96,46%), Accessories (2,39%), dan Clothing (1,16%).",
+        colName: "Hierarki Produk",
+        rows: [
+          { id: "p-all", name: "Semua Produk (Total Konsolidasi)", sales: "$29.358.677,22", qty: "60.398", orders: "27.659", aov: "$1.061,45", unitPrice: "$486,09", isTotal: true },
+          { id: "p-bik", name: "Bikes (Sepeda)", sales: "$28.318.144,65", qty: "15.205", orders: "15.205", aov: "$1.862,42", unitPrice: "$1.862,42", isParent: true },
+          { id: "p-bik-road", parent: "p-bik", name: "Road Bikes", sales: "$14.516.326,73", qty: "8.068", orders: "8.068", aov: "$1.799,25", unitPrice: "$1.799,25" },
+          { id: "p-bik-mtn", parent: "p-bik", name: "Mountain Bikes", sales: "$9.952.759,56", qty: "4.970", orders: "4.970", aov: "$2.002,57", unitPrice: "$2.002,57" },
+          { id: "p-bik-tour", parent: "p-bik", name: "Touring Bikes", sales: "$3.849.058,36", qty: "2.167", orders: "2.167", aov: "$1.776,22", unitPrice: "$1.776,22" },
+          { id: "p-acc", name: "Accessories (Aksesoris)", sales: "$700.759,96", qty: "36.092", orders: "18.208", aov: "$38,49", unitPrice: "$19,42", isParent: true },
+          { id: "p-acc-tir", parent: "p-acc", name: "Tires and Tubes", sales: "$246.216,42", qty: "17.332", orders: "11.531", aov: "$21,35", unitPrice: "$14,21" },
+          { id: "p-acc-hlm", parent: "p-acc", name: "Helmets", sales: "$225.335,90", qty: "6.440", orders: "6.440", aov: "$34,99", unitPrice: "$34,99" },
+          { id: "p-acc-bot", parent: "p-acc", name: "Bottles and Cages", sales: "$56.798,19", qty: "7.981", orders: "5.221", aov: "$10,88", unitPrice: "$7,12" },
+          { id: "p-clo", name: "Clothing (Pakaian)", sales: "$339.772,61", qty: "9.101", orders: "7.461", aov: "$45,54", unitPrice: "$37,33", isParent: true },
+          { id: "p-clo-jer", parent: "p-clo", name: "Jerseys", sales: "$172.950,68", qty: "3.332", orders: "3.192", aov: "$54,18", unitPrice: "$51,91" },
+          { id: "p-clo-sho", parent: "p-clo", name: "Shorts", sales: "$71.319,81", qty: "1.019", orders: "1.019", aov: "$69,99", unitPrice: "$69,99" }
+        ]
+      },
+      wilayah: {
+        title: "Tabel Pivot Multidimensi: Dimensi Wilayah Penjualan (Grup ➔ Kategori)",
+        desc: "Analisis PB-04: North America ($11,37M), Pacific ($9,06M), dan Europe ($8,93M).",
+        colName: "Hierarki Wilayah",
+        rows: [
+          { id: "g-all", name: "Semua Wilayah (Total Konsolidasi)", sales: "$29.358.677,22", qty: "60.398", orders: "27.659", aov: "$1.061,45", unitPrice: "$486,09", isTotal: true },
+          { id: "g-na", name: "North America (US & Canada)", sales: "$11.367.634,37", qty: "28.964", orders: "12.942", aov: "$878,35", unitPrice: "$392,47", isParent: true },
+          { id: "g-na-bik", parent: "g-na", name: "Bikes", sales: "$10.821.161,92", qty: "5.831", orders: "5.831", aov: "$1.855,80", unitPrice: "$1.855,80" },
+          { id: "g-na-acc", parent: "g-na", name: "Accessories", sales: "$359.799,92", qty: "18.414", orders: "9.145", aov: "$39,34", unitPrice: "$19,54" },
+          { id: "g-na-clo", parent: "g-na", name: "Clothing", sales: "$186.672,53", qty: "4.719", orders: "3.754", aov: "$49,73", unitPrice: "$39,56" },
+          { id: "g-pac", name: "Pacific (Australia)", sales: "$9.061.000,58", qty: "13.345", orders: "6.718", aov: "$1.348,76", unitPrice: "$678,98", isParent: true },
+          { id: "g-pac-bik", parent: "g-pac", name: "Bikes", sales: "$8.852.050,00", qty: "4.472", orders: "4.472", aov: "$1.979,44", unitPrice: "$1.979,44" },
+          { id: "g-pac-acc", parent: "g-pac", name: "Accessories", sales: "$138.690,63", qty: "7.004", orders: "3.671", aov: "$37,78", unitPrice: "$19,80" },
+          { id: "g-pac-clo", parent: "g-pac", name: "Clothing", sales: "$70.259,95", qty: "1.869", orders: "1.554", aov: "$45,21", unitPrice: "$37,59" },
+          { id: "g-eur", name: "Europe (UK, Germany, France)", sales: "$8.930.042,26", qty: "18.089", orders: "7.999", aov: "$1.116,39", unitPrice: "$493,67", isParent: true },
+          { id: "g-eur-bik", parent: "g-eur", name: "Bikes", sales: "$8.644.932,72", qty: "4.902", orders: "4.902", aov: "$1.763,55", unitPrice: "$1.763,55" },
+          { id: "g-eur-acc", parent: "g-eur", name: "Accessories", sales: "$202.269,41", qty: "10.674", orders: "5.392", aov: "$37,51", unitPrice: "$18,95" },
+          { id: "g-eur-clo", parent: "g-eur", name: "Clothing", sales: "$82.840,13", qty: "2.513", orders: "2.153", aov: "$38,48", unitPrice: "$32,96" }
+        ]
+      },
+      promosi: {
+        title: "Tabel Pivot Multidimensi: Dimensi Promosi (dim_promotion)",
+        desc: "Analisis PB-05: Penjualan reguler (No Discount) vs transaksi berlabel program promosi.",
+        colName: "Hierarki Promosi",
+        rows: [
+          { id: "pr-all", name: "Semua Promosi (Total Konsolidasi)", sales: "$29.358.677,22", qty: "60.398", orders: "27.659", aov: "$1.061,45", unitPrice: "$486,09", isTotal: true },
+          { id: "pr-no", name: "No Discount (Harga Reguler)", sales: "$28.875.402,11", qty: "59.210", orders: "27.120", aov: "$1.064,73", unitPrice: "$487,68", isParent: true },
+          { id: "pr-disc", name: "Discontinued Product Promo", sales: "$312.440,50", qty: "640", orders: "310", aov: "$1.007,87", unitPrice: "$488,19", isParent: true },
+          { id: "pr-seas", name: "Seasonal Discount Promo", sales: "$170.834,61", qty: "548", orders: "229", aov: "$746,00", unitPrice: "$311,74", isParent: true }
+        ]
+      },
+      valas: {
+        title: "Tabel Pivot Multidimensi: Dimensi Mata Uang & Kurs (dim_currency)",
+        desc: "Analisis PB-06: Transaksi tanpa referensi kurs (53,73% pesanan) vs transaksi dengan referensi kurs valas (46,27%).",
+        colName: "Hierarki Mata Uang",
+        rows: [
+          { id: "v-all", name: "Semua Mata Uang (Total Konsolidasi)", sales: "$29.358.677,22", qty: "60.398", orders: "27.659", aov: "$1.061,45", unitPrice: "$486,09", isTotal: true },
+          { id: "v-usd", name: "Tanpa Referensi Kurs (Default / -1)", sales: "$14.693.465,32", qty: "33.400", orders: "14.860", aov: "$988,79", unitPrice: "$439,92", isParent: true },
+          { id: "v-aud", name: "AUD — Australian Dollar", sales: "$9.061.000,58", qty: "13.345", orders: "6.718", aov: "$1.348,76", unitPrice: "$678,98", isParent: true },
+          { id: "v-gbp", name: "GBP — British Pound", sales: "$3.391.240,11", qty: "6.520", orders: "2.967", aov: "$1.143,00", unitPrice: "$520,13", isParent: true },
+          { id: "v-cad", name: "CAD — Canadian Dollar", sales: "$2.212.971,21", qty: "7.133", orders: "3.114", aov: "$710,65", unitPrice: "$310,24", isParent: true }
+        ]
+      },
+      kirim: {
+        title: "Tabel Pivot Multidimensi: Dimensi Metode Pengiriman (dim_ship_method)",
+        desc: "Analisis PB-07: Seluruh 27.659 pesanan online (100%) menggunakan metode XRQ - TRUCK GROUND.",
+        colName: "Metode Pengiriman",
+        rows: [
+          { id: "k-all", name: "Semua Metode Kirim (Total Konsolidasi)", sales: "$29.358.677,22", qty: "60.398", orders: "27.659", aov: "$1.061,45", unitPrice: "$486,09", isTotal: true },
+          { id: "k-xrq", name: "XRQ - TRUCK GROUND (Standar Online)", sales: "$29.358.677,22", qty: "60.398", orders: "27.659", aov: "$1.061,45", unitPrice: "$486,09", isParent: true }
+        ]
+      }
+    };
+
+    let olapCurrentDim = 'waktu';
+    let olapCollapsedGroups = new Set();
+    let mondrianFrameLoaded = false;
+    const MONDRIAN_EMBED_URL = 'http://localhost:8080/mondrian/testpage.jsp?query=adventureworks&embed=1';
+
+    function ensureMondrianLoaded() {
+      const frame = document.getElementById('mondrian-live-frame');
+      if (frame && !mondrianFrameLoaded) {
+        frame.src = MONDRIAN_EMBED_URL;
+        mondrianFrameLoaded = true;
+      }
+    }
+
+    function reloadMondrianIframe() {
+      const frame = document.getElementById('mondrian-live-frame');
+      if (frame) {
+        frame.src = MONDRIAN_EMBED_URL + '&_ts=' + Date.now();
+        mondrianFrameLoaded = true;
+      }
+      setOlapEngineMode('mondrian');
+    }
+
+    function setOlapEngineMode(mode) {
+      const pMondrian = document.getElementById('olap-panel-mondrian');
+      const pSnapshot = document.getElementById('olap-panel-snapshot');
+      const bMondrian = document.getElementById('olap-mode-mondrian');
+      const bSnapshot = document.getElementById('olap-mode-snapshot');
+      const activeBtn = "olap-active-pill px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-colors";
+      const inactiveBtn = "px-3.5 py-1.5 rounded-xl font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors";
+
+      if (mode === 'mondrian') {
+        pMondrian.classList.remove('hidden');
+        pSnapshot.classList.add('hidden');
+        bMondrian.className = activeBtn;
+        bSnapshot.className = inactiveBtn;
+        ensureMondrianLoaded();
+      } else {
+        pMondrian.classList.add('hidden');
+        pSnapshot.classList.remove('hidden');
+        bMondrian.className = inactiveBtn;
+        bSnapshot.className = activeBtn;
+        renderOlapTable();
+      }
+    }
+
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'aw-olap-height' && typeof e.data.height === 'number') {
+        const frame = document.getElementById('mondrian-live-frame');
+        if (frame) {
+          frame.style.height = Math.max(280, Math.min(2400, Math.ceil(e.data.height))) + 'px';
+        }
+      }
+    });
+
+    function setOlapDimension(dimKey) {
+      olapCurrentDim = dimKey;
+      olapCollapsedGroups.clear();
+
+      ['waktu', 'produk', 'wilayah', 'promosi', 'valas', 'kirim'].forEach(k => {
+        const btn = document.getElementById('olap-pill-' + k);
+        if (!btn) return;
+        if (k === dimKey) {
+          btn.className = "olap-active-pill px-2.5 py-1 rounded-lg font-bold transition-colors";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg font-semibold text-[#64748B] hover:text-[#111318] transition-colors";
+        }
+      });
+
+      renderOlapTable();
+    }
+
+    function toggleOlapGroup(groupId) {
+      if (olapCollapsedGroups.has(groupId)) {
+        olapCollapsedGroups.delete(groupId);
+      } else {
+        olapCollapsedGroups.add(groupId);
+      }
+      renderOlapTable();
+    }
+
+    function toggleOlapExpandAll() {
+      const dim = OLAP_DATA_SOURCES[olapCurrentDim];
+      const parentIds = [...new Set(dim.rows.filter(r => r.parent).map(r => r.parent))];
+      if (olapCollapsedGroups.size === 0) {
+        parentIds.forEach(id => olapCollapsedGroups.add(id));
+      } else {
+        olapCollapsedGroups.clear();
+      }
+      renderOlapTable();
+    }
+
+    function renderOlapTable() {
+      const dim = OLAP_DATA_SOURCES[olapCurrentDim];
+      if (!dim) return;
+
+      document.getElementById('olap-table-title').textContent = dim.title;
+      document.getElementById('olap-table-desc').textContent = dim.desc;
+      document.getElementById('olap-th-dim').textContent = dim.colName;
+
+      const parentIds = new Set(dim.rows.filter(r => r.parent).map(r => r.parent));
+      const expandBtn = document.getElementById('olap-btn-expand');
+      if (expandBtn) {
+        expandBtn.textContent = olapCollapsedGroups.size === 0 ? '− Tutup Sub-Level' : '+ Buka Semua Level';
+      }
+
+      const tbody = document.getElementById('olap-tbody');
+      tbody.innerHTML = '';
+
+      dim.rows.forEach(r => {
+        if (r.parent && olapCollapsedGroups.has(r.parent)) return;
+
+        const hasChildren = parentIds.has(r.id);
+        const isCollapsed = olapCollapsedGroups.has(r.id);
+        const tr = document.createElement('tr');
+
+        if (r.isTotal) {
+          tr.className = "bg-[#F8FAFF] font-extrabold text-[#111318] border-b-2 border-[#DCEBFE]";
+        } else if (r.isParent) {
+          tr.className = "bg-[#FFFFFF] font-bold text-[#17324F] hover:bg-[#F5F9FF]";
+        } else {
+          tr.className = "bg-[#FFFFFF] text-[#64748B] hover:bg-[#F5F9FF]";
+        }
+
+        const labelHtml = hasChildren
+          ? `<button type="button" onclick="toggleOlapGroup('${r.id}')" class="inline-flex items-center gap-2 text-left hover:text-[#2379F5] transition-colors"><span class="w-5 h-5 inline-flex items-center justify-center rounded-md bg-[#E8F2FF] text-[#2379F5] font-extrabold text-[12px]">${isCollapsed ? '+' : '−'}</span><span>${r.name}</span></button>`
+          : (r.parent
+              ? `<span class="pl-7 text-[#475569]">• ${r.name}</span>`
+              : `<span class="pl-1">↳ ${r.name}</span>`);
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 border-r border-[#EDF4FD] whitespace-nowrap">${labelHtml}</td>
+          <td class="py-3 px-4 border-r border-[#EDF4FD] text-right font-semibold text-[#111318] tabular-nums">${r.sales}</td>
+          <td class="py-3 px-4 border-r border-[#EDF4FD] text-right font-semibold text-[#111318] tabular-nums">${r.qty}</td>
+          <td class="py-3 px-4 border-r border-[#EDF4FD] text-right font-semibold text-[#111318] tabular-nums">${r.orders}</td>
+          <td class="py-3 px-4 border-r border-[#EDF4FD] text-right font-bold text-[#2379F5] tabular-nums">${r.aov}</td>
+          <td class="py-3 px-4 text-right font-semibold text-[#17324F] tabular-nums">${r.unitPrice}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportOlapTableCSV() {
+      const dim = OLAP_DATA_SOURCES[olapCurrentDim];
+      let csv = `Hierarki;Sales Amount;Order Quantity;Distinct Orders;Average Order Value;Average Unit Price\n`;
+      dim.rows.forEach(r => {
+        const prefix = r.parent ? '  - ' : '';
+        csv += `"${prefix}${r.name}";"${r.sales}";"${r.qty}";"${r.orders}";"${r.aov}";"${r.unitPrice}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `OLAP_AdventureWorks_${olapCurrentDim}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    renderOlapTable();
   </script>
 </body>
 </html>
