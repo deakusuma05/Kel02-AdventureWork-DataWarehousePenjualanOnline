@@ -6,6 +6,7 @@
 # Environment & credentials
 .env
 *.env
+dashboard/api/config.php
 
 # OS & Editor files
 .DS_Store

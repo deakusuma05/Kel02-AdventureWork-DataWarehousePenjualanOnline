@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdventureWorks. — Analisis Penjualan Online (Kelompok 2)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/app.css">
+  <style>
+    /* Khusus laman Analysis */
+    .hero-head {
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .hero-head h1 {
+      font-size: clamp(26px, 3.6vw, 36px);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.6px;
+      line-height: 1.15;
+      margin: 12px 0 8px;
+    }
+    .hero-head .lede {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 78ch;
+      margin: 0;
+    }
+    .toc {
+      position: relative;
+      z-index: 15;
+      background: #F5F9FF;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin: 18px 0 4px;
+    }
+    .toc-inner {
+      padding: 8px 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .toc a {
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .toc a:hover {
+      background: #FFFFFF;
+      color: var(--accent);
+    }
+    section {
+      padding-top: 28px;
+      scroll-margin-top: 24px;
+    }
+    section h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.4px;
+      margin: 0 0 4px;
+    }
+    section .sub {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin: 0 0 12px;
+      max-width: 78ch;
+    }
+    .schema {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .schema .tag {
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .schema a.olap {
+      margin-left: auto;
+      font-weight: 700;
+      text-decoration: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .schema a.olap:hover {
+      background: var(--ink);
+    }
+    .tile .lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .tile .val { font-size: 26px; font-weight: 800; color: var(--ink); margin: 4px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .tile .ket { font-size: 12px; color: var(--muted); }
+
+    .temuan p, .temuan li { max-width: 74ch; font-size: 13.5px; }
+    .temuan ol, .temuan ul { padding-left: 20px; margin: 0; }
+    .temuan li { margin-bottom: 10px; }
+    .keyfind {
+      margin-top: 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--panel2);
+    }
+
+    /* Angka dari API (data-v) + deteksi narasi basi (data-expect) */
+    b[data-v], span[data-v] {
+      font-variant-numeric: tabular-nums;
+      border-bottom: 1.5px dotted var(--accent);
+      cursor: help;
+      color: var(--ink);
+    }
+    b[data-v].basi, span[data-v].basi {
+      background: #FEE2E2;
+      color: var(--down);
+      border-bottom: 2px solid var(--down);
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+    .banner {
+      display: none;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .banner.on { display: block; }
+
+    .find {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 13.5px;
+    }
+    .find:last-child { border-bottom: 0; }
+    .find .ic {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #FFFFFF;
+      background: var(--warn);
+    }
+    .find.info .ic { background: var(--accent); }
+    .find b.t { display: block; color: var(--ink); margin-bottom: 2px; }
+
+    .recs ol { padding-left: 22px; margin: 0; }
+    .recs li { margin-bottom: 14px; max-width: 82ch; font-size: 13.5px; }
+    .recs li b.t { display: block; color: var(--ink); margin-bottom: 2px; }
+
+    th.sort { cursor: pointer; user-select: none; }
+    th.sort::after { content: " ↕"; color: var(--muted); font-weight: 500; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .filters input { min-width: 260px; flex: 1; max-width: 360px; }
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .pager button {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+    .pager button:hover:not(:disabled) {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .pager button:disabled { opacity: 0.4; cursor: default; }
+  </style>
+</head>
+<body>
+  <div id="appnav"></div>
+
+  <div class="canvas-shell">
+    <header class="hero-head">
+      <span class="eyebrow">Analisis Multidimensi · Cube OnlineSalesCube (olap/schema.xml)</span>
+      <h1>Analisis Penjualan Online AdventureWorks.</h1>
+      <p class="lede">
+        Analisis atas <b data-v="ringkasan.pesanan" data-f="bil"></b> pesanan unik (<b data-v="ringkasan.baris" data-f="bil"></b> baris detail) dari <b data-v="ringkasan.awal" data-f="tgl"></b> sampai <b data-v="ringkasan.akhir" data-f="tgl"></b>. Seluruh angka diambil langsung dari database <code>adventureworks_dw</code> lewat <code>api/api.php?q=analisis</code> saat laman dibuka; narasi dan rekomendasi ditulis tim Kelompok 2.
+      </p>
+      <div class="banner" id="banner"></div>
+      <div class="err" id="err" hidden></div>
+    </header>
+
+    <nav class="toc" aria-label="Daftar isi laman Analysis">
+      <div class="toc-inner">
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#waktu">Waktu</a>
+        <a href="#produk">Produk</a>
+        <a href="#wilayah">Wilayah &amp; Pelanggan</a>
+        <a href="#promosi">Promosi</a>
+        <a href="#kurs">Kurs &amp; Pengiriman</a>
+        <a href="#data">Catatan data</a>
+        <a href="#rekomendasi">Rekomendasi</a>
+        <a href="#jelajah">Penjelajah pesanan</a>
+      </div>
+    </nav>
+
+    <main>
+      <!-- ========== 1. RINGKASAN & TEMUAN UTAMA ========== -->
+      <section id="ringkasan">
+        <h2>Ringkasan</h2>
+        <p class="sub">Empat ukuran utama untuk seluruh periode aktif (<code>tanggal_key &lt;&gt; -1</code>), selaras dengan measure dasar dan calculated member pada <code>olap/schema.xml</code>.</p>
+        <div class="grid g4">
+          <div class="card ice tile">
+            <div class="lbl">Nilai Penjualan Online</div>
+            <div class="val"><b data-v="ringkasan.nilai" data-f="jt"></b></div>
+            <div class="ket">Measure <code>Sales Amount</code> · SUM(line_total)</div>
+          </div>
+          <div class="card ice tile">
+            <div class="lbl">Jumlah Pesanan Unik</div>
+            <div class="val"><b data-v="ringkasan.pesanan" data-f="bil"></b></div>
+            <div class="ket">Measure <code>Distinct Orders</code> (non-aditif)</div>
+          </div>
+          <div class="card ice tile">
+            <div class="lbl">Unit Terjual</div>
+            <div class="val"><b data-v="ringkasan.unit" data-f="bil"></b></div>
+            <div class="ket">Measure <code>Order Quantity</code> · SUM(order_qty)</div>
+          </div>
+          <div class="card royal tile">
+            <div class="lbl">Rata-rata per Pesanan (AOV)</div>
+            <div class="val"><b data-v="ringkasan.aov" data-f="rp"></b></div>
+            <div class="ket">Calculated Member: <code>Sales / Distinct Orders</code></div>
+          </div>
+        </div>
+
+        <div class="card temuan keyfind">
+          <h3>Temuan Utama</h3>
+          <ol>
+            <li>
+              Penjualan tahun penuh <b data-v="banding.tahun" data-f="th"></b> naik <b data-v="banding.naik" data-f="pct" data-expect="naik"></b> dibanding <b data-v="banding.tahun_lalu" data-f="th"></b> (<b data-v="banding.nilai" data-f="jt"></b> vs <b data-v="banding.nilai_lalu" data-f="jt"></b>). Pertumbuhan berlanjut: paruh pertama <b data-v="ytd.tahun" data-f="th"></b> (<b data-v="ytd.nilai" data-f="jt"></b>) sudah <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b> di atas periode yang sama tahun lalu (<b data-v="ytd.nilai_lalu" data-f="jt"></b>).
+            </li>
+            <li>
+              Kategori <strong>Bikes</strong> menyumbang <b data-v="kat.Bikes.porsi" data-f="pct" data-expect=">0.9"></b> dari total nilai penjualan (<b data-v="kat.Bikes.nilai" data-f="jt"></b>), sementara <strong>Accessories</strong> terjual <b data-v="kat.Accessories.unit" data-f="bil" data-expect=">kat.Bikes.unit"></b> unit (lebih banyak dari sepeda yang hanya <b data-v="kat.Bikes.unit" data-f="bil"></b> unit), tetapi porsi nilainya baru <b data-v="kat.Accessories.porsi" data-f="pct" data-expect="<0.05"></b> karena harga satuan jauh lebih rendah (<b data-v="kat.Accessories.rata_harga_unit" data-f="rp"></b> vs <b data-v="kat.Bikes.rata_harga_unit" data-f="rp"></b>).
+            </li>
+            <li>
+              <b data-v="wilayah.0.wilayah" data-f="teks"></b> menjadi wilayah tunggal terbesar dengan porsi <b data-v="wilayah.0.porsi" data-f="pct"></b> (<b data-v="wilayah.0.nilai" data-f="jt"></b>), sedangkan tiga wilayah teratas menyumbang <b data-v="d.wilayah_top3" data-f="pct"></b> dari total omset online.
+            </li>
+            <li>
+              Sebanyak <b data-v="kurs_ringkas.persen_tanpa_kurs" data-f="pct" data-expect=">0.5"></b> pesanan (<b data-v="kurs_ringkas.tanpa_kurs" data-f="bil"></b> pesanan) tercatat tanpa referensi kurs (<code>currency_rate_id = -1</code>), dan seluruh <b data-v="kirim.0.porsi_pesanan" data-f="pct" data-expect=">0.99"></b> pesanan menggunakan metode tunggal <b data-v="kirim.0.metode" data-f="teks"></b>.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ========== 2. DIMENSI WAKTU ========== -->
+      <section id="waktu">
+        <h2>Waktu</h2>
+        <p class="sub">Bagaimana tren nilai penjualan dan frekuensi pesanan bergerak dari bulan ke bulan sepanjang periode aktif.</p>
+        <p class="schema">
+          Dari <code>olap/schema.xml</code>:
+          <span class="tag">Shared Dimension Waktu (DimensionUsage)</span> Tahun › Semester › Kuartal › Bulan (urut <code>ordinalColumn="bulan"</code>)
+          <span class="tag">Measure</span> Sales Amount, Distinct Orders, AOV
+          <a class="olap" data-olap="waktu">Telusuri di OLAP view ↗</a>
+        </p>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Nilai Penjualan &amp; Pesanan Unik per Bulan (PB-01)</h3>
+            <div class="chartbox"><canvas id="cBulan"></canvas></div>
+          </div>
+          <div class="card temuan">
+            <h3>Apa yang Terlihat</h3>
+            <p>
+              Omset tahunan tumbuh konsisten pada tahun penuh: <b data-v="banding.tahun" data-f="th"></b> mencapai <b data-v="banding.nilai" data-f="jt"></b>, melonjak <b data-v="banding.naik" data-f="pct" data-expect="naik"></b> dari <b data-v="banding.nilai_lalu" data-f="jt"></b> pada <b data-v="banding.tahun_lalu" data-f="th"></b>.
+            </p>
+            <p>
+              Lonjakan tajam jumlah pesanan dimulai sejak <b data-v="d.mulai_aks" data-f="bln"></b> bersamaan dengan masuknya katalog aksesoris dan pakaian ke kanal online. Efeknya, AOV turun dari <b data-v="per_tahun.1.aov" data-f="rp"></b> (2012) menjadi <b data-v="per_tahun.2.aov" data-f="rp"></b> (2013) karena banyak pesanan bernilai kecil.
+            </p>
+            <p>
+              <strong>Perbandingan adil tahun parsial:</strong> Data dimulai <b data-v="ringkasan.awal" data-f="bln"></b> dan berakhir <b data-v="ringkasan.akhir" data-f="bln"></b>. Membandingkan <b data-v="ytd.tahun" data-f="th"></b> (<b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan) secara langsung terhadap 12 bulan <b data-v="ytd.tahun_lalu" data-f="th"></b> akan menyesatkan; pada rentang Jan–Jun yang sama, <b data-v="ytd.tahun" data-f="th"></b> (<b data-v="ytd.nilai" data-f="jt"></b>) justru naik <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b> dari <b data-v="ytd.nilai_lalu" data-f="jt"></b>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 3. DIMENSI PRODUK ========== -->
+      <section id="produk">
+        <h2>Produk</h2>
+        <p class="sub">Kontribusi pendapatan, volume unit, dan harga rata-rata per kategori serta subkategori produk (PB-02).</p>
+        <p class="schema">
+          Dari <code>olap/schema.xml</code>:
+          <span class="tag">Dimensi Produk</span> Kategori › Subkategori › Produk
+          <span class="tag">Calculated Member</span> Average Order Value, Average Unit Price
+          <a class="olap" data-olap="produk">Telusuri di OLAP view ↗</a>
+        </p>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Perbandingan Nilai Penjualan vs Unit Terjual per Kategori</h3>
+            <div class="chartbox"><canvas id="cKat"></canvas></div>
+          </div>
+          <div class="card temuan">
+            <h3>Apa yang Terlihat</h3>
+            <p>
+              Pendapatan sangat terkonsentrasi pada <strong>Bikes</strong>: <b data-v="kat.Bikes.porsi" data-f="pct" data-expect=">0.9"></b> omset (<b data-v="kat.Bikes.nilai" data-f="jt"></b>) dengan harga rata-rata <b data-v="kat.Bikes.rata_harga_unit" data-f="rp"></b> per unit.
+            </p>
+            <p>
+              Sebaliknya, <strong>Accessories</strong> mencatat volume unit tertinggi (<b data-v="kat.Accessories.unit" data-f="bil" data-expect=">kat.Bikes.unit"></b> unit), namun hanya menghasilkan <b data-v="kat.Accessories.porsi" data-f="pct" data-expect="<0.05"></b> omset (<b data-v="kat.Accessories.nilai" data-f="jt"></b>) karena rata-rata harga satuannya <b data-v="kat.Accessories.rata_harga_unit" data-f="rp"></b>.
+            </p>
+            <p>
+              <strong>Clothing</strong> berada di posisi terendah baik dari sisi omset (<b data-v="kat.Clothing.nilai" data-f="jt"></b> / <b data-v="kat.Clothing.porsi" data-f="pct"></b>) maupun unit (<b data-v="kat.Clothing.unit" data-f="bil"></b> unit).
+            </p>
+          </div>
+        </div>
+        <h3 style="margin: 18px 0 6px; font-size: 16px;">Rincian per Subkategori (Klik judul kolom untuk mengurutkan)</h3>
+        <div class="tscroll"><table id="tSub"></table></div>
+      </section>
+
+      <!-- ========== 4. DIMENSI WILAYAH & PELANGGAN ========== -->
+      <section id="wilayah">
+        <h2>Wilayah &amp; Pelanggan</h2>
+        <p class="sub">Sebaran pasar berdasarkan <code>dim_territory</code> (PB-04) dan belanja per pelanggan unik pada <code>dim_customer</code> (PB-03).</p>
+        <p class="schema">
+          Dari <code>olap/schema.xml</code>:
+          <span class="tag">Dimensi Wilayah</span> Grup Wilayah › Negara › Wilayah
+          <span class="tag">Dimensi Pelanggan</span> Tipe Pelanggan › Pelanggan
+          <a class="olap" data-olap="wilayah">Telusuri di OLAP view ↗</a>
+        </p>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Nilai Penjualan per Wilayah (Territory Level)</h3>
+            <div class="chartbox"><canvas id="cWilayah"></canvas></div>
+          </div>
+          <div class="card temuan">
+            <h3>Apa yang Terlihat</h3>
+            <p>
+              Pada tingkat wilayah, <b data-v="wilayah.0.wilayah" data-f="teks"></b> menempati peringkat #1 (<b data-v="wilayah.0.nilai" data-f="jt"></b> · <b data-v="wilayah.0.porsi" data-f="pct"></b>), disusul <b data-v="wilayah.1.wilayah" data-f="teks"></b> (<b data-v="wilayah.1.nilai" data-f="jt"></b> · <b data-v="wilayah.1.porsi" data-f="pct"></b>) dan <b data-v="wilayah.2.wilayah" data-f="teks"></b> (<b data-v="wilayah.2.nilai" data-f="jt"></b> · <b data-v="wilayah.2.porsi" data-f="pct"></b>).
+            </p>
+            <p>
+              Pada tingkat grup regional, <b data-v="grup_wilayah.0.grup" data-f="teks"></b> memimpin dengan <b data-v="grup_wilayah.0.porsi" data-f="pct"></b> omset (<b data-v="grup_wilayah.0.nilai" data-f="jt"></b>), diikuti <b data-v="grup_wilayah.1.grup" data-f="teks"></b> (<b data-v="grup_wilayah.1.porsi" data-f="pct"></b>) dan <b data-v="grup_wilayah.2.grup" data-f="teks"></b> (<b data-v="grup_wilayah.2.porsi" data-f="pct"></b>).
+            </p>
+            <p>
+              Total pelanggan aktif unik mencapai <b data-v="ringkasan.pelanggan" data-f="bil"></b> orang dengan rata-rata belanja per pelanggan antara <b data-v="d.npp_min" data-f="rp"></b> hingga <b data-v="d.npp_max" data-f="rp"></b> antarwilayah utama.
+            </p>
+          </div>
+        </div>
+        <h3 style="margin: 18px 0 6px; font-size: 16px;">Rincian per Wilayah (Klik judul kolom untuk mengurutkan)</h3>
+        <div class="tscroll"><table id="tWilayah"></table></div>
+      </section>
+
+      <!-- ========== 5. DIMENSI PROMOSI ========== -->
+      <section id="promosi">
+        <h2>Promosi</h2>
+        <p class="sub">Seberapa besar omset yang memakai program promosi serta perbedaan antara diskon aktual dan estimasi referensi tarif promosi (PB-05).</p>
+        <p class="schema">
+          Dari <code>olap/schema.xml</code>:
+          <span class="tag">Dimensi Promosi</span> Kategori Promosi › Tipe Promosi › Penawaran
+          <span class="tag">Measure</span> Sales Amount, Distinct Orders
+          <a class="olap" data-olap="promosi">Telusuri di OLAP view ↗</a>
+        </p>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Rincian Program Promosi Tercatat</h3>
+            <div class="tscroll"><table id="tPromo"></table></div>
+          </div>
+          <div class="card temuan">
+            <h3>Apa yang Terlihat</h3>
+            <p>
+              Mayoritas omset (<b data-v="promosi.0.porsi" data-f="pct" data-expect=">0.9"></b> atau <b data-v="promosi.0.nilai" data-f="jt"></b>) berasal dari transaksi tanpa promosi (<b data-v="promosi.0.deskripsi" data-f="teks"></b>).
+            </p>
+            <p>
+              Transaksi berlabel promosi menyumbang <b data-v="d.promo_berlabel_nilai" data-f="jt"></b> (<b data-v="d.promo_berlabel_porsi" data-f="pct"></b> dari total penjualan) dengan total <strong>estimasi diskon referensi</strong> (<code>line_total × discount_pct</code>) sebesar <b data-v="d.promo_est_diskon" data-f="rp"></b>.
+            </p>
+            <p class="small muted">
+              Catatan audit: pada kolom transaksi <code>unit_price_discount</code>, terdapat <b data-v="kualitas.diskon_aktual_baris" data-f="bil"></b> baris berdiskon aktual &gt; 0. Oleh karena itu estimasi referensi dipisahkan secara eksplisit dari diskon aktual.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 6. DIMENSI MATA UANG / KURS & METODE KIRIM ========== -->
+      <section id="kurs">
+        <h2>Kurs &amp; Pengiriman</h2>
+        <p class="sub">Audit kelengkapan referensi kurs pada <code>dim_currency</code> (PB-06) dan sebaran metode pengiriman pada <code>dim_ship_method</code> (PB-07).</p>
+        <p class="schema">
+          Dari <code>olap/schema.xml</code>:
+          <span class="tag">Dimensi Mata Uang</span> Asal › Tujuan › ID Kurs
+          <span class="tag">Dimensi Metode Kirim</span> Metode Pengiriman
+          <a class="olap" data-olap="kurs">OLAP Kurs ↗</a>
+          <a class="olap" data-olap="kirim" style="margin-left: 4px; background: #17324F;">OLAP Kirim ↗</a>
+        </p>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Distribusi Kode Tujuan &amp; Status Referensi Kurs (PB-06)</h3>
+            <div class="tscroll"><table id="tKurs"></table></div>
+            <div class="temuan" style="margin-top: 12px;">
+              <p>
+                Sebanyak <b data-v="kurs_ringkas.tanpa_kurs" data-f="bil"></b> pesanan (<b data-v="kurs_ringkas.persen_tanpa_kurs" data-f="pct" data-expect=">0.5"></b>) tidak memiliki referensi kurs (<code>currency_rate_id = -1</code>), sementara <b data-v="kurs_ringkas.dengan_kurs" data-f="bil"></b> pesanan (<b data-v="kurs_ringkas.persen_dengan_kurs" data-f="pct"></b>) terhubung ke kurs valuta tujuan.
+              </p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Distribusi Metode Pengiriman (PB-07)</h3>
+            <div class="chartbox" style="height: 200px;"><canvas id="cKirim"></canvas></div>
+            <div class="temuan" style="margin-top: 12px;">
+              <p>
+                Seluruh <b data-v="kirim.0.pesanan" data-f="bil"></b> pesanan online (<b data-v="kirim.0.porsi_pesanan" data-f="pct" data-expect=">0.99"></b>) dikirim menggunakan metode tunggal <b data-v="kirim.0.metode" data-f="teks"></b> dengan total nilai <b data-v="kirim.0.nilai" data-f="jt"></b>. Metode katalog lain hanya digunakan pada kanal offline/reseller.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 7. CATATAN DATA ========== -->
+      <section id="data">
+        <h2>Catatan Data</h2>
+        <p class="sub">Kualitas data, perlakuan anggota <em>Unknown</em> (key <code>-1</code>), riwayat SCD Tipe 2, dan batasan interpretasi yang wajib diperhatikan pembaca.</p>
+        <div class="card">
+          <div class="find">
+            <span class="ic">!</span>
+            <div>
+              <b class="t">Kelengkapan Referensi Kurs (<code>currency_rate_id = -1</code>)</b>
+              Terdapat <b data-v="kualitas.kurs_kosong_baris" data-f="bil"></b> baris fakta (<b data-v="kualitas.kurs_kosong_pesanan" data-f="bil"></b> pesanan unik senilai <b data-v="kualitas.kurs_kosong_nilai" data-f="rp"></b>) yang tidak memiliki <code>CurrencyRateID</code> di sumber. Nilai transaksi ditampilkan pada satuan sumber tanpa mengasumsikan konversi mata uang otomatis.
+            </div>
+          </div>
+          <div class="find">
+            <span class="ic">!</span>
+            <div>
+              <b class="t">Integritas Key <code>-1</code> (Tanggal, Produk, Pelanggan)</b>
+              Pemeriksaan tabel fakta mencatat: tanggal tidak diketahui <b data-v="kualitas.tgl_baris" data-f="bil"></b> baris (<b data-v="kualitas.tgl_nilai" data-f="rp"></b>), produk tidak diketahui <b data-v="kualitas.produk_baris" data-f="bil"></b> baris (<b data-v="kualitas.produk_nilai" data-f="rp"></b>), dan pelanggan tidak diketahui <b data-v="kualitas.pelanggan_baris" data-f="bil"></b> baris (<b data-v="kualitas.pelanggan_nilai" data-f="rp"></b>).
+            </div>
+          </div>
+          <div class="find info">
+            <span class="ic">i</span>
+            <div>
+              <b class="t">Riwayat Versi Produk (SCD Tipe 2) &amp; Grain Fakta</b>
+              Jumlah produk yang memiliki lebih dari satu versi baris di <code>dim_product</code> adalah <b data-v="kualitas.produk_berversi" data-f="bil"></b> produk. Grain tabel fakta adalah 1 item detail pesanan (total <b data-v="kualitas.baris" data-f="bil"></b> baris), sehingga jumlah pesanan selalu dihitung memakai <code>COUNT(DISTINCT sales_order_id)</code> dan pajak/ongkir header tidak digandakan ke detail.
+            </div>
+          </div>
+          <div class="find info">
+            <span class="ic">i</span>
+            <div>
+              <b class="t">Tahun Parsial (2011 dan 2014)</b>
+              Tahun 2011 baru tercatat mulai Mei dan tahun 2014 berakhir pada Juni (<b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan). Semua perbandingan antartahun dilakukan antar tahun penuh (2012 vs 2013) atau rentang bulan setara (Jan–Jun 2014 vs Jan–Jun 2013).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 8. REKOMENDASI ========== -->
+      <section id="rekomendasi">
+        <h2>Rekomendasi</h2>
+        <div class="card recs">
+          <ol>
+            <li>
+              <b class="t">Bundling Aksesoris Saat Pembelian Sepeda untuk Meningkatkan Basket Size.</b>
+              Sepeda menyumbang <b data-v="kat.Bikes.porsi" data-f="pct"></b> omset, sementara aksesoris sudah sangat diminati dari sisi volume (<b data-v="kat.Accessories.unit" data-f="bil"></b> unit) namun baru menyumbang <b data-v="kat.Accessories.porsi" data-f="pct"></b> nilai. Menawarkan paket helm/ban/botol saat checkout sepeda dapat menaikkan AOV tanpa membebani biaya akuisisi baru.
+            </li>
+            <li>
+              <b class="t">Fokuskan Ekspansi Pasar dan Retensi pada Tiga Wilayah Utama.</b>
+              <b data-v="wilayah.0.wilayah" data-f="teks"></b> (<b data-v="wilayah.0.porsi" data-f="pct"></b>) bersama dua wilayah teratas lainnya sudah menyumbang <b data-v="d.wilayah_top3" data-f="pct"></b> penjualan. Kampanye loyalitas untuk <b data-v="ringkasan.pelanggan" data-f="bil"></b> pelanggan aktif dan program *repeat order* di wilayah utama akan memberi dampak terbesar terhadap pertumbuhan omset.
+            </li>
+            <li>
+              <b class="t">Standardisasi Pencatatan Kurs dan Evaluasi Efektivitas Promosi.</b>
+              Proporsi pesanan tanpa referensi kurs mencapai <b data-v="kurs_ringkas.persen_tanpa_kurs" data-f="pct"></b>. Sistem OLTP perlu mewajibkan pencatatan mata uang transaksi agar laporan finansial lintas wilayah dapat dikonversi secara sah, sekaligus mengevaluasi apakah program promosi (estimasi diskon <b data-v="d.promo_est_diskon" data-f="rp"></b>) benar-benar mendorong konversi tambahan.
+            </li>
+            <li>
+              <b class="t">Laporkan Kinerja 2014 dengan Basis Perbandingan Setara (YTD Jan–Jun).</b>
+              Karena data <b data-v="ytd.tahun" data-f="th"></b> hanya mencakup <b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan, pelaporan manajemen wajib memakai pembanding Jan–Jun tahun sebelumnya (naik <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b>) agar tidak disalahartikan sebagai penurunan penjualan.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ========== 9. PENJELAJAH PESANAN ========== -->
+      <section id="jelajah">
+        <h2>Penjelajah Pesanan</h2>
+        <p class="sub">Telusuri data sampai tingkat nomor pesanan (<code>sales_order_id</code> sebagai <em>degenerate dimension</em> di tabel fakta). Data diambil per halaman (20 pesanan/halaman) langsung dari server lewat <code>api/api.php?q=pesanan</code>.</p>
+        <div class="card">
+          <div class="filters">
+            <select id="fTahun"><option value="">Semua tahun</option></select>
+            <select id="fKat"><option value="">Semua kategori</option></select>
+            <select id="fWil"><option value="">Semua wilayah</option></select>
+            <input type="search" id="fCari" placeholder="Cari nomor pesanan (mis. SO51131) atau nama pelanggan...">
+          </div>
+          <p class="small muted" id="jInfo">Memuat daftar pesanan...</p>
+          <div class="tscroll"><table id="tPesanan"></table></div>
+          <div class="pager">
+            <button id="pPrev" type="button">← Sebelumnya</button>
+            <span id="pHal" class="small muted"></span>
+            <button id="pNext" type="button">Berikutnya →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Sumber: <strong id="fKelompok"></strong> · Cube <code>OnlineSalesCube</code> (<code>olap/schema.xml</code>). Angka bergaris bawah titik diisi otomatis dari <code>api/api.php?q=analisis</code>.</span>
+      <span><a href="wireframe-dashboard.html">← Kembali ke Dashboard</a> · <a href="?simulasi=turun" title="Uji deteksi narasi basi (data-expect)">Uji Simulasi Narasi Basi</a></span>
+    </footer>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderNav('analysis');
+    document.getElementById('fKelompok').textContent = APP.kelompok;
+    document.querySelectorAll('a.olap').forEach(a => {
+      a.href = olapLink(a.dataset.olap);
+    });
+
+    // ---------- Angka turunan untuk narasi ----------
+    function turunan(A) {
+      const d = {};
+      const wil = A.wilayah || [];
+      d.wilayah_top3 = wil.slice(0, 3).reduce((s, w) => s + (w.porsi || 0), 0);
+      const npp = wil.map(w => w.nilai_per_pelanggan).filter(v => v != null && v > 0);
+      d.npp_min = npp.length ? Math.min(...npp) : null;
+      d.npp_max = npp.length ? Math.max(...npp) : null;
+
+      const mulai = (A.kategori_mulai || []).find(k => k.kategori === 'Accessories');
+      d.mulai_aks = mulai ? mulai.mulai : null;
+
+      const promoAktif = (A.promosi || []).filter(p => (p.tarif_ref || 0) > 0);
+      d.promo_berlabel_nilai = promoAktif.reduce((s, p) => s + (p.nilai || 0), 0);
+      d.promo_berlabel_porsi = A.ringkasan && A.ringkasan.nilai ? d.promo_berlabel_nilai / A.ringkasan.nilai : 0;
+      d.promo_est_diskon = promoAktif.reduce((s, p) => s + (p.est_diskon || 0), 0);
+      return d;
+    }
+
+    // ---------- Mengisi data-v dan memeriksa data-expect ----------
+    const ambilJalur = (M, p) => p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), M);
+
+    function isiNarasi(M) {
+      const basi = [];
+      document.querySelectorAll('[data-v]').forEach(el => {
+        const v = ambilJalur(M, el.dataset.v);
+        el.textContent = (fmt[el.dataset.f] || fmt.teks)(v);
+        el.title = 'Dari API: ' + el.dataset.v;
+        let ok = v !== undefined && v !== null;
+        const e = el.dataset.expect;
+        if (ok && e) {
+          if (e === 'naik') ok = v > 0;
+          else if (e === 'turun') ok = v < 0;
+          else {
+            const rhsStr = e.slice(1);
+            const pembanding = isNaN(rhsStr) ? ambilJalur(M, rhsStr) : Number(rhsStr);
+            ok = e[0] === '>' ? v > pembanding : v < pembanding;
+          }
+        }
+        el.classList.toggle('basi', !ok);
+        if (!ok) basi.push(el.closest('section')?.querySelector('h2')?.textContent || 'Pembuka');
+      });
+      const b = document.getElementById('banner');
+      b.classList.toggle('on', basi.length > 0);
+      b.textContent = basi.length
+        ? `${basi.length} angka di narasi tidak lagi mendukung kalimatnya (bagian: ${[...new Set(basi)].join(', ')}). Periksa atau tulis ulang kalimat yang ditandai merah.`
+        : '';
+    }
+
+    // ---------- Tabel yang bisa diurutkan ----------
+    function tabel(el, kolom, rows) {
+      let urut = null, turun = true;
+      const render = () => {
+        const r = [...rows];
+        if (urut) {
+          r.sort((a, b) => {
+            const va = a[urut] ?? '', vb = b[urut] ?? '';
+            return (va > vb ? 1 : va < vb ? -1 : 0) * (turun ? -1 : 1);
+          });
+        }
+        el.innerHTML = '<thead><tr>' + kolom.map(k => `<th class="sort ${k.n ? 'n' : ''}" data-k="${k.k}">${k.t}</th>`).join('') + '</tr></thead><tbody>' +
+          r.map(x => '<tr>' + kolom.map(k => `<td class="${k.n ? 'n' : ''}">${k.f ? k.f(x[k.k]) : esc(x[k.k])}</td>`).join('') + '</tr>').join('') +
+          '</tbody>';
+        el.querySelectorAll('th').forEach(th => {
+          th.onclick = () => {
+            turun = urut === th.dataset.k ? !turun : true;
+            urut = th.dataset.k;
+            render();
+          };
+        });
+      };
+      render();
+    }
+
+    async function muatAnalisis() {
+      const A = await api('analisis');
+      // Latihan uji narasi basi: analysis.html?simulasi=turun
+      if (new URLSearchParams(location.search).get('simulasi') === 'turun') {
+        if (A.banding) A.banding.naik = -Math.abs(A.banding.naik || 0.1);
+        if (A.ytd) A.ytd.naik = -Math.abs(A.ytd.naik || 0.1);
+      }
+
+      const kat = Object.fromEntries((A.kategori || []).map(k => [k.kategori, k]));
+      const M = Object.assign({}, A, { kat, d: turunan(A) });
+      isiNarasi(M);
+
+      // Chart 1: Waktu (Nilai Penjualan bar + Jumlah Pesanan line)
+      const lbBulan = A.per_bulan.map(b => `${b.tahun}-${String(b.bulan).padStart(2, '0')}`);
+      gambar('cBulan', 'bar', {
+        labels: lbBulan,
+        datasets: [
+          { type: 'bar', label: 'Nilai Penjualan ($)', data: A.per_bulan.map(b => b.nilai), backgroundColor: '#2379F5', borderRadius: 4, yAxisID: 'y' },
+          { type: 'line', label: 'Pesanan Unik', data: A.per_bulan.map(b => b.pesanan), borderColor: '#159C86', backgroundColor: '#159C86', pointRadius: 1.5, tension: 0.15, yAxisID: 'y2' }
+        ]
+      }, {
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Nilai ($)' }, ticks: { callback: v => '$' + Number(v).toLocaleString('id-ID', { notation: 'compact' }) } },
+          y2: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Pesanan' } }
+        }
+      });
+
+      // Chart 2: Produk (Kategori)
+      gambar('cKat', 'bar', {
+        labels: A.kategori.map(k => k.kategori),
+        datasets: [
+          { label: 'Nilai Penjualan ($)', data: A.kategori.map(k => k.nilai), backgroundColor: '#2379F5', borderRadius: 6, yAxisID: 'y' },
+          { label: 'Unit Terjual', data: A.kategori.map(k => k.unit), backgroundColor: '#159C86', borderRadius: 6, yAxisID: 'y2' }
+        ]
+      }, {
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Nilai ($)' }, ticks: { callback: v => '$' + Number(v).toLocaleString('id-ID', { notation: 'compact' }) } },
+          y2: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Unit' } }
+        }
+      });
+
+      tabel(document.getElementById('tSub'), [
+        { k: 'kategori', t: 'Kategori' },
+        { k: 'subkategori', t: 'Subkategori' },
+        { k: 'nilai', t: 'Nilai Penjualan', n: 1, f: fmt.rp },
+        { k: 'porsi', t: 'Porsi', n: 1, f: fmt.pct },
+        { k: 'unit', t: 'Unit', n: 1, f: fmt.bil },
+        { k: 'pesanan', t: 'Pesanan Unik', n: 1, f: fmt.bil },
+        { k: 'rata_harga_unit', t: 'Avg Unit Price', n: 1, f: fmt.rp }
+      ], A.subkategori);
+
+      // Chart 3: Wilayah
+      gambar('cWilayah', 'bar', {
+        labels: A.wilayah.map(w => w.wilayah),
+        datasets: [{ label: 'Nilai Penjualan ($)', data: A.wilayah.map(w => w.nilai), backgroundColor: '#2379F5', borderRadius: 6 }]
+      }, {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { callback: v => '$' + Number(v).toLocaleString('id-ID', { notation: 'compact' }) } } }
+      });
+
+      tabel(document.getElementById('tWilayah'), [
+        { k: 'wilayah', t: 'Wilayah' },
+        { k: 'grup', t: 'Grup' },
+        { k: 'nilai', t: 'Nilai Penjualan', n: 1, f: fmt.rp },
+        { k: 'porsi', t: 'Porsi', n: 1, f: fmt.pct },
+        { k: 'pesanan', t: 'Pesanan', n: 1, f: fmt.bil },
+        { k: 'pelanggan', t: 'Pelanggan Aktif', n: 1, f: fmt.bil },
+        { k: 'nilai_per_pelanggan', t: 'Belanja / Plg', n: 1, f: fmt.rp }
+      ], A.wilayah);
+
+      // Tabel Promosi
+      tabel(document.getElementById('tPromo'), [
+        { k: 'deskripsi', t: 'Program Promosi' },
+        { k: 'tarif_ref', t: 'Tarif Ref.', n: 1, f: fmt.pct },
+        { k: 'baris', t: 'Baris', n: 1, f: fmt.bil },
+        { k: 'nilai', t: 'Nilai Penjualan', n: 1, f: fmt.rp },
+        { k: 'est_diskon', t: 'Est. Diskon', n: 1, f: fmt.rp }
+      ], A.promosi);
+
+      // Tabel Kurs
+      tabel(document.getElementById('tKurs'), [
+        { k: 'kode', t: 'Kode / Status' },
+        { k: 'status_kurs', t: 'Kategori Kurs' },
+        { k: 'pesanan', t: 'Pesanan Unik', n: 1, f: fmt.bil },
+        { k: 'porsi_pesanan', t: 'Proporsi', n: 1, f: fmt.pct },
+        { k: 'nilai', t: 'Nilai Penjualan', n: 1, f: fmt.rp }
+      ], A.kurs);
+
+      // Chart Kirim
+      gambar('cKirim', 'bar', {
+        labels: A.kirim.map(k => k.metode),
+        datasets: [{ label: 'Pesanan Unik', data: A.kirim.map(k => k.pesanan), backgroundColor: '#159C86', borderRadius: 6 }]
+      }, {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } }
+      });
+
+      // Isi pilihan filter penjelajah pesanan
+      const fT = document.getElementById('fTahun');
+      const fK = document.getElementById('fKat');
+      const fW = document.getElementById('fWil');
+      A.per_tahun.forEach(t => fT.add(new Option(t.tahun, t.tahun)));
+      A.kategori.forEach(k => fK.add(new Option(k.kategori, k.kategori)));
+      A.wilayah.forEach(w => fW.add(new Option(`${w.wilayah} (${w.grup})`, w.wilayah)));
+    }
+
+    // ---------- Penjelajah Pesanan (server-side pagination) ----------
+    let hal = 1, tunda;
+    async function jelajah() {
+      const d = await api('pesanan', {
+        tahun: document.getElementById('fTahun').value,
+        kategori: document.getElementById('fKat').value,
+        wilayah: document.getElementById('fWil').value,
+        cari: document.getElementById('fCari').value.trim(),
+        hal
+      });
+      const maks = Math.max(1, Math.ceil(d.total / d.per_hal));
+      document.getElementById('jInfo').textContent = fmt.bil(d.total) + ' pesanan cocok dengan saringan.';
+      document.getElementById('tPesanan').innerHTML =
+        '<thead><tr><th>Nomor Pesanan</th><th>Tanggal</th><th>Wilayah</th><th>Pelanggan</th><th class="n">Baris</th><th class="n">Unit</th><th class="n">Nilai</th></tr></thead><tbody>' +
+        (d.rows.map(r => `<tr>
+          <td><strong>${esc(r.nomor_pesanan)}</strong></td>
+          <td>${fmt.tgl(r.tanggal)}</td>
+          <td>${esc(r.wilayah)}</td>
+          <td>${esc(r.pelanggan)}</td>
+          <td class="n">${fmt.bil(r.baris)}</td>
+          <td class="n">${fmt.bil(r.unit)}</td>
+          <td class="n"><strong>${fmt.rp(r.nilai)}</strong></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="muted">Tidak ada pesanan yang cocok. Longgarkan saringan.</td></tr>') +
+        '</tbody>';
+      document.getElementById('pHal').textContent = `Halaman ${d.hal} dari ${maks}`;
+      document.getElementById('pPrev').disabled = d.hal <= 1;
+      document.getElementById('pNext').disabled = d.hal >= maks;
+    }
+
+    ['fTahun', 'fKat', 'fWil'].forEach(id => {
+      document.getElementById(id).onchange = () => {
+        hal = 1;
+        jelajah().catch(e => tampilkanError(document.getElementById('err'), e));
+      };
+    });
+    document.getElementById('fCari').oninput = () => {
+      clearTimeout(tunda);
+      tunda = setTimeout(() => {
+        hal = 1;
+        jelajah().catch(e => tampilkanError(document.getElementById('err'), e));
+      }, 300);
+    };
+    document.getElementById('pPrev').onclick = () => { hal--; jelajah().catch(e => tampilkanError(document.getElementById('err'), e)); };
+    document.getElementById('pNext').onclick = () => { hal++; jelajah().catch(e => tampilkanError(document.getElementById('err'), e)); };
+
+    muatAnalisis().then(jelajah).catch(e => tampilkanError(document.getElementById('err'), e));
+  </script>
+</body>
+</html>

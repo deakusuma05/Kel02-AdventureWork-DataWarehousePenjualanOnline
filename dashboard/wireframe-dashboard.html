@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AdventureWorks. — Soft Geometric Blue Analytics</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -153,30 +154,33 @@
           </span>
         </div>
 
-        <!-- Center: Minimal Pill & Text Navigation -->
-        <nav aria-label="Navigasi Halaman Dashboard" class="flex items-center gap-1 xl:gap-2 flex-wrap lg:flex-nowrap">
+        <!-- Center: Minimal Pill & Text Navigation (3 Laman 1-Klik) -->
+        <nav aria-label="Navigasi Halaman Dashboard" class="flex items-center gap-1 xl:gap-1.5 flex-wrap lg:flex-nowrap">
           <button onclick="navigateToPage('page-1')" id="nav-page-1" class="active-page px-3.5 py-1.5 rounded-full text-[12.5px] font-bold whitespace-nowrap transition-colors duration-150">
-            Penjualan &amp; Produk
+            Dashboard
           </button>
           <button onclick="navigateToPage('page-2')" id="nav-page-2" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
-            Pengiriman &amp; Kualitas Kurs
+            Pengiriman &amp; Kurs
           </button>
-          <button onclick="navigateToPage('page-spec')" id="nav-page-spec" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
-            Spesifikasi SQL &amp; JSON
-          </button>
+          <a href="analysis.html" class="px-3 py-1.5 rounded-full text-[12.5px] font-bold text-[#17324F] bg-[#F5F9FF] border border-[#DCEBFE] hover:bg-[#2379F5] hover:text-white whitespace-nowrap transition-colors duration-150">
+            Analysis
+          </a>
           <button onclick="navigateToPage('page-olap')" id="nav-page-olap" class="px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
             OLAP Cube
           </button>
+          <button onclick="navigateToPage('page-spec')" id="nav-page-spec" class="px-2.5 py-1.5 rounded-full text-[12px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150">
+            SQL Spec
+          </button>
         </nav>
 
-        <!-- Right: Dark Ink Contrast Pills (Matches Login / Sign Up Pill Accent) -->
+        <!-- Right: Dark Ink Contrast Pills -->
         <div class="flex items-center gap-1.5 self-start lg:self-auto shrink-0 whitespace-nowrap">
-          <span class="px-3 py-1.5 rounded-full bg-[#111318] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap">
-            DW Snapshot
+          <span id="api-status-pill" class="px-3 py-1.5 rounded-full bg-[#111318] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap">
+            ● MySQL PDO Live
           </span>
-          <button onclick="navigateToPage('page-spec')" class="px-3 py-1.5 rounded-full bg-[#111318] hover:bg-[#2379F5] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap transition-colors duration-150">
-            Star Schema V2
-          </button>
+          <a href="http://localhost:8080/mondrian/testpage.jsp?query=aw_waktu" target="_blank" class="px-3 py-1.5 rounded-full bg-[#2379F5] hover:bg-[#111318] text-white text-[11.5px] font-bold tracking-tight whitespace-nowrap transition-colors duration-150">
+            OLAP Tomcat ↗
+          </a>
         </div>
       </div>
 
@@ -210,9 +214,6 @@
             <label for="flt-region" class="font-bold text-[#111318]">Wilayah</label>
             <select id="flt-region" onchange="triggerFilterChange()" class="filter-control bg-transparent text-[#17324F] font-semibold focus:outline-none cursor-pointer">
               <option value="ALL">Semua Wilayah</option>
-              <option value="NA">North America ($11,37M)</option>
-              <option value="PAC">Pacific - Australia ($9,06M)</option>
-              <option value="EUR">Europe ($8,93M)</option>
             </select>
           </div>
 
@@ -221,9 +222,9 @@
             <label for="flt-category" class="font-bold text-[#111318]">Kategori</label>
             <select id="flt-category" onchange="triggerFilterChange()" class="filter-control bg-transparent text-[#17324F] font-semibold focus:outline-none cursor-pointer">
               <option value="ALL">Semua Kategori</option>
-              <option value="Bikes">Bikes ($28,32M)</option>
-              <option value="Accessories">Accessories ($700,8K)</option>
-              <option value="Clothing">Clothing ($339,8K)</option>
+              <option value="Bikes">Bikes</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Clothing">Clothing</option>
             </select>
           </div>
 
@@ -231,6 +232,14 @@
             Reset
           </button>
         </div>
+      </div>
+
+      <!-- Notifikasi API Error, Tahun Parsial, & Cross-Filter Wilayah -->
+      <div id="api-error-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-[#FEE2E2] border border-[#FCA5A5] text-[#991B1B] text-[12.5px] font-semibold"></div>
+      <div id="cat-parsial" class="hidden mt-3 px-4 py-2.5 rounded-xl bg-[#FFF8EB] border border-[#F6D58E] text-[#92400E] text-[12.5px] font-medium"></div>
+      <div id="cat-wilayah" class="hidden mt-2 px-4 py-2.5 rounded-xl bg-[#E8F2FF] border border-[#BFD9FE] text-[#17324F] text-[12.5px] font-semibold flex items-center justify-between gap-2">
+        <span id="cat-wilayah-text"></span>
+        <button onclick="pilihWilayah('')" class="px-2.5 py-1 rounded-lg bg-[#2379F5] text-white text-[11px] font-bold hover:bg-[#111318] transition-colors">Lepas Filter Wilayah ✕</button>
       </div>
     </header>
 
@@ -253,8 +262,9 @@
             <div class="text-[28px] xl:text-[32px] font-extrabold text-[#111318] tracking-tight leading-none" id="val-kpi-sales">
               $29.358.677,22
             </div>
+            <div id="dSales" class="text-[12px] font-bold mt-2 min-h-[18px]"></div>
           </div>
-          <div class="mt-5 pt-3 border-t border-[#DCEBFE] flex items-center justify-between text-[12px]">
+          <div class="mt-4 pt-3 border-t border-[#DCEBFE] flex items-center justify-between text-[12px]">
             <span id="val-kpi-units-badge" class="font-bold text-[#159C86]">
               60.398 Unit
             </span>
@@ -271,8 +281,9 @@
             <div class="text-[28px] xl:text-[32px] font-extrabold text-[#111318] tracking-tight leading-none" id="val-kpi-orders">
               27.659
             </div>
+            <div id="dOrd" class="text-[12px] font-bold mt-2 min-h-[18px]"></div>
           </div>
-          <div class="mt-5 pt-3 border-t border-[#86B4F8] flex items-center justify-between text-[12px]">
+          <div class="mt-4 pt-3 border-t border-[#86B4F8] flex items-center justify-between text-[12px]">
             <span id="val-kpi-aov-badge" class="font-bold text-[#111318]">
               AOV: $1.061,45
             </span>
@@ -281,7 +292,7 @@
         </div>
 
         <!-- KPI 3: Active Customers (Powder Blue Bento Card) -->
-        <div class="bento-powder p-6 flex flex-col justify-between" title="Pertanyaan Bisnis P3: Pelanggan Aktif Online — COUNT(DISTINCT customer_key)">
+        <div class="bento-powder p-6 flex flex-col justify-between" title="Pertanyaan Bisnis P3: Pelanggan Aktif Online — COUNT(DISTINCT customer_id)">
           <div>
             <span class="text-[13px] font-bold text-[#111318] block mb-2">
               Pelanggan Aktif.
@@ -289,12 +300,13 @@
             <div class="text-[28px] xl:text-[32px] font-extrabold text-[#111318] tracking-tight leading-none" id="val-kpi-customers">
               18.484
             </div>
+            <div id="dCust" class="text-[12px] font-bold mt-2 min-h-[18px]"></div>
           </div>
-          <div class="mt-5 pt-3 border-t border-[#A9CAFA] flex items-center justify-between text-[12px]">
+          <div class="mt-4 pt-3 border-t border-[#A9CAFA] flex items-center justify-between text-[12px]">
             <span id="val-kpi-freq-badge" class="font-bold text-[#111318]">
-              1,50 Pesanan
+              1,50 Pesanan/Plg
             </span>
-            <span class="text-[#17324F] font-medium">29 VIP (&gt;$10K) • P3</span>
+            <span class="text-[#17324F] font-medium">Distinct Plg • P3</span>
           </div>
         </div>
 
@@ -307,130 +319,48 @@
             <div class="text-[28px] xl:text-[32px] font-extrabold text-white tracking-tight leading-none" id="val-kpi-discount">
               $48.530,24
             </div>
+            <div id="dDisc" class="text-[12px] font-bold mt-2 min-h-[18px] text-[#E8F2FF]"></div>
           </div>
-          <div class="mt-5 pt-3 border-t border-white/20 flex items-center justify-between text-[12px]">
-            <span class="font-bold text-white">
-              2.151 Baris Promo
+          <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-[12px]">
+            <span id="val-kpi-avgprice-badge" class="font-bold text-white">
+              Avg Unit: $486,09
             </span>
-            <span class="text-[#C9DFFF] font-medium">$2,05M Promo • P5</span>
+            <span class="text-[#C9DFFF] font-medium">Ref. Promo • P5</span>
           </div>
         </div>
 
       </div>
 
       <!-- ==================================================================== -->
-      <!-- BAGIAN 4: GRAFIK TREN PENJUALAN BULANAN (Lebar Penuh di Tengah)      -->
+      <!-- BAGIAN 4: GRAFIK TREN PENJUALAN BULANAN (Chart.js Live — P1)         -->
       <!-- ==================================================================== -->
       <div class="bento-panel p-6">
-        <div class="flex items-start lg:items-center justify-between flex-wrap gap-3 mb-5">
+        <div class="flex items-start lg:items-center justify-between flex-wrap gap-3 mb-4">
           <div>
             <h2 class="text-[18px] font-extrabold text-[#111318] tracking-tight">
-              Monthly Sales &amp; Volume Trend.
+              Monthly Sales Trend per Kategori (P1).
             </h2>
             <p class="text-[12px] text-[#64748B] mt-0.5">
-              Perkembangan nilai penjualan bulanan (sumbu kiri, USD) dan volume unit terjual (sumbu kanan, Qty) selama 38 bulan aktif (Mei 2011 – Juni 2014 • P1)
+              Perkembangan nilai penjualan bulanan dari MySQL <code>adventureworks_dw</code>. Untuk 1 tahun selalu 12 bulan; bulan di luar periode data diberi <code>null</code> (bukan 0).<span class="fokus-wilayah font-bold text-[#2379F5]"></span>
             </p>
           </div>
-
-          <!-- Legend Indicator -->
-          <div class="flex items-center gap-5 text-[12px] bg-white px-4 py-2 rounded-full border border-[#DCEBFE]">
-            <span class="flex items-center gap-2 font-bold text-[#111318]">
-              <span class="w-3.5 h-2 bg-[#2379F5] rounded-full inline-block"></span>
-              Nilai Penjualan (Sumbu Kiri $)
-            </span>
-            <span class="flex items-center gap-2 font-semibold text-[#64748B]">
-              <span class="w-3.5 h-0.5 border-b-2 border-dashed border-[#639DF5] inline-block"></span>
-              Unit Terjual (Sumbu Kanan Qty)
-            </span>
-          </div>
+          <a href="analysis.html#waktu" class="text-[12px] font-bold text-[#2379F5] bg-white px-3.5 py-1.5 rounded-full border border-[#DCEBFE] hover:bg-[#2379F5] hover:text-white transition-colors">
+            Penjelasan Lengkap di Analysis →
+          </a>
         </div>
 
-        <!-- Dual-Axis SVG Line Chart -->
-        <div class="bg-white rounded-2xl p-4 border border-[#E1EEFF] h-72 flex flex-col justify-between">
-          <div class="w-full h-52 relative my-auto">
-            <svg viewBox="0 0 740 165" class="w-full h-full overflow-visible" role="img" aria-label="Grafik Tren Penjualan Bulanan Mei 2011 hingga Juni 2014">
-              <defs>
-                <linearGradient id="skyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#2379F5" stop-opacity="0.14"/>
-                  <stop offset="100%" stop-color="#C9DFFF" stop-opacity="0.0"/>
-                </linearGradient>
-              </defs>
-
-              <!-- Subtle Horizontal Gridlines & Dual Axis Labels -->
-              <line x1="48" y1="22" x2="685" y2="22" stroke="#E8F1FD" stroke-width="1"/>
-              <text x="42" y="25" text-anchor="end" fill="#111318" font-size="10" font-weight="700">$2,0M</text>
-              <text x="692" y="25" text-anchor="start" fill="#639DF5" font-size="10" font-weight="700">6.000 u</text>
-
-              <line x1="48" y1="54" x2="685" y2="54" stroke="#E8F1FD" stroke-width="1"/>
-              <text x="42" y="57" text-anchor="end" fill="#64748B" font-size="10">$1,5M</text>
-              <text x="692" y="57" text-anchor="start" fill="#64748B" font-size="10">4.500 u</text>
-
-              <line x1="48" y1="86" x2="685" y2="86" stroke="#E8F1FD" stroke-width="1"/>
-              <text x="42" y="89" text-anchor="end" fill="#64748B" font-size="10">$1,0M</text>
-              <text x="692" y="89" text-anchor="start" fill="#64748B" font-size="10">3.000 u</text>
-
-              <line x1="48" y1="118" x2="685" y2="118" stroke="#E8F1FD" stroke-width="1"/>
-              <text x="42" y="121" text-anchor="end" fill="#64748B" font-size="10">$500K</text>
-              <text x="692" y="121" text-anchor="start" fill="#64748B" font-size="10">1.500 u</text>
-
-              <!-- Baseline: $0 / 0 Unit -->
-              <line x1="48" y1="148" x2="685" y2="148" stroke="#C9DFFF" stroke-width="1.2"/>
-              <text x="42" y="151" text-anchor="end" fill="#64748B" font-size="10">$0</text>
-              <text x="692" y="151" text-anchor="start" fill="#64748B" font-size="10">0 u</text>
-
-              <!-- Area Fill under Revenue Line -->
-              <path d="M 55 146 
-                       L 95 116 L 140 113 L 185 109 L 230 102 L 275 106 L 320 112 
-                       L 365 110 L 410 94 L 455 95 L 500 66 L 545 50 L 590 40 L 635 24 L 675 144
-                       L 675 148 L 55 148 Z" 
-                    fill="url(#skyAreaGrad)"/>
-
-              <!-- Line: Sales Amount ($) in Primary Royal Blue (#2379F5) -->
-              <path d="M 55 146 
-                       L 95 116 L 140 113 L 185 109 L 230 102 L 275 106 L 320 112 
-                       L 365 110 L 410 94 L 455 95 L 500 66 L 545 50 L 590 40 L 635 24 L 675 144" 
-                    fill="none" stroke="#2379F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-              <!-- Line: Units Sold (Qty) in Secondary Blue (#639DF5) -->
-              <path d="M 55 147 
-                       L 95 145 L 140 144 L 185 143 L 230 142 L 275 143 L 320 144 
-                       L 365 143 L 410 118 L 455 68 L 500 45 L 545 48 L 590 36 L 635 29 L 675 104" 
-                    fill="none" stroke="#639DF5" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"/>
-
-              <!-- Key Milestone Dots (Dark Ink & Primary Blue Accents) -->
-              <circle cx="455" cy="95" r="4" fill="#FFFFFF" stroke="#2379F5" stroke-width="2"/>
-              <circle cx="635" cy="24" r="5" fill="#111318" stroke="#FFFFFF" stroke-width="2"/>
-              <circle cx="635" cy="29" r="3.5" fill="#639DF5" stroke="#FFFFFF" stroke-width="1.5"/>
-
-              <!-- Navy Tooltip for Peak Month (Mei 2014) -->
-              <g transform="translate(475, 4)">
-                <rect width="152" height="36" rx="10" fill="#17324F"/>
-                <text x="10" y="15" fill="#FFFFFF" font-size="10" font-weight="700">Puncak: Mei 2014</text>
-                <text x="10" y="28" fill="#C9DFFF" font-size="9.5" font-weight="600">$1.951.195,90 • 5.624 Unit</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="flex justify-between text-[12px] text-[#64748B] font-semibold px-8 border-t border-[#E8F1FD] pt-2">
-            <span>Mei 2011 ($14,5K)</span>
-            <span>Jan 2012 ($614,6K)</span>
-            <span>Jul 2012 ($532,6K)</span>
-            <span>Jan 2013 ($523,9K)</span>
-            <span class="text-[#111318] font-bold">Jul 2013 ($847,1K • 3.793 u)</span>
-            <span>Jan 2014 ($1,55M)</span>
-            <span class="text-[#2379F5] font-bold">Mei 2014 ($1,95M)</span>
-            <span>Jun 2014 ($49,0K)</span>
-          </div>
+        <div class="bg-white rounded-2xl p-4 border border-[#E1EEFF]" style="height: 300px; position: relative;">
+          <canvas id="cTren"></canvas>
         </div>
 
         <div class="mt-4 flex items-center justify-between flex-wrap gap-2 text-[12px] text-[#17324F] bg-[#C9DFFF]/55 px-4 py-2.5 rounded-xl">
-          <span><strong>Ringkasan Tahunan:</strong> 2011 ($3,86M / 1.201 pesanan) &rarr; 2012 ($6,39M / 2.743 pesanan) &rarr; 2013 ($10,73M / 12.584 pesanan) &rarr; 2014 ($8,37M / 11.131 pesanan).</span>
+          <span id="tren-summary-note"><strong>Sumber Live:</strong> <code>api/api.php?q=tren</code> (Prepared Statement PDO MySQL).</span>
           <button onclick="showQueryModal('P1')" class="font-bold text-[#2379F5] hover:text-[#111318] underline shrink-0">Lihat Kueri SQL (P1)</button>
         </div>
       </div>
 
       <!-- ==================================================================== -->
-      <!-- BAGIAN 5: TIGA VISUAL ANALITIK DI BAWAH (Produk, Wilayah, Promosi)   -->
+      <!-- BAGIAN 5: TIGA VISUAL ANALITIK DI BAWAH (Produk, Wilayah Cross-Filter, Promosi) -->
       <!-- ==================================================================== -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
@@ -439,84 +369,23 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="font-extrabold text-[#111318] text-[17px] tracking-tight">
-                Product Performance.
+                Product Performance (P2).
               </h3>
-              <span class="text-[12px] font-semibold text-[#64748B]" title="Pertanyaan Bisnis 2: Kontribusi kategori dan produk">
-                130 Produk
-              </span>
+              <span class="text-[12px] font-semibold text-[#64748B]">Top 10 &amp; Kategori</span>
             </div>
             <p class="text-[12px] text-[#64748B] mb-4">
-              Proporsi nilai penjualan per kategori dan 3 produk teratas pada <code>dim_product</code>
+              Kontribusi kategori &amp; 10 produk dengan nilai penjualan terbesar (<code>dim_product</code>).<span class="fokus-wilayah font-bold text-[#2379F5]"></span>
             </p>
 
-            <!-- Capsule Bar Chart Kategori Produk -->
-            <div class="space-y-3.5 mb-5 bg-white p-4 rounded-2xl border border-[#E1EEFF]">
-              <!-- Category 1: Bikes -->
-              <div>
-                <div class="flex justify-between text-[12px] font-bold mb-1.5">
-                  <span class="text-[#111318]">1. Bikes (15.205 unit)</span>
-                  <span class="text-[#2379F5]">$28,32M (96,46%)</span>
-                </div>
-                <div class="w-full h-3.5 capsule-track">
-                  <div class="capsule-fill-primary h-full" style="width: 96.46%"></div>
-                </div>
-              </div>
-
-              <!-- Category 2: Accessories -->
-              <div>
-                <div class="flex justify-between text-[12px] font-semibold mb-1.5">
-                  <span class="text-[#17324F]">2. Accessories (36.092 unit)</span>
-                  <span class="text-[#64748B]">$700,8K (2,39%)</span>
-                </div>
-                <div class="w-full h-3.5 capsule-track">
-                  <div class="capsule-fill-secondary h-full" style="width: 16%"></div>
-                </div>
-              </div>
-
-              <!-- Category 3: Clothing -->
-              <div>
-                <div class="flex justify-between text-[12px] font-semibold mb-1.5">
-                  <span class="text-[#17324F]">3. Clothing (9.101 unit)</span>
-                  <span class="text-[#64748B]">$339,8K (1,16%)</span>
-                </div>
-                <div class="w-full h-3.5 capsule-track">
-                  <div class="capsule-fill-sky h-full" style="width: 10%"></div>
-                </div>
-              </div>
+            <!-- Live Category Capsule Bars -->
+            <div id="cat-bars-live" class="space-y-3 mb-4 bg-white p-4 rounded-2xl border border-[#E1EEFF]">
+              <div class="text-[12px] text-[#64748B]">Memuat kategori...</div>
             </div>
 
-            <!-- Top 3 Produk Terlaris (Penekanan pada Peringkat #1) -->
-            <span class="text-[12px] font-bold text-[#111318] block mb-2">Top 3 Produk Terlaris:</span>
-            <div class="space-y-2 text-[12px]">
-              <!-- Rank 1 Emphasized -->
-              <div class="bg-[#2379F5] text-white px-3.5 py-2.5 rounded-xl flex justify-between items-center">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-5 h-5 rounded-full bg-[#111318] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
-                  <div>
-                    <span class="font-bold block">Mountain-200 Black, 46</span>
-                    <span class="text-[11px] text-[#C9DFFF]">620 unit terjual • Bikes</span>
-                  </div>
-                </div>
-                <span class="font-extrabold text-white">$1.373.469,55</span>
-              </div>
-
-              <!-- Rank 2 -->
-              <div class="bg-white px-3.5 py-2 rounded-xl border border-[#E1EEFF] flex justify-between items-center">
-                <div>
-                  <span class="font-bold text-[#17324F] block">2. Mountain-200 Black, 42</span>
-                  <span class="text-[11px] text-[#64748B]">614 unit terjual • Bikes</span>
-                </div>
-                <span class="font-bold text-[#111318]">$1.363.142,09</span>
-              </div>
-
-              <!-- Rank 3 -->
-              <div class="bg-white px-3.5 py-2 rounded-xl border border-[#E1EEFF] flex justify-between items-center">
-                <div>
-                  <span class="font-bold text-[#17324F] block">3. Mountain-200 Silver, 38</span>
-                  <span class="text-[11px] text-[#64748B]">596 unit terjual • Bikes</span>
-                </div>
-                <span class="font-bold text-[#17324F]">$1.339.462,79</span>
-              </div>
+            <!-- Live Top 10 Products Horizontal Bar Chart -->
+            <span class="text-[12px] font-bold text-[#111318] block mb-2">Top 10 Produk Terlaris:</span>
+            <div class="bg-white p-3 rounded-2xl border border-[#E1EEFF]" style="height: 240px; position: relative;">
+              <canvas id="cTop"></canvas>
             </div>
           </div>
 
@@ -526,67 +395,21 @@
           </div>
         </div>
 
-        <!-- KOLOM 2: Territory Performance (P4) — 4 Cols -->
+        <!-- KOLOM 2: Territory Performance — CROSS-FILTER (P4) — 4 Cols -->
         <div class="lg:col-span-4 bento-panel p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="font-extrabold text-[#111318] text-[17px] tracking-tight">
-                Territory Performance.
+                Territory Performance (P4).
               </h3>
-              <span class="text-[12px] font-semibold text-[#64748B]" title="Pertanyaan Bisnis 4: Kontribusi wilayah pemasaran">
-                10 Wilayah
-              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#2379F5] text-white text-[11px] font-bold">Cross-Filter</span>
             </div>
             <p class="text-[12px] text-[#64748B] mb-4">
-              Peringkat kontribusi nilai penjualan dan pesanan unik menurut <code>dim_territory</code>
+              <strong>Klik batang wilayah</strong> untuk memfilter seluruh KPI, tren, produk, promosi, kurs, dan pengiriman. Klik lagi untuk melepas.
             </p>
 
-            <!-- Capsule Bar Wilayah Group -->
-            <div class="space-y-4 mb-5 bg-white p-4 rounded-2xl border border-[#E1EEFF]">
-              <!-- Territory 1: Royal Blue -->
-              <div>
-                <div class="flex justify-between text-[12px] font-bold mb-1.5">
-                  <span class="text-[#111318]">1. North America (US &amp; Canada)</span>
-                  <span class="text-[#2379F5]">$11,37M (38,72%)</span>
-                </div>
-                <div class="w-full h-3.5 capsule-track">
-                  <div class="capsule-fill-primary h-full" style="width: 38.72%"></div>
-                </div>
-                <span class="text-[11px] text-[#64748B] block mt-1">12.942 pesanan • Southwest $5,72M, Northwest $3,65M, Canada $1,98M</span>
-              </div>
-
-              <!-- Territory 2: Secondary Blue -->
-              <div>
-                <div class="flex justify-between text-[12px] font-bold mb-1.5">
-                  <span class="text-[#17324F]">2. Pacific (Australia)</span>
-                  <span class="text-[#111318]">$9,06M (30,86%)</span>
-                </div>
-                <div class="w-full h-3.5 capsule-track">
-                  <div class="capsule-fill-secondary h-full" style="width: 30.86%"></div>
-                </div>
-                <span class="text-[11px] text-[#64748B] block mt-1">6.718 pesanan • 13.345 unit (Negara tunggal tertinggi)</span>
-              </div>
-
-              <!-- Territory 3: Soft Sky Blue -->
-              <div>
-                <div class="flex justify-between text-[12px] font-bold mb-1.5">
-                  <span class="text-[#17324F]">3. Europe (UK, Germany, France)</span>
-                  <span class="text-[#17324F]">$8,93M (30,42%)</span>
-                </div>
-                <div class="w-full h-3.5 capsule-track">
-                  <div class="capsule-fill-sky h-full" style="width: 30.42%"></div>
-                </div>
-                <span class="text-[11px] text-[#64748B] block mt-1">7.999 pesanan • UK $3,39M, Germany $2,89M, France $2,64M</span>
-              </div>
-            </div>
-
-            <div class="bento-powder p-4 text-[12px]">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-bold text-[#111318]">Wilayah Teratas (Territory Level)</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#111318] text-white text-[10px] font-bold">Top 2</span>
-              </div>
-              <span class="text-[#17324F] block"><strong>1. Australia:</strong> $9.061.000,58 (6.718 pesanan)</span>
-              <span class="text-[#17324F] block mt-0.5"><strong>2. US Southwest:</strong> $5.718.150,81 (5.473 pesanan)</span>
+            <div class="bg-white p-3 rounded-2xl border border-[#E1EEFF]" style="height: 365px; position: relative;">
+              <canvas id="cWilayah"></canvas>
             </div>
           </div>
 
@@ -596,64 +419,38 @@
           </div>
         </div>
 
-        <!-- KOLOM 3: Promotion Table (P5) — 4 Cols (White Surface & Powder Blue Header) -->
+        <!-- KOLOM 3: Promotion Table (P5) — 4 Cols -->
         <div class="lg:col-span-4 bento-white p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="font-extrabold text-[#111318] text-[17px] tracking-tight">
-                Promotion &amp; Discount.
+                Promotion &amp; Discount (P5).
               </h3>
-              <span class="text-[12px] font-semibold text-[#64748B]" title="Pertanyaan Bisnis 5: Distribusi promosi dan diskon">
-                4 Penawaran
-              </span>
+              <span class="text-[12px] font-semibold text-[#64748B]">Live API</span>
             </div>
             <p class="text-[12px] text-[#64748B] mb-4">
-              Distribusi baris detail penjualan dan estimasi potongan pada <code>dim_promotion</code>
+              Distribusi baris detail penjualan dan estimasi potongan pada <code>dim_promotion</code>.<span class="fokus-wilayah font-bold text-[#2379F5]"></span>
             </p>
 
-            <!-- Clean Table with Powder Blue Header -->
             <div class="overflow-x-auto rounded-2xl border border-[#E1EEFF] mb-4 bg-white">
               <table class="w-full text-left text-[12px]">
                 <thead class="bg-[#C9DFFF] text-[#111318] font-bold">
                   <tr>
-                    <th class="py-3 px-3">Jenis Penawaran</th>
-                    <th class="py-3 px-2.5 text-right">Baris</th>
-                    <th class="py-3 px-2.5 text-right">Nilai ($)</th>
+                    <th class="py-3 px-3">Penawaran</th>
+                    <th class="py-3 px-2 text-right">Baris</th>
+                    <th class="py-3 px-2 text-right">Nilai ($)</th>
                     <th class="py-3 px-3 text-right">Est. Diskon</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-[#EBF3FF]">
-                  <tr class="bg-white">
-                    <td class="py-2.5 px-3 font-semibold text-[#17324F]">No Discount (0%)</td>
-                    <td class="py-2.5 px-2.5 text-right text-[#64748B]">58.247</td>
-                    <td class="py-2.5 px-2.5 text-right font-bold text-[#111318]">$27,31M</td>
-                    <td class="py-2.5 px-3 text-right text-[#64748B]">$0,00</td>
-                  </tr>
-                  <tr class="bg-[#F5F9FF]">
-                    <td class="py-2.5 px-3 font-semibold text-[#111318]">Volume Discount 11–14 (2%)</td>
-                    <td class="py-2.5 px-2.5 text-right text-[#17324F]">2.118</td>
-                    <td class="py-2.5 px-2.5 text-right font-bold text-[#2379F5]">$2,01M</td>
-                    <td class="py-2.5 px-3 text-right text-[#111318] font-bold">$40.104,60</td>
-                  </tr>
-                  <tr class="bg-white">
-                    <td class="py-2.5 px-3 font-semibold text-[#111318]">Touring-1000 Promo (20%)</td>
-                    <td class="py-2.5 px-2.5 text-right text-[#17324F]">13</td>
-                    <td class="py-2.5 px-2.5 text-right font-bold text-[#2379F5]">$30,99K</td>
-                    <td class="py-2.5 px-3 text-right text-[#111318] font-bold">$6.198,58</td>
-                  </tr>
-                  <tr class="bg-[#F5F9FF]">
-                    <td class="py-2.5 px-3 font-semibold text-[#111318]">Touring-3000 Promo (15%)</td>
-                    <td class="py-2.5 px-2.5 text-right text-[#17324F]">20</td>
-                    <td class="py-2.5 px-2.5 text-right font-bold text-[#2379F5]">$14,85K</td>
-                    <td class="py-2.5 px-3 text-right text-[#111318] font-bold">$2.227,05</td>
-                  </tr>
+                <tbody id="promo-tbody-live" class="divide-y divide-[#EBF3FF]">
+                  <tr><td colspan="4" class="py-4 px-3 text-[#64748B]">Memuat data promosi...</td></tr>
                 </tbody>
               </table>
             </div>
 
             <div class="bg-[#F5F9FF] p-3.5 rounded-xl border border-[#E1EEFF] text-[12px]">
               <span class="font-bold text-[#111318] block">Catatan Metodologi Estimasi:</span>
-              <span class="text-[#64748B]">Sebanyak 2.151 baris berpromosi menghasilkan <strong>$2.051.070,14</strong> dengan estimasi diskon <code>line_total &times; discount_pct</code> sebesar <strong>$48.530,24</strong>.</span>
+              <span class="text-[#64748B]">Estimasi diskon dihitung dari <code>SUM(line_total × discount_pct)</code>. Nilai ini adalah tarif referensi program, bukan diskon aktual transaksi.</span>
             </div>
           </div>
 
@@ -663,6 +460,34 @@
           </div>
         </div>
 
+      </div>
+
+      <!-- Pelanggan Teratas (P3) -->
+      <div class="bento-white p-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <div>
+            <h3 class="font-extrabold text-[#111318] text-[17px] tracking-tight">Top 10 Pelanggan Aktif (P3).</h3>
+            <p class="text-[12px] text-[#64748B]">Kontribusi pelanggan dengan nilai penjualan tertinggi sesuai filter aktif.<span class="fokus-wilayah font-bold text-[#2379F5]"></span></p>
+          </div>
+          <a href="analysis.html#jelajah" class="text-[12px] font-bold text-[#2379F5] hover:underline">Buka Penjelajah Pesanan Lengkap →</a>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-[#E1EEFF]">
+          <table class="w-full text-left text-[12.5px]">
+            <thead class="bg-[#F0F6FF] text-[#17324F] font-bold">
+              <tr>
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Pelanggan</th>
+                <th class="py-2.5 px-3 text-right">Pesanan Unik</th>
+                <th class="py-2.5 px-3 text-right">Unit</th>
+                <th class="py-2.5 px-3 text-right">Nilai Penjualan</th>
+                <th class="py-2.5 px-3 text-right">AOV</th>
+              </tr>
+            </thead>
+            <tbody id="cust-tbody-live" class="divide-y divide-[#EDF4FD]">
+              <tr><td colspan="6" class="py-4 px-3 text-[#64748B]">Memuat pelanggan teratas...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
     </main>
@@ -699,31 +524,8 @@
               Frekuensi pesanan unik per metode pengiriman berdasarkan <code>COUNT(DISTINCT sales_order_id)</code> pada <code>dim_ship_method</code>
             </p>
 
-            <div class="space-y-4">
-              <div class="bg-white p-4 rounded-2xl border border-[#E1EEFF]">
-                <div class="flex justify-between text-[13px] font-bold mb-2">
-                  <span class="text-[#111318]">XRQ - TRUCK GROUND (ship_method_id = 1)</span>
-                  <span class="text-[#2379F5]">27.659 pesanan (100,0%)</span>
-                </div>
-                <div class="w-full h-3.5 capsule-track">
-                  <div class="capsule-fill-primary h-full" style="width: 100%"></div>
-                </div>
-                <div class="flex justify-between text-[12px] text-[#64748B] mt-2">
-                  <span>60.398 baris detail produk</span>
-                  <span>Nilai transaksi: <strong class="text-[#111318]">$29.358.677,22</strong></span>
-                </div>
-              </div>
-
-              <div class="bg-white p-4 rounded-2xl border border-[#E1EEFF]">
-                <div class="flex justify-between text-[13px] font-semibold mb-2">
-                  <span class="text-[#64748B]">ZY - EXPRESS / OVERSEAS / CARGO TRANSPORT (Metode Katalog Lainnya)</span>
-                  <span class="text-[#64748B]">0 pesanan (0,0%)</span>
-                </div>
-                <div class="w-full h-3 capsule-track">
-                  <div class="capsule-fill-sky h-full" style="width: 0%"></div>
-                </div>
-                <span class="text-[12px] text-[#64748B] block mt-1.5">Metode pengiriman lain pada master OLTP hanya digunakan pada transaksi offline (reseller).</span>
-              </div>
+            <div id="ship-bars-live" class="space-y-4">
+              <div class="bg-white p-4 rounded-2xl border border-[#E1EEFF] text-[12px] text-[#64748B]">Memuat metode pengiriman...</div>
             </div>
 
             <div class="mt-5 p-4 rounded-2xl bento-powder text-[12px] text-[#17324F]">
@@ -750,59 +552,14 @@
               Proporsi ketersediaan <code>CurrencyRateID</code> dan distribusi mata uang tujuan pada <code>dim_currency</code>
             </p>
 
-            <!-- Split Visual -->
-            <div class="bg-white p-4 rounded-2xl border border-[#E1EEFF] mb-4">
-              <div class="flex justify-between text-[12px] font-bold mb-2">
-                <span class="text-[#111318]">Proporsi Referensi Kurs Pesanan Online</span>
-                <span class="text-[#17324F]">Total: 27.659 Pesanan</span>
-              </div>
-              
-              <div class="w-full h-5 bg-[#F5F9FF] rounded-full flex overflow-hidden mb-3">
-                <div class="bg-[#D99A32] h-full flex items-center justify-center text-[11px] text-white font-bold" style="width: 53.73%" title="Tanpa Kurs (NULL di Sumber -> Default USD)">
-                  Tanpa Kurs 53,73%
-                </div>
-                <div class="bg-[#2379F5] h-full flex items-center justify-center text-[11px] text-white font-bold" style="width: 46.27%" title="Dengan Kurs Teridentifikasi">
-                  Dengan Kurs 46,27%
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 text-[12px]">
-                <div class="bg-[#F5F9FF] p-3 rounded-xl border border-[#E1EEFF]">
-                  <span class="text-[12px] text-[#64748B] block">Tanpa Kurs (<code>currency_rate_id = -1</code>):</span>
-                  <span class="font-extrabold text-[#D99A32] text-[15px]">14.860 Pesanan (53,73%)</span>
-                  <span class="text-[11px] text-[#64748B] block mt-0.5">33.400 detail • $14.693.465,32</span>
-                </div>
-                <div class="bg-[#F5F9FF] p-3 rounded-xl border border-[#E1EEFF]">
-                  <span class="text-[12px] text-[#64748B] block">Dengan Kurs (<code>currency_rate_id &gt; 0</code>):</span>
-                  <span class="font-extrabold text-[#2379F5] text-[15px]">12.799 Pesanan (46,27%)</span>
-                  <span class="text-[11px] text-[#64748B] block mt-0.5">26.998 detail • $14.665.211,90</span>
-                </div>
-              </div>
+            <!-- Split Visual (Live) -->
+            <div id="kurs-split-live" class="bg-white p-4 rounded-2xl border border-[#E1EEFF] mb-4 text-[12px] text-[#64748B]">
+              Memuat proporsi referensi kurs...
             </div>
 
-            <!-- Currency Breakdown -->
-            <div class="space-y-1.5 text-[12px] bg-white p-4 rounded-2xl border border-[#E1EEFF]">
-              <span class="font-bold text-[#111318] block mb-1">Distribusi Pesanan Menurut Kode Valuta (<code>to_currency_code</code>):</span>
-              <div class="flex justify-between py-1.5 px-2.5 rounded-lg bg-[#F5F9FF]">
-                <span class="font-semibold text-[#111318]">USD — US Dollar (Default Base • <code>currency_key = 1</code>)</span>
-                <span class="font-bold text-[#111318]">14.860 pesanan ($14,69M)</span>
-              </div>
-              <div class="flex justify-between py-1.5 px-2.5 border-b border-[#EBF3FF]">
-                <span class="text-[#64748B]"><strong class="text-[#111318]">AUD</strong> — Australian Dollar</span>
-                <span class="font-bold text-[#2379F5]">6.550 pesanan ($9,05M)</span>
-              </div>
-              <div class="flex justify-between py-1.5 px-2.5 border-b border-[#EBF3FF]">
-                <span class="text-[#64748B]"><strong class="text-[#111318]">CAD</strong> — Canadian Dollar</span>
-                <span class="font-bold text-[#17324F]">3.147 pesanan ($1,81M)</span>
-              </div>
-              <div class="flex justify-between py-1.5 px-2.5 border-b border-[#EBF3FF]">
-                <span class="text-[#64748B]"><strong class="text-[#111318]">GBP</strong> — British Pound</span>
-                <span class="font-bold text-[#17324F]">2.967 pesanan ($3,39M)</span>
-              </div>
-              <div class="flex justify-between py-1.5 px-2.5">
-                <span class="text-[#64748B]"><strong class="text-[#111318]">DEM</strong> (76 pesanan) &amp; <strong class="text-[#111318]">FRF</strong> (59 pesanan)</span>
-                <span class="font-bold text-[#17324F]">135 pesanan ($418,4K)</span>
-              </div>
+            <!-- Currency Breakdown (Live) -->
+            <div id="kurs-list-live" class="space-y-1.5 text-[12px] bg-white p-4 rounded-2xl border border-[#E1EEFF] text-[#64748B]">
+              Memuat distribusi kode mata uang...
             </div>
           </div>
 
@@ -1192,15 +949,40 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     </div>
   </div>
 
-  <!-- Interactive JavaScript logic with real DW slices -->
+  <!-- Aset bersama (konfigurasi API/OLAP, formatter, Chart.js helper) -->
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
   <script>
     let currentYear = 'ALL';
+    let pembandingText = '';
 
-    // 80 irisan hasil kueri aktual dari sql/adventureworks_dw.sql: [sales, orders, customers, units, est_discount]
-    const DW_SLICES = {"ALL|ALL|ALL": [29358677.22, 27659, 18484, 60398, 48530.24], "ALL|ALL|Bikes": [28318144.65, 15205, 9132, 15205, 48364.93], "ALL|ALL|Accessories": [700759.96, 18208, 15114, 36092, 38.61], "ALL|ALL|Clothing": [339772.61, 7461, 6852, 9101, 126.7], "ALL|NA|ALL": [11367634.37, 12942, 9390, 28964, 19626.11], "ALL|NA|Bikes": [10821161.92, 5831, 4225, 5831, 19525.58], "ALL|NA|Accessories": [359799.92, 9145, 7492, 18414, 19.83], "ALL|NA|Clothing": [186672.53, 3754, 3382, 4719, 80.69], "ALL|PAC|ALL": [9061000.58, 6718, 3591, 13345, 12376.16], "ALL|PAC|Bikes": [8852050.0, 4472, 2155, 4472, 12353.01], "ALL|PAC|Accessories": [138690.63, 3671, 2905, 7004, 7.1], "ALL|PAC|Clothing": [70259.95, 1554, 1436, 1869, 16.05], "ALL|EUR|ALL": [8930042.26, 7999, 5503, 18089, 16527.97], "ALL|EUR|Bikes": [8644932.72, 4902, 2752, 4902, 16486.34], "ALL|EUR|Accessories": [202269.41, 5392, 4717, 10674, 11.68], "ALL|EUR|Clothing": [82840.13, 2153, 2034, 2513, 29.95], "2011|ALL|ALL": [3863120.21, 1201, 1201, 1201, 0.0], "2011|ALL|Bikes": [3863120.21, 1201, 1201, 1201, 0.0], "2011|ALL|Accessories": [0, 0, 0, 0, 0], "2011|ALL|Clothing": [0, 0, 0, 0, 0], "2011|NA|ALL": [1507396.99, 470, 470, 470, 0.0], "2011|NA|Bikes": [1507396.99, 470, 470, 470, 0.0], "2011|NA|Accessories": [0, 0, 0, 0, 0], "2011|NA|Clothing": [0, 0, 0, 0, 0], "2011|PAC|ALL": [1532156.31, 463, 463, 463, 0.0], "2011|PAC|Bikes": [1532156.31, 463, 463, 463, 0.0], "2011|PAC|Accessories": [0, 0, 0, 0, 0], "2011|PAC|Clothing": [0, 0, 0, 0, 0], "2011|EUR|ALL": [823566.92, 268, 268, 268, 0.0], "2011|EUR|Bikes": [823566.92, 268, 268, 268, 0.0], "2011|EUR|Accessories": [0, 0, 0, 0, 0], "2011|EUR|Clothing": [0, 0, 0, 0, 0], "2012|ALL|ALL": [6390599.95, 2743, 2743, 2743, 9270.21], "2012|ALL|Bikes": [6390599.95, 2743, 2743, 2743, 9270.21], "2012|ALL|Accessories": [0, 0, 0, 0, 0], "2012|ALL|Clothing": [0, 0, 0, 0, 0], "2012|NA|ALL": [2611291.09, 1080, 1080, 1080, 3414.26], "2012|NA|Bikes": [2611291.09, 1080, 1080, 1080, 3414.26], "2012|NA|Accessories": [0, 0, 0, 0, 0], "2012|NA|Clothing": [0, 0, 0, 0, 0], "2012|PAC|ALL": [2124783.18, 892, 892, 892, 3266.1], "2012|PAC|Bikes": [2124783.18, 892, 892, 892, 3266.1], "2012|PAC|Accessories": [0, 0, 0, 0, 0], "2012|PAC|Clothing": [0, 0, 0, 0, 0], "2012|EUR|ALL": [1654525.67, 771, 771, 771, 2589.85], "2012|EUR|Bikes": [1654525.67, 771, 771, 771, 2589.85], "2012|EUR|Accessories": [0, 0, 0, 0, 0], "2012|EUR|Clothing": [0, 0, 0, 0, 0], "2013|ALL|ALL": [10732127.33, 12584, 10541, 28959, 27829.4], "2013|ALL|Bikes": [10210873.92, 6268, 5286, 6268, 27737.3], "2013|ALL|Accessories": [352909.43, 9125, 8077, 18181, 21.16], "2013|ALL|Clothing": [168343.98, 3674, 3457, 4510, 70.94], "2013|NA|ALL": [3806138.65, 5906, 4990, 13893, 11469.87], "2013|NA|Bikes": [3533601.89, 2287, 2110, 2287, 11413.83], "2013|NA|Accessories": [183030.6, 4595, 3985, 9329, 11.18], "2013|NA|Clothing": [89506.16, 1815, 1673, 2277, 44.87], "2013|PAC|ALL": [3243352.09, 2937, 2428, 6237, 6342.6], "2013|PAC|Bikes": [3139580.42, 1813, 1525, 1813, 6332.43], "2013|PAC|Accessories": [68821.99, 1823, 1624, 3490, 3.89], "2013|PAC|Clothing": [34949.68, 770, 740, 934, 6.28], "2013|EUR|ALL": [3682636.6, 3741, 3123, 8829, 10016.92], "2013|EUR|Bikes": [3537691.62, 2168, 1651, 2168, 9991.04], "2013|EUR|Accessories": [101056.84, 2707, 2468, 5362, 6.09], "2013|EUR|Clothing": [43888.14, 1089, 1044, 1299, 19.79], "2014|ALL|ALL": [8372829.73, 11131, 9898, 27495, 11430.63], "2014|ALL|Bikes": [7853550.57, 4993, 4753, 4993, 11357.42], "2014|ALL|Accessories": [347850.53, 9083, 8160, 17911, 17.45], "2014|ALL|Clothing": [171428.63, 3787, 3604, 4591, 55.76], "2014|NA|ALL": [3442807.65, 5486, 4803, 13521, 4741.97], "2014|NA|Bikes": [3168871.96, 1994, 1986, 1994, 4697.49], "2014|NA|Accessories": [176769.32, 4550, 3986, 9085, 8.66], "2014|NA|Clothing": [97166.37, 1939, 1820, 2442, 35.83], "2014|PAC|ALL": [2160709.01, 2426, 2117, 5753, 2767.46], "2014|PAC|Bikes": [2055530.1, 1304, 1225, 1304, 2754.48], "2014|PAC|Accessories": [69868.64, 1848, 1646, 3514, 3.21], "2014|PAC|Clothing": [35310.27, 784, 753, 935, 9.78], "2014|EUR|ALL": [2769313.07, 3219, 2978, 8221, 3921.2], "2014|EUR|Bikes": [2629148.51, 1695, 1542, 1695, 3905.45], "2014|EUR|Accessories": [101212.57, 2685, 2528, 5312, 5.59], "2014|EUR|Clothing": [38951.99, 1064, 1031, 1214, 10.16]};
+    function getActiveFilter() {
+      const reg = document.getElementById('flt-region').value;
+      const cat = document.getElementById('flt-category').value;
+      return {
+        tahun: currentYear === 'ALL' ? '' : currentYear,
+        kategori: cat === 'ALL' ? '' : cat,
+        wilayah: reg === 'ALL' ? '' : reg
+      };
+    }
 
-    function formatIdNumber(num, decimals = 0) {
-      return num.toLocaleString('id-ID', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    function getFilterTanpaWilayah() {
+      const f = getActiveFilter();
+      return { tahun: f.tahun, kategori: f.kategori };
+    }
+
+    function pilihWilayah(w) {
+      const sel = document.getElementById('flt-region');
+      if (!w || sel.value === w) {
+        sel.value = 'ALL';
+      } else {
+        // Pastikan opsi ada sebelum dipilih
+        if (![...sel.options].some(o => o.value === w)) {
+          sel.add(new Option(w, w));
+        }
+        sel.value = w;
+      }
+      muatDashboardLive();
     }
 
     function navigateToPage(pageId) {
@@ -1214,7 +996,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
 
       document.getElementById('nav-page-1').className = inactiveClass;
       document.getElementById('nav-page-2').className = inactiveClass;
-      document.getElementById('nav-page-spec').className = inactiveClass;
+      document.getElementById('nav-page-spec').className = "px-2.5 py-1.5 rounded-full text-[12px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150";
       document.getElementById('nav-page-olap').className = inactiveClass;
 
       if (pageId === 'page-1') {
@@ -1238,13 +1020,14 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       currentYear = yr;
       ['all', '2011', '2012', '2013', '2014'].forEach(y => {
         const btn = document.getElementById('flt-' + y);
+        if (!btn) return;
         if (y === yr.toLowerCase()) {
           btn.className = "filter-control px-3 py-1 rounded-lg font-bold bg-[#2379F5] text-white transition-colors duration-150";
         } else {
           btn.className = "filter-control px-2.5 py-1 rounded-lg font-semibold text-[#64748B] hover:text-[#111318] transition-colors duration-150";
         }
       });
-      triggerFilterChange();
+      muatDashboardLive();
     }
 
     function resetGlobalFilters() {
@@ -1254,22 +1037,309 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     }
 
     function triggerFilterChange() {
-      const reg = document.getElementById('flt-region').value || 'ALL';
-      const cat = document.getElementById('flt-category').value || 'ALL';
-      const key = `${currentYear}|${reg}|${cat}`;
-      const [sales, orders, cust, units, disc] = DW_SLICES[key] || [0, 0, 0, 0, 0];
-
-      document.getElementById('val-kpi-sales').innerText = '$' + formatIdNumber(sales, 2);
-      document.getElementById('val-kpi-orders').innerText = formatIdNumber(orders, 0);
-      document.getElementById('val-kpi-customers').innerText = formatIdNumber(cust, 0);
-      document.getElementById('val-kpi-discount').innerText = '$' + formatIdNumber(disc, 2);
-
-      document.getElementById('val-kpi-units-badge').innerText = formatIdNumber(units, 0) + ' Unit';
-      const aov = orders > 0 ? (sales / orders) : 0;
-      document.getElementById('val-kpi-aov-badge').innerText = 'AOV: $' + formatIdNumber(aov, 2);
-      const freq = cust > 0 ? (orders / cust) : 0;
-      document.getElementById('val-kpi-freq-badge').innerText = formatIdNumber(freq, 2) + ' Pesanan';
+      muatDashboardLive();
     }
+
+    function renderDelta(elId, kini, lalu, isDarkCard = false) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (currentYear === 'ALL') {
+        el.textContent = '';
+        return;
+      }
+      if (!lalu || lalu === 0) {
+        el.className = `text-[11.5px] font-semibold mt-2 min-h-[18px] ${isDarkCard ? 'text-[#C9DFFF]' : 'text-[#64748B]'}`;
+        el.textContent = 'Tidak ada data pembanding tahun lalu';
+        return;
+      }
+      const d = ((kini - lalu) / lalu) * 100;
+      const up = d >= 0;
+      const colorCls = isDarkCard
+        ? (up ? 'text-[#A7F3D0]' : 'text-[#FDE68A]')
+        : (up ? 'text-[#159C86]' : 'text-[#C2410C]');
+      el.className = `text-[11.5px] font-bold mt-2 min-h-[18px] ${colorCls}`;
+      el.textContent = `${up ? '▲' : '▼'} ${Math.abs(d).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% dari ${pembandingText}`;
+    }
+
+    async function muatDashboardLive() {
+      const errBanner = document.getElementById('api-error-banner');
+      const statusPill = document.getElementById('api-status-pill');
+      const f = getActiveFilter();
+      const fNoWil = getFilterTanpaWilayah();
+
+      try {
+        const [kpi, tren, top, wil, kat, promo, cust, kurs, kirim] = await Promise.all([
+          api('kpi', f),
+          api('tren', f),
+          api('produk_top', f),
+          api('wilayah', fNoWil),
+          api('kategori', f),
+          api('promosi', f),
+          api('pelanggan_top', f),
+          api('kurs', f),
+          api('kirim', f)
+        ]);
+
+        errBanner.classList.add('hidden');
+        statusPill.textContent = '● MySQL PDO Live';
+
+        // Banner fokus cross-filter wilayah
+        const wAktif = f.wilayah;
+        document.querySelectorAll('.fokus-wilayah').forEach(el => {
+          el.textContent = wAktif ? ` Wilayah aktif: ${wAktif}.` : '';
+        });
+        const catW = document.getElementById('cat-wilayah');
+        if (wAktif) {
+          document.getElementById('cat-wilayah-text').textContent = `Cross-filter wilayah aktif: seluruh KPI, tren, produk, promosi, kurs, dan pengiriman menampilkan data ${wAktif} (chart wilayah tetap menampilkan semua wilayah).`;
+          catW.classList.remove('hidden');
+        } else {
+          catW.classList.add('hidden');
+        }
+
+        // KPI & Tahun Parsial
+        const k = kpi.sekarang;
+        const l = kpi.tahun_lalu || {};
+        const pr = kpi.periode;
+        pembandingText = (pr && pr.parsial)
+          ? `${BULAN[pr.bulan_awal - 1]}–${BULAN[pr.bulan_akhir - 1]} ${Number(currentYear) - 1}`
+          : String(Number(currentYear) - 1);
+
+        const catParsial = document.getElementById('cat-parsial');
+        if (pr && pr.parsial && currentYear !== 'ALL') {
+          catParsial.textContent = `Catatan Tahun Parsial: Data ${currentYear} hanya berisi ${BULAN[pr.bulan_awal - 1]}–${BULAN[pr.bulan_akhir - 1]}. Perubahan dibandingkan dengan bulan yang sama tahun lalu (${pembandingText}), dan bulan tanpa data tidak digambar.`;
+          catParsial.classList.remove('hidden');
+        } else {
+          catParsial.classList.add('hidden');
+        }
+
+        document.getElementById('val-kpi-sales').innerText = fmt.rp(k.nilai_penjualan);
+        document.getElementById('val-kpi-orders').innerText = fmt.bil(k.jumlah_pesanan);
+        document.getElementById('val-kpi-customers').innerText = fmt.bil(k.pelanggan_aktif);
+        document.getElementById('val-kpi-discount').innerText = fmt.rp(k.estimasi_diskon);
+
+        document.getElementById('val-kpi-units-badge').innerText = fmt.bil(k.jumlah_unit) + ' Unit';
+        document.getElementById('val-kpi-aov-badge').innerText = 'AOV: ' + fmt.rp(k.aov);
+        const freq = k.pelanggan_aktif > 0 ? (k.jumlah_pesanan / k.pelanggan_aktif) : 0;
+        document.getElementById('val-kpi-freq-badge').innerText = freq.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Pesanan/Plg';
+        document.getElementById('val-kpi-avgprice-badge').innerText = 'Avg Unit: ' + fmt.rp(k.rata_harga_unit);
+
+        renderDelta('dSales', k.nilai_penjualan, l.nilai_penjualan, false);
+        renderDelta('dOrd', k.jumlah_pesanan, l.jumlah_pesanan, false);
+        renderDelta('dCust', k.pelanggan_aktif, l.pelanggan_aktif, false);
+        renderDelta('dDisc', k.estimasi_diskon, l.estimasi_diskon, true);
+
+        // P1: Line Chart Tren Bulanan per Kategori (12 bulan untuk 1 tahun; bulan kosong = null)
+        const isOneYear = currentYear !== 'ALL';
+        const makeLbl = r => isOneYear ? BULAN[r.bulan - 1] : `${r.tahun}-${String(r.bulan).padStart(2, '0')}`;
+        const labels = isOneYear ? BULAN : [...new Set(tren.map(makeLbl))].sort();
+        const adaData = idx => !isOneYear || !pr || (idx + 1 >= pr.bulan_awal && idx + 1 <= pr.bulan_akhir);
+        const kats = [...new Set(tren.map(r => r.kategori))];
+
+        gambar('cTren', 'line', {
+          labels,
+          datasets: kats.map((c, i) => ({
+            label: c,
+            borderColor: WARNA[i % WARNA.length],
+            backgroundColor: WARNA[i % WARNA.length],
+            tension: 0.15,
+            pointRadius: isOneYear ? 3 : 2,
+            borderWidth: 2.5,
+            data: labels.map((lb, j) => {
+              if (!adaData(j)) return null;
+              const row = tren.find(x => makeLbl(x) === lb && x.kategori === c);
+              return row ? row.nilai : 0;
+            })
+          }))
+        }, {
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { callback: v => '$' + Number(v).toLocaleString('id-ID', { notation: 'compact' }) }
+            }
+          }
+        });
+
+        // P2: Category Capsule Bars
+        const catHost = document.getElementById('cat-bars-live');
+        if (!kat.length) {
+          catHost.innerHTML = '<div class="text-[12px] text-[#64748B]">Tidak ada data kategori untuk filter ini.</div>';
+        } else {
+          const fillCls = ['capsule-fill-primary', 'capsule-fill-secondary', 'capsule-fill-sky'];
+          catHost.innerHTML = kat.map((c, i) => `
+            <div>
+              <div class="flex justify-between text-[12px] font-bold mb-1">
+                <span class="text-[#111318]">${i + 1}. ${esc(c.kategori)} (${fmt.bil(c.unit)} u)</span>
+                <span class="text-[#2379F5]">${fmt.jt(c.nilai)} (${fmt.pct(c.porsi)})</span>
+              </div>
+              <div class="w-full h-3 capsule-track">
+                <div class="${fillCls[i % fillCls.length]} h-full" style="width:${Math.max(4, (c.porsi || 0) * 100).toFixed(1)}%"></div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // P2: Top 10 Products Horizontal Bar Chart
+        gambar('cTop', 'bar', {
+          labels: top.map(r => r.nama_produk),
+          datasets: [{
+            label: 'Nilai Penjualan ($)',
+            data: top.map(r => r.nilai),
+            backgroundColor: '#2379F5',
+            borderRadius: 6
+          }]
+        }, {
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { callback: v => '$' + Number(v).toLocaleString('id-ID', { notation: 'compact' }) } },
+            y: { ticks: { font: { size: 11 }, callback(v) { const t = this.getLabelForValue(v); return t.length > 18 ? t.slice(0, 17) + '…' : t; } } }
+          }
+        });
+
+        // P4: Territory Cross-Filter Bar Chart (KLIK BATANG!)
+        gambar('cWilayah', 'bar', {
+          labels: wil.map(r => r.wilayah),
+          datasets: [{
+            label: 'Nilai Penjualan ($)',
+            data: wil.map(r => r.nilai),
+            backgroundColor: wil.map(r => (!wAktif || r.wilayah === wAktif || r.grup === wAktif) ? '#2379F5' : 'rgba(35, 121, 245, 0.22)'),
+            borderRadius: 6
+          }]
+        }, {
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { callback: v => '$' + Number(v).toLocaleString('id-ID', { notation: 'compact' }) } },
+            y: { ticks: { font: { size: 11, weight: '600' } } }
+          },
+          onClick: (e, el, chart) => {
+            if (el.length) pilihWilayah(chart.data.labels[el[0].index]);
+          },
+          onHover: (e, el) => {
+            e.native.target.style.cursor = el.length ? 'pointer' : 'default';
+          }
+        });
+
+        // P5: Promotions Table
+        const pBody = document.getElementById('promo-tbody-live');
+        pBody.innerHTML = promo.length ? promo.map((r, i) => `
+          <tr class="${i % 2 ? 'bg-[#F5F9FF]' : 'bg-white'}">
+            <td class="py-2.5 px-3 font-semibold text-[#17324F]">${esc(r.deskripsi)} <span class="text-[11px] text-[#64748B]">(${fmt.pct(r.tarif_ref)})</span></td>
+            <td class="py-2.5 px-2 text-right text-[#64748B] tabular-nums">${fmt.bil(r.baris)}</td>
+            <td class="py-2.5 px-2 text-right font-bold text-[#111318] tabular-nums">${fmt.jt(r.nilai)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-[#2379F5] tabular-nums">${fmt.rp(r.est_diskon)}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="4" class="py-4 px-3 text-[#64748B]">Tidak ada data promosi.</td></tr>';
+
+        // P3: Top 10 Customers Table
+        const cBody = document.getElementById('cust-tbody-live');
+        cBody.innerHTML = cust.length ? cust.map((r, i) => `
+          <tr class="${i % 2 ? 'bg-[#F8FAFF]' : 'bg-white'} hover:bg-[#F0F6FF]">
+            <td class="py-2.5 px-3 font-bold text-[#64748B]">${i + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-[#17324F]">${esc(r.nama_pelanggan)} <span class="text-[11px] font-normal text-[#64748B]">(#${r.customer_id})</span></td>
+            <td class="py-2.5 px-3 text-right tabular-nums">${fmt.bil(r.pesanan)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums">${fmt.bil(r.unit)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-[#111318] tabular-nums">${fmt.rp(r.nilai)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-[#2379F5] tabular-nums">${fmt.rp(r.aov)}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="6" class="py-4 px-3 text-[#64748B]">Tidak ada data pelanggan.</td></tr>';
+
+        // P7: Shipping Bars (Page 2)
+        const sHost = document.getElementById('ship-bars-live');
+        const totShipOrd = kirim.reduce((s, x) => s + x.pesanan, 0) || 1;
+        sHost.innerHTML = kirim.length ? kirim.map(r => {
+          const pct = (r.pesanan / totShipOrd) * 100;
+          return `
+            <div class="bg-white p-4 rounded-2xl border border-[#E1EEFF]">
+              <div class="flex justify-between text-[13px] font-bold mb-2">
+                <span class="text-[#111318]">${esc(r.metode)}</span>
+                <span class="text-[#2379F5]">${fmt.bil(r.pesanan)} pesanan (${pct.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%)</span>
+              </div>
+              <div class="w-full h-3.5 capsule-track">
+                <div class="capsule-fill-primary h-full" style="width:${pct.toFixed(1)}%"></div>
+              </div>
+              <div class="flex justify-between text-[12px] text-[#64748B] mt-2">
+                <span>${fmt.bil(r.baris)} baris detail produk</span>
+                <span>Nilai transaksi: <strong class="text-[#111318]">${fmt.rp(r.nilai)}</strong></span>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="bg-white p-4 rounded-2xl border border-[#E1EEFF] text-[12px] text-[#64748B]">Tidak ada data pengiriman.</div>';
+
+        // P6: Currency Split & List (Page 2)
+        const totKursOrd = kurs.reduce((s, x) => s + x.pesanan, 0) || 1;
+        const tanpa = kurs.filter(x => x.status_kurs === 'Tanpa Kurs').reduce((acc, x) => ({ ord: acc.ord + x.pesanan, val: acc.val + x.nilai }), { ord: 0, val: 0 });
+        const dengan = kurs.filter(x => x.status_kurs === 'Dengan Kurs').reduce((acc, x) => ({ ord: acc.ord + x.pesanan, val: acc.val + x.nilai }), { ord: 0, val: 0 });
+        const pctTanpa = (tanpa.ord / totKursOrd) * 100;
+        const pctDengan = (dengan.ord / totKursOrd) * 100;
+
+        document.getElementById('kurs-split-live').innerHTML = `
+          <div class="flex justify-between text-[12px] font-bold mb-2">
+            <span class="text-[#111318]">Proporsi Referensi Kurs Pesanan Online</span>
+            <span class="text-[#17324F]">Total: ${fmt.bil(totKursOrd)} Pesanan</span>
+          </div>
+          <div class="w-full h-5 bg-[#F5F9FF] rounded-full flex overflow-hidden mb-3">
+            <div class="bg-[#D99A32] h-full flex items-center justify-center text-[11px] text-white font-bold" style="width:${pctTanpa.toFixed(1)}%">
+              ${pctTanpa >= 15 ? 'Tanpa Kurs ' + pctTanpa.toFixed(1) + '%' : ''}
+            </div>
+            <div class="bg-[#2379F5] h-full flex items-center justify-center text-[11px] text-white font-bold" style="width:${pctDengan.toFixed(1)}%">
+              ${pctDengan >= 15 ? 'Dengan Kurs ' + pctDengan.toFixed(1) + '%' : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-[12px]">
+            <div class="bg-[#F5F9FF] p-3 rounded-xl border border-[#E1EEFF]">
+              <span class="text-[#64748B] block">Tanpa Referensi Kurs:</span>
+              <span class="font-extrabold text-[#D99A32] text-[15px]">${fmt.bil(tanpa.ord)} (${pctTanpa.toFixed(1)}%)</span>
+              <span class="text-[11px] text-[#64748B] block mt-0.5">${fmt.rp(tanpa.val)}</span>
+            </div>
+            <div class="bg-[#F5F9FF] p-3 rounded-xl border border-[#E1EEFF]">
+              <span class="text-[#64748B] block">Dengan Referensi Kurs:</span>
+              <span class="font-extrabold text-[#2379F5] text-[15px]">${fmt.bil(dengan.ord)} (${pctDengan.toFixed(1)}%)</span>
+              <span class="text-[11px] text-[#64748B] block mt-0.5">${fmt.rp(dengan.val)}</span>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('kurs-list-live').innerHTML = `
+          <span class="font-bold text-[#111318] block mb-1">Distribusi Pesanan Menurut Kode Valuta (<code>to_currency_code</code>):</span>
+          ${kurs.map((r, i) => `
+            <div class="flex justify-between py-1.5 px-2.5 ${i === 0 ? 'rounded-lg bg-[#F5F9FF]' : 'border-b border-[#EBF3FF]'}">
+              <span class="font-semibold text-[#111318]">${esc(r.kode)} <span class="text-[11px] font-normal text-[#64748B]">(${esc(r.status_kurs)})</span></span>
+              <span class="font-bold text-[#2379F5]">${fmt.bil(r.pesanan)} pesanan (${fmt.jt(r.nilai)})</span>
+            </div>
+          `).join('')}
+        `;
+
+      } catch (err) {
+        statusPill.textContent = '⚠ API Offline';
+        errBanner.textContent = 'Gagal memuat data dari PHP API (api/api.php): ' + (err && err.message ? err.message : String(err)) + ' — Pastikan server PHP aktif (php -S localhost:3333 -t dashboard) dan MySQL menyala.';
+        errBanner.classList.remove('hidden');
+      }
+    }
+
+    async function initDashboardLive() {
+      try {
+        const wil = await api('wilayah');
+        const sel = document.getElementById('flt-region');
+        sel.innerHTML = '<option value="ALL">Semua Wilayah</option>';
+        const groups = [...new Set(wil.map(w => w.grup).filter(Boolean))];
+        if (groups.length) {
+          const og = document.createElement('optgroup');
+          og.label = 'Grup Wilayah';
+          groups.forEach(g => og.append(new Option(g, g)));
+          sel.append(og);
+        }
+        const ot = document.createElement('optgroup');
+        ot.label = 'Wilayah (Territory)';
+        wil.forEach(w => ot.append(new Option(`${w.wilayah} (${w.kode_negara})`, w.wilayah)));
+        sel.append(ot);
+      } catch {
+        // Error ditangani di muatDashboardLive()
+      }
+      await muatDashboardLive();
+    }
+
+    initDashboardLive();
 
     function showQueryModal(pId) {
       const modal = document.getElementById('query-modal');
