@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kel02-adventurework-datawarehousepenjualanonline",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-16",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "dashboard",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/mondrian", "/mondrian/*"]
+  },
+  "vars": {
+    "API_ORIGIN": "https://congress-clara-sheep-calculate.trycloudflare.com",
+    "MONDRIAN_ORIGIN": "https://mart-treating-instructional-collaborative.trycloudflare.com"
+  }
+}

@@ -826,7 +826,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
           <button onclick="reloadMondrianIframe()" title="Muat ulang kueri Mondrian dari awal" class="px-3 py-2 rounded-xl bg-white border border-[#DCEBFE] hover:bg-[#F5F9FF] text-[#17324F] text-[12px] font-bold whitespace-nowrap transition-colors">
             ↻ Reset
           </button>
-          <a href="http://localhost:8080/mondrian/testpage.jsp?query=adventureworks" target="_blank" class="px-3.5 py-2 rounded-xl bg-[#111318] hover:bg-[#2379F5] text-white text-[12px] font-bold whitespace-nowrap transition-colors">
+          <a id="mondrian-fullscreen-link" href="/mondrian/testpage.jsp?query=adventureworks" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#111318] hover:bg-[#2379F5] text-white text-[12px] font-bold whitespace-nowrap transition-colors">
             Fullscreen ↗
           </a>
         </div>
@@ -928,7 +928,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
               Tabel Pivot Mondrian OLAP Live (JPivot Engine)
             </h3>
             <p class="text-[13px] text-[#64748B] mt-1">
-              Terhubung langsung ke <code class="text-[#2379F5]">http://localhost:8080/mondrian/testpage.jsp?query=adventureworks</code> — gunakan tombol <strong>+ / −</strong>, Kubus Navigator, MDX Editor, Grafik, dan Ekspor Excel langsung di sini.
+              Terhubung langsung ke <code id="mondrian-endpoint-label" class="text-[#2379F5]">/mondrian/testpage.jsp?query=adventureworks</code> — gunakan tombol <strong>+ / −</strong>, Kubus Navigator, MDX Editor, Grafik, dan Ekspor Excel langsung di sini.
             </p>
           </div>
           <span class="px-3 py-1 rounded-full bg-[#E8F8F5] text-[#159C86] text-[11.5px] font-bold whitespace-nowrap self-start sm:self-auto">
@@ -1614,7 +1614,12 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     let olapCurrentDim = 'waktu';
     let olapCollapsedGroups = new Set();
     let mondrianFrameLoaded = false;
-    const MONDRIAN_EMBED_URL = olapLink('ringkasan') + '&embed=1';
+    const MONDRIAN_FULL_URL = olapLink('ringkasan');
+    const MONDRIAN_EMBED_URL = MONDRIAN_FULL_URL + '&embed=1';
+    const _mondrianFsEl = document.getElementById('mondrian-fullscreen-link');
+    if (_mondrianFsEl) _mondrianFsEl.href = MONDRIAN_FULL_URL;
+    const _mondrianLblEl = document.getElementById('mondrian-endpoint-label');
+    if (_mondrianLblEl) _mondrianLblEl.textContent = MONDRIAN_FULL_URL;
 
     function ensureMondrianLoaded() {
       const frame = document.getElementById('mondrian-live-frame');
