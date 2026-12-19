@@ -393,58 +393,180 @@ Fakultas Ilmu Komputer
 Universitas Pembangunan Nasional “Veteran” Jawa Timur  
 2026
 
-## 16. Panduan Menjalankan Proyek dari Nol
+## 16. Panduan Instalasi dari Nol (Windows)
 
-Bagian ini adalah runbook minimum untuk menjalankan Dashboard PHP dan OLAP Mondrian/JPivot pada Windows.
+Ikuti bagian ini dari atas ke bawah pada laptop baru. Semua perintah PowerShell dijalankan dari **root repository**, yaitu folder yang berisi `README.md`, `dashboard`, `olap`, dan `sql`.
 
-### 16.1 Prasyarat
+### 16.1 Hasil akhir yang diharapkan
 
-- XAMPP dengan Apache, MySQL, dan Tomcat 9.
-- PHP CLI tersedia di `PATH`.
-- Java tersedia untuk Tomcat.
-- Database `adventureworks_dw` sudah diimpor dari dump yang digunakan tim.
-- Driver MySQL Connector/J yang sama dengan runtime Mondrian. Paket saat ini menggunakan driver legacy `com.mysql.jdbc.Driver`.
+| Komponen | URL/hasil |
+|---|---|
+| Dashboard | `http://127.0.0.1:3333/wireframe-dashboard.html` |
+| Analysis | `http://127.0.0.1:3333/analysis.html` |
+| OLAP/JPivot | `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks` |
+| Database | `adventureworks_dw` pada MySQL/MariaDB port `3306` |
+| API | `http://127.0.0.1:3333/api/api.php?q=kpi` mengembalikan JSON |
 
-### 16.2 Database dan akun baca-saja
+### 16.2 Instal aplikasi yang diperlukan
 
-1. Jalankan SQL pembentukan database/warehouse sesuai urutan pada folder [`sql/`](sql/).
-2. Jalankan [`create_readonly_user.sql`](dashboard/api/create_readonly_user.sql) menggunakan akun administrator MySQL.
-3. Salin [`config.example.php`](dashboard/api/config.example.php) menjadi `config.php`, lalu isi kredensial akun baca-saja. File `config.php` tidak boleh di-commit.
+Install atau siapkan:
+
+1. **Git** untuk mengambil repository.
+2. **XAMPP** yang memiliki MySQL/MariaDB, PHP, Apache, dan Tomcat 9.
+3. **Java** yang kompatibel dengan Tomcat 9.
+4. **Mondrian + JPivot web application** pada Tomcat. Runtime Mondrian tidak disertakan sebagai installer di repository ini; folder `olap/tomcat/` berisi file konfigurasi dan query proyek.
+5. **MySQL Connector/J** yang sesuai dengan runtime Mondrian. Deployment yang diuji memakai driver legacy `com.mysql.jdbc.Driver`.
+
+Pastikan port berikut tidak sedang dipakai aplikasi lain:
+
+- MySQL/MariaDB: `3306`
+- Tomcat: `8080`
+- PHP built-in server: `3333`
+
+### 16.3 Ambil source terbaru
+
+```powershell
+git clone https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline.git
+Set-Location .\Kel02-AdventureWork-DataWarehousePenjualanOnline
+git pull origin main
+```
+
+Jika repository sudah pernah di-clone:
+
+```powershell
+git pull --rebase origin main
+```
+
+Jangan membuat atau meng-commit `dashboard/api/config.php`; file tersebut berisi kredensial lokal dan sudah masuk `.gitignore`.
+
+### 16.4 Nyalakan XAMPP
+
+Buka **XAMPP Control Panel**, lalu klik **Start** pada:
+
+1. **MySQL** atau MariaDB.
+2. **Apache** jika ingin memakai PHP melalui Apache.
+3. **Tomcat** untuk JPivot.
+
+Untuk dashboard, langkah berikut menggunakan PHP built-in server sehingga Apache tidak wajib dipakai untuk URL port `3333`. Apache tetap boleh dinyalakan jika diperlukan komponen lain.
+
+### 16.5 Impor database Data Warehouse
+
+Gunakan satu dump saja. Dump yang direkomendasikan untuk proyek ini adalah [`sql/adventureworks_dw (2).sql`](sql/adventureworks_dw%20(2).sql). Jangan mengimpor beberapa dump berbeda ke database yang sama.
+
+**Cara melalui phpMyAdmin:**
+
+1. Buka `http://localhost/phpmyadmin`.
+2. Pilih menu **Import**.
+3. Pilih file `sql/adventureworks_dw (2).sql`.
+4. Klik **Import** dan tunggu sampai selesai.
+5. Pastikan database `adventureworks_dw` muncul.
+
+**Cara melalui MySQL CLI** dari Command Prompt/PowerShell yang memiliki perintah `mysql`:
+
+```powershell
+cmd /c 'mysql -u root -p < "sql\adventureworks_dw (2).sql"'
+```
+
+Verifikasi di phpMyAdmin atau MySQL:
+
+```sql
+USE adventureworks_dw;
+SHOW TABLES;
+SELECT COUNT(*) AS detail_rows FROM fact_online_sales;
+SELECT COUNT(*) AS date_rows FROM dim_date;
+```
+
+Tabel minimal yang harus ada adalah `fact_online_sales`, `dim_date`, `dim_product`, `dim_customer`, `dim_territory`, `dim_promotion`, `dim_currency`, dan `dim_ship_method`.
+
+### 16.6 Buat akun database baca-saja
+
+Login sebagai `root` pada phpMyAdmin, buka tab **SQL**, lalu jalankan isi file [`dashboard/api/create_readonly_user.sql`](dashboard/api/create_readonly_user.sql).
+
+File tersebut membuat user:
+
+```text
+username : dashboard_ro
+password : dw_kel2_readonly_2026
+hak akses: SELECT saja pada adventureworks_dw
+```
+
+Jika tim mengganti password, gunakan password baru yang sama pada `config.php` di langkah berikutnya.
+
+### 16.7 Buat konfigurasi API PHP
+
+Dari root repository:
 
 ```powershell
 Copy-Item dashboard/api/config.example.php dashboard/api/config.php
+notepad dashboard/api/config.php
 ```
 
-### 16.3 Menjalankan Dashboard
+Isi file tersebut dengan koneksi database lokal. Contoh default:
 
-Dari root repository:
+```php
+return [
+    'dsn'  => 'mysql:host=127.0.0.1;port=3306;dbname=adventureworks_dw;charset=utf8mb4',
+    'user' => 'dashboard_ro',
+    'pass' => 'dw_kel2_readonly_2026',
+];
+```
+
+Jangan mengganti nama `config.php` menjadi `config.example.php` setelah selesai dan jangan mengunggah `config.php` ke GitHub.
+
+### 16.8 Jalankan dan uji API Dashboard
+
+Pastikan PHP memiliki ekstensi `pdo_mysql`, kemudian jalankan server dari root repository:
 
 ```powershell
 php -S 127.0.0.1:3333 -t dashboard
 ```
 
-Buka:
+Biarkan terminal ini tetap terbuka. Pada terminal PowerShell lain, uji endpoint:
+
+```powershell
+Invoke-WebRequest 'http://127.0.0.1:3333/api/api.php?q=kpi' -UseBasicParsing
+Invoke-WebRequest 'http://127.0.0.1:3333/api/api.php?q=analisis' -UseBasicParsing
+```
+
+Keduanya harus menghasilkan status `200` dan JSON. Setelah itu buka:
 
 - `http://127.0.0.1:3333/wireframe-dashboard.html`
 - `http://127.0.0.1:3333/analysis.html`
 
-Dashboard menggunakan API baca-saja pada `dashboard/api/api.php`. Jika muncul `API Offline`, pastikan MySQL aktif, database tersedia, `config.php` benar, dan ekstensi PHP `pdo_mysql` aktif.
+Jika muncul **API Offline**, periksa MySQL aktif, nama database, user/password, ekstensi `pdo_mysql`, dan keberadaan `dashboard/api/config.php`.
 
-### 16.4 Deploy Mondrian/JPivot ke Tomcat 9
+### 16.9 Pasang/deploy file query ke Mondrian Tomcat
 
-Pastikan aplikasi Mondrian sudah terpasang pada Tomcat. Sesuaikan `$tomcat` jika lokasi Tomcat berbeda.
+Pastikan folder aplikasi Mondrian sudah ada. Default XAMPP:
+
+```text
+C:\xampp\tomcat\webapps\mondrian
+C:\xampp\tomcat\webapps\mondrian\WEB-INF\queries
+```
+
+Jika folder `mondrian` tidak ada atau URL `http://localhost:8080/mondrian/` tidak bisa dibuka, pasang dulu runtime Mondrian/JPivot ke Tomcat dari paket runtime yang digunakan tim.
+
+Periksa driver JDBC. File Connector/J harus berada di:
+
+```text
+C:\xampp\tomcat\webapps\mondrian\WEB-INF\lib
+```
+
+Lalu deploy file proyek dengan PowerShell berikut. Ubah `$tomcat` jika lokasi Tomcat berbeda:
 
 ```powershell
 $tomcat = 'C:\xampp\tomcat'
 $mondrian = Join-Path $tomcat 'webapps\mondrian'
 $queries = Join-Path $mondrian 'WEB-INF\queries'
 
-Copy-Item olap/tomcat/testpage.jsp $mondrian -Force
-Copy-Item olap/tomcat/WEB-INF/queries/*.jsp $queries -Force
-Copy-Item olap/schema.xml $queries -Force
+if (!(Test-Path $queries)) { throw "Folder Mondrian tidak ditemukan: $queries" }
+
+Copy-Item 'olap/tomcat/testpage.jsp' $mondrian -Force
+Copy-Item 'olap/tomcat/WEB-INF/queries/*.jsp' $queries -Force
+Copy-Item 'olap/schema.xml' $queries -Force
 ```
 
-Konfigurasi query harus memakai:
+Konfigurasi pada setiap JSP harus tetap seperti berikut; jangan mengganti dengan path folder laptop tertentu:
 
 ```text
 jdbcDriver="com.mysql.jdbc.Driver"
@@ -452,12 +574,27 @@ jdbcUrl="jdbc:mysql://127.0.0.1:3306/adventureworks_dw?useSSL=false&serverTimezo
 catalogUri="/WEB-INF/queries/schema.xml"
 ```
 
-Restart Tomcat setelah deployment, lalu buka:
+Setelah menyalin file, **Stop lalu Start Tomcat** agar JSP dan schema dimuat ulang.
 
-- `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks`
-- Query Analysis: `aw_waktu`, `aw_produk`, `aw_wilayah`, `aw_promosi`, `aw_kurs`, dan `aw_kirim`.
+### 16.10 Uji semua query JPivot
 
-### 16.5 Validasi sebelum presentasi
+Buka URL berikut satu per satu:
+
+| Bagian | URL |
+|---|---|
+| Ringkasan | `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks` |
+| Waktu | `http://localhost:8080/mondrian/testpage.jsp?query=aw_waktu` |
+| Produk | `http://localhost:8080/mondrian/testpage.jsp?query=aw_produk` |
+| Wilayah | `http://localhost:8080/mondrian/testpage.jsp?query=aw_wilayah` |
+| Promosi | `http://localhost:8080/mondrian/testpage.jsp?query=aw_promosi` |
+| Kurs | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kurs` |
+| Pengiriman | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kirim` |
+
+Setiap URL harus menampilkan tabel JPivot dan tidak boleh menampilkan `JPivot had an error`, `JasperException`, atau `Could not load Jdbc Driver`.
+
+### 16.11 Pemeriksaan teknis sebelum demo
+
+Jalankan dari root repository:
 
 ```powershell
 php -l dashboard/api/api.php
@@ -466,16 +603,36 @@ node --check dashboard/assets/dashboard.js
 git diff --check
 ```
 
-Untuk setiap query OLAP, catat status HTTP, tidak ada pesan `JPivot had an error`, dan cocokkan minimal satu angka dengan SQL pada [`olap/sql/pembanding/`](olap/sql/pembanding/).
+Kemudian lakukan pemeriksaan manual:
 
-### 16.6 Uji instalasi dari nol
+1. Filter tahun/wilayah/kategori Dashboard mengubah data.
+2. Klik wilayah pada chart untuk menguji cross-filter.
+3. Buka Analysis dan pastikan angka narasi terisi.
+4. Klik tautan OLAP dari setiap bagian Analysis.
+5. Kembali dari OLAP ke Dashboard dan Analysis.
+6. Cocokkan minimal satu angka Dashboard/Analysis, JPivot, dan SQL pembanding pada [`olap/sql/pembanding/`](olap/sql/pembanding/).
 
-Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa bantuan langkah tambahan. Catat:
+### 16.12 Troubleshooting
+
+| Gejala | Penyebab umum | Solusi |
+|---|---|---|
+| `API Offline` | `config.php` belum ada atau MySQL mati | Salin `config.example.php`, cek password, lalu nyalakan MySQL |
+| `ERR_CONNECTION_REFUSED :3333` | PHP server belum berjalan | Jalankan `php -S 127.0.0.1:3333 -t dashboard` |
+| `ERR_CONNECTION_REFUSED :8080` | Tomcat belum berjalan | Start Tomcat dan cek port `8080` |
+| `JSP file ... not found` | File belum disalin ke `webapps\mondrian` | Jalankan ulang perintah deployment bagian 16.9 |
+| `Could not load Jdbc Driver` | Connector/J tidak ada atau class driver salah | Pastikan JAR ada di `WEB-INF\lib` dan gunakan `com.mysql.jdbc.Driver` |
+| `Unknown database adventureworks_dw` | Dump belum diimpor | Ulangi bagian 16.5 |
+| `Access denied for dashboard_ro` | User/password tidak cocok | Ulangi SQL read-only dan samakan `config.php` |
+| Schema tidak ditemukan | `schema.xml` belum dideploy | Salin ulang `olap/schema.xml` ke `WEB-INF\queries` lalu restart Tomcat |
+
+### 16.13 Bukti uji dari nol
+
+Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa langkah tambahan. Simpan:
 
 1. Nama penguji dan tanggal pengujian.
-2. Komputer/versi XAMPP, PHP, Java, dan Tomcat.
-3. Langkah yang berhasil dan langkah yang gagal.
-4. URL Dashboard, Analysis, dan JPivot yang berhasil dibuka.
-5. Screenshot hasil uji dan perbaikan README jika ada langkah yang belum jelas.
+2. Versi Git, XAMPP, PHP, Java, MySQL/MariaDB, dan Tomcat.
+3. Screenshot Dashboard, Analysis, dan ketujuh URL JPivot.
+4. Hasil uji API dan pemeriksaan sintaks.
+5. Masalah yang ditemukan serta perubahan README yang diperlukan.
 
-Tag `v1.0` dibuat setelah uji ini lulus dan seluruh query JPivot berhasil dijalankan.
+Tag `v1.0` dianggap siap dipakai untuk presentasi setelah uji ini lulus.
