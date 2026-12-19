@@ -21,6 +21,7 @@
       ringkasan: 'adventureworks',
       waktu: 'aw_waktu',
       produk: 'aw_produk',
+      pelanggan: 'aw_pelanggan',
       wilayah: 'aw_wilayah',
       promosi: 'aw_promosi',
       kurs: 'aw_kurs',

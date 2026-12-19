@@ -89,6 +89,7 @@
         <span>Jika tabel belum muncul, pastikan Tomcat `8080` dan MySQL `3306` aktif.</span>
         <span>
           <button type="button" id="olap-reload">Muat ulang</button>
+          <a id="olap-offline" href="wireframe-dashboard.html#page-olap" hidden>Gunakan Snapshot Offline</a>
           <a id="olap-fullscreen" target="_blank" rel="noopener">Buka Fullscreen</a>
         </span>
       </div>
@@ -103,16 +104,29 @@
     const loading = document.getElementById('olap-frame-loading');
     const statusText = document.getElementById('olap-status-text');
     const livePill = document.getElementById('olap-live-pill');
+    const offlineLink = document.getElementById('olap-offline');
     const queryUrl = olapLink('ringkasan');
+    let loadTimer;
 
     function loadOlapFrame() {
       loading.hidden = false;
+      offlineLink.hidden = true;
       statusText.textContent = 'Menghubungkan ke Tomcat dan Mondrian...';
       livePill.textContent = '● Menghubungkan';
       frame.src = queryUrl + (queryUrl.includes('?') ? '&' : '?') + '_ts=' + Date.now();
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => {
+        loading.hidden = true;
+        statusText.textContent = 'Tomcat/Mondrian offline atau belum merespons. Gunakan snapshot sementara.';
+        livePill.textContent = '● Offline';
+        livePill.style.color = '#B42318';
+        livePill.style.background = '#FEF3F2';
+        offlineLink.hidden = false;
+      }, 12000);
     }
 
     frame.addEventListener('load', () => {
+      clearTimeout(loadTimer);
       loading.hidden = true;
       statusText.textContent = 'JPivot aktif — gunakan toolbar di dalam tabel.';
       livePill.textContent = '● Live Tomcat';

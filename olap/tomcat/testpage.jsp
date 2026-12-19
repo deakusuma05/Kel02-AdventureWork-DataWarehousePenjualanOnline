@@ -25,6 +25,7 @@
           if ("aw_waktu".equals(activeQuery))        { analysisAnchor = "waktu";   analysisLabel = "Waktu"; }
           else if ("aw_produk".equals(activeQuery))  { analysisAnchor = "produk";  analysisLabel = "Produk"; }
           else if ("aw_wilayah".equals(activeQuery)) { analysisAnchor = "wilayah"; analysisLabel = "Wilayah & Pelanggan"; }
+          else if ("aw_pelanggan".equals(activeQuery)) { analysisAnchor = "wilayah"; analysisLabel = "Wilayah & Pelanggan"; }
           else if ("aw_promosi".equals(activeQuery)) { analysisAnchor = "promosi"; analysisLabel = "Promosi"; }
           else if ("aw_kurs".equals(activeQuery))    { analysisAnchor = "kurs";    analysisLabel = "Kurs & Pengiriman"; }
           else if ("aw_kirim".equals(activeQuery))   { analysisAnchor = "kurs";    analysisLabel = "Kurs & Pengiriman"; }
@@ -43,6 +44,7 @@
           String clsWaktu     = "aw_waktu".equals(activeQuery)       ? "aw-btn-back active" : "aw-btn-back";
           String clsProduk    = "aw_produk".equals(activeQuery)      ? "aw-btn-back active" : "aw-btn-back";
           String clsWilayah   = "aw_wilayah".equals(activeQuery)     ? "aw-btn-back active" : "aw-btn-back";
+          String clsPelanggan = "aw_pelanggan".equals(activeQuery)    ? "aw-btn-back active" : "aw-btn-back";
           String clsPromosi   = "aw_promosi".equals(activeQuery)     ? "aw-btn-back active" : "aw-btn-back";
           String clsKurs      = "aw_kurs".equals(activeQuery)        ? "aw-btn-back active" : "aw-btn-back";
           String clsKirim     = "aw_kirim".equals(activeQuery)       ? "aw-btn-back active" : "aw-btn-back";
@@ -89,10 +91,14 @@
 
                 /* Navigasi Utama 3 Laman (Identik dengan Dashboard & Analysis) */
                 .app-topnav {
-                  position: relative;
-                  z-index: 20;
-                  background: rgba(255, 255, 255, 0.96);
-                  border-bottom: 1px solid #DCEBFE;
+                  position: sticky;
+                  top: 0;
+                  z-index: 100;
+                  background: linear-gradient(105deg, rgba(255,255,255,.94), rgba(232,242,255,.9), rgba(255,255,255,.95));
+                  border-bottom: 1px solid rgba(35,121,245,.28);
+                  box-shadow: 0 8px 28px rgba(35,121,245,.12), inset 0 -1px 0 rgba(255,255,255,.8);
+                  backdrop-filter: blur(16px) saturate(145%);
+                  -webkit-backdrop-filter: blur(16px) saturate(145%);
                 }
                 .app-topnav-inner {
                   max-width: 1320px;
@@ -669,10 +675,11 @@
                                   <a href="testpage.jsp?query=adventureworks" class="<%= clsRingkasan %>">Ringkasan</a>
                                   <a href="testpage.jsp?query=aw_waktu" class="<%= clsWaktu %>">1. Waktu</a>
                                   <a href="testpage.jsp?query=aw_produk" class="<%= clsProduk %>">2. Produk</a>
-                                  <a href="testpage.jsp?query=aw_wilayah" class="<%= clsWilayah %>">3. Wilayah</a>
-                                  <a href="testpage.jsp?query=aw_promosi" class="<%= clsPromosi %>">4. Promosi</a>
-                                  <a href="testpage.jsp?query=aw_kurs" class="<%= clsKurs %>">5. Kurs</a>
-                                  <a href="testpage.jsp?query=aw_kirim" class="<%= clsKirim %>">6. Kirim</a>
+                                  <a href="testpage.jsp?query=aw_pelanggan" class="<%= clsPelanggan %>">3. Pelanggan (PB-03)</a>
+                                  <a href="testpage.jsp?query=aw_wilayah" class="<%= clsWilayah %>">4. Wilayah</a>
+                                  <a href="testpage.jsp?query=aw_promosi" class="<%= clsPromosi %>">5. Promosi</a>
+                                  <a href="testpage.jsp?query=aw_kurs" class="<%= clsKurs %>">6. Kurs</a>
+                                  <a href="testpage.jsp?query=aw_kirim" class="<%= clsKirim %>">7. Kirim</a>
                                 </div>
                                 <a href="<%= analysisUrl %>" class="aw-btn-back" style="border-color:#2379F5; color:#2379F5;">
                                   ← Kembali ke Analysis: <%= analysisLabel %>

@@ -132,8 +132,10 @@
 
     /* Navigasi Utama 3 Laman (Identik dengan analysis.html & Tomcat testpage.jsp) */
     .app-topnav {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 100;
       background: linear-gradient(105deg, rgba(255,255,255,.92), rgba(232,242,255,.88), rgba(255,255,255,.94));
       border-bottom: 1px solid rgba(35,121,245,.28);
@@ -141,6 +143,7 @@
       backdrop-filter: blur(16px) saturate(145%);
       -webkit-backdrop-filter: blur(16px) saturate(145%);
     }
+    #appnav { min-height: 59px; }
     .app-topnav-inner {
       max-width: 1320px;
       margin: 0 auto;

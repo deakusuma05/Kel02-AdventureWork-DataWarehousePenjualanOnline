@@ -28,8 +28,10 @@ body {
 
 /* Navigasi 3 laman bersama */
 .app-topnav {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 100;
   background: linear-gradient(105deg, rgba(255,255,255,.92), rgba(232,242,255,.88), rgba(255,255,255,.94));
   border-bottom: 1px solid rgba(35,121,245,.28);
@@ -37,6 +39,7 @@ body {
   backdrop-filter: blur(16px) saturate(145%);
   -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
+#appnav { min-height: 59px; }
 .app-topnav-inner {
   max-width: 1320px;
   margin: 0 auto;
@@ -178,6 +181,33 @@ body {
   height: 280px;
   width: 100%;
 }
+
+.chart-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  color: #2379F5;
+  background: linear-gradient(135deg, rgba(245,249,255,.94), rgba(232,242,255,.82));
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+.chart-loading[hidden] { display: none; }
+.chart-spinner {
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  border: 3px solid #BFD9FE;
+  border-top-color: #2379F5;
+  border-right-color: #159C86;
+  border-radius: 50%;
+  animation: chart-spin .8s linear infinite;
+}
+@keyframes chart-spin { to { transform: rotate(360deg); } }
 
 .small { font-size: 12.5px; }
 .muted { color: var(--muted); }

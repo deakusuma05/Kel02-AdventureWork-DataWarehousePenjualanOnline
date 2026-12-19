@@ -231,6 +231,7 @@
       </p>
       <div class="banner" id="banner"></div>
       <div class="err" id="err" hidden></div>
+      <button type="button" id="analysis-retry" hidden style="margin-top:8px; padding:9px 14px; border:1px solid #2379F5; border-radius:10px; background:#fff; color:#2379F5; font-weight:800; cursor:pointer;">Muat ulang data Analysis</button>
     </header>
 
     <nav class="toc" aria-label="Daftar isi laman Analysis">
@@ -307,7 +308,7 @@
         <div class="grid g2">
           <div class="card">
             <h3>Nilai Penjualan &amp; Pesanan Unik per Bulan (PB-01)</h3>
-            <div class="chartbox"><canvas id="cBulan"></canvas></div>
+            <div class="chartbox"><div class="chart-loading" data-analysis-loading><span class="chart-spinner"></span><span data-analysis-loading-text>Memuat data Analysis...</span></div><canvas id="cBulan"></canvas></div>
           </div>
           <div class="card temuan">
             <h3>Apa yang Terlihat</h3>
@@ -337,7 +338,7 @@
         <div class="grid g2">
           <div class="card">
             <h3>Perbandingan Nilai Penjualan vs Unit Terjual per Kategori</h3>
-            <div class="chartbox"><canvas id="cKat"></canvas></div>
+            <div class="chartbox"><div class="chart-loading" data-analysis-loading><span class="chart-spinner"></span><span data-analysis-loading-text>Memuat data Analysis...</span></div><canvas id="cKat"></canvas></div>
           </div>
           <div class="card temuan">
             <h3>Apa yang Terlihat</h3>
@@ -359,6 +360,7 @@
       <!-- ========== 4. DIMENSI WILAYAH & PELANGGAN ========== -->
       <section id="wilayah">
         <h2>Wilayah &amp; Pelanggan</h2>
+        <p class="olap-links"><a class="olap" data-olap="pelanggan">Telusuri PB-03 Pelanggan di OLAP view</a></p>
         <p class="sub">Sebaran pasar berdasarkan <code>dim_territory</code> (PB-04) dan belanja per pelanggan unik pada <code>dim_customer</code> (PB-03).</p>
         <p class="schema">
           Dari <code>olap/schema.xml</code>:
@@ -369,7 +371,7 @@
         <div class="grid g2">
           <div class="card">
             <h3>Nilai Penjualan per Wilayah (Territory Level)</h3>
-            <div class="chartbox"><canvas id="cWilayah"></canvas></div>
+            <div class="chartbox"><div class="chart-loading" data-analysis-loading><span class="chart-spinner"></span><span data-analysis-loading-text>Memuat data Analysis...</span></div><canvas id="cWilayah"></canvas></div>
           </div>
           <div class="card temuan">
             <h3>Apa yang Terlihat</h3>
@@ -441,7 +443,7 @@
           </div>
           <div class="card">
             <h3>Distribusi Metode Pengiriman (PB-07)</h3>
-            <div class="chartbox" style="height: 200px;"><canvas id="cKirim"></canvas></div>
+            <div class="chartbox" style="height: 200px;"><div class="chart-loading" data-analysis-loading><span class="chart-spinner"></span><span data-analysis-loading-text>Memuat data Analysis...</span></div><canvas id="cKirim"></canvas></div>
             <div class="temuan" style="margin-top: 12px;">
               <p>
                 Seluruh <b data-v="kirim.0.pesanan" data-f="bil"></b> pesanan online (<b data-v="kirim.0.porsi_pesanan" data-f="pct" data-expect=">0.99"></b>) dikirim menggunakan metode tunggal <b data-v="kirim.0.metode" data-f="teks"></b> dengan total nilai <b data-v="kirim.0.nilai" data-f="jt"></b>. Metode katalog lain hanya digunakan pada kanal offline/reseller.
@@ -623,8 +625,33 @@
       render();
     }
 
+    function setAnalysisLoading(show, message) {
+      document.querySelectorAll('[data-analysis-loading]').forEach(el => {
+        el.hidden = !show;
+        const text = el.querySelector('[data-analysis-loading-text]');
+        if (text && message) text.textContent = message;
+      });
+    }
+
+    const analysisRetry = document.getElementById('analysis-retry');
+    async function ulangiAnalisis() {
+      const errBox = document.getElementById('err');
+      errBox.hidden = true;
+      analysisRetry.hidden = true;
+      try {
+        await muatAnalisis();
+        await jelajah();
+      } catch (err) {
+        tampilkanError(errBox, err);
+        analysisRetry.hidden = false;
+      }
+    }
+    analysisRetry.addEventListener('click', ulangiAnalisis);
+
     async function muatAnalisis() {
-      const A = await api('analisis');
+      setAnalysisLoading(true, 'Menghubungkan ke API Analysis...');
+      try {
+        const A = await api('analisis');
       // Latihan uji narasi basi: analysis.html?simulasi=turun
       if (new URLSearchParams(location.search).get('simulasi') === 'turun') {
         if (A.banding) A.banding.naik = -Math.abs(A.banding.naik || 0.1);
@@ -729,6 +756,12 @@
       A.per_tahun.forEach(t => fT.add(new Option(t.tahun, t.tahun)));
       A.kategori.forEach(k => fK.add(new Option(k.kategori, k.kategori)));
       A.wilayah.forEach(w => fW.add(new Option(`${w.wilayah} (${w.grup})`, w.wilayah)));
+      setAnalysisLoading(false);
+      } catch (err) {
+        setAnalysisLoading(true, 'API offline — klik Muat ulang atau hidupkan server PHP.');
+        analysisRetry.hidden = false;
+        throw err;
+      }
     }
 
     // ---------- Penjelajah Pesanan (server-side pagination) ----------
