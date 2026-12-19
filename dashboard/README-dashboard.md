@@ -9,7 +9,7 @@ python scripts/build_dashboard_snapshot.py --check
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Buka `http://127.0.0.1:8000/dashboard/`. Gunakan server HTTP; membuka `index.html` melalui `file://` tidak mendukung pemuatan JSON dengan benar. Mode **Snapshot SQL** tidak memerlukan database. Jika dump berubah, bangun ulang dengan `python scripts/build_dashboard_snapshot.py`, lalu jalankan pemeriksaan `--check`.
+Buka `http://127.0.0.1:3333/` untuk masuk ke Dashboard wireframe aktif. Tampilan snapshot alternatif pada `index.html?alternative=1` bukan jalur demo utama. Gunakan server HTTP; jangan membuka file HTML melalui `file://` jika membutuhkan pemuatan data. Mode **Snapshot SQL** hanya dipertahankan sebagai jalur alternatif.
 
 ## Sumber dan definisi metrik
 
@@ -58,4 +58,4 @@ Kontrol MySQL mula-mula nonaktif. Browser mengaktifkannya hanya jika endpoint `?
 
 Jalankan `node --check dashboard/assets/dashboard.js` dan `python -m py_compile scripts/build_dashboard_snapshot.py` untuk pemeriksaan sintaks. Bukti browser, rekonsiliasi SQL/API, viewport, dan status gerbang akhir tersedia dalam [audit final](../docs/audit-final-dashboard-pertemuan-12.md). Pemeriksaan sintaks tidak menggantikan uji browser atau runtime ETL/Mondrian.
 
-Gambar dashboard lama dipertahankan sebagai bukti historis. `wireframe-dashboard.html` merupakan rancangan awal, sedangkan aplikasi aktif adalah `index.html` dengan CSS, JavaScript, dan snapshot di direktori `assets/`.
+Gambar dashboard lama dan `index.html` dipertahankan sebagai bukti/jalur alternatif. Aplikasi aktif adalah `wireframe-dashboard.html` dengan API PHP, Analysis, dan OLAP View; menu utama tidak lagi membuka `index.html`.
