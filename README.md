@@ -355,7 +355,7 @@ Setiap anggota wajib mendokumentasikan hasil pekerjaannya dan berkoordinasi apab
 
 ## 14. Status Proyek
 
-**Tahap saat ini: Pekan 13 — Implementasi ETL Pentaho PDI, Staging Layer, SCD Tipe 2, Eksekusi Kitchen CLI, dan Rekonsiliasi Data**
+**Tahap saat ini: Pekan 14 — Implementasi OLAP Mondrian/JPivot, Dashboard, Analysis, dan validasi rekonsiliasi**
 
 ### Progres Tahapan Pengembangan:
 - [x] **Pekan 9–10:** Perencanaan, Desain Awal, Piagam Proyek, Profiling, Bus Matrix, Star Schema V1 & V2, dan Laporan Pekan 10
@@ -371,7 +371,7 @@ Setiap anggota wajib mendokumentasikan hasil pekerjaannya dan berkoordinasi apab
   - [x] Otomasi terminal Kitchen CLI tanpa GUI via Windows PowerShell
   - [x] Uji rekonsiliasi data dan audit kualitas finansial ([`pengujian-rekonsiliasi.sql`](sql/pengujian/pengujian-rekonsiliasi.sql))
   - [x] Penyusunan Laporan Progres Steering Review Pekan 13 ([`laporan/pekan-13.md`](laporan/pekan-13.md))
-- [ ] **Pekan 14:** Implementasi Kubus OLAP Mondrian (`olap/`) dan Integrasi Visual Dashboard Web (`dashboard/`)
+- [x] **Pekan 14:** Implementasi Kubus OLAP Mondrian (`olap/`), Integrasi Visual Dashboard Web (`dashboard/`), Analysis, query JPivot per bagian, dan panduan deployment
 
 Checklist ini diperbarui berdasarkan bukti yang tersedia dalam repositori.
 
@@ -392,3 +392,90 @@ Program Studi Sistem Informasi
 Fakultas Ilmu Komputer  
 Universitas Pembangunan Nasional “Veteran” Jawa Timur  
 2026
+
+## 16. Panduan Menjalankan Proyek dari Nol
+
+Bagian ini adalah runbook minimum untuk menjalankan Dashboard PHP dan OLAP Mondrian/JPivot pada Windows.
+
+### 16.1 Prasyarat
+
+- XAMPP dengan Apache, MySQL, dan Tomcat 9.
+- PHP CLI tersedia di `PATH`.
+- Java tersedia untuk Tomcat.
+- Database `adventureworks_dw` sudah diimpor dari dump yang digunakan tim.
+- Driver MySQL Connector/J yang sama dengan runtime Mondrian. Paket saat ini menggunakan driver legacy `com.mysql.jdbc.Driver`.
+
+### 16.2 Database dan akun baca-saja
+
+1. Jalankan SQL pembentukan database/warehouse sesuai urutan pada folder [`sql/`](sql/).
+2. Jalankan [`create_readonly_user.sql`](dashboard/api/create_readonly_user.sql) menggunakan akun administrator MySQL.
+3. Salin [`config.example.php`](dashboard/api/config.example.php) menjadi `config.php`, lalu isi kredensial akun baca-saja. File `config.php` tidak boleh di-commit.
+
+```powershell
+Copy-Item dashboard/api/config.example.php dashboard/api/config.php
+```
+
+### 16.3 Menjalankan Dashboard
+
+Dari root repository:
+
+```powershell
+php -S 127.0.0.1:3333 -t dashboard
+```
+
+Buka:
+
+- `http://127.0.0.1:3333/wireframe-dashboard.html`
+- `http://127.0.0.1:3333/analysis.html`
+
+Dashboard menggunakan API baca-saja pada `dashboard/api/api.php`. Jika muncul `API Offline`, pastikan MySQL aktif, database tersedia, `config.php` benar, dan ekstensi PHP `pdo_mysql` aktif.
+
+### 16.4 Deploy Mondrian/JPivot ke Tomcat 9
+
+Pastikan aplikasi Mondrian sudah terpasang pada Tomcat. Sesuaikan `$tomcat` jika lokasi Tomcat berbeda.
+
+```powershell
+$tomcat = 'C:\xampp\tomcat'
+$mondrian = Join-Path $tomcat 'webapps\mondrian'
+$queries = Join-Path $mondrian 'WEB-INF\queries'
+
+Copy-Item olap/tomcat/testpage.jsp $mondrian -Force
+Copy-Item olap/tomcat/WEB-INF/queries/*.jsp $queries -Force
+Copy-Item olap/schema.xml $queries -Force
+```
+
+Konfigurasi query harus memakai:
+
+```text
+jdbcDriver="com.mysql.jdbc.Driver"
+jdbcUrl="jdbc:mysql://127.0.0.1:3306/adventureworks_dw?useSSL=false&serverTimezone=UTC"
+catalogUri="/WEB-INF/queries/schema.xml"
+```
+
+Restart Tomcat setelah deployment, lalu buka:
+
+- `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks`
+- Query Analysis: `aw_waktu`, `aw_produk`, `aw_wilayah`, `aw_promosi`, `aw_kurs`, dan `aw_kirim`.
+
+### 16.5 Validasi sebelum presentasi
+
+```powershell
+php -l dashboard/api/api.php
+node --check dashboard/assets/app.js
+node --check dashboard/assets/dashboard.js
+git diff --check
+```
+
+Untuk setiap query OLAP, catat status HTTP, tidak ada pesan `JPivot had an error`, dan cocokkan minimal satu angka dengan SQL pada [`olap/sql/pembanding/`](olap/sql/pembanding/).
+
+### 16.6 Uji instalasi dari nol
+
+Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa bantuan langkah tambahan. Catat:
+
+1. Nama penguji dan tanggal pengujian.
+2. Komputer/versi XAMPP, PHP, Java, dan Tomcat.
+3. Langkah yang berhasil dan langkah yang gagal.
+4. URL Dashboard, Analysis, dan JPivot yang berhasil dibuka.
+5. Screenshot hasil uji dan perbaikan README jika ada langkah yang belum jelas.
+
+Tag `v1.0` dibuat setelah uji ini lulus dan seluruh query JPivot berhasil dijalankan.

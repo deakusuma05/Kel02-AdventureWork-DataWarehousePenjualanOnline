@@ -315,10 +315,10 @@
               Omset tahunan tumbuh konsisten pada tahun penuh: <b data-v="banding.tahun" data-f="th"></b> mencapai <b data-v="banding.nilai" data-f="jt"></b>, melonjak <b data-v="banding.naik" data-f="pct" data-expect="naik"></b> dari <b data-v="banding.nilai_lalu" data-f="jt"></b> pada <b data-v="banding.tahun_lalu" data-f="th"></b>.
             </p>
             <p>
-              Lonjakan tajam jumlah pesanan dimulai sejak <b data-v="d.mulai_aks" data-f="bln"></b> bersamaan dengan masuknya katalog aksesoris dan pakaian ke kanal online. Efeknya, AOV turun dari <b data-v="per_tahun.1.aov" data-f="rp"></b> (2012) menjadi <b data-v="per_tahun.2.aov" data-f="rp"></b> (2013) karena banyak pesanan bernilai kecil.
+              Lonjakan tajam jumlah pesanan dimulai sejak <b data-v="d.mulai_aks" data-f="bln"></b> bersamaan dengan masuknya katalog aksesoris dan pakaian ke kanal online. Efeknya, AOV turun dari <b data-v="per_tahun.1.aov" data-f="rp"></b> (<b data-v="per_tahun.1.tahun" data-f="th"></b>) menjadi <b data-v="per_tahun.2.aov" data-f="rp"></b> (<b data-v="per_tahun.2.tahun" data-f="th"></b>) karena banyak pesanan bernilai kecil.
             </p>
             <p>
-              <strong>Perbandingan adil tahun parsial:</strong> Data dimulai <b data-v="ringkasan.awal" data-f="bln"></b> dan berakhir <b data-v="ringkasan.akhir" data-f="bln"></b>. Membandingkan <b data-v="ytd.tahun" data-f="th"></b> (<b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan) secara langsung terhadap 12 bulan <b data-v="ytd.tahun_lalu" data-f="th"></b> akan menyesatkan; pada rentang Jan–Jun yang sama, <b data-v="ytd.tahun" data-f="th"></b> (<b data-v="ytd.nilai" data-f="jt"></b>) justru naik <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b> dari <b data-v="ytd.nilai_lalu" data-f="jt"></b>.
+              <strong>Perbandingan adil tahun parsial:</strong> Data dimulai <b data-v="ringkasan.awal" data-f="bln"></b> dan berakhir <b data-v="ringkasan.akhir" data-f="bln"></b>. Membandingkan <b data-v="ytd.tahun" data-f="th"></b> (<b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan) secara langsung terhadap <b data-v="narasi.bulan_penuh" data-f="bil"></b> bulan <b data-v="ytd.tahun_lalu" data-f="th"></b> akan menyesatkan; pada rentang Jan–Jun yang sama, <b data-v="ytd.tahun" data-f="th"></b> (<b data-v="ytd.nilai" data-f="jt"></b>) justru naik <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b> dari <b data-v="ytd.nilai_lalu" data-f="jt"></b>.
             </p>
           </div>
         </div>
@@ -480,8 +480,8 @@
           <div class="find info">
             <span class="ic">i</span>
             <div>
-              <b class="t">Tahun Parsial (2011 dan 2014)</b>
-              Tahun 2011 baru tercatat mulai Mei dan tahun 2014 berakhir pada Juni (<b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan). Semua perbandingan antartahun dilakukan antar tahun penuh (2012 vs 2013) atau rentang bulan setara (Jan–Jun 2014 vs Jan–Jun 2013).
+              <b class="t">Tahun Parsial (<b data-v="narasi.tahun_awal" data-f="th"></b> dan <b data-v="ytd.tahun" data-f="th"></b>)</b>
+              Tahun <b data-v="narasi.tahun_awal" data-f="th"></b> baru tercatat mulai Mei dan tahun <b data-v="ytd.tahun" data-f="th"></b> berakhir pada Juni (<b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan). Semua perbandingan antartahun dilakukan antar tahun penuh (<b data-v="banding.tahun_lalu" data-f="th"></b> vs <b data-v="banding.tahun" data-f="th"></b>) atau rentang bulan setara (Jan–Jun <b data-v="ytd.tahun" data-f="th"></b> vs Jan–Jun <b data-v="ytd.tahun_lalu" data-f="th"></b>).
             </div>
           </div>
         </div>
@@ -505,7 +505,7 @@
               Proporsi pesanan tanpa referensi kurs mencapai <b data-v="kurs_ringkas.persen_tanpa_kurs" data-f="pct"></b>. Sistem OLTP perlu mewajibkan pencatatan mata uang transaksi agar laporan finansial lintas wilayah dapat dikonversi secara sah, sekaligus mengevaluasi apakah program promosi (estimasi diskon <b data-v="d.promo_est_diskon" data-f="rp"></b>) benar-benar mendorong konversi tambahan.
             </li>
             <li>
-              <b class="t">Laporkan Kinerja 2014 dengan Basis Perbandingan Setara (YTD Jan–Jun).</b>
+              <b class="t">Laporkan Kinerja <b data-v="ytd.tahun" data-f="th"></b> dengan Basis Perbandingan Setara (YTD Jan–Jun).</b>
               Karena data <b data-v="ytd.tahun" data-f="th"></b> hanya mencakup <b data-v="ytd.bulan_akhir" data-f="bil"></b> bulan, pelaporan manajemen wajib memakai pembanding Jan–Jun tahun sebelumnya (naik <b data-v="ytd.naik" data-f="pct" data-expect="naik"></b>) agar tidak disalahartikan sebagai penurunan penjualan.
             </li>
           </ol>

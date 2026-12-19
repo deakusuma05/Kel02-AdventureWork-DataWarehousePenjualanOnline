@@ -1,11 +1,11 @@
-﻿<%@ page session="true" contentType="text/html; charset=UTF-8" %>
+<%@ page session="true" contentType="text/html; charset=UTF-8" %>
 <%@ taglib uri="http://www.tonbeller.com/jpivot" prefix="jp" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core" %>
 
 <%-- Query Mondrian Live ke adventureworks_dw mengacu ke schema.xml --%>
-<jp:mondrianQuery id="query01" jdbcDriver="com.mysql.cj.jdbc.Driver"
-   jdbcUrl="jdbc:mysql://localhost:3306/adventureworks_dw?useSSL=false&serverTimezone=UTC"
-   catalogUri="/WEB-INF/queries/adventureworks_schema.xml"
+<jp:mondrianQuery id="query01" jdbcDriver="com.mysql.jdbc.Driver"
+   jdbcUrl="jdbc:mysql://127.0.0.1:3306/adventureworks_dw?useSSL=false&serverTimezone=UTC"
+   catalogUri="/WEB-INF/queries/schema.xml"
    jdbcUser="root" jdbcPassword="" connectionPooling="false">
 select
   {

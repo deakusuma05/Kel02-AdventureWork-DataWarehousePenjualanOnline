@@ -183,6 +183,13 @@ function analisis(PDO $db): array
         }
     }
     $out['per_tahun'] = array_values($th);
+    if ($out['per_tahun']) {
+        $out['narasi'] = [
+            'tahun_awal'   => $out['per_tahun'][0]['tahun'],
+            'tahun_akhir'  => $out['per_tahun'][count($out['per_tahun']) - 1]['tahun'],
+            'bulan_penuh'  => 12,
+        ];
+    }
 
     // Perbandingan adil: 2 tahun penuh terakhir (2012 vs 2013) & YTD tahun parsial terakhir (Jan–Jun 2014 vs Jan–Jun 2013)
     $penuh = array_values(array_filter($out['per_tahun'], fn($x) => $x['bulan_ada'] === 12));
