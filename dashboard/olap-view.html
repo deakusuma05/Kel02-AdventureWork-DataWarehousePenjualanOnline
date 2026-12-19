@@ -50,6 +50,17 @@
     .olap-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid #E8F1FD; background: #F5F9FF; color: #64748B; font-size: 12px; }
     .olap-actions button, .olap-actions a { padding: 8px 12px; border: 1px solid #DCEBFE; border-radius: 10px; background: #fff; color: #2379F5; font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer; }
     .olap-actions button:hover, .olap-actions a:hover { background: #2379F5; color: #fff; }
+    .query-panel { margin-top: 18px; border: 1px solid #DCEBFE; border-radius: 16px; background: #fff; overflow: hidden; }
+    .query-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: linear-gradient(105deg, #F5F9FF, #EEF6FF); border-bottom: 1px solid #DCEBFE; }
+    .query-panel-head strong { color: #17324F; font-size: 14px; }
+    .query-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .query-picker button { padding: 7px 10px; border: 1px solid #DCEBFE; border-radius: 999px; background: #fff; color: #17324F; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .query-picker button.active, .query-picker button:hover { background: #2379F5; border-color: #2379F5; color: #fff; }
+    .query-tabs { display: flex; gap: 6px; padding: 12px 18px 0; }
+    .query-tab { padding: 7px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748B; font-weight: 800; cursor: pointer; }
+    .query-tab.active { color: #2379F5; border-bottom-color: #2379F5; }
+    .query-code { margin: 0; padding: 16px 18px 18px; max-height: 330px; overflow: auto; background: #0F1B2D; color: #D9E8FF; font: 12px/1.6 Consolas, 'Courier New', monospace; white-space: pre; }
+    .query-copy { padding: 7px 11px; border: 1px solid #DCEBFE; border-radius: 9px; background: #fff; color: #2379F5; font-size: 11px; font-weight: 800; cursor: pointer; }
     @media (max-width: 640px) { .olap-page { padding: 16px 12px 32px; } .olap-hero { padding: 22px 20px; } .olap-panel-head { align-items: flex-start; flex-direction: column; } .olap-frame-wrap, .olap-frame { min-height: 680px; } }
   </style>
 </head>
@@ -94,10 +105,23 @@
         </span>
       </div>
     </section>
+    <section class="query-panel" aria-label="Query MDX dan SQL pembanding">
+      <div class="query-panel-head">
+        <strong id="query-title">Query Ringkasan</strong>
+        <button type="button" class="query-copy" id="query-copy">Salin query</button>
+      </div>
+      <div class="query-picker" id="query-picker" style="padding:12px 18px 0;"></div>
+      <div class="query-tabs" role="tablist">
+        <button type="button" class="query-tab active" data-query-tab="mdx">MDX OLAP</button>
+        <button type="button" class="query-tab" data-query-tab="sql">SQL Pembanding</button>
+      </div>
+      <pre class="query-code" id="query-code" aria-live="polite"></pre>
+    </section>
   </main>
 
   <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/olap-queries.js"></script>
   <script>
     renderNav('olap');
     const frame = document.getElementById('olap-frame');
@@ -106,6 +130,9 @@
     const livePill = document.getElementById('olap-live-pill');
     const offlineLink = document.getElementById('olap-offline');
     const queryUrl = olapLink('ringkasan');
+    const queryCatalog = window.OLAP_QUERY_CATALOG || {};
+    let selectedQuery = 'ringkasan';
+    let selectedTab = 'mdx';
     let loadTimer;
 
     function loadOlapFrame() {
@@ -133,6 +160,41 @@
     });
     document.getElementById('olap-reload').addEventListener('click', loadOlapFrame);
     document.getElementById('olap-fullscreen').href = queryUrl;
+
+    const queryCode = document.getElementById('query-code');
+    const queryTitle = document.getElementById('query-title');
+    const queryPicker = document.getElementById('query-picker');
+    function renderQueryPanel() {
+      const item = queryCatalog[selectedQuery];
+      if (!item) return;
+      queryTitle.textContent = `Query ${item.label}`;
+      queryCode.textContent = item[selectedTab];
+      queryPicker.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn.dataset.queryKey === selectedQuery));
+      document.querySelectorAll('[data-query-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.queryTab === selectedTab));
+    }
+    Object.entries(queryCatalog).forEach(([key, item]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = item.label;
+      btn.dataset.queryKey = key;
+      btn.addEventListener('click', () => {
+        selectedQuery = key;
+        frame.src = olapLink(key) + '&_ts=' + Date.now();
+        document.getElementById('olap-fullscreen').href = olapLink(key);
+        renderQueryPanel();
+      });
+      queryPicker.appendChild(btn);
+    });
+    document.querySelectorAll('[data-query-tab]').forEach(btn => btn.addEventListener('click', () => {
+      selectedTab = btn.dataset.queryTab;
+      renderQueryPanel();
+    }));
+    document.getElementById('query-copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(queryCode.textContent);
+      document.getElementById('query-copy').textContent = 'Tersalin';
+      setTimeout(() => document.getElementById('query-copy').textContent = 'Salin query', 1200);
+    });
+    renderQueryPanel();
     loadOlapFrame();
   </script>
 </body>
