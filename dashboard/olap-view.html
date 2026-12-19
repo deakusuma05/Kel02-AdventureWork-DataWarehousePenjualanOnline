@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OLAP View Mondrian JPivot AdventureWorks Online Sales Data Warehouse.">
+  <title>AdventureWorks | OLAP View</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <style>
+    .olap-page { max-width: 1320px; margin: 0 auto; padding: 28px 24px 48px; }
+    .olap-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px 32px;
+      border: 1px solid rgba(35,121,245,.28);
+      border-radius: 24px;
+      background: linear-gradient(115deg, #fff 8%, #edf7ff 55%, #c9dfff 100%);
+      box-shadow: 0 14px 34px rgba(35,121,245,.12);
+    }
+    .olap-hero::after {
+      content: '';
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: 4%;
+      top: -110px;
+      border: 1px solid rgba(35,121,245,.28);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(255,255,255,.2), 0 0 0 44px rgba(35,121,245,.08);
+      transform: rotate(25deg);
+    }
+    .olap-hero-content { position: relative; z-index: 1; max-width: 760px; }
+    .olap-eyebrow { color: #2379F5; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .olap-hero h1 { margin: 8px 0 8px; color: #111318; font-size: clamp(28px, 4vw, 44px); line-height: 1.05; letter-spacing: -1.5px; }
+    .olap-hero h1 em { color: #008cdb; font-style: normal; }
+    .olap-hero p { color: #64748B; font-size: 13px; max-width: 700px; }
+    .olap-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .olap-badge { padding: 6px 11px; border: 1px solid #b9dcff; border-radius: 999px; background: rgba(255,255,255,.74); color: #17324F; font-size: 11px; font-weight: 700; }
+    .olap-panel { margin-top: 18px; overflow: hidden; border: 1px solid #DCEBFE; border-radius: 22px; background: #fff; box-shadow: 0 10px 28px rgba(35,121,245,.08); }
+    .olap-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border-bottom: 1px solid #E8F1FD; }
+    .olap-panel-head h2 { margin: 0; color: #111318; font-size: 18px; }
+    .olap-panel-head p { margin: 4px 0 0; color: #64748B; font-size: 12px; }
+    .olap-live { padding: 6px 11px; border: 1px solid #b2e8db; border-radius: 999px; background: #e8f8f5; color: #159C86; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .olap-frame-wrap { position: relative; min-height: 620px; background: #fff; }
+    .olap-frame { display: block; width: 100%; min-height: 620px; border: 0; background: #fff; }
+    .olap-frame-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; gap: 12px; color: #2379F5; background: linear-gradient(135deg, rgba(245,249,255,.96), rgba(232,242,255,.88)); font-size: 12px; font-weight: 700; text-align: center; }
+    .olap-frame-loading[hidden] { display: none; }
+    .olap-spinner { width: 30px; height: 30px; margin: auto; border: 3px solid #BFD9FE; border-top-color: #2379F5; border-right-color: #159C86; border-radius: 50%; animation: olap-spin .8s linear infinite; }
+    @keyframes olap-spin { to { transform: rotate(360deg); } }
+    .olap-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid #E8F1FD; background: #F5F9FF; color: #64748B; font-size: 12px; }
+    .olap-actions button, .olap-actions a { padding: 8px 12px; border: 1px solid #DCEBFE; border-radius: 10px; background: #fff; color: #2379F5; font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .olap-actions button:hover, .olap-actions a:hover { background: #2379F5; color: #fff; }
+    @media (max-width: 640px) { .olap-page { padding: 16px 12px 32px; } .olap-hero { padding: 22px 20px; } .olap-panel-head { align-items: flex-start; flex-direction: column; } .olap-frame-wrap, .olap-frame { min-height: 680px; } }
+  </style>
+</head>
+<body>
+  <div id="appnav"></div>
+  <main class="olap-page">
+    <section class="olap-hero">
+      <div class="olap-hero-content">
+        <div class="olap-eyebrow">Online Analytical Processing · Tomcat 9</div>
+        <h1>AdventureWorks <em>OLAP View.</em></h1>
+        <p>Halaman OLAP terpisah dengan header dan navigasi yang sama seperti Analysis. Gunakan toolbar JPivot untuk Navigator Cube, MDX Editor, grafik, drill, dan ekspor Excel.</p>
+        <div class="olap-badges">
+          <span class="olap-badge">Mondrian Live</span>
+          <span class="olap-badge">JPivot Engine</span>
+          <span class="olap-badge">Schema: olap/schema.xml</span>
+          <span class="olap-badge">DW: adventureworks_dw</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="olap-panel" aria-label="Mondrian JPivot live view">
+      <div class="olap-panel-head">
+        <div>
+          <h2>Tabel Pivot Mondrian OLAP Live</h2>
+          <p id="olap-status-text">Menghubungkan ke Tomcat dan Mondrian...</p>
+        </div>
+        <span class="olap-live" id="olap-live-pill">● Menunggu koneksi</span>
+      </div>
+      <div class="olap-frame-wrap">
+        <div class="olap-frame-loading" id="olap-frame-loading">
+          <span class="olap-spinner"></span>
+          <span>Memuat JPivot dari Tomcat...</span>
+        </div>
+        <iframe id="olap-frame" class="olap-frame" title="Mondrian JPivot OLAP Live" loading="eager"></iframe>
+      </div>
+      <div class="olap-actions">
+        <span>Jika tabel belum muncul, pastikan Tomcat `8080` dan MySQL `3306` aktif.</span>
+        <span>
+          <button type="button" id="olap-reload">Muat ulang</button>
+          <a id="olap-fullscreen" target="_blank" rel="noopener">Buka Fullscreen</a>
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderNav('olap');
+    const frame = document.getElementById('olap-frame');
+    const loading = document.getElementById('olap-frame-loading');
+    const statusText = document.getElementById('olap-status-text');
+    const livePill = document.getElementById('olap-live-pill');
+    const queryUrl = olapLink('ringkasan');
+
+    function loadOlapFrame() {
+      loading.hidden = false;
+      statusText.textContent = 'Menghubungkan ke Tomcat dan Mondrian...';
+      livePill.textContent = '● Menghubungkan';
+      frame.src = queryUrl + (queryUrl.includes('?') ? '&' : '?') + '_ts=' + Date.now();
+    }
+
+    frame.addEventListener('load', () => {
+      loading.hidden = true;
+      statusText.textContent = 'JPivot aktif — gunakan toolbar di dalam tabel.';
+      livePill.textContent = '● Live Tomcat';
+    });
+    document.getElementById('olap-reload').addEventListener('click', loadOlapFrame);
+    document.getElementById('olap-fullscreen').href = queryUrl;
+    loadOlapFrame();
+  </script>
+</body>
+</html>

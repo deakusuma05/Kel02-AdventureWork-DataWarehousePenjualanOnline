@@ -1446,7 +1446,6 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     }
 
     initDashboardLive();
-    openDashboardHash();
 
     function showQueryModal(pId) {
       const modal = document.getElementById('query-modal');
@@ -1767,6 +1766,8 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     }
 
     renderOlapTable();
+    // Jalankan setelah deklarasi iframe/OLAP selesai agar tidak terkena TDZ.
+    openDashboardHash();
   </script>
 </body>
 </html>

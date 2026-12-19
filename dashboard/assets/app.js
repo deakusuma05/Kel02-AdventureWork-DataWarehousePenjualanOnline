@@ -122,9 +122,8 @@ function renderNav(aktif) {
   if (!host) return;
   const dashHref = (window.APP && APP.dashboardUrl) || 'wireframe-dashboard.html';
   const anaHref  = (window.APP && APP.analysisUrl)  || 'analysis.html';
-  // OLAP View memakai shell Dashboard agar header/navigasi tetap konsisten.
-  // Tombol Fullscreen di section OLAP tetap membuka JPivot Tomcat secara langsung.
-  const olapHref = `${dashHref}#page-olap`;
+  // OLAP View adalah halaman terpisah seperti Analysis, dengan header yang sama.
+  const olapHref = (window.APP && APP.olapViewUrl) || 'olap-view.html';
 
   host.innerHTML = `
     <nav class="app-topnav" aria-label="Navigasi tiga laman utama">
