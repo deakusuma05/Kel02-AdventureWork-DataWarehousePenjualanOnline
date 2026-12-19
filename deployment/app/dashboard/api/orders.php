@@ -1,0 +1,239 @@
+<?php
+declare(strict_types=1);
+
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Cross-Origin-Resource-Policy: same-origin');
+
+function respond(int $status, array $body): never {
+    http_response_code($status);
+    echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    exit;
+}
+
+if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+    respond(403, ['error' => 'API hanya tersedia dari komputer lokal.']);
+}
+$hostHeader = $_SERVER['HTTP_HOST'] ?? '';
+$allowedPublicHost = getenv('KEL02_ALLOWED_HOST');
+$allowedPublicHost = is_string($allowedPublicHost) ? trim($allowedPublicHost) : '';
+// The local reverse proxy (loopback :8081) may forward the exact configured
+// same-origin public hostname. X-Forwarded-Host/Cloudflare headers are never trusted.
+if ($allowedPublicHost !== '' && !preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/iD', $allowedPublicHost)) {
+    $allowedPublicHost = '';
+}
+$hostAllowed = preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]{1,5})?$/iD', $hostHeader)
+    || ($allowedPublicHost !== '' && strcasecmp($hostHeader, $allowedPublicHost) === 0);
+if (!$hostAllowed) {
+    respond(403, ['error' => 'Host tidak diizinkan.']);
+}
+if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
+    respond(403, ['error' => 'Permintaan lintas situs tidak diizinkan.']);
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+    header('Allow: GET');
+    respond(405, ['error' => 'Gunakan GET.']);
+}
+
+$allowedParams = ['q', 'page', 'page_size', 'year', 'region', 'category'];
+if (array_diff(array_keys($_GET), $allowedParams)) {
+    respond(400, ['error' => 'Parameter tidak valid.']);
+}
+foreach ($_GET as $value) {
+    if (!is_string($value)) {
+        respond(400, ['error' => 'Parameter harus berupa nilai tunggal.']);
+    }
+}
+
+$query = $_GET['q'] ?? '';
+$pageValue = $_GET['page'] ?? '1';
+$pageSizeValue = $_GET['page_size'] ?? '25';
+$yearValue = $_GET['year'] ?? '';
+$region = $_GET['region'] ?? '';
+$category = $_GET['category'] ?? '';
+if (strlen($query) > 20 || ($query !== '' && !preg_match('/^[0-9]+$/D', $query))
+    || !preg_match('/^[1-9][0-9]{0,5}$/D', $pageValue)
+    || !preg_match('/^(?:[1-9]|[1-9][0-9]|100)$/D', $pageSizeValue)
+    || ($yearValue !== '' && !preg_match('/^[0-9]{4}$/D', $yearValue))
+    || strlen($region) > 100 || strlen($category) > 100
+    || preg_match('/[\x00-\x1f\x7f]/', $region . $category)) {
+    respond(400, ['error' => 'Nilai filter atau batas halaman tidak valid.']);
+}
+$page = (int)$pageValue;
+$pageSize = (int)$pageSizeValue;
+$offset = ($page - 1) * $pageSize;
+if ($offset > 10000000) {
+    respond(400, ['error' => 'Nomor halaman melampaui batas.']);
+}
+
+function envRequired(string $name): string {
+    $value = getenv($name);
+    if ($value === false || $value === '') {
+        throw new RuntimeException('Configuration unavailable');
+    }
+    return $value;
+}
+
+function envPassword(): string {
+    // On Linux the secret lives in a private file (mode 600/400, owned by the
+    // PHP-FPM account). The legacy DW_PASSWORD variable is kept for the
+    // Windows-only regression harness.
+    $file = getenv('DW_PASSWORD_FILE');
+    if ($file !== false && $file !== '') {
+        if (!is_file($file) || !is_readable($file)) { throw new RuntimeException('Configuration unavailable'); }
+        $perms = @fileperms($file);
+        if ($perms === false || ($perms & 0o077) !== 0) { throw new RuntimeException('Configuration unavailable'); }
+        $value = rtrim((string)file_get_contents($file), "\r\n");
+        if ($value === '') { throw new RuntimeException('Configuration unavailable'); }
+        return $value;
+    }
+    return envRequired('DW_PASSWORD');
+}
+
+try {
+    $host = envRequired('DW_HOST');
+    $port = envRequired('DW_PORT');
+    $database = envRequired('DW_DATABASE');
+    if (!in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+        || !ctype_digit($port) || (int)$port < 1 || (int)$port > 65535
+        || !preg_match('/^[A-Za-z0-9_]+$/D', $database)) {
+        throw new RuntimeException('Invalid configuration');
+    }
+    $user = envRequired('DW_USER');
+    if ($user !== 'kel02_local_olap_ro') {
+        throw new RuntimeException('Approved read-only application identity required');
+    }
+    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$database;charset=utf8mb4",
+        $user, envPassword(), [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_TIMEOUT => 5,
+            PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
+        ]);
+
+    // Eight analytical objects plus base tables behind the INVOKER views
+    // (INVOKER views evaluate with the caller's grants). Closed allowlist.
+    $objects = ['dim_customer', 'dim_product', 'dim_promotion', 'dim_ship_method',
+        'dim_tanggal', 'dim_territory', 'v_dim_currency_cube', 'v_online_sales_cube',
+        'dim_pelanggan', 'dim_produk', 'dim_promosi', 'dim_wilayah', 'dim_metode_kirim',
+        'dim_mata_uang', 'fact_penjualan_online'];
+    $objectPattern = implode('|', array_map(static fn(string $name): string => preg_quote($name, '/'), $objects));
+    $objectSelect = '/^GRANT SELECT ON [`]?' . preg_quote($database, '/') . '[`]?\.[`]?(' . $objectPattern . ')[`]?\s+TO /i';
+    $usage = '/^GRANT USAGE ON \*\.\* TO /i';
+    foreach ($pdo->query('SHOW GRANTS')->fetchAll(PDO::FETCH_COLUMN) as $grant) {
+        if ((!preg_match($objectSelect, $grant) && !preg_match($usage, $grant))
+            || str_contains(strtoupper($grant), 'WITH GRANT OPTION')) {
+            throw new RuntimeException('Read-only account required');
+        }
+    }
+
+    $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    $pdo->exec('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
+    $where = [];
+    $params = [];
+    if ($query !== '') {
+        $where[] = 'f.sales_order_id LIKE :order_id';
+        $params[':order_id'] = 'SO%' . $query . '%';
+    }
+    if ($yearValue !== '') {
+        $where[] = 'd.tahun = :year';
+        $params[':year'] = (int)$yearValue;
+    }
+    if ($region !== '') {
+        $where[] = 't.territory_name = :region';
+        $params[':region'] = $region;
+    }
+    if ($category !== '') {
+        $where[] = 'p.category_name = :category';
+        $params[':category'] = $category;
+    }
+    $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+    $fromSql = ' FROM v_online_sales_cube f'
+        . ' JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key'
+        . ' JOIN dim_territory t ON t.territory_key = f.territory_key'
+        . ' JOIN dim_product p ON p.product_key = f.product_key';
+
+    $count = $pdo->prepare('SELECT COUNT(DISTINCT f.sales_order_id)' . $fromSql . $whereSql);
+    foreach ($params as $name => $value) {
+        $count->bindValue($name, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    $count->execute();
+    $total = (int)$count->fetchColumn();
+    $totalPages = max(1, (int)ceil($total / $pageSize));
+    $page = min($page, $totalPages);
+    $offset = ($page - 1) * $pageSize;
+
+    $sql = 'SELECT f.sales_order_id, MIN(d.tanggal) AS order_date, COUNT(*) AS details,'
+        . ' SUM(f.order_qty) AS units, SUM(f.line_total) AS revenue'
+        . $fromSql . $whereSql
+        . ' GROUP BY f.sales_order_id'
+        . ' ORDER BY MIN(d.tanggal) DESC, f.sales_order_id DESC'
+        . ' LIMIT :page_size OFFSET :offset';
+    $statement = $pdo->prepare($sql);
+    foreach ($params as $name => $value) {
+        $statement->bindValue($name, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    $statement->bindValue(':page_size', $pageSize, PDO::PARAM_INT);
+    $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+    $statement->execute();
+    $orders = [];
+    foreach ($statement as $row) {
+        if (!preg_match('/^SO([0-9]+)$/D', (string)$row['sales_order_id'], $match)) {
+            throw new RuntimeException('Invalid order identifier');
+        }
+        $id = filter_var($match[1], FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => 9007199254740991],
+        ]);
+        if ($id === false) {
+            throw new RuntimeException('Unsafe order identifier');
+        }
+        $money = (string)$row['revenue'];
+        if (!preg_match('/^([0-9]+)(?:\.([0-9]+))?$/D', $money, $matchMoney)) {
+            throw new RuntimeException('Invalid order total');
+        }
+        // SUM() over the DECIMAL(p,6) line_total returns trailing zeros;
+        // require at most four significant decimal places.
+        $moneyFraction = $matchMoney[2] ?? '';
+        if (strlen($moneyFraction) > 4 && trim(substr($moneyFraction, 4), '0') !== '') {
+            throw new RuntimeException('Invalid order total');
+        }
+        $moneyWhole = ltrim($matchMoney[1], '0');
+        if ($moneyWhole === '') { $moneyWhole = '0'; }
+        if (strlen($moneyWhole) > 13) {
+            throw new RuntimeException('Unsafe order total');
+        }
+        $scaled = (int)$moneyWhole * 10000 + (int)substr(str_pad($moneyFraction, 4, '0'), 0, 4);
+        if ($scaled > 9007199254740991) {
+            throw new RuntimeException('Unsafe order total');
+        }
+        $orders[] = [
+            'id' => $id,
+            'date' => (string)$row['order_date'],
+            'details' => (int)$row['details'],
+            'units' => (int)$row['units'],
+            'revenue_scaled' => $scaled,
+        ];
+    }
+    $pdo->commit();
+    respond(200, [
+        'source' => 'MySQL lokal',
+        'page' => $page,
+        'page_size' => $pageSize,
+        'total' => $total,
+        'pages' => $totalPages,
+        'filters' => ['q' => $query, 'year' => $yearValue, 'region' => $region, 'category' => $category],
+        'orders' => $orders,
+    ]);
+} catch (Throwable $error) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        try {
+            $pdo->rollBack();
+        } catch (Throwable $rollbackError) {
+            // Keep the public response generic even when cleanup also fails.
+        }
+    }
+    respond(503, ['available' => false, 'error' => 'Data Warehouse lokal belum tersedia atau konfigurasi belum sesuai.']);
+}

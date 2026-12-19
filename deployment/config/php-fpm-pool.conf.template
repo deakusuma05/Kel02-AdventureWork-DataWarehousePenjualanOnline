@@ -1,0 +1,36 @@
+; Kelompok 02 - dedicated PHP-FPM pool (isolated static PHP 8.4.23).
+; Rendered by scripts/configure.sh. Listens on loopback 127.0.0.1:9000 only.
+[global]
+pid = @APP_ROOT@/runtime/php/log/php-fpm.pid
+error_log = @APP_ROOT@/runtime/php/log/php-fpm.log
+daemonize = no
+
+[kel02]
+user = kel02-web
+group = kel02-web
+; Workers must see the DW_* variables from kel02.env (non-secret values
+; only; the DB password is read from a private file).
+clear_env = no
+listen = 127.0.0.1:9000
+listen.allowed_clients = 127.0.0.1
+pm = dynamic
+pm.max_children = 8
+pm.start_servers = 2
+pm.min_spare_servers = 1
+pm.max_spare_servers = 4
+pm.max_requests = 500
+request_terminate_timeout = 30s
+request_slowlog_timeout = 5s
+slowlog = @APP_ROOT@/runtime/php/log/php-fpm-slow.log
+catch_workers_output = yes
+decorate_workers_output = no
+security.limit_extensions = .php
+php_admin_value[open_basedir] = @APP_ROOT@/current/app:@APP_ROOT@/current/olap:@APP_ROOT@/private:/tmp
+php_admin_value[error_log] = @APP_ROOT@/runtime/php/log/php-error.log
+php_admin_flag[log_errors] = on
+php_admin_flag[display_errors] = off
+php_admin_flag[expose_php] = off
+php_admin_value[upload_max_filesize] = 2M
+php_admin_value[post_max_size] = 2M
+php_admin_value[max_execution_time] = 30
+php_admin_value[session.save_path] = @APP_ROOT@/runtime/php/sessions

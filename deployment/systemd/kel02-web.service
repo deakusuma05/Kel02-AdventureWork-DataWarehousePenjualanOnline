@@ -1,0 +1,30 @@
+# Kelompok 02 - Caddy web/API front (loopback 127.0.0.1:8081 only).
+# Cloudflare Tunnel forwards the public hostname here; nothing else is exposed.
+[Unit]
+Description=Kelompok 02 Caddy web front
+After=network.target kel02-php.service kel02-tomcat.service
+Requires=kel02-php.service
+
+[Service]
+Type=simple
+User=kel02-web
+Group=kel02-web
+EnvironmentFile=/opt/kel02-dwo/config/kel02.env
+ExecStart=/opt/kel02-dwo/runtime/caddy/caddy run --config /opt/kel02-dwo/config/caddy/Caddyfile --adapter caddyfile
+ExecReload=/opt/kel02-dwo/runtime/caddy/caddy reload --config /opt/kel02-dwo/config/caddy/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/kel02-dwo/logs /opt/kel02-dwo/config/caddy
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

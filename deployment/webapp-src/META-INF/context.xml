@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Kelompok 02 Tomcat Context for the /mondrian web application.
+  - loopback-only remote address valve (defence in depth for 127.0.0.1:8080)
+  - HttpOnly session cookie, SameSite=Lax, relative redirects (safe behind proxy)
+  - no session persistence across restarts (Manager pathname="")
+-->
+<Context useHttpOnly="true" useRelativeRedirects="true" sessionCookiePath="/mondrian">
+  <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor" sameSiteCookies="lax" />
+  <Valve className="org.apache.catalina.valves.RemoteAddrValve" allow="127\.0\.0\.1" />
+  <Manager pathname="" />
+  <WatchedResource>WEB-INF/web.xml</WatchedResource>
+</Context>

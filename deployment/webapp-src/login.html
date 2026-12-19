@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk - Kelompok 02 OLAP</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <h1>Masuk ke JPivot Kelompok 02</h1>
+    <p>Halaman OLAP ini hanya untuk pengguna terautorisasi Kelompok 02.</p>
+    <!-- Tomcat FORM auth expects j_security_check with j_username/j_password. -->
+    <form method="POST" action="j_security_check">
+      <label>Nama pengguna <input type="text" name="j_username" autocomplete="username" required></label>
+      <label>Kata sandi <input type="password" name="j_password" autocomplete="current-password" required></label>
+      <button type="submit">Masuk</button>
+    </form>
+  </main>
+</body>
+</html>

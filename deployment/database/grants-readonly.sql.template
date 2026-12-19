@@ -1,0 +1,26 @@
+-- Closed read-only grant template for kel02_local_olap_ro.
+-- Applied by scripts/import-database.sh for '@localhost' and '@127.0.0.1'.
+-- {{SCHEMA}} is replaced with the canonical schema name.
+--
+-- Exactly the 15 objects accepted by the dashboard.php and orders.php
+-- allowlists: 7 analytical views + 8 base tables behind the INVOKER views
+-- (dim_tanggal is a base table used directly). No schema-wide SELECT, no
+-- write privilege, no GRANT OPTION, and deliberately no grant on dim_date,
+-- fact_online_sales or mysql.*. The grantee account is appended by the caller.
+
+GRANT USAGE ON *.* TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_customer` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_product` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_promotion` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_ship_method` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_territory` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`v_dim_currency_cube` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`v_online_sales_cube` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_tanggal` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_pelanggan` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_produk` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_promosi` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_wilayah` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_metode_kirim` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_mata_uang` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`fact_penjualan_online` TO {{ACCOUNT}};

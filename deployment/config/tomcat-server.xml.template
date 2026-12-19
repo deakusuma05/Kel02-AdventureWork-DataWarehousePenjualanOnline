@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Kelompok 02 - Tomcat 9 server.xml (rendered by scripts/configure.sh).
+  - HTTP connector bound to 127.0.0.1:8080 ONLY (never public).
+  - Shutdown port 8005 loopback only.
+  - No AJP connector.
+  - The web dashboard/API is served by Caddy/PHP on 8081; Tomcat only hosts
+    the /mondrian JPivot application, proxied by Caddy.
+-->
+<Server port="8005" shutdown="SHUTDOWN">
+  <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+  <Listener className="org.apache.catalina.core.AprLifecycleListener" SSLEngine="off" />
+  <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener" />
+  <Listener className="org.apache.catalina.mbeans.GlobalResourcesLifecycleListener" />
+  <Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener" />
+
+  <Service name="Catalina">
+    <Connector port="8080" protocol="HTTP/1.1"
+               address="127.0.0.1" connectionTimeout="20000"
+               maxThreads="100" minSpareThreads="5"
+               server="Kelompok02-OLAP"
+               relaxedPathChars="[]|" relaxedQueryChars="[]|{}^\`&quot;&lt;&gt;" />
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false" deployOnStartup="true">
+        <Context path="/mondrian" docBase="@APP_ROOT@/runtime/tomcat-webapp/mondrian" reloadable="false" />
+        <Valve className="org.apache.catalina.valves.RemoteAddrValve" allow="127\.0\.0\.1" />
+      </Host>
+    </Engine>
+  </Service>
+</Server>

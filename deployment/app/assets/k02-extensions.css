@@ -1,0 +1,48 @@
+/* Kelompok 02 - extensions for Sankey flow and What-if simulation views. */
+:root{--k02-navy:#0f2d52;--k02-navy-soft:#1b3a63;--k02-blue:#1e6fd9;--k02-teal:#0e9e8c;--k02-amber:#c98a1c;--k02-rose:#c4557a;--k02-line:#dbe6f3;--k02-bg:#f4f8fc;--k02-ink:#16324f;--k02-muted:#5c7189}
+.sankey-card,.whatif-card{margin-top:18px}
+.sankey-legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0;font-size:11px;color:var(--k02-muted)}
+.sankey-legend i.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.sankey-legend .lg-region{background:var(--k02-blue)}
+.sankey-legend .lg-category{background:var(--k02-teal)}
+.sankey-legend .lg-ship{background:var(--k02-amber)}
+.sankey-controls{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 16px}
+.sankey-controls label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:var(--k02-muted);letter-spacing:.5px;text-transform:uppercase;min-width:170px}
+.sankey-controls select{min-height:34px;padding:6px 10px;border:1px solid var(--k02-line);border-radius:8px;background:#fff;color:var(--k02-ink);font-size:12px}
+.sankey-controls button{align-self:end}
+.sankey-summary{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0;padding:12px 14px;background:var(--k02-bg);border:1px solid var(--k02-line);border-radius:10px;font-size:11px;color:var(--k02-ink)}
+.sankey-summary b{display:block;font-size:17px;color:var(--k02-navy);font-variant-numeric:tabular-nums}
+.sankey-summary span{display:block;font-size:10px;color:var(--k02-muted);text-transform:uppercase;letter-spacing:.5px}
+.sankey-tooltip{position:absolute;pointer-events:none;z-index:60;background:#0f2d52;color:#fff;border-radius:8px;padding:9px 11px;font-size:11px;line-height:1.45;max-width:280px;box-shadow:0 12px 28px rgba(15,45,82,.28);opacity:0;transition:opacity .12s ease}
+.sankey-tooltip.show{opacity:1}
+.sankey-tooltip b{display:block;margin-bottom:3px;font-size:12px}
+.sankey-tooltip small{color:#b8cce6}
+#sankey-chart text{font-size:11px;fill:var(--k02-muted)}
+#sankey-chart .sankey-node{cursor:pointer}
+#sankey-chart .sankey-link{transition:opacity .15s ease}
+#sankey-chart:hover .sankey-link{opacity:.55}
+#sankey-chart .sankey-link:hover,#sankey-chart .sankey-link.hot{opacity:1}
+.whatif-disclaimer{margin:18px 0 12px;padding:14px 16px;border-radius:12px;border-left:4px solid var(--k02-amber);background:#fff8ea;color:#7a5416;font-size:12px;line-height:1.5}
+.whatif-disclaimer span{display:block;margin-top:4px}
+.whatif-controls{display:grid;gap:14px;margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.whatif-controls label{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700;color:var(--k02-muted);text-transform:uppercase;letter-spacing:.5px}
+.whatif-controls select{min-height:34px;padding:6px 10px;border:1px solid var(--k02-line);border-radius:8px;background:#fff;color:var(--k02-ink);font-size:12px}
+.whatif-controls .slider-label{grid-column:span 3}
+.whatif-controls input[type=range]{width:100%;accent-color:var(--k02-blue)}
+.whatif-controls output{font-size:14px;font-weight:800;color:var(--k02-navy);font-variant-numeric:tabular-nums}
+.whatif-buttons{grid-column:span 3;display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.whatif-kpis{margin:16px 0}
+.whatif-kpis .kpi:nth-child(2){background:linear-gradient(130deg,#0e9e8c,#0b7f71)}
+.whatif-compare{margin-top:16px}
+.whatif-compare .legend-swatch.alt{background:var(--k02-teal)}
+.whatif-table .sim{color:#0b7f71;font-weight:700}
+.whatif-table .delta-up{color:#0b7f71}
+.whatif-table .delta-down{color:var(--k02-rose)}
+.whatif-assumptions{margin-top:16px;padding:14px 16px;background:var(--k02-bg);border:1px solid var(--k02-line);border-radius:10px;font-size:11px;color:var(--k02-ink)}
+.whatif-assumptions ul{margin:6px 0 0 18px;padding:0}
+.whatif-assumptions li{margin-top:4px}
+.whatif-table td b.hyp{color:#7a5416}
+@media (max-width: 900px){.whatif-controls{grid-template-columns:1fr}.whatif-controls .slider-label,.whatif-buttons{grid-column:span 1}.sankey-controls label{min-width:100%}}
+
+/* AA contrast: amber bar label darkened to navy ink. */
+.rate-missing{background:#eda33b;color:#16253d}.rate-missing span{color:#16253d}

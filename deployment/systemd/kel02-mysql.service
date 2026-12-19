@@ -1,0 +1,33 @@
+# Kelompok 02 - dedicated MySQL 8.0 instance (loopback 127.0.0.1:3306 only).
+# Installed as /etc/systemd/system/kel02-mysql.service by scripts/configure.sh.
+# mysqld handles SIGTERM as a clean shutdown, so no ExecStop/password is needed.
+[Unit]
+Description=Kelompok 02 MySQL 8.0 (isolated instance)
+Documentation=file:///opt/kel02-dwo/current/README-LINUX-DEPLOYMENT.md
+After=network.target
+Before=kel02-php.service kel02-tomcat.service
+
+[Service]
+Type=simple
+User=kel02-db
+Group=kel02-db
+ExecStart=/opt/kel02-dwo/runtime/mysql/bin/mysqld --defaults-file=/opt/kel02-dwo/config/mysql/my.cnf
+KillSignal=SIGTERM
+TimeoutStartSec=120
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/kel02-mysql /opt/kel02-dwo/logs/mysql
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=1024M
+
+[Install]
+WantedBy=multi-user.target

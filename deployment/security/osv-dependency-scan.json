@@ -1,0 +1,21 @@
+{
+  "scan_date": "2026-12-19",
+  "tool": "OSV.dev API v1 (querybatch)",
+  "scope": "runtime/jpivot-webapp/WEB-INF/lib (31 jars; 21 resolvable Maven coordinates)",
+  "result": "0 known vulnerabilities for the 21 resolvable jars at their shipped versions",
+  "control_check": {
+    "log4j-core:2.14.1": "8 vulns reported (scan proven to detect vulnerabilities)",
+    "commons-collections:3.2.1": "2 vulns reported",
+    "commons-collections:3.2.2": "0 vulns (the version shipped here is clean)"
+  },
+  "unresolved_jars_no_maven_coordinate": [
+    "eigenbase-properties.jar", "eigenbase-resgen.jar", "eigenbase-xom.jar",
+    "javacup.jar", "jsf-api.jar", "mondrian.jar", "olap4j.jar", "saxpath.jar",
+    "tbutils-wcf.jar", "wcf.jar"
+  ],
+  "notes": [
+    "Unresolved jars are legacy Mondrian/JPivot/eigenbase artifacts without published Maven coordinates; they cannot be queried automatically and are covered by the network isolation (loopback bindings, FORM auth, no public Tomcat) instead.",
+    "The legacy FOP 0.94 PrintServlet (CVE-2017-5661) was removed from the webapp entirely.",
+    "Re-run after any jar change: verify all 31 jars against the OSV batch API and keep this evidence updated."
+  ]
+}
