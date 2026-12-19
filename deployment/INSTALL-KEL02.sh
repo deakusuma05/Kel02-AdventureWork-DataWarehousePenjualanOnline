@@ -68,12 +68,14 @@ done
 case "$MODE" in
   preflight)
     log "Mode preflight (read-only). Akar paket: $SCRIPT_DIR"
-    bash "$SCRIPT_DIR/scripts/preflight.sh"
+    PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"
+    bash "$SCRIPT_DIR/scripts/preflight.sh" $PF_OPT
     exit 0
     ;;
   dry-run)
     log "Mode dry-run: rencana instalasi (tidak ada perubahan)."
-    bash "$SCRIPT_DIR/scripts/preflight.sh" --dry-run || die "Preflight gagal."
+    PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"
+    bash "$SCRIPT_DIR/scripts/preflight.sh" --dry-run $PF_OPT || die "Preflight gagal."
     bash "$SCRIPT_DIR/scripts/verify-package.sh" || die "Verifikasi paket gagal."
     cat <<'PLAN'
 [KEL02] Rencana --full:
@@ -123,7 +125,8 @@ if [ "$NON_INTERACTIVE" != yes ] && [ "$ASSUME_YES" != yes ]; then
   [ "$answer" = y ] || [ "$answer" = Y ] || die "Dibatalkan oleh pengguna."
 fi
 
-bash "$SCRIPT_DIR/scripts/preflight.sh" || die "Preflight gagal."
+PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"
+bash "$SCRIPT_DIR/scripts/preflight.sh" $PF_OPT || die "Preflight gagal."
 bash "$SCRIPT_DIR/scripts/verify-package.sh" || die "Verifikasi paket gagal."
 
 FETCH_OPT=""; [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT="--fetch-runtime"

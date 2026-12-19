@@ -3,7 +3,7 @@
     "version":  "2.0.0-rc1-STAGING",
     "platform":  "linux-x86_64 (Ubuntu 22.04)",
     "status":  "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-    "generated_at":  "2026-12-19T16:56:35Z",
+    "generated_at":  "2026-12-19T17:09:21Z",
     "file_count":  873,
     "files":  [
                   {
@@ -173,8 +173,8 @@
                   },
                   {
                       "path":  "INSTALL-KEL02.sh",
-                      "size":  7334,
-                      "sha256":  "35bb729582631b2fdb68a53c1d831ff4c0a0e192b7f70972d45f118d84e39d4e"
+                      "size":  7564,
+                      "sha256":  "4b78d00777cabbdc154e9ead83e762cb2a4c3846f376ca0815d76db3de4a8333"
                   },
                   {
                       "path":  "LXC-PREFLIGHT.sh",
@@ -4148,8 +4148,8 @@
                   },
                   {
                       "path":  "scripts/preflight.sh",
-                      "size":  4967,
-                      "sha256":  "c12c318fb277f77b9f2132bbda24b9f1e96ce25a6a34fada42544a26df6ffa84"
+                      "size":  5537,
+                      "sha256":  "f3ab7ff88ad75f8c10917a18281ae4d7b0637a7e39c2765a0b76f40d956c5d6a"
                   },
                   {
                       "path":  "scripts/regression-test.sh",

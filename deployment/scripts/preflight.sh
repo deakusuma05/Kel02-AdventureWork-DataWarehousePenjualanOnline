@@ -11,7 +11,13 @@ umask 077
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DRY_RUN=no
-[ "${1:-}" = "--dry-run" ] && DRY_RUN=yes
+FETCH_RUNTIME=no
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=yes ;;
+    --fetch-runtime) FETCH_RUNTIME=yes ;;
+  esac
+done
 
 say() { printf '[PREFLIGHT] %s\n' "$*"; }
 ok()  { printf '[PREFLIGHT] OK    %s\n' "$*"; }
@@ -52,7 +58,10 @@ done
 ok "Perintah dasar tersedia"
 
 # --- Isolated runtimes in the package -------------------------------------
+# Missing archives are only fatal when they cannot be fetched: with
+# --fetch-runtime the installer downloads and checksum-verifies them.
 V="$SCRIPT_DIR/runtime/vendor"
+MISSING_RUNTIME=0
 for f in \
   "php-8.4.23-fpm-linux-x86_64.tar.gz" \
   "php-8.4.23-cli-linux-x86_64.tar.gz" \
@@ -60,9 +69,15 @@ for f in \
   "OpenJDK11U-jre_x64_linux_hotspot_11.0.33.1_1.tar.gz" \
   "mysql-8.0.46-linux-glibc2.17-x86_64-minimal.tar.xz" \
   "caddy_2.11.9_linux_amd64.tar.gz"; do
-  [ -f "$V/$f" ] || die "Runtime tidak ditemukan di paket: runtime/vendor/$f"
+  [ -f "$V/$f" ] || { MISSING_RUNTIME=$((MISSING_RUNTIME + 1)); warn "Runtime tidak ada di paket: runtime/vendor/$f"; }
 done
-ok "Semua runtime terisolasi ada di runtime/vendor"
+if [ "$MISSING_RUNTIME" -eq 0 ]; then
+  ok "Semua runtime terisolasi ada di runtime/vendor"
+elif [ "$FETCH_RUNTIME" = yes ]; then
+  warn "$MISSING_RUNTIME runtime akan diunduh (--fetch-runtime) dan diverifikasi checksum."
+else
+  die "$MISSING_RUNTIME runtime tidak ada di runtime/vendor dan --fetch-runtime tidak diberikan."
+fi
 
 # --- Ports 8080/8081/3306 must be free -------------------------------------
 port_busy() {
