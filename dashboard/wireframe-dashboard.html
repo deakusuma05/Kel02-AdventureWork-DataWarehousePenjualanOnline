@@ -132,10 +132,14 @@
 
     /* Navigasi Utama 3 Laman (Identik dengan analysis.html & Tomcat testpage.jsp) */
     .app-topnav {
-      position: relative;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.96);
-      border-bottom: 1px solid #DCEBFE;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(105deg, rgba(255,255,255,.92), rgba(232,242,255,.88), rgba(255,255,255,.94));
+      border-bottom: 1px solid rgba(35,121,245,.28);
+      box-shadow: 0 8px 28px rgba(35,121,245,.12), inset 0 -1px 0 rgba(255,255,255,.8);
+      backdrop-filter: blur(16px) saturate(145%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
     }
     .app-topnav-inner {
       max-width: 1320px;
@@ -169,11 +173,58 @@
       transition: all 0.15s ease;
     }
     .app-nav-link:hover { color: #111318; background: #F5F9FF; }
-    .app-nav-link.active { background: #2379F5; color: #FFFFFF; }
+    .app-nav-link.active { background: #2379F5; color: #FFFFFF; box-shadow: 0 5px 16px rgba(35,121,245,.28); }
     .app-nav-badges { display: flex; align-items: center; gap: 6px; }
     .app-pill-dark, .app-pill-blue { font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
     .app-pill-dark { background: #111318; color: #FFFFFF; }
     .app-pill-blue { background: #E8F2FF; color: #2379F5; }
+
+    /* Sub-menu Dashboard dibuat jelas sebagai kontrol yang bisa diklik. */
+    #nav-page-1, #nav-page-2, #nav-page-spec {
+      border: 1px solid #DCEBFE;
+      box-shadow: 0 3px 10px rgba(35,121,245,.08);
+      cursor: pointer;
+    }
+    #nav-page-1:hover, #nav-page-2:hover, #nav-page-spec:hover {
+      transform: translateY(-1px);
+      border-color: #8DBCF8;
+      box-shadow: 0 6px 16px rgba(35,121,245,.16);
+    }
+    #nav-page-1.active-page, #nav-page-2.active-page, #nav-page-spec.active-page {
+      box-shadow: 0 6px 18px rgba(35,121,245,.26);
+    }
+
+    /* Status loading untuk grafik/API: tidak ada area chart kosong saat menunggu. */
+    .chart-frame { position: relative; overflow: hidden; }
+    .chart-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: #2379F5;
+      background: linear-gradient(135deg, rgba(245,249,255,.96), rgba(232,242,255,.88));
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+    .chart-loading[hidden] { display: none; }
+    .chart-loading.offline { color: #92400E; background: linear-gradient(135deg, rgba(255,248,235,.97), rgba(255,238,211,.9)); }
+    .chart-spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #BFD9FE;
+      border-top-color: #2379F5;
+      border-right-color: #159C86;
+      border-radius: 50%;
+      animation: dashboard-spin .8s linear infinite;
+    }
+    .chart-loading.offline .chart-spinner { animation: none; border-color: #F2C572; border-top-color: #D99A32; }
+    @keyframes dashboard-spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -261,7 +312,10 @@
       </div>
 
       <!-- Notifikasi API Error, Tahun Parsial, & Cross-Filter Wilayah -->
-      <div id="api-error-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-[#FEE2E2] border border-[#FCA5A5] text-[#991B1B] text-[12.5px] font-semibold"></div>
+      <div id="api-error-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-[#FEE2E2] border border-[#FCA5A5] text-[#991B1B] text-[12.5px] font-semibold flex items-center justify-between gap-3" role="alert">
+        <span id="api-error-text"></span>
+        <button type="button" onclick="muatDashboardLive()" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#991B1B] text-white text-[11px] font-bold hover:bg-[#111318]">Coba lagi</button>
+      </div>
       <div id="cat-parsial" class="hidden mt-3 px-4 py-2.5 rounded-xl bg-[#FFF8EB] border border-[#F6D58E] text-[#92400E] text-[12.5px] font-medium"></div>
       <div id="cat-wilayah" class="hidden mt-2 px-4 py-2.5 rounded-xl bg-[#E8F2FF] border border-[#BFD9FE] text-[#17324F] text-[12.5px] font-semibold flex items-center justify-between gap-2">
         <span id="cat-wilayah-text"></span>
@@ -375,7 +429,8 @@
           </a>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-[#E1EEFF]" style="height: 300px; position: relative;">
+        <div class="chart-frame bg-white rounded-2xl p-4 border border-[#E1EEFF]" style="height: 300px; position: relative;">
+          <div class="chart-loading" data-chart-loading="tren"><span class="chart-spinner"></span><span data-chart-loading-text>Menunggu koneksi API MySQL...</span></div>
           <canvas id="cTren"></canvas>
         </div>
 
@@ -410,7 +465,8 @@
 
             <!-- Live Top 10 Products Horizontal Bar Chart -->
             <span class="text-[12px] font-bold text-[#111318] block mb-2">Top 10 Produk Terlaris:</span>
-            <div class="bg-white p-3 rounded-2xl border border-[#E1EEFF]" style="height: 240px; position: relative;">
+            <div class="chart-frame bg-white p-3 rounded-2xl border border-[#E1EEFF]" style="height: 240px; position: relative;">
+              <div class="chart-loading" data-chart-loading="produk"><span class="chart-spinner"></span><span data-chart-loading-text>Menunggu koneksi API MySQL...</span></div>
               <canvas id="cTop"></canvas>
             </div>
           </div>
@@ -434,7 +490,8 @@
               <strong>Klik batang wilayah</strong> untuk memfilter seluruh KPI, tren, produk, promosi, kurs, dan pengiriman. Klik lagi untuk melepas.
             </p>
 
-            <div class="bg-white p-3 rounded-2xl border border-[#E1EEFF]" style="height: 365px; position: relative;">
+            <div class="chart-frame bg-white p-3 rounded-2xl border border-[#E1EEFF]" style="height: 365px; position: relative;">
+              <div class="chart-loading" data-chart-loading="wilayah"><span class="chart-spinner"></span><span data-chart-loading-text>Menunggu koneksi API MySQL...</span></div>
               <canvas id="cWilayah"></canvas>
             </div>
           </div>
@@ -1017,6 +1074,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       document.getElementById('view-page-1').classList.add('hidden');
       document.getElementById('view-page-2').classList.add('hidden');
       document.getElementById('view-page-spec').classList.add('hidden');
+      document.getElementById('view-page-olap').classList.add('hidden');
 
       const inactiveClass = "px-3 py-1.5 rounded-full text-[12.5px] font-semibold text-[#64748B] hover:text-[#111318] whitespace-nowrap transition-colors duration-150";
       const activeClass = "active-page px-3.5 py-1.5 rounded-full text-[12.5px] font-bold whitespace-nowrap transition-colors duration-150";
@@ -1034,8 +1092,18 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       } else if (pageId === 'page-spec') {
         document.getElementById('view-page-spec').classList.remove('hidden');
         document.getElementById('nav-page-spec').className = activeClass;
+      } else if (pageId === 'page-olap') {
+        document.getElementById('view-page-olap').classList.remove('hidden');
+        setOlapEngineMode('mondrian');
+        ensureMondrianLoaded();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
+
+    function openDashboardHash() {
+      if (location.hash === '#page-olap') navigateToPage('page-olap');
+    }
+    window.addEventListener('hashchange', openDashboardHash);
 
     function applyYearFilter(yr) {
       currentYear = yr;
@@ -1082,11 +1150,23 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       el.textContent = `${up ? '▲' : '▼'} ${Math.abs(d).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% dari ${pembandingText}`;
     }
 
+    function setChartLoading(isLoading, message, offline = false) {
+      document.querySelectorAll('[data-chart-loading]').forEach(el => {
+        el.hidden = !isLoading;
+        el.classList.toggle('offline', offline);
+        const text = el.querySelector('[data-chart-loading-text]');
+        if (text) text.textContent = message || 'Menghubungkan ke API MySQL...';
+      });
+    }
+
     async function muatDashboardLive() {
       const errBanner = document.getElementById('api-error-banner');
+      const errText = document.getElementById('api-error-text');
       const statusPill = document.getElementById('api-status-pill');
       const f = getActiveFilter();
       const fNoWil = getFilterTanpaWilayah();
+      setChartLoading(true, 'Menghubungkan ke API MySQL...');
+      if (statusPill) statusPill.textContent = '◌ Menghubungkan API';
 
       try {
         const [kpi, tren, top, wil, kat, promo, cust, kurs, kirim] = await Promise.all([
@@ -1102,7 +1182,8 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
         ]);
 
         errBanner.classList.add('hidden');
-        statusPill.textContent = '● MySQL PDO Live';
+        setChartLoading(false);
+        if (statusPill) statusPill.textContent = '● MySQL PDO Live';
 
         // Banner fokus cross-filter wilayah
         const wAktif = f.wilayah;
@@ -1333,7 +1414,11 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
 
       } catch (err) {
         statusPill.textContent = '⚠ API Offline';
-        errBanner.textContent = 'Gagal memuat data dari PHP API (api/api.php): ' + (err && err.message ? err.message : String(err)) + ' — Pastikan server PHP aktif (php -S localhost:3333 -t dashboard) dan MySQL menyala.';
+        const message = 'API belum tersambung: ' + (err && err.message ? err.message : String(err)) + ' — jalankan PHP server dan MySQL. Grafik menunggu data live.';
+        setChartLoading(true, 'API belum tersambung. Klik “Coba lagi” setelah PHP dan MySQL aktif.', true);
+        if (errText) errText.textContent = message;
+        else errBanner.textContent = message;
+        if (statusPill) statusPill.textContent = '○ API Offline';
         errBanner.classList.remove('hidden');
       }
     }
@@ -1361,6 +1446,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     }
 
     initDashboardLive();
+    openDashboardHash();
 
     function showQueryModal(pId) {
       const modal = document.getElementById('query-modal');

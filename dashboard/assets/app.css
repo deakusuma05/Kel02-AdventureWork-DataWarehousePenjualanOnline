@@ -28,10 +28,14 @@ body {
 
 /* Navigasi 3 laman bersama */
 .app-topnav {
-  position: relative;
-  z-index: 20;
-  background: rgba(255, 255, 255, 0.96);
-  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(105deg, rgba(255,255,255,.92), rgba(232,242,255,.88), rgba(255,255,255,.94));
+  border-bottom: 1px solid rgba(35,121,245,.28);
+  box-shadow: 0 8px 28px rgba(35,121,245,.12), inset 0 -1px 0 rgba(255,255,255,.8);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
 .app-topnav-inner {
   max-width: 1320px;
@@ -86,6 +90,7 @@ body {
 .app-nav-link.active {
   background: var(--accent);
   color: #FFFFFF;
+  box-shadow: 0 5px 16px rgba(35,121,245,.28);
 }
 .app-nav-badges {
   display: flex;
