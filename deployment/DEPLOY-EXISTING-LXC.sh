@@ -57,6 +57,8 @@ ASSUME_YES=no
 DB_HOST="${KEL02_DB_HOST:-}"
 DB_PORT="${KEL02_DB_PORT:-}"
 ADMIN_USER="${KEL02_ADMIN_USER:-root}"
+ADMIN_USER_SET=no
+[ -n "${KEL02_ADMIN_USER:-}" ] && ADMIN_USER_SET=yes
 ADMIN_PW_FILE="${KEL02_ADMIN_PW_FILE:-}"
 OLAP_PW_FILE="${KEL02_OLAP_PW_FILE:-}"
 DB_PW_FILE="${KEL02_DB_PW_FILE:-}"
@@ -79,7 +81,7 @@ while [ $# -gt 0 ]; do
     --yes) ASSUME_YES=yes ;;
     --db-host) DB_HOST="${2:-}"; shift ;;
     --db-port) DB_PORT="${2:-}"; shift ;;
-    --admin-user) ADMIN_USER="${2:-}"; shift ;;
+    --admin-user) ADMIN_USER="${2:-}"; ADMIN_USER_SET=yes; shift ;;
     --admin-password-file) ADMIN_PW_FILE="${2:-}"; shift ;;
     --olap-password-file) OLAP_PW_FILE="${2:-}"; shift ;;
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
@@ -210,6 +212,15 @@ fi
 # Credentials: always from files with 400/600 permissions, never printed.
 # ---------------------------------------------------------------------------
 if [ "$NON_INTERACTIVE" != yes ]; then
+  if [ -z "$DB_HOST" ]; then
+    DB_HOST="$(read -r -p "IP/host server MySQL existing [127.0.0.1]: " x; printf '%s' "${x:-127.0.0.1}")"
+  fi
+  if [ -z "$DB_PORT" ]; then
+    DB_PORT="$(read -r -p "Port MySQL [3306]: " x; printf '%s' "${x:-3306}")"
+  fi
+  if [ "$ADMIN_USER_SET" != yes ]; then
+    ADMIN_USER="$(read -r -p "Akun admin MySQL untuk provisioning [$ADMIN_USER]: " x; printf '%s' "${x:-$ADMIN_USER}")"
+  fi
   NEW_ADMIN="$(read -r -p "Admin MySQL password file [$APP_ROOT/private/mysql-root.pw]: " x; printf '%s' "${x:-$APP_ROOT/private/mysql-root.pw}")"
   [ -z "$ADMIN_PW_FILE" ] && ADMIN_PW_FILE="$NEW_ADMIN"
   NEW_OLAP="$(read -r -p "Tomcat olap password file [$APP_ROOT/private/tomcat-olap.pw]: " x; printf '%s' "${x:-$APP_ROOT/private/tomcat-olap.pw}")"
@@ -268,12 +279,11 @@ RELEASE_ID="$STAMP"
 FETCH_OPT=(); [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT+=(--fetch-runtime)
 bash "$DEPLOY_DIR/scripts/install.sh" --release-id "$RELEASE_ID" "${FETCH_OPT[@]}" --existing-db || die "install.sh gagal."
 
-bash "$DEPLOY_DIR/scripts/configure.sh" \
-  --olap-password-file "$OLAP_PW_FILE" \
-  --db-password-file "$DB_PW_FILE" \
-  --db-mode existing --db-host "$DB_HOST" --db-port "$DB_PORT" \
-  --root-password-file "$ADMIN_PW_FILE" \
-  ${PUBLIC_HOST:+--public-host "$PUBLIC_HOST"} || die "configure.sh gagal."
+CFG_OPT=(--olap-password-file "$OLAP_PW_FILE" --db-password-file "$DB_PW_FILE"
+         --db-mode existing --db-host "$DB_HOST" --db-port "$DB_PORT"
+         --root-password-file "$ADMIN_PW_FILE")
+[ -n "$PUBLIC_HOST" ] && CFG_OPT+=(--public-host "$PUBLIC_HOST")
+bash "$DEPLOY_DIR/scripts/configure.sh" "${CFG_OPT[@]}" || die "configure.sh gagal."
 
 bash "$DEPLOY_DIR/scripts/prepare-database.sh" --db-password-file "$DB_PW_FILE" \
   --host "$DB_HOST" --port "$DB_PORT" --admin-user "$ADMIN_USER" \

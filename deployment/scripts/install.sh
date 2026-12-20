@@ -167,8 +167,10 @@ if [ "$FETCH_RUNTIME" = yes ] || [ -d "$P/runtime/vendor" ] || [ -d "$APP_ROOT/r
     log "PHP: $("$RUNTIME/php/php-fpm" -v | head -1)"
   fi
 
-  # MySQL server
-  if [ ! -x "$RUNTIME/mysql/bin/mysqld" ]; then
+  # MySQL server: only needed when this installation hosts its own instance.
+  # In existing-database mode the server already runs elsewhere: downloading
+  # it would waste ~61 MB and is never started (kel02-mysql is not installed).
+  if [ "$DB_MODE" = local ] && [ ! -x "$RUNTIME/mysql/bin/mysqld" ]; then
     a="$(get_archive mysql-8.0.46-linux-glibc2.17-x86_64-minimal.tar.xz)"
     tar -C "$TMP" -xJf "$a"
     d="$(find "$TMP" -maxdepth 1 -type d -name 'mysql-8.0.46*' | head -1)"

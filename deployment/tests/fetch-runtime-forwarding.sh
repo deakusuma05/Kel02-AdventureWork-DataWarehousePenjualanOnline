@@ -40,6 +40,10 @@ grep -Eq 'bash .*\$PF_OPT([^ (]|$)' "$D/DEPLOY-EXISTING-LXC.sh" "$D/INSTALL-KEL0
   && fail "masih ada \$PF_OPT tidak di-array (dipecah IFS)" || pass "tidak ada \$PF_OPT tidak di-array"
 grep -Eq 'bash .*\$FETCH_OPT([^ (]|$)' "$D/DEPLOY-EXISTING-LXC.sh" "$D/INSTALL-KEL02.sh" \
   && fail "masih ada \$FETCH_OPT tidak di-array (dipecah IFS)" || pass "tidak ada \$FETCH_OPT tidak di-array"
+# `cmd ${VAR:+--opt "$VAR"}` expands to ONE word under IFS=$'\n\t' (the separator
+# is a space), so the target sees `--opt value` as a single argument.
+grep -Eq '\\$\{[A-Z_]+:\+--' "$D/INSTALL-KEL02.sh" "$D/DEPLOY-EXISTING-LXC.sh" \
+  && fail "masih ada \${VAR:+--opt ...} (satu argumen di bawah IFS)" || pass "tidak ada \${VAR:+--opt} di path deploy"
 
 # Static: lists iterated under IFS=$'\n\t' must be split explicitly.
 for f in scripts/start.sh scripts/healthcheck.sh scripts/preflight.sh scripts/configure.sh scripts/prepare-database.sh; do

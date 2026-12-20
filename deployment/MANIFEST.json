@@ -3,13 +3,13 @@
   "version": "2.0.0-rc1-STAGING",
   "platform": "linux-x86_64 (Ubuntu 22.04)",
   "status": "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-  "generated_at": "2026-12-20T22:06:58Z",
-  "file_count": 946,
+  "generated_at": "2026-12-20T22:32:05Z",
+  "file_count": 947,
   "files": [
     {"path": ".gitattributes", "size": 178, "sha256": "6d5a6fcfb82b917b743904dd2c515f5f2d398ec3f28f84b3f5690db3798d1782"},
     {"path": "CONNECT-KEL02-LXC.ps1", "size": 4283, "sha256": "27ecd85eb41506addf2748a1b065d0b795a487809404761f4e22a43935c92c81"},
     {"path": "DEPLOYMENT-STATUS.md", "size": 1258, "sha256": "c8a12b7e973fa29dc56e60cc4922a2e984f83fe25c9aa1c52e4fc0a0d54fd055"},
-    {"path": "INSTALL-KEL02.sh", "size": 11276, "sha256": "916a75429f1509bd961f8ae0cfae7991ef5761d1cf910b1aec726c4f325975c3"},
+    {"path": "INSTALL-KEL02.sh", "size": 11443, "sha256": "3890fd6187b706ccfc25b1d7bf7dab824729622514c58019b413743af33336b4"},
     {"path": "LXC-PREFLIGHT.sh", "size": 4208, "sha256": "fb8c041724ab78091ec3134cf27f6cd695ec64a9d09e885ffbcd0a474063fe9e"},
     {"path": "README-LINUX-DEPLOYMENT.md", "size": 2783, "sha256": "86264cd1bab6e3c2e4363e0589ab64010391a3b743335a0e73a7aa265a856d74"},
     {"path": "ROLLBACK-KEL02.sh", "size": 1767, "sha256": "4898ed838f84d439ca1350586c833cfdbf1e5547ef53b513d25fffc9b7ce6301"},
@@ -868,7 +868,7 @@
     {"path": "scripts/deploy-webapp.sh", "size": 2280, "sha256": "d261ffc26844ccc38028b7c6ba131e208d6bf1e64699cf9fc0fd9500ae7ac511"},
     {"path": "scripts/healthcheck.sh", "size": 4246, "sha256": "b94429fcbb731c978230522161c6cd610a242ef681f0f789c28624e247d8c2f6"},
     {"path": "scripts/import-database.sh", "size": 8878, "sha256": "bd0a72c633d3fe77d22cd4492ec1f1e1731c9773a8ce7f45c39598c8baad1be7"},
-    {"path": "scripts/install.sh", "size": 9914, "sha256": "2155629e82904c85ecba95c0233c59aab1d3a6c968e32558a052907ec37e029f"},
+    {"path": "scripts/install.sh", "size": 10156, "sha256": "da22c266d1c6362dd6fc8fb7cea08e991d6c6f82ee9f2cbe1c49608bb334c3c6"},
     {"path": "scripts/preflight.sh", "size": 7100, "sha256": "f4269c35e72b24cb28fec2f70919b599cc76b6e30a1ddd5bc9b1c12330b66032"},
     {"path": "scripts/regression-test.sh", "size": 5535, "sha256": "6c8c67e646a8b03414527b94719140a0025ebb42513764543b0e33f4b9a84375"},
     {"path": "scripts/rollback.sh", "size": 4114, "sha256": "a327e43b0a9a99f7b32527e536881e668c13e45915436263c1b9075baa0085b4"},
@@ -895,7 +895,7 @@
     {"path": "tests/package-completeness.sh", "size": 1778, "sha256": "3780fd37c681a4a322282216c5832d29517eaaf01ef72a5c2801243059766b0d"},
     {"path": "tests/packaging-hygiene.sh", "size": 1189, "sha256": "658e3090cba8f025fef785561597514e2d6c4f506ad1ef076880944c017d5dbd"},
     {"path": "tests/pb-contract.sh", "size": 6472, "sha256": "145ab67302ed09dc4b1feae602eeffd7bb531f8576700ce13cf550b2030cd8aa"},
-    {"path": "tests/run-all.sh", "size": 619, "sha256": "2cd3a6d525ee4082ff3e5caee8c109eb6d6d7c08d7a7466c966632bde83eef7d"},
+    {"path": "tests/run-all.sh", "size": 658, "sha256": "f0c4459772e5bdd436a42eab9f4ab54996531175bb6796d53ad964e169bcf6c9"},
     {"path": "tests/static-invariants.sh", "size": 10155, "sha256": "721739edc8a2d6e55a5e29cc05b93115a149b581ffbdc760033b654fd92e520e"},
     {"path": "tools/regenerate-manifest.ps1", "size": 5365, "sha256": "a29778caa0f798ad6cc4ab5f599331b752dd130c0207609756d08469bc258e06"},
     {"path": "webapp-src/META-INF/context.xml", "size": 700, "sha256": "406a33e116615e6c15b0d0869edda17d8fa8ad7930c3424dce9713b958ed035a"},
@@ -950,7 +950,8 @@
     {"path": "scripts/lib-db-config.sh", "size": 2509, "sha256": "98cc23c936c33ba0a36ec4ecd5356f78ea1333042dda165787ad7f59007abdf6"},
     {"path": "scripts/prepare-database.sh", "size": 7345, "sha256": "0f089eac11b237f3e276df108821134504c8d80a8665f44c267218e1e1595adb"},
     {"path": "UPDATE-LXC-PASTE.sh", "size": 2409, "sha256": "759a7c4fd10cc36e32020b0d467c551822ba5a0cc60dcbb44f321f6a388eb07d"},
-    {"path": "DEPLOY-EXISTING-LXC.sh", "size": 15214, "sha256": "03c7f6de856ee16f536a2f35b9fc3f90d0fe1ea17ab684479088873cec63757f"},
-    {"path": "tests/fetch-runtime-forwarding.sh", "size": 3124, "sha256": "e75ccdc240846e462ac3f6c223b440a59c86a4b711e6b0694979a056db1431f1"}
+    {"path": "DEPLOY-EXISTING-LXC.sh", "size": 15767, "sha256": "6926d5291a5b65eb737f8aa4c41cc92f6891959dee31c2fd8b15c39b7cccebd7"},
+    {"path": "tests/fetch-runtime-forwarding.sh", "size": 3476, "sha256": "13ebdab401f388153a04915dcdf5eef12f6c204fde042239c21d3e51e04878f1"},
+    {"path": "tests/olap-proxy-config.sh", "size": 2698, "sha256": "de9ab5a6d5f38ddc17cdaeb7c2bd80417254277ea9ae3a16c418725ea4a5e8ec"}
   ]
 }

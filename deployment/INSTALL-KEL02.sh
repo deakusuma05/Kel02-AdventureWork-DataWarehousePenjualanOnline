@@ -190,21 +190,21 @@ FETCH_OPT=(); [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT+=(--fetch-runtime)
 DB_OPT=(); [ "$DB_MODE" = existing ] && DB_OPT+=(--existing-db)
 bash "$SCRIPT_DIR/scripts/install.sh" --release-id "$RELEASE_ID" "${FETCH_OPT[@]}" "${DB_OPT[@]}" || die "install.sh gagal."
 
-bash "$SCRIPT_DIR/scripts/configure.sh" \
-  --olap-password-file "$OLAP_PW_FILE" \
-  --db-password-file "$DB_PW_FILE" \
-  --db-mode "$DB_MODE" \
-  ${DB_ROOT_PW_FILE:+--root-password-file "$DB_ROOT_PW_FILE"} \
-  ${DB_HOST:+--db-host "$DB_HOST"} ${DB_PORT:+--db-port "$DB_PORT"} \
-  ${PUBLIC_HOST:+--public-host "$PUBLIC_HOST"} || die "configure.sh gagal."
+CFG_OPT=(--olap-password-file "$OLAP_PW_FILE" --db-password-file "$DB_PW_FILE" --db-mode "$DB_MODE")
+[ -n "$DB_ROOT_PW_FILE" ] && CFG_OPT+=(--root-password-file "$DB_ROOT_PW_FILE")
+[ -n "$DB_HOST" ] && CFG_OPT+=(--db-host "$DB_HOST")
+[ -n "$DB_PORT" ] && CFG_OPT+=(--db-port "$DB_PORT")
+[ -n "$PUBLIC_HOST" ] && CFG_OPT+=(--public-host "$PUBLIC_HOST")
+bash "$SCRIPT_DIR/scripts/configure.sh" "${CFG_OPT[@]}" || die "configure.sh gagal."
 
 if [ "$DB_MODE" = existing ]; then
-  bash "$SCRIPT_DIR/scripts/prepare-database.sh" --db-password-file "$DB_PW_FILE" \
-    --host "$DB_HOST" --port "$DB_PORT" --admin-user "$DB_ADMIN_USER" \
-    ${DB_ROOT_PW_FILE:+--admin-password-file "$DB_ROOT_PW_FILE"} || die "prepare-database.sh gagal."
+  PREP_OPT=(--db-password-file "$DB_PW_FILE" --host "$DB_HOST" --port "$DB_PORT" --admin-user "$DB_ADMIN_USER")
+  [ -n "$DB_ROOT_PW_FILE" ] && PREP_OPT+=(--admin-password-file "$DB_ROOT_PW_FILE")
+  bash "$SCRIPT_DIR/scripts/prepare-database.sh" "${PREP_OPT[@]}" || die "prepare-database.sh gagal."
 else
-  bash "$SCRIPT_DIR/scripts/import-database.sh" --dump "$DB_DUMP" --db-password-file "$DB_PW_FILE" \
-    ${DB_ROOT_PW_FILE:+--root-password-file "$DB_ROOT_PW_FILE"} || die "import-database.sh gagal."
+  IMP_OPT=(--dump "$DB_DUMP" --db-password-file "$DB_PW_FILE")
+  [ -n "$DB_ROOT_PW_FILE" ] && IMP_OPT+=(--root-password-file "$DB_ROOT_PW_FILE")
+  bash "$SCRIPT_DIR/scripts/import-database.sh" "${IMP_OPT[@]}" || die "import-database.sh gagal."
   bash "$SCRIPT_DIR/scripts/validate-database.sh" --db-password-file "$DB_PW_FILE" || die "validate-database.sh gagal."
 fi
 
