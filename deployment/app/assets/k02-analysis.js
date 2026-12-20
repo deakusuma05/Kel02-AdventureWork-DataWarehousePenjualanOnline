@@ -23,7 +23,7 @@
     if (!btn) return;
     btn.classList.toggle('btn-primary', state.simulasiTurun);
     btn.classList.toggle('btn-outline', !state.simulasiTurun);
-    btn.textContent = state.simulasiTurun ? 'Simulasi Basi: AKTIF' : 'Uji Narasi Basi';
+    btn.textContent = state.simulasiTurun ? 'Simulasi Turun: AKTIF' : 'Uji Konsistensi Narasi';
     btn.setAttribute('aria-pressed', String(state.simulasiTurun));
   }
 
@@ -33,12 +33,12 @@
     const sideSrc = $('sidebar-source');
     const dot = $('sidebar-dot');
     const foot = $('analysis-footer-source');
-    const label = mode === 'live' ? 'LIVE MYSQL' : 'SNAPSHOT FALLBACK';
+    const label = mode === 'live' ? 'Terhubung ke database' : 'Data tersimpan';
     if (txt) txt.textContent = label;
     if (sideSrc) sideSrc.textContent = `SUMBER: ${label}`;
     if (foot) foot.textContent = mode === 'live'
-      ? 'Sumber aktif: LIVE MYSQL (adventureworks_dw_haura_bersih)'
-      : 'Sumber aktif: SNAPSHOT FALLBACK (anonim)';
+      ? 'Sumber aktif: database warehouse (read-only)'
+      : 'Sumber aktif: data tersimpan (anonim)';
     if (chip) {
       chip.classList.toggle('snapshot', mode !== 'live');
     }
@@ -70,6 +70,7 @@
     });
     syncSimButton();
     lastCards = K02.pbAnswers.rerender(state) || [];
+    scheduleTabSync();
   }
 
   function exportSummaryCsv() {
@@ -93,14 +94,87 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  // ---- Navigasi berbasis tab: satu konten aktif, tanpa full-page reload ----
+  // Memetakan setiap tautan TOC ke satu panel. Idempoten: panel yang sudah ada
+  // dipakai ulang (tidak membuat bungkus bersarang) meski konten PB dirender ulang.
+  const TOC = $('analysis-toc');
+  let activeTab = '';
+
+  function tocLinks() { return TOC ? [...TOC.querySelectorAll('a')] : []; }
+
+  function tabIdOf(link) { return (link.getAttribute('href') || '').replace('#', ''); }
+
+  function panelFor(id) {
+    if (!id) return null;
+    // Pakai panel yang sudah ada (baik untuk kartu PB maupun section statis).
+    const existing = document.querySelector(`.analysis-tab-panel[data-tab="${CSS.escape(id)}"]`);
+    const target = document.getElementById(id);
+    if (existing) {
+      // Bila isi dirender ulang, pastikan target terbaru berada di dalam panel.
+      if (target && !existing.contains(target)) existing.appendChild(target);
+      return existing;
+    }
+    if (!target) return null;
+    const wrap = document.createElement('div');
+    wrap.className = 'analysis-tab-panel';
+    wrap.dataset.tab = id;
+    target.replaceWith(wrap);
+    wrap.appendChild(target);
+    return wrap;
+  }
+
+  function activateTab(id, { scroll = false, updateHash = true } = {}) {
+    const ids = tocLinks().map(tabIdOf).filter(Boolean);
+    if (!ids.includes(id)) return;
+    for (const tid of ids) {
+      const panel = panelFor(tid);
+      const isActive = tid === id;
+      if (panel) {
+        panel.hidden = !isActive;
+        panel.classList.toggle('is-active', isActive);
+      }
+    }
+    for (const link of tocLinks()) {
+      const isActive = tabIdOf(link) === id;
+      link.classList.toggle('active', isActive);
+      if (isActive) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    activeTab = id;
+    if (updateHash) history.replaceState(null, '', `#${id}`);
+    if (scroll) {
+      const active = document.querySelector(`.analysis-tab-panel[data-tab="${CSS.escape(id)}"]`);
+      if (active) active.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }
+
+  function initTabs() {
+    if (!TOC) return;
+    TOC.setAttribute('role', 'tablist');
+    for (const link of tocLinks()) {
+      link.setAttribute('role', 'tab');
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = tabIdOf(link);
+        if (id) activateTab(id, { scroll: true });
+      });
+    }
+    const initial = (location.hash || '').replace('#', '') || 'ringkasan';
+    activateTab(initial, { updateHash: false });
+  }
+
+  function scheduleTabSync() {
+    // Render ulang PB membuat elemen baru; sinkronkan kembali setelah DOM selesai.
+    queueMicrotask(() => {
+      if (!TOC) return;
+      activateTab(activeTab || 'ringkasan', { updateHash: false });
+    });
+  }
+
   function showAnchor() {
     const id = (location.hash || '').replace('#', '');
     if (!id) return;
-    document.querySelectorAll('#analysis-toc a').forEach((a) => {
-      a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
-    });
-    const target = document.getElementById(id);
-    if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    activateTab(id, { scroll: true, updateHash: false });
   }
 
   document.querySelectorAll('#analysis-year-pills .year-pill').forEach((btn) => {
@@ -137,10 +211,12 @@
     if (e.detail?.mode) updateStatusUI(e.detail.mode);
     if (e.detail?.cards) lastCards = e.detail.cards;
     syncSimButton();
+    scheduleTabSync();
     showAnchor();
   });
   window.addEventListener('hashchange', showAnchor);
 
   syncSimButton();
+  initTabs();
   K02.pbAnswers.render(state);
 })();

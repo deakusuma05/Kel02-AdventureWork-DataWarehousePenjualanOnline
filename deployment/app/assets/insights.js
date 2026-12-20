@@ -214,7 +214,7 @@
         const row=el('tr');row.append(el('td',r));for(let ci=0;ci<parsed.cols.length;ci++)row.append(el('td',parsed.cells.get(ri*parsed.cols.length+ci)||'—','numeric'));table.append(row);
       }
       result.hidden=false;
-      setState('MDX LIVE · BERHASIL',`${parsed.rows.length} baris hasil langsung dari Mondrian XMLA. Query global cube tanpa filter snapshot.`,true);
+      setState('MDX · BERHASIL',`${parsed.rows.length} baris hasil langsung dari Mondrian XMLA. Query global cube tanpa filter snapshot.`,true);
     }catch(error){
       setState('GAGAL DIUJI',`${error.message}. Data snapshot di halaman lain tidak berubah.`,false);
     }finally{live.busy=false;$('olap-live-run').disabled=!live.configured;}

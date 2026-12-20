@@ -435,10 +435,10 @@
             const j = await r.json();
             if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
             if (!j.rows || !j.total) {
-              pre.textContent = 'MODE PUBLIK STATIS (VERCEL): Endpoint MySQL live (/api/pb.php) berjalan pada server lokal/LXC. Seluruh KPI, grafik, dan tabel di atas dihitung langsung di browser dari 60.398 baris fakta snapshot anonim yang telah direkonsiliasi 100% dengan MySQL & MDX.';
+              pre.textContent = 'MODE PUBLIK STATIS: Endpoint database (/api/pb.php) berjalan pada server LXC. Seluruh KPI, grafik, dan tabel di atas dihitung langsung di browser dari snapshot anonim yang telah direkonsiliasi dengan MySQL & MDX.';
               return;
             }
-            pre.textContent = `LIVE MYSQL OK · sumber: ${j.source} · total penjualan: ${pb().value(j.total.revenue_scaled)} · ${pb().intl.format(j.total.orders)} pesanan · ${pb().intl.format(j.total.units)} unit · ${j.rows.length} baris dikembalikan.\n\nSampel 3 baris teratas:\n${JSON.stringify(j.rows.slice(0, 3), null, 2)}`;
+            pre.textContent = `Database OK · sumber: ${j.source} · total penjualan: ${pb().value(j.total.revenue_scaled)} · ${pb().intl.format(j.total.orders)} pesanan · ${pb().intl.format(j.total.units)} unit · ${j.rows.length} baris dikembalikan.\n\nSampel 3 baris teratas:\n${JSON.stringify(j.rows.slice(0, 3), null, 2)}`;
           })
           .catch((err) => {
             pre.textContent = `API live tidak terjangkau (${err.message}). Angka di atas memakai fallback snapshot anonim.`;

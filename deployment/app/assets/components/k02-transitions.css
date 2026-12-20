@@ -1,0 +1,309 @@
+/* ==========================================================================
+   Kelompok 02 — Transition & Loading State Component System
+   1. Splash Screen (Layar Pembuka Awal · sessionStorage once-per-session)
+   2. Preloader (Top Progress Bar + Frosted Initialization Overlay)
+   3. Skeleton Screen (Layout-Accurate Shimmer Placeholders)
+   Harmonized with Cozy Pastel-Sky Notebook BI Palette (#102543 · #1D5CE0 · #C3E2FF)
+   ========================================================================== */
+
+@keyframes k02SplashIn {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes k02SplashBar {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(1); }
+}
+@keyframes k02Spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes k02ShimmerWave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes k02TopBarGlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* --------------------------------------------------------------------------
+   1. SPLASH SCREEN (First visit in session · ~1.2s + smooth 0.36s exit)
+   -------------------------------------------------------------------------- */
+.k02-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.78) 0, rgba(255, 255, 255, 0) 28%),
+    linear-gradient(160deg, #C3E2FF 0%, #DFEEFF 48%, #F4FAFF 100%);
+  opacity: 1;
+  transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.k02-splash.is-leaving {
+  opacity: 0;
+  transform: scale(1.025);
+  pointer-events: none;
+}
+.k02-splash-card {
+  width: min(440px, 100%);
+  padding: 32px 30px 26px;
+  border-radius: 28px;
+  background: #FFFFFF;
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 2px solid #AED2FA;
+  box-shadow: 0 7px 0 #C5DFFD, 0 24px 54px rgba(16, 37, 67, 0.14);
+  text-align: center;
+  animation: k02SplashIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.k02-splash-logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #EFF7FF 0%, #D9ECFF 100%);
+  border: 2px solid #97C4FA;
+  box-shadow: 0 5px 0 #C2DFFD;
+  display: grid;
+  place-items: center;
+}
+.k02-splash-brand {
+  margin: 0 0 4px;
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  color: #102543;
+}
+.k02-splash-brand span { color: #1D5CE0; }
+.k02-splash-sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #586E8C;
+}
+.k02-splash-track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: #EAF3FF;
+  border: 1px solid #C8DFFA;
+  overflow: hidden;
+  padding: 1px;
+}
+.k02-splash-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1D5CE0 0%, #3B82F6 55%, #10B981 100%);
+  transform-origin: left center;
+  animation: k02SplashBar 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.k02-splash-meta {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6B82A0;
+}
+
+/* --------------------------------------------------------------------------
+   2. PRELOADER (Top Progress Bar + Frosted Data-Init Overlay)
+   -------------------------------------------------------------------------- */
+.k02-top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  z-index: 1900;
+  pointer-events: none;
+  background: rgba(219, 234, 254, 0.55);
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+.k02-top-progress.is-done { opacity: 0; }
+.k02-top-progress-bar {
+  height: 100%;
+  width: 18%;
+  background: linear-gradient(90deg, #1D5CE0, #38BDF8, #10B981, #1D5CE0);
+  background-size: 200% 100%;
+  animation: k02TopBarGlow 1.4s linear infinite;
+  transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 0 999px 999px 0;
+}
+
+.k02-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 1850;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(236, 245, 255, 0.78);
+  backdrop-filter: blur(6px);
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+.k02-preloader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+.k02-preloader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 2px solid #B6D7FA;
+  box-shadow: 0 5px 0 #CEE3FC, 0 18px 36px rgba(16, 37, 67, 0.12);
+  max-width: min(390px, 92vw);
+}
+.k02-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #DCEBFE;
+  border-top-color: #1D5CE0;
+  border-right-color: #38BDF8;
+  animation: k02Spin 0.72s linear infinite;
+  flex-shrink: 0;
+}
+.k02-preloader-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #102543;
+  line-height: 1.25;
+}
+.k02-preloader-copy small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5C728F;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. SKELETON SCREEN (Layout-Accurate Shimmer Placeholders)
+   -------------------------------------------------------------------------- */
+.k02-skel-shimmer {
+  background: linear-gradient(90deg, #E8F0FA 25%, #F6FAFF 50%, #E8F0FA 75%);
+  background-size: 200% 100%;
+  animation: k02ShimmerWave 1.35s ease-in-out infinite;
+  border-radius: 8px;
+}
+.k02-skel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.k02-skel-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.k02-skel-kpi-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.k02-skel-card {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1.5px solid #D4E4F8;
+  box-shadow: 0 4px 0 #E4EFFC;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.k02-skel-banner {
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: #FFFDF3;
+  border: 2px dashed #ECD28B;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.k02-skel-line { height: 12px; width: 100%; }
+.k02-skel-line.xs { width: 34%; height: 10px; }
+.k02-skel-line.sm { width: 52%; height: 11px; }
+.k02-skel-line.md { width: 74%; }
+.k02-skel-line.big { width: 66%; height: 28px; border-radius: 10px; }
+.k02-skel-circle { width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; }
+.k02-skel-chart {
+  height: 220px;
+  width: 100%;
+  border-radius: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 20px 18px 14px;
+  background: #F7FAFF;
+  border: 1px solid #E2EEFC;
+}
+.k02-skel-bar {
+  flex: 1 1 0;
+  border-radius: 8px 8px 4px 4px;
+}
+.k02-skel-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.k02-skel-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.k02-skel-table-row {
+  display: grid;
+  grid-template-columns: 0.4fr 2fr 1fr 1fr 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #EEF4FC;
+}
+.k02-skel-table-row:last-child { border-bottom: 0; }
+.k02-skel-sankey {
+  height: 300px;
+  display: grid;
+  grid-template-columns: 30px 1fr 30px 1fr 30px;
+  gap: 14px;
+  align-items: stretch;
+  padding: 18px 24px;
+  background: #F7FAFF;
+  border-radius: 14px;
+  border: 1px solid #E2EEFC;
+}
+.k02-skel-sankey-col { display: flex; flex-direction: column; gap: 10px; }
+
+@media (max-width: 960px) {
+  .k02-skel-kpi-grid, .k02-skel-kpi-grid.cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k02-skel-grid-3, .k02-skel-grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .k02-skel-kpi-grid, .k02-skel-kpi-grid.cols-5 { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k02-splash, .k02-splash-card, .k02-splash-fill, .k02-spinner,
+  .k02-skel-shimmer, .k02-top-progress-bar {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. ANALYSIS TAB PANELS (single active content, lightweight fade)
+   -------------------------------------------------------------------------- */
+.analysis-tab-panel { animation: k02FadeUp 0.28s var(--ease-out, cubic-bezier(0.16,1,0.3,1)) both; }
+.analysis-tab-panel[hidden] { display: none !important; }
+@media (max-width: 900px) {
+  .pb-toc { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .pb-toc a { flex: 0 0 auto; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .analysis-tab-panel { animation: none; } }

@@ -2,11 +2,11 @@
 'use strict';
 (() => {
  const titles = {
-   overview: ['Ringkasan Penjualan Online','Rekapitulasi 60.398 baris detail dan 27.659 pesanan unik AdventureWorks (Mei 2011 – Juni 2014). Klik wilayah, kategori, atau tahun untuk cross-filter langsung.'],
+   overview: ['Ringkasan Penjualan Online','Jelajahi 27.659 pesanan dengan 60.398 detail transaksi selama Mei 2011–Juni 2014. Pilih tahun, wilayah, atau kategori untuk melihat penjualan secara lebih rinci.'],
    product: ['Produk & Pelanggan','Kontribusi kategori, peringkat produk lintas SCD2, dan daftar pelanggan aktif anonim (PB-02 & PB-03).'],
    market: ['Wilayah & Promosi','Perbandingan grup regional, wilayah penjualan, serta rekonsiliasi diskon aktual vs estimasi program (PB-04 & PB-05).'],
    operations: ['Pengiriman & Kualitas Kurs','Frekuensi metode pengiriman dan kelengkapan referensi CurrencyRateID (PB-06 & PB-07).'],
-   sankey: ['Aliran Penjualan (Sankey)','Visualisasi aliran nilai penjualan lintas dimensi dengan konservasi aliran 100%.'],
+   sankey: ['Aliran Penjualan (Sankey)','Visualisasi aliran nilai penjualan lintas dimensi dengan konservasi aliran.'],
    whatif: ['Simulasi What-if','Uji skenario perubahan volume dan harga terhadap baseline historis tanpa mengubah tabel fakta.'],
    orders: ['Daftar Pesanan Unik','Penelusuran 27.659 pesanan unik non-PII. Klik baris pesanan untuk membuka laci rincian produk.'],
    olap: ['OLAP Multidimensional','Integrasi Mondrian + JPivot native dan 9 query MDX resmi Kelompok 02.'],

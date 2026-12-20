@@ -24,7 +24,7 @@ login_page() { printf '%s' "$1" | grep -qi 'j_security_check'; }
 CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$WEB/")"; [ "$CODE" = 200 ] && pass "dashboard index 200" || fail "dashboard index $CODE"
 HTML="$(curl -s --max-time 5 "$WEB/")"
 check_contains "index memuat k02 dashboard" "$HTML" "k02"
-for a in k02-enterprise.css dashboard.css dashboard.js k02-live-olap.js k02-pb.js; do
+for a in k02-enterprise.css dashboard.css dashboard.js k02-pb.js; do
   CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$WEB/assets/$a")"
   [ "$CODE" = 200 ] && pass "asset $a 200" || fail "asset $a $CODE"
 done

@@ -152,12 +152,12 @@
   };
 
   function updateSourceUI(mode) {
-    const label = mode === 'live' ? 'LIVE MYSQL' : 'SNAPSHOT FALLBACK';
+    const label = mode === 'live' ? 'Terhubung ke database' : 'Sumber cadangan';
     if ($('ek-status-text')) $('ek-status-text').textContent = label;
     if ($('sidebar-source')) $('sidebar-source').textContent = `SUMBER: ${label}`;
     if ($('ek-footer-source')) $('ek-footer-source').textContent = mode === 'live'
-      ? 'Sumber aktif: LIVE MYSQL (adventureworks_dw_haura_bersih)'
-      : 'Sumber aktif: SNAPSHOT FALLBACK (anonim)';
+      ? 'Sumber aktif: database warehouse (read-only)'
+      : 'Sumber aktif: snapshot publik (anonim)';
     $('ek-status-chip')?.classList.toggle('snapshot', mode !== 'live');
     $('sidebar-dot')?.classList.toggle('warn', mode !== 'live');
   }
@@ -339,13 +339,13 @@
     // Verify mathematical flow conservation across all 3 stages
     const sums = stageMaps.map((m) => [...m.values()].reduce((s, n) => s + n.value, 0));
     const conserved = sums[0] === sums[1] && sums[1] === sums[2] && sums[0] === totalMetric;
-    $('sk-kpi-check').textContent = conserved ? '100% Terkonservasi' : 'Perlu Cek';
+    $('sk-kpi-check').textContent = conserved ? 'Terkonservasi' : 'Perlu Cek';
     const auditEq = $('sk-audit-eq');
     if (auditEq) {
       const totalDetailsAll = flows.reduce((s, f) => s + f.details, 0);
       const totalUnitsAll = flows.reduce((s, f) => s + f.units, 0);
       const diff = Math.abs(sums[0] - sums[1]) + Math.abs(sums[1] - sums[2]);
-      auditEq.textContent = `Audit Konservasi: Σ Tahap 1 (${formatMeasure(sums[0])}) = Σ Tahap 2 (${formatMeasure(sums[1])}) = Σ Tahap 3 (${formatMeasure(sums[2])}) · Selisih ${diff === 0 ? '0,00' : formatMeasure(diff)} · ${nf.format(totalUnitsAll)} unit · ${nf.format(totalDetailsAll)} detail`;
+      auditEq.textContent = `Cek Konservasi: Σ Tahap 1 (${formatMeasure(sums[0])}) = Σ Tahap 2 (${formatMeasure(sums[1])}) = Σ Tahap 3 (${formatMeasure(sums[2])}) · Selisih ${diff === 0 ? '0,00' : formatMeasure(diff)} · ${nf.format(totalUnitsAll)} unit · ${nf.format(totalDetailsAll)} detail`;
     }
     const auditDist = $('sk-audit-distinct');
     if (auditDist) {

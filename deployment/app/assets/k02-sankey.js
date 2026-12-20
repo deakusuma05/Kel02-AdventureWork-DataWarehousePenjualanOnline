@@ -107,7 +107,7 @@
       addItem('Pesanan unik (union)', number.format(totalOrders));
       addItem('Baris detail', number.format(totalDetails));
       addItem('Baris aliran', number.format(flows.length));
-      addItem('Konservasi 3 tahap', chartAudit && chartAudit.conserved ? '100% Sama (Selisih 0,00)' : 'Perlu cek');
+      addItem('Konservasi 3 tahap', chartAudit && chartAudit.conserved ? 'Sama (Selisih 0,00)' : 'Perlu cek');
     }
     renderTable(flows);
     return {flows, measure, activeFilters, totalRevenue, totalOrders, totalUnits, totalDetails};

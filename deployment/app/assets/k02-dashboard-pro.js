@@ -45,9 +45,145 @@
 
   let topProductsData = [];
   let topCustomersData = [];
+  let currentScopedRows = [];
   let sortableWired = false;
   let sqlWired = false;
+  let guideAndKpiWired = false;
   let starSchemaRendered = false;
+
+  function openInfoModal({ kicker, title, summary, metrics = [], listTitle, listItems = [], actions = [] }) {
+    document.getElementById('k02-info-modal')?.remove();
+    const back = el('div', undefined, 'k02-modal-backdrop');
+    back.id = 'k02-info-modal';
+    back.setAttribute('role', 'dialog');
+    back.setAttribute('aria-modal', 'true');
+    const modal = el('div', undefined, 'k02-modal');
+    modal.style.maxWidth = '640px';
+    const close = () => back.remove();
+
+    const head = el('div', undefined, 'k02-modal-head');
+    const hl = el('div');
+    hl.append(el('span', kicker, 'section-index'), el('h3', title));
+    const closeBtn = el('button', 'Tutup', 'btn btn-outline btn-sm');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', close);
+    head.append(hl, closeBtn);
+
+    const body = el('div', undefined, 'k02-modal-body');
+    if (summary) body.append(el('p', summary, 'small-note'));
+    if (metrics.length) {
+      const grid = el('div', undefined, 'drawer-meta-grid');
+      for (const [k, v] of metrics) {
+        const box = el('div', undefined, 'drawer-meta-box');
+        box.append(el('span', k), el('strong', v));
+        grid.append(box);
+      }
+      body.append(grid);
+    }
+    if (listItems.length) {
+      if (listTitle) body.append(el('strong', listTitle, 'section-index'));
+      const wrap = el('div', undefined, 'mix-list');
+      for (const it of listItems) {
+        const row = el('div', undefined, 'mix-item');
+        const left = el('div');
+        left.append(el('b', it.label), el('small', it.sub || ''));
+        const right = el('div');
+        if (it.onClick) {
+          const btn = el('button', it.btnLabel || 'Pilih', 'btn btn-soft btn-sm');
+          btn.type = 'button';
+          btn.addEventListener('click', () => { close(); it.onClick(); });
+          right.append(btn);
+        } else if (it.right) {
+          right.append(el('strong', it.right));
+        }
+        row.append(left, right);
+        wrap.append(row);
+      }
+      body.append(wrap);
+    }
+    if (actions.length) {
+      const actRow = el('div');
+      actRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:4px';
+      for (const a of actions) {
+        if (a.href) {
+          const link = el('a', a.label, a.primary ? 'btn btn-primary btn-sm' : 'btn btn-soft btn-sm');
+          link.href = a.href;
+          actRow.append(link);
+        } else {
+          const btn = el('button', a.label, a.primary ? 'btn btn-primary btn-sm' : 'btn btn-soft btn-sm');
+          btn.type = 'button';
+          btn.addEventListener('click', () => { close(); a.onClick(); });
+          actRow.append(btn);
+        }
+      }
+      body.append(actRow);
+    }
+    modal.append(head, body);
+    back.append(modal);
+    back.addEventListener('click', (e) => { if (e.target === back) close(); });
+    const onEsc = (e) => { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onEsc); } };
+    document.addEventListener('keydown', onEsc);
+    document.body.appendChild(back);
+  }
+
+  function wireGuideAndKpis() {
+    if (guideAndKpiWired) return;
+    guideAndKpiWired = true;
+    const guide = $('welcome-guide-card');
+    const hideBtn = $('hide-welcome-guide');
+    const openBtn = $('open-welcome-guide');
+    const step1 = $('guide-step-1');
+    const LS_KEY = 'kel02_welcome_guide_hidden';
+
+    const setGuideVisible = (show) => {
+      if (!guide) return;
+      guide.hidden = !show;
+      try { localStorage.setItem(LS_KEY, show ? '0' : '1'); } catch (_) {}
+      if (openBtn) openBtn.textContent = show ? 'Sembunyikan Panduan' : 'Panduan Baca';
+    };
+    try {
+      if (localStorage.getItem(LS_KEY) === '1') setGuideVisible(false);
+    } catch (_) {}
+    hideBtn?.addEventListener('click', () => setGuideVisible(false));
+    openBtn?.addEventListener('click', () => {
+      const show = guide ? guide.hidden : true;
+      setGuideVisible(show);
+      if (show && guide) guide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    step1?.addEventListener('click', () => {
+      const kpi = $('kpi-card-revenue');
+      if (!kpi) return;
+      kpi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      kpi.classList.add('flash-highlight');
+      setTimeout(() => kpi.classList.remove('flash-highlight'), 1400);
+    });
+
+    const switchDashTab = (viewName) => {
+      const btn = document.querySelector(`.view-tabs [data-view="${viewName}"]`);
+      if (btn) btn.click();
+    };
+    document.querySelectorAll('[data-kpi-action]').forEach((card) => {
+      const run = () => {
+        const act = card.dataset.kpiAction;
+        if (act === 'trend') {
+          const chartCard = $('sales-chart')?.closest('.card');
+          if (chartCard) {
+            chartCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            chartCard.classList.add('flash-highlight');
+            setTimeout(() => chartCard.classList.remove('flash-highlight'), 1400);
+          }
+        } else if (act === 'orders') {
+          switchDashTab('orders');
+        } else if (act === 'customers' || act === 'products') {
+          switchDashTab('product');
+        }
+      };
+      card.addEventListener('click', run);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); }
+      });
+    });
+  }
 
   const Q0_SPEC = {
     id: 'Q0 · BASELINE',
@@ -150,11 +286,13 @@ FROM [OnlineSalesCube]`
   }
 
   function updateSourceVisuals() {
-    const src = $('data-content')?.dataset?.source || '';
+    const content = $('data-content');
+    const src = content?.dataset?.source || '';
     const chip = $('status-chip');
     const dot = $('sidebar-dot');
     const skel = $('loading-skeleton');
     if (skel) skel.hidden = true;
+    if (content) content.hidden = false;
     if (chip) {
       chip.classList.remove('snapshot', 'error');
       if (src === 'snapshot' || src === 'auth') chip.classList.add('snapshot');
@@ -538,7 +676,11 @@ FROM [OnlineSalesCube]`
     if (!list.length) { host.append(el('p', 'Tidak ada data subkategori.', 'empty-state')); return; }
     const max = list[0].revenue || 1;
     list.forEach((item, idx) => {
-      const wrap = el('div', undefined, 'bar-item');
+      const wrap = el('div', undefined, 'bar-item clickable');
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'button');
+      wrap.title = `Klik untuk menyaring kategori ${item.category}`;
+      const avgUnit = item.units ? item.revenue / item.units : 0;
       const top = el('div', undefined, 'bar-top');
       top.append(el('span', `${item.label} (${item.category})`), el('strong', money(item.revenue)));
       const track = el('div', undefined, 'bar-track');
@@ -547,8 +689,23 @@ FROM [OnlineSalesCube]`
       if (idx === 0) fill.style.background = 'linear-gradient(90deg, #102543, #2563EB)';
       track.append(fill);
       const meta = el('div', undefined, 'bar-meta');
-      meta.append(el('span', `${pct(item.revenue, totalRevenue)} dari total`), el('span', `${nf.format(item.units)} unit · ${nf.format(item.orders.size)} pesanan`));
+      meta.append(el('span', `${pct(item.revenue, totalRevenue)} dari total · Rp/satuan ${money(avgUnit)}`), el('span', `${nf.format(item.units)} unit · ${nf.format(item.orders.size)} nota`));
       wrap.append(top, track, meta);
+      const showTip = (evt) => {
+        tip()?.showTooltip(evt, `Subkategori: ${item.label}`, [
+          ['Kategori Induk', item.category],
+          ['Nilai Penjualan', money(item.revenue)],
+          ['Porsi dari Total', pct(item.revenue, totalRevenue)],
+          ['Barang Terjual', `${nf.format(item.units)} unit`],
+          ['Harga Rata-rata/Unit', money(avgUnit)],
+          ['Pesanan Unik', `${nf.format(item.orders.size)} nota`]
+        ], `Klik untuk menyaring kategori ${item.category}`);
+      };
+      wrap.addEventListener('pointerenter', showTip);
+      wrap.addEventListener('pointermove', showTip);
+      wrap.addEventListener('pointerleave', () => tip()?.hideTooltip());
+      wrap.addEventListener('click', () => triggerSelectFilter('category-filter', item.category));
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerSelectFilter('category-filter', item.category); } });
       host.append(wrap);
     });
   }
@@ -559,12 +716,43 @@ FROM [OnlineSalesCube]`
       host.replaceChildren();
       const regions = [...g.regions.values()].sort((a, b) => b.revenue - a.revenue);
       for (const r of regions) {
-        const card = el('div', undefined, 'region-pill-card');
+        const card = el('button', undefined, 'region-pill-card clickable');
+        card.type = 'button';
+        card.title = `Klik untuk melihat rincian wilayah di grup regional ${r.label}`;
         card.append(
           el('span', r.label),
           el('strong', compact.format(r.revenue / SCALE)),
-          el('small', `${pct(r.revenue, g.revenue)} · ${nf.format(r.orders.size)} ord`)
+          el('small', `${pct(r.revenue, g.revenue)} · ${nf.format(r.orders.size)} nota`)
         );
+        card.addEventListener('click', () => {
+          const terrMap = new Map();
+          for (const row of currentScopedRows) {
+            if ((row.refs?.dim_territory?.territory_group || '') !== r.label) continue;
+            let o = terrMap.get(row.territory);
+            if (!o) { o = { name: row.territory, rev: 0, ord: new Set(), units: 0 }; terrMap.set(row.territory, o); }
+            o.rev += row.line_total_scaled; o.ord.add(row.sales_order_id); o.units += row.order_qty;
+          }
+          const terrList = [...terrMap.values()].sort((a, b) => b.rev - a.rev);
+          openInfoModal({
+            kicker: 'GRUP REGIONAL · PB-04',
+            title: `Grup Regional ${r.label}`,
+            summary: `Grup regional ${r.label} menghimpun ${terrList.length} wilayah penjualan dengan total ${money(r.revenue)} (${pct(r.revenue, g.revenue)} dari total aktif). Klik salah satu wilayah di bawah untuk menyaring seluruh dashboard.`,
+            metrics: [
+              ['Total Penjualan Grup', money(r.revenue)],
+              ['Pesanan Unik', `${nf.format(r.orders.size)} nota`],
+              ['Barang Terjual', `${nf.format(r.units)} unit`],
+              ['Rata-rata per Nota', money(r.orders.size ? r.revenue / r.orders.size : 0)]
+            ],
+            listTitle: `Wilayah di dalam ${r.label}`,
+            listItems: terrList.map((t) => ({
+              label: t.name,
+              sub: `${money(t.rev)} · ${nf.format(t.ord.size)} pesanan · ${nf.format(t.units)} unit`,
+              btnLabel: 'Filter Wilayah',
+              onClick: () => triggerSelectFilter('region-filter', t.name)
+            })),
+            actions: [{ label: 'Buka Analisis Wilayah (PB-04)', href: '/analysis#pb-04', primary: true }]
+          });
+        });
         host.append(card);
       }
     }
@@ -638,7 +826,7 @@ FROM [OnlineSalesCube]`
       { id: 'curr', x: 165, y: 256, w: 235, h: 66, title: 'dim_currency (Key -1)', sub: 'currency_key · 53,7% tanpa kurs',
         info: '33.400 baris (14.860 pesanan = 53,7%) berstatus CurrencyRateID = -1 (Tanpa referensi kurs). Dipisahkan secara eksplisit dan TIDAK diasumsikan USD.' },
       { id: 'ship', x: 520, y: 256, w: 235, h: 66, title: 'dim_ship_method', sub: 'ship_method_key · XRQ Truck',
-        info: 'Seluruh 27.659 pesanan online (100%) tercatat memakai XRQ - TRUCK GROUND. Mengukur frekuensi metode pengiriman, bukan SLA kecepatan.' }
+        info: 'Seluruh 27.659 pesanan online tercatat memakai XRQ - TRUCK GROUND. Mengukur frekuensi metode pengiriman, bukan SLA kecepatan.' }
     ];
 
     const svg = svgEl('svg', { viewBox: '0 0 920 340', role: 'img', 'aria-label': 'Diagram Star Schema AdventureWorks Online Sales Kelompok 02' });
@@ -754,7 +942,8 @@ FROM [OnlineSalesCube]`
     const max = Math.max(1, ...list.map((x) => x.revenue));
     const frag = document.createDocumentFragment();
     list.forEach((item, i) => {
-      const tr = el('tr');
+      const tr = el('tr', undefined, 'order-clickable');
+      tr.title = `Klik untuk melihat rincian produk ${item.label}`;
       const rankTd = el('td');
       rankTd.append(el('span', i + 1, i < 3 ? 'rank-pill top' : 'rank-pill'));
       const catTd = el('td');
@@ -766,6 +955,25 @@ FROM [OnlineSalesCube]`
       const fill = el('i'); fill.style.width = `${Math.max(4, (item.revenue / max) * 100)}%`;
       prog.append(fill); barWrap.append(prog); revTd.append(barWrap);
       tr.append(rankTd, el('td', item.label), catTd, el('td', nf.format(item.units), 'numeric'), revTd);
+      tr.addEventListener('click', () => {
+        const avgPrice = item.units ? item.revenue / item.units : 0;
+        openInfoModal({
+          kicker: `PRODUK TERLARIS #${i + 1} · PB-02`,
+          title: item.label,
+          summary: `Produk ini termasuk dalam kategori ${item.category} dan terjual sebanyak ${nf.format(item.units)} unit pada ${nf.format(item.orders || 0)} nota pesanan berbeda dengan rata-rata harga ${money(avgPrice)} per barang.`,
+          metrics: [
+            ['Kategori Produk', item.category],
+            ['Total Nilai Penjualan', money(item.revenue)],
+            ['Jumlah Unit Terjual', `${nf.format(item.units)} unit`],
+            ['Rata-rata Harga/Unit', money(avgPrice)]
+          ],
+          actions: [
+            { label: `Filter Kategori ${item.category}`, primary: true, onClick: () => triggerSelectFilter('category-filter', item.category) },
+            { label: 'Buka Analisis Produk (PB-02)', href: '/analysis#pb-02' },
+            { label: 'Bedah di OLAP View', href: '/olap/view.jsp?query=kel02-02_query' }
+          ]
+        });
+      });
       frag.append(tr);
     });
     tbody.append(frag);
@@ -780,7 +988,8 @@ FROM [OnlineSalesCube]`
     }
     const frag = document.createDocumentFragment();
     list.forEach((item, i) => {
-      const tr = el('tr');
+      const tr = el('tr', undefined, 'order-clickable');
+      tr.title = `Klik untuk melihat daftar pesanan ${item.label}`;
       const rankTd = el('td');
       rankTd.append(el('span', i + 1, i < 3 ? 'rank-pill top' : 'rank-pill'));
       tr.append(
@@ -790,20 +999,62 @@ FROM [OnlineSalesCube]`
         el('td', money(item.aov), 'numeric'),
         el('td', money(item.revenue), 'numeric')
       );
+      tr.addEventListener('click', () => {
+        const ordMap = new Map();
+        for (const r of currentScopedRows) {
+          const cid = r.customerId ?? r.refs?.dim_customer?.customer_id;
+          if (String(cid) !== String(item.id)) continue;
+          let o = ordMap.get(r.sales_order_id);
+          if (!o) { o = { id: r.sales_order_id, date: r.date, territory: r.territory, rev: 0, items: [] }; ordMap.set(r.sales_order_id, o); }
+          o.rev += r.line_total_scaled;
+          o.items.push({
+            date: r.date, customerLabel: item.label, territory: r.territory,
+            regionGroup: r.refs?.dim_territory?.territory_group || '',
+            currency: r.refs?.dim_currency?.to_currency_code || 'Tanpa kurs (-1)',
+            shipMethod: r.refs?.dim_ship_method?.ship_method_name || 'XRQ - TRUCK GROUND',
+            product: r.refs?.dim_product?.product_name || '—', category: r.category,
+            qty: r.order_qty, unitPrice: r.unit_price_scaled, lineTotal: r.line_total_scaled,
+            promo: r.refs?.dim_promotion?.description || 'No Discount'
+          });
+        }
+        const ordersList = [...ordMap.values()].sort((a, b) => b.rev - a.rev).slice(0, 8);
+        openInfoModal({
+          kicker: `PELANGGAN ANONIM #${i + 1} · PB-03`,
+          title: item.label,
+          summary: `Demi privasi, nama asli dan nomor akun pelanggan tidak ditampilkan. Pelanggan ini bertransaksi ${nf.format(item.orders)} kali dengan rata-rata belanja ${money(item.aov)} per nota. Klik salah satu pesanan di bawah untuk membuka detail nota lengkap.`,
+          metrics: [
+            ['Total Belanja', money(item.revenue)],
+            ['Jumlah Nota Pesanan', `${nf.format(item.orders)} pesanan`],
+            ['Rata-rata per Nota (AOV)', money(item.aov)],
+            ['Status Privasi', 'Pseudonim Non-PII']
+          ],
+          listTitle: 'Daftar Nota Pesanan Pelanggan Ini',
+          listItems: ordersList.map((o) => ({
+            label: `Pesanan #${o.id} (${o.date})`,
+            sub: `${o.territory} · ${o.items.length} item · Total ${money(o.rev)}`,
+            btnLabel: 'Detail Nota',
+            onClick: () => tip()?.openOrderDrawer?.(o.id, o.items)
+          })),
+          actions: [{ label: 'Buka Analisis Pelanggan (PB-03)', href: '/analysis#pb-03', primary: true }]
+        });
+      });
       frag.append(tr);
     });
     tbody.append(frag);
   }
 
   function renderOperationalTriad(g) {
-    const renderMiniBars = (hostId, list, total, isOrders = false, colors = PALETTE) => {
+    const renderMiniBars = (hostId, list, total, isOrders = false, colors = PALETTE, metaInfo = {}) => {
       const host = $(hostId);
       if (!host) return;
       host.replaceChildren();
       if (!list.length) { host.append(el('p', 'Tidak ada data.', 'empty-state')); return; }
       const max = Math.max(1, ...list.map((x) => x.val));
       list.forEach((item, idx) => {
-        const wrap = el('div', undefined, 'bar-item');
+        const wrap = el('div', undefined, 'bar-item clickable');
+        wrap.tabIndex = 0;
+        wrap.setAttribute('role', 'button');
+        wrap.title = `Klik untuk penjelasan lengkap tentang ${item.label}`;
         const top = el('div', undefined, 'bar-top');
         top.append(el('span', item.label), el('strong', isOrders ? nf.format(item.val) : money(item.val)));
         const track = el('div', undefined, 'bar-track');
@@ -814,21 +1065,52 @@ FROM [OnlineSalesCube]`
         const meta = el('div', undefined, 'bar-meta');
         meta.append(el('span', pct(item.val, total)), el('span', item.sub));
         wrap.append(top, track, meta);
+        const openDetail = () => {
+          openInfoModal({
+            kicker: metaInfo.kicker || 'RINCIAN OPERASIONAL',
+            title: item.label,
+            summary: metaInfo.explain ? metaInfo.explain(item, pct(item.val, total)) : `${item.label} menyumbang ${pct(item.val, total)} dari total aktif (${item.sub}).`,
+            metrics: [
+              [isOrders ? 'Jumlah Pesanan Unik' : 'Nilai Penjualan', isOrders ? nf.format(item.val) : money(item.val)],
+              ['Porsi terhadap Total', pct(item.val, total)],
+              ['Rincian Tambahan', item.sub],
+              ['Rujukan Pertanyaan Bisnis', metaInfo.pb || 'DW']
+            ],
+            actions: [
+              { label: metaInfo.ctaLabel || 'Buka Penjelasan Lengkap', href: metaInfo.href || '/analysis', primary: true },
+              ...(metaInfo.tab ? [{ label: `Buka Tab ${metaInfo.tabLabel}`, onClick: () => document.querySelector(`.view-tabs [data-view="${metaInfo.tab}"]`)?.click() }] : [])
+            ]
+          });
+        };
+        wrap.addEventListener('click', openDetail);
+        wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(); } });
         host.append(wrap);
       });
     };
 
     const promos = [...g.promotions.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5)
       .map((x) => ({ label: x.label, val: x.revenue, sub: `${nf.format(x.orders.size)} pesanan` }));
-    renderMiniBars('overview-promo-bars', promos, g.revenue, false, ['#102543', '#2563EB', '#0D9488', '#D97706', '#64748B']);
+    renderMiniBars('overview-promo-bars', promos, g.revenue, false, ['#102543', '#2563EB', '#0D9488', '#D97706', '#64748B'], {
+      kicker: 'PROGRAM PROMOSI · PB-05', pb: 'PB-05', href: '/analysis#pb-05', tab: 'market', tabLabel: 'Wilayah & Promosi',
+      ctaLabel: 'Baca Analisis Promosi (PB-05)',
+      explain: (it, share) => `Penawaran "${it.label}" mencatat penjualan ${money(it.val)} (${share} dari total aktif, ${it.sub}). Pada transaksi online AdventureWorks, potongan diskon langsung di nota tercatat 0,00 sehingga program promosi diukur sebagai nilai penjualan berlabel penawaran.`
+    });
 
     const currs = [...g.currencies.values()].sort((a, b) => b.orders.size - a.orders.size).slice(0, 5)
       .map((x) => ({ label: x.label, val: x.orders.size, sub: money(x.revenue) }));
-    renderMiniBars('overview-currency-bars', currs, g.orders.size, true, ['#D97706', '#2563EB', '#0D9488', '#3B82F6', '#4F46E5']);
+    renderMiniBars('overview-currency-bars', currs, g.orders.size, true, ['#D97706', '#2563EB', '#0D9488', '#3B82F6', '#4F46E5'], {
+      kicker: 'KELENGKAPAN KODE KURS · PB-06', pb: 'PB-06', href: '/analysis#pb-06', tab: 'operations', tabLabel: 'Pengiriman & Kurs',
+      ctaLabel: 'Baca Audit Kurs (PB-06)',
+      explain: (it, share) => `Kelompok kurs "${it.label}" mencakup ${nf.format(it.val)} pesanan unik (${share}, nilai ${it.sub}). Pesanan tanpa kode kurs (Key -1) sengaja dipisah agar tidak keliru dianggap transaksi USD.`
+    });
 
     const ships = [...g.ships.values()].sort((a, b) => b.orders.size - a.orders.size).slice(0, 4)
       .map((x) => ({ label: x.label, val: x.orders.size, sub: `${nf.format(x.units)} unit · ${money(x.revenue)}` }));
-    renderMiniBars('overview-ship-bars', ships, g.orders.size, true, ['#2563EB', '#0D9488']);
+    renderMiniBars('overview-ship-bars', ships, g.orders.size, true, ['#2563EB', '#0D9488'], {
+      kicker: 'METODE PENGIRIMAN · PB-07', pb: 'PB-07', href: '/analysis#pb-07', tab: 'operations', tabLabel: 'Pengiriman & Kurs',
+      ctaLabel: 'Baca Analisis Pengiriman (PB-07)',
+      explain: (it, share) => `Seluruh pesanan online (${nf.format(it.val)} nota / ${share}) menggunakan layanan ${it.label}. Data ini mengukur frekuensi pemakaian metode pengiriman, bukan lama waktu barang sampai.`
+    });
 
     const sn = $('overview-ship-note');
     if (sn && ships.length) {
@@ -841,7 +1123,7 @@ FROM [OnlineSalesCube]`
     if (!out) return;
     const months = [...g.months.values()].sort((a, b) => a.id.localeCompare(b.id));
     if (!months.length) {
-      out.textContent = 'Tidak ada transaksi pada kombinasi filter saat ini. Klik Reset untuk mengembalikan seluruh 60.398 baris fakta.';
+      out.textContent = 'Tidak ada transaksi pada kombinasi filter saat ini. Klik Reset untuk menampilkan kembali seluruh data.';
       return;
     }
     const peak = months.reduce((a, b) => (b.revenue > a.revenue ? b : a), months[0]);
@@ -855,7 +1137,9 @@ FROM [OnlineSalesCube]`
 
   document.addEventListener('kel02:render', (evt) => {
     const { rows, allRows, groups, filters } = evt.detail;
+    currentScopedRows = rows || [];
     wireSqlButtons();
+    wireGuideAndKpis();
     updateSourceVisuals();
     renderSecondaryAndUnits(rows, groups);
     renderBusinessGoalCallout(groups, filters || {});
@@ -875,6 +1159,7 @@ FROM [OnlineSalesCube]`
         label: x.label,
         category: x.row?.refs?.dim_product?.category_name || x.row?.category || '—',
         units: x.units,
+        orders: x.orders ? x.orders.size : 0,
         revenue: x.revenue
       }));
     renderTopProductsBody(topProductsData);
@@ -884,6 +1169,7 @@ FROM [OnlineSalesCube]`
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 10)
       .map((x) => ({
+        id: x.id,
         label: x.label,
         orders: x.orders.size,
         aov: x.orders.size ? x.revenue / x.orders.size : 0,

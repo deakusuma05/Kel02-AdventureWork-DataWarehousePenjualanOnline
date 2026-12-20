@@ -10,6 +10,7 @@
   <meta name="description" content="Eksplorasi Kelompok 02 — Interactive Sankey Flow Studio (Kategori → Subkategori → Wilayah) dan Drill-Down Hierarki 7 Dimensi AdventureWorks Online Sales.">
   <title>Kelompok 02 | Eksplorasi — Interactive Sankey &amp; Hierarki</title>
   <link rel="stylesheet" href="/assets/k02-enterprise.css">
+  <link rel="stylesheet" href="/assets/components/k02-transitions.css">
 </head>
 <body>
 <a class="page-skip" href="#main-content">Langsung ke konten eksplorasi</a>
@@ -48,7 +49,7 @@
 
       <div class="sidebar-bottom">
         <div class="side-data-label"><span class="live-dot" id="sidebar-dot"></span><span id="sidebar-source">SUMBER: MEMUAT DATA</span></div>
-        <p>Konservasi aliran terverifikasi 100% dari baris fakta DW tanpa duplikasi join.</p>
+        <p>Konservasi aliran dari baris fakta DW tanpa duplikasi join.</p>
       </div>
     </div>
   </aside>
@@ -93,7 +94,7 @@
       <section class="hero-split" aria-label="Judul eksplorasi">
         <div class="hero-copy">
           <h1>Eksplorasi Alur Penjualan<span class="dot">.</span></h1>
-          <p>Telusuri aliran nilai penjualan, unit terjual, dan baris detail lintas dimensi secara interaktif. Klik node mana pun untuk menyorot jalur hulu–hilir dan menyaring tabel pendamping.</p>
+          <p>Ikuti alur uang belanja pelanggan dari jenis produk hingga wilayah pembeli dalam satu peta aliran (Sankey). Klik bagian mana pun untuk menyorot jalurnya dan menyaring tabel rincian di bawah.</p>
         </div>
         <div class="studio-mode-bar" style="margin-bottom:0">
           <div class="studio-tabs" role="tablist" aria-label="Pilih mode eksplorasi">
@@ -153,7 +154,7 @@
             <div class="sankey-kpi"><span>Pesanan Unik</span><strong id="sk-kpi-ord">—</strong></div>
             <div class="sankey-kpi"><span>Total Unit Terjual</span><strong id="sk-kpi-units">—</strong></div>
             <div class="sankey-kpi"><span>Jalur Aliran Aktif</span><strong id="sk-kpi-paths">—</strong></div>
-            <div class="sankey-kpi ok"><span>Konservasi Aliran</span><strong id="sk-kpi-check">100% Valid</strong></div>
+            <div class="sankey-kpi ok"><span>Konservasi Aliran</span><strong id="sk-kpi-check">Tervalidasi</strong></div>
           </div>
 
           <!-- Interactive Sankey Canvas Card -->
@@ -276,11 +277,14 @@
     <footer class="footer">
       <span><strong>AdventureWorks Online Sales</strong> · Eksplorasi Kelompok 02</span>
       <span id="ek-footer-source">Memeriksa sumber data…</span>
-      <span>Interactive Sankey · 100% Konservasi Aliran · Tanpa Join Duplikasi</span>
+      <span>Interactive Sankey · Konservasi Aliran · Tanpa Join Duplikasi</span>
     </footer>
   </div>
 </div>
 
+<script defer src="/assets/components/k02-splash-screen.js"></script>
+<script defer src="/assets/components/k02-preloader.js"></script>
+<script defer src="/assets/components/k02-skeleton-screen.js"></script>
 <script defer src="/assets/k02-shell.js"></script>
 <script defer src="/assets/k02-pb.js"></script>
 <script defer src="/assets/k02-eksplorasi.js"></script>
