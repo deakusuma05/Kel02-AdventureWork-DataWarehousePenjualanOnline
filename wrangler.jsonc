@@ -12,7 +12,7 @@
     "run_worker_first": ["/api/*", "/mondrian", "/mondrian/*"]
   },
   "vars": {
-    "API_ORIGIN": "https://congress-clara-sheep-calculate.trycloudflare.com",
-    "MONDRIAN_ORIGIN": "https://mart-treating-instructional-collaborative.trycloudflare.com"
+    "API_ORIGIN": "https://asthma-heavily-humor-brother.trycloudflare.com",
+    "MONDRIAN_ORIGIN": "https://jury-accepting-existing-filled.trycloudflare.com"
   }
 }

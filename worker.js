@@ -41,6 +41,39 @@ function normalizeOrigin(origin) {
   return (origin || '').trim().replace(/\/+$/, '');
 }
 
+function offlineResponse(isApi) {
+  if (isApi) {
+    return new Response(
+      JSON.stringify({
+        error: 'Backend API lokal tidak terjangkau. Pastikan laptop dan Cloudflare Tunnel menyala.',
+      }),
+      {
+        status: 502,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'no-store',
+        },
+      }
+    );
+  }
+  return new Response(
+    `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Mondrian Offline</title></head>` +
+      `<body style="font-family:system-ui,sans-serif;padding:24px;color:#17324F">` +
+      `<h3>Tomcat / Mondrian tidak terjangkau</h3>` +
+      `<p>Pastikan XAMPP (Tomcat 8080 &amp; MySQL 3306) dan Cloudflare Tunnel di laptop sedang aktif.</p>` +
+      `</body></html>`,
+    {
+      status: 502,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-store',
+      },
+    }
+  );
+}
+
 async function proxyRequest(request, targetOrigin, publicUrl) {
   const origin = normalizeOrigin(targetOrigin);
   if (!origin) {
@@ -53,7 +86,19 @@ async function proxyRequest(request, targetOrigin, publicUrl) {
     );
   }
 
-  const targetUrl = new URL(publicUrl.pathname + publicUrl.search, origin);
+  const originUrl = new URL(origin);
+  const targetUrl = new URL(publicUrl.pathname + publicUrl.search, originUrl);
+  if (targetUrl.origin !== originUrl.origin) {
+    return new Response(
+      JSON.stringify({ error: 'Invalid proxy target path.' }),
+      {
+        status: 400,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      }
+    );
+  }
+
+  const isApi = publicUrl.pathname.startsWith('/api/');
   const headers = new Headers();
 
   for (const [key, value] of request.headers.entries()) {
@@ -92,29 +137,12 @@ async function proxyRequest(request, targetOrigin, publicUrl) {
       redirect: 'manual',
     });
   } catch (err) {
-    const isApi = publicUrl.pathname.startsWith('/api/');
-    if (isApi) {
-      return new Response(
-        JSON.stringify({
-          error: 'Backend API lokal tidak terjangkau. Pastikan laptop dan Cloudflare Tunnel menyala.',
-        }),
-        {
-          status: 502,
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        }
-      );
-    }
-    return new Response(
-      `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Mondrian Offline</title></head>` +
-        `<body style="font-family:system-ui,sans-serif;padding:24px;color:#17324F">` +
-        `<h3>Tomcat / Mondrian tidak terjangkau</h3>` +
-        `<p>Pastikan XAMPP (Tomcat 8080 &amp; MySQL 3306) dan Cloudflare Tunnel di laptop sedang aktif.</p>` +
-        `</body></html>`,
-      {
-        status: 502,
-        headers: { 'Content-Type': 'text/html; charset=utf-8' },
-      }
-    );
+    return offlineResponse(isApi);
+  }
+
+  // Cloudflare Quick Tunnel mengembalikan HTTP 530 ketika tunnel lokal mati
+  if (upstream.status === 530) {
+    return offlineResponse(isApi);
   }
 
   const respHeaders = new Headers();
@@ -153,6 +181,7 @@ async function proxyRequest(request, targetOrigin, publicUrl) {
   }
 
   respHeaders.set('cache-control', 'no-store');
+  respHeaders.set('x-content-type-options', 'nosniff');
 
   return new Response(upstream.body, {
     status: upstream.status,
@@ -167,6 +196,32 @@ export default {
     const path = url.pathname;
 
     if (path.startsWith('/api/')) {
+      if (path !== '/api/api.php') {
+        return new Response(
+          JSON.stringify({ error: 'Endpoint API tidak diizinkan.' }),
+          {
+            status: 403,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'X-Content-Type-Options': 'nosniff',
+            },
+          }
+        );
+      }
+      const method = request.method.toUpperCase();
+      if (method !== 'GET' && method !== 'HEAD') {
+        return new Response(
+          JSON.stringify({ error: 'Metode HTTP tidak diizinkan. API bersifat baca-saja.' }),
+          {
+            status: 405,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Allow': 'GET, HEAD',
+              'X-Content-Type-Options': 'nosniff',
+            },
+          }
+        );
+      }
       return proxyRequest(request, env.API_ORIGIN, url);
     }
 
