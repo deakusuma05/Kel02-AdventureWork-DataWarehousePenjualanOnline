@@ -22,37 +22,29 @@
 - [x] `dashboard/api/config.php` dikonfigurasi lokal dengan akun baca-saja dan diabaikan Git.
 - [x] Koneksi JDBC Mondrian diarahkan ke `adventureworks_dw_clean`.
 
-> **Catatan nama database:** `adventureworks_dw` kosong pada laptop ini. Database berisi data yang diuji adalah `adventureworks_dw_clean`; jumlah fakta 60.398 dan pesanan unik 27.659.
+> **Catatan nama database:** `adventureworks_dw` kosong pada laptop ini. Database berisi data yang diuji adalah `adventureworks_dw_clean`; jumlah fakta 60.398 dan pesanan unik 27.659. Label `DW: adventureworks_dw` dan `Tomcat 9` yang terlihat di halaman/screenshot OLAP adalah teks statis, bukan deteksi konfigurasi runtime. API dan file query Mondrian yang diuji mengarah ke `adventureworks_dw_clean`, dan Tomcat yang berjalan adalah 8.5.96.
 
 ## 3. Bukti Screenshot
 
-Tambahkan screenshot di folder ini setelah pengambilan:
+Screenshot sudah tersedia dan dikelompokkan di folder berikut:
 
-1. **Dashboard:** `1_dashboard.png` — belum ditambahkan.
-2. **Analysis:** `2_analysis.png` — belum ditambahkan.
-3. **JPivot / OLAP View:** `3_jpivot.png` — belum ditambahkan.
+1. **Dashboard:** [1_Dashboard/](./1_Dashboard/) — 10 file PNG.
+2. **Analysis:** [2_Analysis/](./2_Analysis/) — 9 file PNG.
+3. **JPivot / OLAP View:** [3_jpivot/](./3_jpivot/) — 6 file PNG.
 
-Screenshot biasa menggunakan Snipping Tool (`Win+Shift+S`) sudah cukup. Pastikan nama halaman/URL dan hasilnya terlihat:
-
-* Dashboard: judul halaman, status MySQL Live, KPI, dan grafik utama.
-* Analysis: judul halaman, ringkasan, serta angka analisis yang sudah termuat.
-* JPivot: badge Mondrian Live, toolbar JPivot, dan tabel pivot beserta angkanya.
-
-Jika isi halaman terlalu panjang untuk satu gambar, tambahkan screenshot detail dengan nama tambahan, misalnya `2_analysis_detail.png`. Untuk membuktikan setiap query JPivot secara terpisah, simpan gambar tambahan dengan nama query, misalnya `3_jpivot_aw_produk.png`.
+Total terdapat 25 screenshot PNG. Screenshot JPivot menjadi bukti tampilan OLAP; hasil pengujian tujuh query dicatat pada bagian evaluasi di bawah.
 
 ## 4. Evaluasi & Kendala Selama Mengikuti README
 
-* Dashboard berhasil dibuka melalui `http://127.0.0.1:3333/wireframe-dashboard.html` setelah menjalankan:
+* Validasi ulang Dashboard dan Analysis berhasil: endpoint KPI dan Analysis merespons HTTP 200 dengan JSON valid. Data yang dikembalikan menunjukkan 60.398 baris fakta dan 27.659 pesanan unik. Halaman Dashboard berhasil dibuka melalui `http://127.0.0.1:3333/wireframe-dashboard.html` setelah menjalankan:
 
   ```powershell
   php -S 127.0.0.1:3333 -t dashboard
   ```
 
-  API KPI merespons HTTP 200. Dashboard menampilkan 60.398 baris fakta dan 27.659 pesanan unik.
+  Analysis berhasil dibuka melalui `http://127.0.0.1:3333/analysis.html` dan data tampil tanpa error.
 
-* Analysis berhasil dibuka melalui `http://127.0.0.1:3333/analysis.html`. API Analysis merespons HTTP 200 dan data tampil tanpa error.
-
-* Tujuh query JPivot berikut telah diuji. Semuanya menghasilkan HTTP 200, HTML lengkap, dan tidak menampilkan error JSP/JDBC:
+* Validasi ulang tujuh query JPivot berikut berhasil. Semuanya menghasilkan HTTP 200, HTML lengkap, dan tidak menampilkan error JSP/JDBC:
   `adventureworks`, `aw_waktu`, `aw_produk`, `aw_wilayah`, `aw_promosi`, `aw_kurs`, dan `aw_kirim`.
 
 * Pada percobaan awal, Dashboard yang dibuka melalui `file://` tidak dapat mengambil data API. Menjalankan PHP server lokal dan membuka halaman melalui `127.0.0.1:3333` menyelesaikan masalah tersebut.
@@ -61,6 +53,6 @@ Jika isi halaman terlalu panjang untuk satu gambar, tambahkan screenshot detail 
 
 * Petunjuk path Tomcat perlu disesuaikan dari default `C:\xampp\tomcat` menjadi `C:\xampp4\tomcat`. Tomcat lokal yang diuji adalah versi 8.5.96, bukan Tomcat 9; tujuh query tetap berhasil pada instalasi ini.
 
-* Petunjuk database perlu disesuaikan untuk laptop ini: `adventureworks_dw` kosong, sedangkan data yang digunakan berada di `adventureworks_dw_clean`.
+* Petunjuk database perlu disesuaikan untuk laptop ini: `adventureworks_dw` kosong, sedangkan data yang digunakan berada di `adventureworks_dw_clean`. Label database dan versi Tomcat pada halaman OLAP bersifat statis dan tidak mencerminkan konfigurasi aktual; periksa konfigurasi JDBC dan versi server bila ingin memastikan lingkungan yang digunakan.
 
 * **Catatan khusus laptop penguji:** tabel izin MariaDB lokal `mysql.db` sempat korup dan diperbaiki. Tiga entri izin yang rusak terhapus dan tidak dapat dipulihkan dari backup. Data penjualan tidak berubah dan kejadian ini hanya memengaruhi XAMPP lokal penguji, bukan komputer anggota lain. Backup lokal tersimpan di `C:\xampp4\mysql\backup\mysql-db-pre-repair-20261219-210808`.
