@@ -24,10 +24,16 @@ login_page() { printf '%s' "$1" | grep -qi 'j_security_check'; }
 CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$WEB/")"; [ "$CODE" = 200 ] && pass "dashboard index 200" || fail "dashboard index $CODE"
 HTML="$(curl -s --max-time 5 "$WEB/")"
 check_contains "index memuat k02 dashboard" "$HTML" "k02"
-for a in dashboard.css dashboard.js k02-live-olap.js; do
+for a in k02-enterprise.css dashboard.css dashboard.js k02-live-olap.js k02-pb.js; do
   CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$WEB/assets/$a")"
   [ "$CODE" = 200 ] && pass "asset $a 200" || fail "asset $a $CODE"
 done
+for pg in /analysis/ /eksplorasi/; do
+  CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$WEB$pg")"
+  [ "$CODE" = 200 ] && pass "halaman $pg 200" || fail "halaman $pg $CODE"
+done
+PB03="$(curl -s --max-time 10 "$WEB/api/pb.php?q=pelanggan_top")"
+check_contains "api pb pelanggan_top pseudonym" "$PB03" 'Pelanggan '
 
 # --- PHP PDO API ----------------------------------------------------------
 DASH="$(curl -s --max-time 10 "$WEB/api/dashboard.php")"

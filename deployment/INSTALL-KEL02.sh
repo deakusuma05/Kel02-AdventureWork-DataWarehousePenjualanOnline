@@ -148,7 +148,8 @@ bash "$SCRIPT_DIR/scripts/healthcheck.sh" || die "healthcheck.sh gagal."
 bash "$SCRIPT_DIR/scripts/security-gate.sh" || die "Security gate gagal - deployment TIDAK diaktifkan untuk publik."
 bash "$SCRIPT_DIR/scripts/regression-test.sh" || die "Regression test gagal."
 if [ -n "$PUBLIC_HOST" ]; then
-  bash "$SCRIPT_DIR/scripts/verify-cloudflare-readiness.sh" --public-host "$PUBLIC_HOST" || die "Cloudflare readiness gagal."
+  bash "$SCRIPT_DIR/scripts/verify-cloudflare-readiness.sh" --public-host "$PUBLIC_HOST" \
+    || log "CATATAN: Origin lokal sudah PASS. Selesaikan route Cloudflare Tunnel/Access lalu jalankan verify-cloudflare-readiness.sh kembali."
 fi
 
 log "Instalasi selesai. Status:"

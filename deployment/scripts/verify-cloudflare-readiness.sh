@@ -43,7 +43,9 @@ done
 # 4. cloudflared existing service untouched and running
 if systemctl is-active --quiet cloudflared 2>/dev/null; then pass "cloudflared existing aktif (tidak diubah)"; else fail "cloudflared tidak aktif (periksa, jangan restart tanpa izin)"; fi
 # 5. allowed host configured for the public hostname
-ENVFILE="$APP_ROOT/shared/kel02.env"; [ -f "$ENVFILE" ] || ENVFILE="$APP_ROOT/current/config/kel02.env"
+ENVFILE="$APP_ROOT/config/kel02.env"
+[ -f "$ENVFILE" ] || ENVFILE="$APP_ROOT/shared/kel02.env"
+[ -f "$ENVFILE" ] || ENVFILE="$APP_ROOT/current/config/kel02.env"
 if [ -f "$ENVFILE" ] && grep -q "KEL02_ALLOWED_HOST=$PUBLIC_HOST" "$ENVFILE" 2>/dev/null; then
   pass "KEL02_ALLOWED_HOST=$PUBLIC_HOST dikonfigurasi"
 else
