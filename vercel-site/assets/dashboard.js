@@ -225,7 +225,7 @@
     if (chip) chip.textContent = rangeTitle;
     text('hero-months', `${number.format(new Set(rows.map(row => row.month)).size)} bulan transaksi`);
     const years = [...new Set(rows.map(row => row.year))].sort();
-    text('top-period', `PERIODE DATA · ${years[0] || '—'}–${years.at(-1) || '—'}`);
+    text('top-period', `Star Schema · ${years[0] || '—'}–${years.at(-1) || '—'}`);
     text('audit-source-notes', Array.isArray(meta.notes) ? meta.notes.join(' ') : 'Catatan sumber tidak tersedia.');
   }
   function resetOrders() {

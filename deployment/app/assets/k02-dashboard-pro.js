@@ -106,51 +106,32 @@ FROM [OnlineSalesCube]`
     });
   }
 
-  function renderSparklineSvg(svgId, values, strokeColor, fillColor) {
-    const svg = $(svgId);
-    if (!svg) return;
-    svg.replaceChildren();
-    if (!values || values.length < 2) return;
-    const W = 220, H = 26, padX = 3, padY = 3;
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const span = max - min || 1;
-    const pts = values.map((v, i) => [
-      padX + ((W - padX * 2) * i) / (values.length - 1),
-      H - padY - ((v - min) / span) * (H - padY * 2)
-    ]);
-    const polyPts = `${pts[0][0]},${H - 1} ${pts.map((p) => p.join(',')).join(' ')} ${pts[pts.length - 1][0]},${H - 1}`;
-    svg.append(
-      svgEl('polygon', { points: polyPts, fill: fillColor }),
-      svgEl('polyline', {
-        points: pts.map((p) => p.join(',')).join(' '),
-        fill: 'none', stroke: strokeColor, 'stroke-width': 1.9,
-        'stroke-linecap': 'round', 'stroke-linejoin': 'round'
-      }),
-      svgEl('circle', {
-        cx: pts[pts.length - 1][0], cy: pts[pts.length - 1][1],
-        r: 2.6, fill: strokeColor
-      })
-    );
-  }
+  // Smooth physics-based KPI number roll-up animation (respects prefers-reduced-motion)
+  const kpiPrev = new Map();
+  const kpiRaf = new Map();
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function renderSparklines(rows, g) {
-    const months = [...g.months.values()].sort((a, b) => a.id.localeCompare(b.id));
-    if (months.length < 2) {
-      ['spark-revenue', 'spark-orders', 'spark-customers', 'spark-units'].forEach((id) => $(id)?.replaceChildren());
+  function animateKpiValue(id, targetNum, formatter) {
+    const node = $(id);
+    if (!node) return;
+    if (kpiRaf.has(id)) { cancelAnimationFrame(kpiRaf.get(id)); kpiRaf.delete(id); }
+    const startNum = kpiPrev.has(id) ? kpiPrev.get(id) : 0;
+    kpiPrev.set(id, targetNum);
+    if (reduceMotion() || startNum === targetNum) {
+      node.textContent = formatter(targetNum);
       return;
     }
-    const custByMonth = new Map();
-    for (const r of rows) {
-      if (!r.customerId) continue;
-      let s = custByMonth.get(r.month);
-      if (!s) { s = new Set(); custByMonth.set(r.month, s); }
-      s.add(r.customerId);
-    }
-    renderSparklineSvg('spark-revenue', months.map((m) => m.revenue), '#93C5FD', 'rgba(147, 197, 253, 0.22)');
-    renderSparklineSvg('spark-orders', months.map((m) => m.orders.size), '#2563EB', 'rgba(37, 99, 235, 0.12)');
-    renderSparklineSvg('spark-customers', months.map((m) => custByMonth.get(m.id)?.size || 0), '#0D9488', 'rgba(13, 148, 136, 0.12)');
-    renderSparklineSvg('spark-units', months.map((m) => m.units), '#3B82F6', 'rgba(59, 130, 246, 0.12)');
+    const dur = 420;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = startNum + (targetNum - startNum) * eased;
+      node.textContent = formatter(p < 1 ? val : targetNum);
+      if (p < 1) kpiRaf.set(id, requestAnimationFrame(tick));
+      else kpiRaf.delete(id);
+    };
+    kpiRaf.set(id, requestAnimationFrame(tick));
   }
 
   function updateCrossFilterTitles(filters) {
@@ -163,9 +144,9 @@ FROM [OnlineSalesCube]`
       }
     };
     const active = [filters.year, filters.region, filters.category].filter(Boolean);
-    setTitle('trend-chart-title', 'Tren Penjualan Bulanan & Unit Terjual', active.length ? [`Filter: ${active.join(' · ')}`] : []);
-    setTitle('subcat-chart-title', 'Penjualan per Subkategori (Top 8)', active.length ? [active.join(' · ')] : []);
-    setTitle('geo-chart-title', 'Penjualan per Grup & Wilayah', filters.region ? [`Terpilih: ${filters.region}`] : []);
+    setTitle('trend-chart-title', 'Tren Penjualan Online Bulanan & Unit Terjual (PB-01).', active.length ? [`Filter: ${active.join(' · ')}`] : []);
+    setTitle('subcat-chart-title', 'Top 8 Subkategori Produk.', active.length ? [active.join(' · ')] : []);
+    setTitle('geo-chart-title', 'Distribusi Wilayah Penjualan (PB-04).', filters.region ? [`Terpilih: ${filters.region}`] : []);
   }
 
   function updateSourceVisuals() {
@@ -195,7 +176,10 @@ FROM [OnlineSalesCube]`
     const noRate = g.withoutRate.size;
 
     const put = (id, v) => { const n = $(id); if (n) n.textContent = String(v); };
-    put('kpi-units-main', nf.format(units));
+    animateKpiValue('kpi-revenue', rev, (v) => money(v));
+    animateKpiValue('kpi-orders', orders, (v) => nf.format(Math.round(v)));
+    animateKpiValue('kpi-customers', g.customers.size, (v) => nf.format(Math.round(v)));
+    animateKpiValue('kpi-units-main', units, (v) => nf.format(Math.round(v)));
     put('kpi-rev-per-unit-inline', money(rpu));
     put('kpi-aov-tile', money(aov));
     put('kpi-rpu-tile', money(rpu));
@@ -223,52 +207,87 @@ FROM [OnlineSalesCube]`
     }, 0);
   }
 
-  // Upgrade #sales-chart with gradient fill + crisp interactive hover tooltips
+  // Upgrade #sales-chart with smooth SVG stroke draw-in, vertical scrubbing crosshair, MoM% tooltip, and dynamic business copy
   function enhanceTrendChart(g) {
     const svg = $('sales-chart');
     if (!svg) return;
     const months = [...g.months.values()].sort((a, b) => a.id.localeCompare(b.id));
     if (!months.length) return;
 
-    // Replace polygon flat fill with clean vertical blue gradient
+    const peak = months.reduce((a, b) => (b.revenue > a.revenue ? b : a), months[0]);
+    const dynSub = $('trend-dynamic-subtitle');
+    if (dynSub) {
+      const hasExp = months.some((m) => m.id === '2013-05');
+      dynSub.textContent = `Puncak penjualan tercatat pada ${peak.label} (${money(peak.revenue)} dari ${nf.format(peak.orders.size)} pesanan unik).${hasExp ? ' Penanda Mei 2013 menunjukkan titik ekspansi katalog Accessories & Clothing.' : ' Arahkan kursor pada area grafik untuk membaca rincian & perubahan bulanan (MoM).'}`;
+    }
+
     const defs = svgEl('defs');
     const grad = svgEl('linearGradient', { id: 'k02AreaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
     grad.append(
-      svgEl('stop', { offset: '0%', 'stop-color': '#2563EB', 'stop-opacity': '0.24' }),
-      svgEl('stop', { offset: '100%', 'stop-color': '#2563EB', 'stop-opacity': '0.01' })
+      svgEl('stop', { offset: '0%', 'stop-color': '#1D5CE0', 'stop-opacity': '0.20' }),
+      svgEl('stop', { offset: '100%', 'stop-color': '#1D5CE0', 'stop-opacity': '0.01' })
     );
     defs.append(grad);
     svg.prepend(defs);
     const poly = svg.querySelector('polygon');
     if (poly) poly.setAttribute('fill', 'url(#k02AreaGrad)');
     const lines = svg.querySelectorAll('polyline');
-    if (lines[0]) { lines[0].setAttribute('stroke', '#2563EB'); lines[0].setAttribute('stroke-width', '3'); }
-    if (lines[1]) { lines[1].setAttribute('stroke', '#0D9488'); lines[1].setAttribute('stroke-width', '2.2'); }
-
-    // Wire floating BI tooltip on data circles
-    const circles = [...svg.querySelectorAll('circle')];
-    for (let i = 0; i < months.length; i++) {
-      const m = months[i];
-      const dot = circles[i * 2];
-      if (!dot) continue;
-      dot.style.cursor = 'pointer';
-      const show = (evt) => {
-        dot.setAttribute('r', '6');
-        tip()?.showTooltip(evt, `Bulan ${m.label}`, [
-          ['Penjualan', money(m.revenue)],
-          ['Pesanan Unik', nf.format(m.orders.size)],
-          ['Unit Terjual', nf.format(m.units)],
-          ['AOV', money(m.orders.size ? m.revenue / m.orders.size : 0)]
-        ], 'Nilai penjualan dalam satuan sumber');
-      };
-      const hide = () => {
-        dot.setAttribute('r', '3.5');
-        tip()?.hideTooltip();
-      };
-      dot.addEventListener('pointerenter', show);
-      dot.addEventListener('pointermove', show);
-      dot.addEventListener('pointerleave', hide);
+    if (lines[0]) {
+      lines[0].setAttribute('stroke', '#1D5CE0');
+      lines[0].setAttribute('stroke-width', '3');
+      const len = typeof lines[0].getTotalLength === 'function' ? Math.ceil(lines[0].getTotalLength()) : 1600;
+      lines[0].style.setProperty('--dash-len', String(len));
+      lines[0].classList.add('svg-line-draw');
     }
+    if (lines[1]) {
+      lines[1].setAttribute('stroke', '#0D9488');
+      lines[1].setAttribute('stroke-width', '2.1');
+    }
+
+    // Live interactive vertical crosshair scrubbing across full chart width
+    const left = 85, right = 875, top = 26, bottom = 250;
+    const maxSales = Math.max(1, ...months.map((m) => m.revenue));
+    const xAt = (i) => (months.length === 1 ? (left + right) / 2 : left + (i * (right - left)) / (months.length - 1));
+    const yAt = (i) => bottom - (months[i].revenue / maxSales) * (bottom - top);
+
+    const guide = svgEl('line', { x1: left, y1: top, x2: left, y2: bottom, stroke: '#1D5CE0', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: '0' });
+    const halo = svgEl('circle', { cx: left, cy: bottom, r: 6.5, fill: '#1D5CE0', stroke: '#FFFFFF', 'stroke-width': 2.5, opacity: '0', 'pointer-events': 'none' });
+    svg.append(guide, halo);
+
+    const scrub = svgEl('rect', { x: left, y: top, width: right - left, height: bottom - top, fill: 'transparent', style: 'cursor:crosshair' });
+    const showIndex = (evt, idx) => {
+      const m = months[idx];
+      const prev = idx > 0 ? months[idx - 1] : null;
+      const mom = prev && prev.revenue > 0 ? ((m.revenue - prev.revenue) / prev.revenue) * 100 : null;
+      const momStr = mom === null ? 'Bulan awal' : `${mom >= 0 ? '+' : ''}${dec1.format(mom)}% MoM`;
+      const cx = xAt(idx), cy = yAt(idx);
+      guide.setAttribute('x1', cx); guide.setAttribute('x2', cx); guide.setAttribute('opacity', '0.55');
+      halo.setAttribute('cx', cx); halo.setAttribute('cy', cy); halo.setAttribute('opacity', '1');
+      tip()?.showTooltip(evt, `Bulan ${m.label}`, [
+        ['Penjualan', money(m.revenue)],
+        ['Perubahan Bulanan', momStr],
+        ['Pesanan Unik', nf.format(m.orders.size)],
+        ['Unit Terjual', nf.format(m.units)],
+        ['AOV', money(m.orders.size ? m.revenue / m.orders.size : 0)]
+      ], 'Nilai penjualan dalam satuan sumber');
+    };
+    const onMove = (evt) => {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((evt.clientX - rect.left) / rect.width) * 940;
+      const ratio = Math.max(0, Math.min(1, (svgX - left) / Math.max(1, right - left)));
+      const idx = months.length === 1 ? 0 : Math.round(ratio * (months.length - 1));
+      showIndex(evt, idx);
+    };
+    const onLeave = () => {
+      guide.setAttribute('opacity', '0');
+      halo.setAttribute('opacity', '0');
+      tip()?.hideTooltip();
+    };
+    scrub.addEventListener('pointerenter', onMove);
+    scrub.addEventListener('pointermove', onMove);
+    scrub.addEventListener('pointerleave', onLeave);
+    svg.append(scrub);
 
     // May 2013 Catalog Expansion event annotation (Pertemuan 14 storytelling)
     const expIdx = months.findIndex((m) => m.id === '2013-05');
@@ -809,7 +828,6 @@ FROM [OnlineSalesCube]`
     wireSqlButtons();
     updateSourceVisuals();
     renderSecondaryAndUnits(rows, groups);
-    renderSparklines(rows, groups);
     updateCrossFilterTitles(filters || {});
     enhanceTrendChart(groups);
     renderYearlyChart(allRows || rows, filters || {});
