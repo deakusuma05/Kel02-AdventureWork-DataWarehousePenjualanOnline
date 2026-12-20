@@ -13,7 +13,7 @@ analitik, akun read-only, dan menjalankan 12 baseline validasi.
 - File password (mode 400/600, dibuat pemilik, tidak di-commit):
   - `/root/private/olap.pw` - password login Tomcat (kel02-olap)
   - `/root/private/ro.pw` - password akun MySQL read-only `kel02_local_olap_ro`
-  - `/root/private/mysql-root.pw` - password admin MySQL (root) untuk membuat view/akun
+  - `/root/private/mysql-root.pw` - password akun admin MySQL untuk membuat view/akun
 
 ## Perintah
 
@@ -26,7 +26,8 @@ cd /opt/kel02-dwo/repository && git pull --ff-only && cd deployment && \
     --db-host 127.0.0.1 --db-port 3306 \
     --olap-password-file /root/private/olap.pw \
     --db-password-file /root/private/ro.pw \
-    --db-root-password-file /root/private/mysql-root.pw
+    --admin-user root1 \
+    --db-root-password-file /opt/kel02-dwo/private/mysql-root.pw
 ```
 
 - `--existing-db` memilih mode database existing (tanpa `--db-dump`).

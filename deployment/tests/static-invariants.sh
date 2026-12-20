@@ -114,6 +114,15 @@ contains "importer melewati impor untuk DB existing" "$PKG_DIR/scripts/import-da
 contains "prepare memakai template view" "$PKG_DIR/scripts/prepare-database.sh" 'views-invoker.sql.template'
 contains "prepare memakai grant read-only" "$PKG_DIR/scripts/prepare-database.sh" 'grants-readonly.sql.template'
 contains "prepare menjalankan validasi" "$PKG_DIR/scripts/prepare-database.sh" 'validate-database.sh'
+# The admin account is configurable (e.g. root1) and its password is passed
+# via a private 600 option file - never on the command line (`ps` visible).
+contains "prepare mendukung --admin-user" "$PKG_DIR/scripts/prepare-database.sh" '--admin-user)'
+contains "prepare memakai defaults-file privat" "$PKG_DIR/scripts/prepare-database.sh" '--defaults-file="$ADMIN_CNF"'
+not_contains "prepare tanpa --user=root hardcoded" "$PKG_DIR/scripts/prepare-database.sh" '--user=root'
+not_contains "prepare tanpa --password= di argv" "$PKG_DIR/scripts/prepare-database.sh" '--password="\$ADMIN_PW"'
+contains "DEPLOY mendukung --admin-user" "$PKG_DIR/DEPLOY-EXISTING-LXC.sh" '--admin-user)'
+contains "DEPLOY meneruskan --admin-user ke prepare" "$PKG_DIR/DEPLOY-EXISTING-LXC.sh" 'prepare-database.sh" --db-password-file "$DB_PW_FILE" \'
+not_contains "DEPLOY tanpa --user=root hardcoded" "$PKG_DIR/DEPLOY-EXISTING-LXC.sh" '--user=root'
 not_contains "prepare tidak menghapus database" "$PKG_DIR/scripts/prepare-database.sh" 'DROP DATABASE'
 not_contains "prepare tidak mengimpor dump" "$PKG_DIR/scripts/prepare-database.sh" 'mysqldump|SOURCE |< "\$DUMP"'
 # In existing mode the dedicated MySQL unit is neither installed nor required.

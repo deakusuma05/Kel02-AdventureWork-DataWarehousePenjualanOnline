@@ -17,7 +17,8 @@
 #                                the 12 baseline validations are applied
 #   --db-host <host>             MySQL host (existing DB; default 127.0.0.1)
 #   --db-port <port>             MySQL port (default 3306)
-#   --db-root-password-file <f>  optional root/admin MySQL password file (400/600)
+#   --db-root-password-file <f>  optional admin MySQL password file (400/600)
+#   --db-admin-user <u>         admin MySQL account for provisioning (default root)
 #   --olap-password-file <f>     kel02-olap Tomcat password file (400/600)
 #   --db-password-file <f>       kel02_local_olap_ro password file (400/600)
 #   --public-host <name>         Cloudflare/Access hostname (no scheme)
@@ -39,6 +40,7 @@ MODE=""
 AUTHORIZED="${KEL02_AUTHORIZED:-no}"
 DB_DUMP=""
 DB_ROOT_PW_FILE=""
+DB_ADMIN_USER="root"
 OLAP_PW_FILE=""
 DB_PW_FILE=""
 PUBLIC_HOST=""
@@ -63,6 +65,7 @@ while [ $# -gt 0 ]; do
     --db-host) DB_HOST="${2:-}"; shift ;;
     --db-port) DB_PORT="${2:-}"; shift ;;
     --db-root-password-file) DB_ROOT_PW_FILE="${2:-}"; shift ;;
+    --db-admin-user) DB_ADMIN_USER="${2:-}"; shift ;;
     --olap-password-file) OLAP_PW_FILE="${2:-}"; shift ;;
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
     --public-host) PUBLIC_HOST="${2:-}"; shift ;;
@@ -197,7 +200,7 @@ bash "$SCRIPT_DIR/scripts/configure.sh" \
 
 if [ "$DB_MODE" = existing ]; then
   bash "$SCRIPT_DIR/scripts/prepare-database.sh" --db-password-file "$DB_PW_FILE" \
-    --host "$DB_HOST" --port "$DB_PORT" \
+    --host "$DB_HOST" --port "$DB_PORT" --admin-user "$DB_ADMIN_USER" \
     ${DB_ROOT_PW_FILE:+--admin-password-file "$DB_ROOT_PW_FILE"} || die "prepare-database.sh gagal."
 else
   bash "$SCRIPT_DIR/scripts/import-database.sh" --dump "$DB_DUMP" --db-password-file "$DB_PW_FILE" \

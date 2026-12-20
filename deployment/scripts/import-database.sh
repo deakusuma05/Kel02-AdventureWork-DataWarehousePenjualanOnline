@@ -29,6 +29,7 @@ SOCK="$DATA_DIR/mysql.sock"
 DUMP=""
 DB_PW_FILE=""
 ROOT_PW_FILE=""
+ADMIN_USER="root"
 SCHEMA=adventureworks_dw_haura_bersih
 RO_USER=kel02_local_olap_ro
 EXISTING_DB="${KEL02_DB_MODE:-local}"
@@ -38,6 +39,7 @@ while [ $# -gt 0 ]; do
     --dump) DUMP="${2:-}"; shift ;;
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
     --root-password-file) ROOT_PW_FILE="${2:-}"; shift ;;
+    --admin-user) ADMIN_USER="${2:-}"; shift ;;
     --schema) SCHEMA="${2:-}"; shift ;;
     --existing-db) EXISTING_DB=existing ;;
     *) echo "Opsi tidak dikenal: $1" >&2; exit 2 ;;
@@ -52,7 +54,7 @@ done
 if [ "$EXISTING_DB" = existing ]; then
   CURRENT="$APP_ROOT/current"
   [ -d "$CURRENT" ] || CURRENT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-  ARGS=(--db-password-file "$DB_PW_FILE" --schema "$SCHEMA")
+  ARGS=(--db-password-file "$DB_PW_FILE" --schema "$SCHEMA" --admin-user "$ADMIN_USER")
   [ -n "$ROOT_PW_FILE" ] && ARGS+=(--admin-password-file "$ROOT_PW_FILE")
   exec bash "$CURRENT/scripts/prepare-database.sh" "${ARGS[@]}"
 fi

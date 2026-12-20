@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kelompok 02 - prepare an EXISTING MySQL database for the application.
 # Usage: sudo bash scripts/prepare-database.sh --db-password-file <f>
-#        [--admin-password-file <f>] [--schema <name>]
+#        [--admin-user <u>] [--admin-password-file <f>] [--schema <name>]
 #        [--host <h> --port <p>]   (optional; default from config/kel02.env)
 #
 # Use this when the data warehouse was already imported (for example through
@@ -12,8 +12,11 @@
 #   - (re)creates the closed read-only account kel02_local_olap_ro with the
 #     object-level SELECT grants the application expects,
 #   - runs the 12 baseline validations (scripts/validate-database.sh).
-# The admin credential is read from --admin-password-file or
-# private/mysql-root.pw and is never printed.
+# The administrator account (default "root") is used ONLY for provisioning;
+# PHP and Mondrian/JPivot always use the read-only account afterwards. The
+# admin password comes from --admin-password-file or private/mysql-root.pw
+# and is never printed or passed on the command line: it is written to a
+# private 600 option file that is removed when the script exits.
 set -euo pipefail
 IFS=$'\n\t'
 umask 077
@@ -22,6 +25,7 @@ APP_ROOT=/opt/kel02-dwo
 SCHEMA=adventureworks_dw_haura_bersih
 RO_USER=kel02_local_olap_ro
 DB_PW_FILE=""
+ADMIN_USER="root"
 ADMIN_PW_FILE=""
 HOST=""
 PORT=""
@@ -29,6 +33,7 @@ PORT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
+    --admin-user) ADMIN_USER="${2:-}"; shift ;;
     --admin-password-file) ADMIN_PW_FILE="${2:-}"; shift ;;
     --schema) SCHEMA="${2:-}"; shift ;;
     --host) HOST="${2:-}"; shift ;;
@@ -56,6 +61,8 @@ elif [ -f "$APP_ROOT/private/mysql-root.pw" ]; then
 else
   die "Password admin MySQL tidak tersedia: berikan --admin-password-file atau private/mysql-root.pw."
 fi
+[ -n "$ADMIN_PW" ] || die "Password admin kosong."
+case "$ADMIN_USER" in ''|*[!A-Za-z0-9._-]*) die "Nama admin tidak valid: $ADMIN_USER" ;; esac
 
 # Target host/port: explicit option, else config/kel02.env, else loopback.
 if [ -z "$HOST" ] || [ -z "$PORT" ]; then
@@ -78,13 +85,26 @@ CURRENT="$APP_ROOT/current"
 TPL_DIR="$CURRENT/database"
 [ -f "$TPL_DIR/views-invoker.sql.template" ] || die "Template view tidak ditemukan di $TPL_DIR"
 
+# The admin password is NEVER passed on the command line (it would be
+# visible in `ps`). It is written to a private 600 option file, removed on exit.
+ADMIN_CNF="$(mktemp)"
+trap 'rm -f "$ADMIN_CNF"' EXIT
+{
+  printf '[client]\n'
+  printf 'user=%s\n' "$ADMIN_USER"
+  printf 'password=%s\n' "$ADMIN_PW"
+  printf 'host=%s\nport=%s\nprotocol=tcp\n' "$HOST" "$PORT"
+  printf 'default-character-set=utf8mb4\n'
+} > "$ADMIN_CNF"
+chmod 600 "$ADMIN_CNF"
+unset ADMIN_PW
+
 admin_sql() {
-  "$CLIENT" --protocol=tcp --host="$HOST" --port="$PORT" --user=root \
-    --password="$ADMIN_PW" --default-character-set=utf8mb4 "$@"
+  "$CLIENT" --defaults-file="$ADMIN_CNF" "$@"
 }
 
-log "Memeriksa koneksi admin ke $HOST:$PORT ..."
-admin_sql -N -e 'SELECT 1' >/dev/null 2>&1 || die "Tidak dapat terhubung sebagai root ke $HOST:$PORT."
+log "Memeriksa koneksi admin ($ADMIN_USER) ke $HOST:$PORT ..."
+admin_sql -N -e 'SELECT 1' >/dev/null 2>&1 || die "Tidak dapat terhubung sebagai $ADMIN_USER ke $HOST:$PORT."
 
 # --- 1. The database must already exist with its base tables --------------
 log "Memeriksa database existing $SCHEMA (TIDAK dibuat/diimpor ulang) ..."

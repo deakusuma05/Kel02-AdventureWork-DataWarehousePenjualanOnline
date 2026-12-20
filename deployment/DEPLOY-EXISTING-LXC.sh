@@ -31,6 +31,7 @@
 #   --non-interactive    no prompts (requires the *_FILE env values below)
 #   --yes                skip the final confirmation
 #   --db-host H --db-port P      MySQL target (default: detected)
+#   --admin-user U               MySQL admin account for provisioning (default root)
 #   --admin-password-file F      MySQL admin password (default: detect)
 #   --olap-password-file F       Tomcat kel02-olap password (default: existing private file)
 #   --db-password-file F         kel02_local_olap_ro password (default: existing private file)
@@ -39,8 +40,8 @@
 #   --install-missing-packages   apt-get install ONLY the missing system pieces
 #                                (Java, mysql-client, PHP extension); default: report only
 #
-# Environment fallbacks: KEL02_DB_HOST, KEL02_DB_PORT, KEL02_ADMIN_PW_FILE,
-# KEL02_OLAP_PW_FILE, KEL02_DB_PW_FILE, KEL02_PUBLIC_HOST.
+# Environment fallbacks: KEL02_DB_HOST, KEL02_DB_PORT, KEL02_ADMIN_USER,
+# KEL02_ADMIN_PW_FILE, KEL02_OLAP_PW_FILE, KEL02_DB_PW_FILE, KEL02_PUBLIC_HOST.
 set -euo pipefail
 IFS=$'\n\t'
 umask 077
@@ -55,6 +56,7 @@ NON_INTERACTIVE=no
 ASSUME_YES=no
 DB_HOST="${KEL02_DB_HOST:-}"
 DB_PORT="${KEL02_DB_PORT:-}"
+ADMIN_USER="${KEL02_ADMIN_USER:-root}"
 ADMIN_PW_FILE="${KEL02_ADMIN_PW_FILE:-}"
 OLAP_PW_FILE="${KEL02_OLAP_PW_FILE:-}"
 DB_PW_FILE="${KEL02_DB_PW_FILE:-}"
@@ -77,6 +79,7 @@ while [ $# -gt 0 ]; do
     --yes) ASSUME_YES=yes ;;
     --db-host) DB_HOST="${2:-}"; shift ;;
     --db-port) DB_PORT="${2:-}"; shift ;;
+    --admin-user) ADMIN_USER="${2:-}"; shift ;;
     --admin-password-file) ADMIN_PW_FILE="${2:-}"; shift ;;
     --olap-password-file) OLAP_PW_FILE="${2:-}"; shift ;;
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
@@ -149,12 +152,17 @@ else
   warn "Tidak dapat memastikan listener di $DB_HOST:$DB_PORT dari LXC ini (jarak jauh)."
 fi
 if [ -n "$MYSQL_CLIENT" ] && [ -f "$APP_ROOT/private/mysql-root.pw" ]; then
-  if "$MYSQL_CLIENT" --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user=root \
-      --password="$(tr -d '\r\n' < "$APP_ROOT/private/mysql-root.pw")" -N -B \
-      -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='$SCHEMA';" 2>/dev/null | grep -qx 1; then
+  # Admin password via a private 600 option file, never on the command line.
+  PROBE_CNF="$(mktemp)"; chmod 600 "$PROBE_CNF"
+  printf '[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\nprotocol=tcp\n' \
+    "$ADMIN_USER" "$(tr -d '\r\n' < "$APP_ROOT/private/mysql-root.pw")" "$DB_HOST" "$DB_PORT" > "$PROBE_CNF"
+  FOUND="$("$MYSQL_CLIENT" --defaults-file="$PROBE_CNF" -N -B \
+      -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='$SCHEMA';" 2>/dev/null || true)"
+  rm -f "$PROBE_CNF"
+  if [ "$FOUND" = 1 ]; then
     ok "Database existing $SCHEMA ditemukan di $DB_HOST:$DB_PORT (tidak diimpor ulang)"
   else
-    warn "Database $SCHEMA belum bisa diverifikasi (admin password / koneksi)."
+    warn "Database $SCHEMA belum bisa diverifikasi (admin user/password / koneksi)."
   fi
 fi
 
@@ -209,7 +217,7 @@ if [ "$NON_INTERACTIVE" != yes ]; then
   NEW_RO="$(read -r -p "Read-only DB password file [$APP_ROOT/private/mysql-ro.pw]: " x; printf '%s' "${x:-$APP_ROOT/private/mysql-ro.pw}")"
   [ -z "$DB_PW_FILE" ] && DB_PW_FILE="$NEW_RO"
   [ -z "$PUBLIC_HOST" ] && PUBLIC_HOST="$(read -r -p "Hostname Cloudflare publik (boleh kosong): " x; printf '%s' "$x")"
-  [ "$ASSUME_YES" = yes ] || { read -r -p "Lanjutkan deployment? [y/N] " a; case "$a" in y|Y) ;; *) die "Dibatalkan." ;; esac; }
+  [ "$ASSUME_YES" = yes ] || { read -r -p "Lanjutkan deployment sebagai admin MySQL '$ADMIN_USER'? [y/N] " a; case "$a" in y|Y) ;; *) die "Dibatalkan." ;; esac; }
 fi
 for f in "$ADMIN_PW_FILE" "$OLAP_PW_FILE" "$DB_PW_FILE"; do
   [ -f "$f" ] || die "File password wajib tidak ditemukan: $f"
@@ -268,7 +276,8 @@ bash "$DEPLOY_DIR/scripts/configure.sh" \
   ${PUBLIC_HOST:+--public-host "$PUBLIC_HOST"} || die "configure.sh gagal."
 
 bash "$DEPLOY_DIR/scripts/prepare-database.sh" --db-password-file "$DB_PW_FILE" \
-  --host "$DB_HOST" --port "$DB_PORT" --admin-password-file "$ADMIN_PW_FILE" \
+  --host "$DB_HOST" --port "$DB_PORT" --admin-user "$ADMIN_USER" \
+  --admin-password-file "$ADMIN_PW_FILE" \
   || die "prepare-database.sh gagal (database existing tidak diubah)."
 
 bash "$DEPLOY_DIR/scripts/activate-release.sh" --release-id "$RELEASE_ID" || die "activate-release.sh gagal."
