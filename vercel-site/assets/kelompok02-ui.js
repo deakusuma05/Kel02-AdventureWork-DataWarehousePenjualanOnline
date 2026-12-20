@@ -2,12 +2,15 @@
 'use strict';
 (() => {
  const titles = {
-   overview: ['Penjualan online yang bergerak,','Tren pendapatan, pesanan, unit dan penjelasan kualitas data dari snapshot anonim.','keputusan yang terukur.'],
-   product: ['Produk dan pelanggan','Produk terlaris, kontribusi kategori, dan pelanggan anonim.'],
-   market: ['Wilayah dan promosi','Distribusi wilayah serta estimasi nilai program promosi.'],
-   operations: ['Pengiriman dan kualitas kurs','Metode pengiriman dan kelengkapan referensi CurrencyRateID.'],
-   olap: ['Eksplorasi OLAP','Drill-down snapshot dan pemeriksaan koneksi Mondrian XMLA.'],
-   audit: ['Kualitas dan rekonsiliasi data','Validasi grain, referensi dimensi, dan hasil agregasi.']
+    overview: ['Ringkasan penjualan online','Tren penjualan, pesanan, unit, dan kinerja AdventureWorks Online Sales (2011–2014).'],
+   product: ['Produk dan pelanggan','Produk terlaris, kontribusi kategori, dan peringkat pelanggan anonim.'],
+   market: ['Wilayah dan promosi','Distribusi grup regional, wilayah penjualan, serta rekonsiliasi program promosi.'],
+    operations: ['Pengiriman dan kualitas kurs','Frekuensi metode pengiriman dan kelengkapan referensi CurrencyRateID.'],
+    sankey: ['Aliran penjualan','Visualisasi aliran nilai penjualan lintas dimensi tanpa duplikasi join.'],
+    whatif: ['Simulasi penjualan','Uji perubahan volume dan harga terhadap baseline historis secara hipotetis.'],
+    orders: ['Daftar pesanan live','Telusuri pesanan unik dari API MySQL live tanpa menampilkan identitas pribadi pelanggan.'],
+   olap: ['Eksplorasi OLAP','Integrasi native Mondrian + JPivot dan daftar query MDX resmi Kelompok 02.'],
+   audit: ['Kualitas dan rekonsiliasi data','Validasi grain, referensi dimensi, privasi, dan konsistensi agregasi DW.']
  };
  function show(view){
   const parts=titles[view];if(!parts)return;

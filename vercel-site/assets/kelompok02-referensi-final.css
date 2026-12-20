@@ -1,7 +1,7 @@
 /* KELOMPOK 02 - EXACT REFERENCE LAYOUT, 2026-12-01.
    The supplied horizontal-navigation screenshot is the layout contract.
    Source analytics, seven questions, filters, SQL and OLAP files are unchanged. */
-:root{--kel02-deep:#142b4b;--kel02-blue:#2778fa;--kel02-border:#dbe9fd}
+:root{--kel02-deep:#142b4b;--kel02-blue:#1f6ce8;--kel02-border:#dbe9fd}
 body{background:#d5e6ff;color:var(--kel02-deep);font-family:Inter,"Segoe UI",Arial,sans-serif}
 .app-shell{max-width:1540px;margin:18px auto 30px;background:#fff;border-radius:27px;overflow:hidden;min-height:calc(100vh - 40px)}
 .app-shell .sidebar{display:none}
@@ -13,10 +13,10 @@ body{background:#d5e6ff;color:var(--kel02-deep);font-family:Inter,"Segoe UI",Ari
 .app-shell .top-navigation{display:flex;align-items:center;gap:2px;justify-content:center;flex:1 1 auto;min-width:0}
 .app-shell .top-link{font-size:10.5px;font-weight:720;border:0;border-radius:20px;padding:10px 10px;color:#4c6b91;background:transparent;white-space:nowrap;line-height:1.1;transition:background-color .15s,color .15s}
 .app-shell .top-link:hover{background:#e8f2ff;color:#1666cc}
-.app-shell .top-link.active{background:#2778fa;color:#fff;box-shadow:0 3px 12px #2778fa25}
+.app-shell .top-link.active{background:#1f6ce8;color:#fff;box-shadow:0 3px 12px #1f6ce825}
 .app-shell .top-actions-refresh{flex:0 0 auto;gap:7px}
 .app-shell .top-actions-refresh .status-chip{font-size:9.5px;color:#fff;background:#101828;border:0;padding:9px 11px;border-radius:18px}
-.app-shell .top-actions-refresh .toolbar-button{font-size:10.5px;font-weight:760;padding:9px 12px;border-radius:18px;background:#078de2;color:#fff;border:0}
+.app-shell .top-actions-refresh .toolbar-button{font-size:10.5px;font-weight:760;padding:9px 12px;border-radius:18px;background:#0567ad;color:#fff;border:0}
 /* Reference layout: hero and filters appear side-by-side at top, not as two full-width banners. */
 .app-shell main{display:grid;grid-template-columns:minmax(0,.85fr) minmax(670px,1.15fr);column-gap:20px;row-gap:0;padding:30px 32px 44px;max-width:none}
 .app-shell main>*{grid-column:1/-1;min-width:0}
@@ -25,15 +25,15 @@ body{background:#d5e6ff;color:var(--kel02-deep);font-family:Inter,"Segoe UI",Ari
 .app-shell .hero-content{padding:0;max-width:100%;position:relative}
 .app-shell .hero h1{font-size:clamp(27px,2.35vw,36px);letter-spacing:-1.15px;line-height:1.07;font-weight:880;color:#142d4e;margin:0 0 9px}
 .app-shell .hero h1 #kel02-hero-first{display:block;color:#142d4e}
-.app-shell .hero h1 #kel02-hero-accent{display:block;color:#2478fa}
+.app-shell .hero h1 #kel02-hero-accent{display:block;color:#1f6ce8}
 .app-shell .hero h1 #kel02-hero-accent:empty{display:none}
-.app-shell .hero p{font-size:11px;line-height:1.55;color:#6a83a4;max-width:570px}
+.app-shell .hero p{font-size:11px;line-height:1.55;color:#4c6b8c;max-width:570px}
 .app-shell .hero-pills{display:none}
 /* Filter matches original ordering; labels and fields never overlap. */
 .app-shell .filter-deck{grid-column:2;margin:0 0 20px;min-height:104px;padding:13px 15px;background:#f2f6ff;border:1px solid #e0ebfc;border-radius:17px;box-shadow:none;display:grid;grid-template-columns:106px minmax(0,1fr) 83px;gap:10px;align-items:center}
 .app-shell .filter-head{display:block;min-width:0;flex:none;padding:0;margin:0}
 .app-shell .filter-head strong{display:block;font-size:11px;color:#263d5d}
-.app-shell .filter-head small{display:block;color:#6a83a4;max-width:96px;font-size:9px;line-height:1.5;margin-top:5px}
+.app-shell .filter-head small{display:block;color:#4c6b8c;max-width:96px;font-size:9px;line-height:1.5;margin-top:5px}
 .app-shell .filter-fields{display:grid;grid-template-columns:minmax(222px,1.48fr) minmax(118px,1fr) minmax(118px,1fr);gap:8px;align-items:center;min-width:0;flex:none}
 .app-shell .filter-fields label{font-size:9px;font-weight:800;color:#395f8b;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.1}
 .app-shell .filter-fields label select{margin:0;width:100%;min-width:0;min-height:34px;padding:7px 9px;font-size:10px;color:#2d4e74;border:1px solid #d6e5fb;background:#fff;border-radius:10px}
@@ -41,7 +41,7 @@ body{background:#d5e6ff;color:var(--kel02-deep);font-family:Inter,"Segoe UI",Ari
 .app-shell .year-pills{display:flex;width:100%;min-width:0;min-height:36px;padding:3px 4px;align-items:center;justify-content:space-between;gap:1px;border:1px solid #dce7f7;border-radius:11px;background:#fff;overflow:hidden}
 .app-shell .year-pills span{margin:0 3px;font-size:9.5px;color:#173657;font-weight:800;flex:0 0 auto}
 .app-shell .year-pills .year-pill{padding:7px 5px;border:0;background:transparent;font-size:9.5px;font-weight:650;border-radius:8px;flex:1 1 0;white-space:nowrap;min-width:0;line-height:1.1}
-.app-shell .year-pills .year-pill.active{color:#fff;background:#2778fa;font-weight:790}
+.app-shell .year-pills .year-pill.active{color:#fff;background:#1f6ce8;font-weight:790}
 .app-shell .reset-button{font-size:10px;color:#fff;background:#111b2e;border:0;border-radius:10px;padding:10px 7px;min-width:0;width:100%;white-space:nowrap;line-height:1.2}
 .app-shell .source-row{font-size:9px;margin:4px 0 18px;display:flex;gap:8px}
 .app-shell .source-notice{font-size:9.5px}
@@ -64,31 +64,31 @@ body{background:#d5e6ff;color:var(--kel02-deep);font-family:Inter,"Segoe UI",Ari
 .app-shell .kpi p{border-top:1px solid #7ba4d148;margin:0;padding-top:11px;font-size:10px;color:inherit;opacity:.91;line-height:1.3;min-height:32px;position:relative}
 .app-shell .kpi p strong{font-size:10px;font-weight:800}
 .app-shell .kpi .kpi-shine,.app-shell .kpi .kpi-accent{display:none}
-.app-shell .summary-note{font-size:9.5px;margin:8px 0 12px;color:#6a83a4}
+.app-shell .summary-note{font-size:9.5px;margin:8px 0 12px;color:#4c6b8c}
 .app-shell .decision-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 18px}
 .app-shell .decision-tile{min-height:91px;border:1px solid #e2ebfb;border-radius:14px;background:#f5f8ff;padding:13px 14px;box-shadow:none}
-.app-shell .decision-tile span{display:block;font-size:9px;letter-spacing:.6px;color:#56779b;font-weight:800}
+.app-shell .decision-tile span{display:block;font-size:9px;letter-spacing:.6px;color:#4c6b8c;font-weight:800}
 .app-shell .decision-tile strong{display:block;font-size:clamp(18px,1.65vw,24px);line-height:1.15;font-weight:850;margin:8px 0 6px;color:#122e54}
-.app-shell .decision-tile small{display:block;font-size:9px;line-height:1.45;color:#6f87a7}
+.app-shell .decision-tile small{display:block;font-size:9px;line-height:1.45;color:#4c6b8c}
 /* Chart follows growth strip; no answer panel ahead of the four KPIs. */
 .app-shell .card{border:1px solid #e0ebfb;border-radius:18px;background:#f4f8ff;padding:21px 22px;box-shadow:none}
 .app-shell .card-head h3{font-size:18px;color:#142b4c;letter-spacing:-.35px}
-.app-shell .card-head p{font-size:11px;color:#68819f}
+.app-shell .card-head p{font-size:11px;color:#4c6b8c}
 .app-shell .chart-feature{padding:24px 24px 16px;background:#f4f8ff}
-.app-shell .chart-meta strong{font-size:22px;color:#2778fa}
+.app-shell .chart-meta strong{font-size:22px;color:#1f6ce8}
 .app-shell .dual-legend{background:white;border:1px solid #dce9fc;border-radius:12px;padding:10px 12px;font-size:10px;gap:13px}
 .app-shell .line-wrap{border:1px solid #dce9fa;border-radius:13px;background:#fff;padding:8px 12px}
 .app-shell .line-wrap svg{width:100%;min-height:230px;max-height:340px}
 .app-shell .two-col{gap:13px}
 .app-shell .table-scroller{overflow-x:auto}
-.app-shell .small-note{font-size:10px;color:#6982a2;line-height:1.55}
+.app-shell .small-note{font-size:10px;color:#4c6b8c;line-height:1.55}
 /* Q1-Q7 fully retained and placed after the charts, rather than pushing KPIs down. */
 .kel02-answer-panel{margin:23px 0 0;padding:20px;border:1px solid #dceafa;border-radius:17px;background:#f4f8ff}
 .kel02-answer-panel>h3{font-size:16px;color:#153d63;margin:0 0 13px}
 .kel02-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kel02-answer{background:white;border:1px solid #dfebfa;border-radius:11px;padding:12px;min-height:84px}
 .kel02-answer-top{display:flex;gap:9px;align-items:center;margin-bottom:7px}
-.kel02-question{font-size:10px;color:#1575d1;background:#eaf4ff;border-radius:7px;padding:4px 7px}
+.kel02-question{font-size:10px;color:#0f66bd;background:#eaf4ff;border-radius:7px;padding:4px 7px}
 .kel02-answer-top b{font-size:12px;color:#17436a}
 .kel02-answer p{font-size:11px;color:#58728f;line-height:1.5}
 .kel02-proof-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:11px 0 16px}

@@ -78,9 +78,12 @@
       plot.append(svg('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'#647f9e','font-size':11},compact.format(max*i/4/SCALE)));
     }
     const xpos=i=>periods.length===1?(left+right)/2:left+(right-left)*i/(periods.length-1);
+    const step=Math.max(1,Math.ceil(periods.length/7));
     for (let i=0;i<periods.length;i++){
-      if(i===0||i===periods.length-1||i%Math.max(1,Math.ceil(periods.length/7))===0)
-        plot.append(svg('text',{x:xpos(i),y:275,'text-anchor':'middle',fill:'#647f9e','font-size':11},periods[i]));
+      const isLast=i===periods.length-1;
+      const isRegular=i%step===0&&(periods.length-1-i)>=Math.ceil(step/2);
+      if(i===0||isLast||isRegular)
+        plot.append(svg('text',{x:xpos(i),y:275,'text-anchor':isLast?'end':i===0?'start':'middle',fill:'#647f9e','font-size':11},periods[i]));
     }
     for (const [index,cat] of visibleCats.entries()) {
       const label=el('label',undefined,'upgrade-legend-item');

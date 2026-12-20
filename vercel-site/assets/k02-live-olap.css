@@ -1,0 +1,16 @@
+/* Native Mondrian window: preserve all existing Kelompok 2 layout and typography. */
+.k02-legacy-olap {display:none!important}
+.k02-native-olap {padding:20px 22px; overflow:hidden}
+.k02-live-status{margin:12px 0;background:#edf6ff;border:1px solid #cfe4f7;border-radius:10px;color:#24517b;padding:12px 14px;font-size:.92rem;font-weight:650;line-height:1.45}
+.k02-live-status.error{background:#fff3eb;border-color:#edc6b7;color:#873d26}
+.k02-live-status.ok{background:#eaf8ef;border-color:#a8dfbd;color:#22643b}
+.k02-mondrian-queries{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.k02-mondrian-queries[hidden]{display:none}
+.k02-mondrian-queries a,.k02-native-actions a,.k02-native-actions button{border:1px solid #b6d4eb;color:#115988;background:#fff;border-radius:8px;padding:10px 11px;font:inherit;font-size:.84rem;font-weight:700;text-decoration:none;cursor:pointer}
+.k02-mondrian-queries a:hover,.k02-native-actions a:hover,.k02-native-actions button:hover{background:#eaf5ff}
+.k02-native-actions{display:flex;flex-wrap:wrap;gap:10px;margin:11px 0 15px}
+#k02-mondrian-frame{width:100%;min-height:900px;height:1120px;border:1px solid #d4e4ee;border-radius:10px;background:white}
+#k02-mondrian-frame[hidden]{display:none}
+@media(max-width:760px){.k02-native-olap{padding:14px 10px}#k02-mondrian-frame{min-height:680px;height:900px}.k02-mondrian-queries a{font-size:.76rem;padding:8px}}
+
+.olap-native-mode .filter-deck,.olap-native-mode .source-row,.olap-native-mode .quick-panel{display:none!important}

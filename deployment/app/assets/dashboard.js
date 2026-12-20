@@ -241,13 +241,44 @@
     if ($('orders-next')) $('orders-next').disabled = true;
     if ($('orders-status')) text('orders-status', 'Pilih filter global lalu buka halaman ini untuk memuat daftar pesanan dari MySQL live.');
   }
+  function openOrderItems(orderId) {
+    if (!window.K02 || !window.K02.shell || !window.K02.shell.openOrderDrawer) return;
+    const idNum = Number(orderId);
+    const items = state.rows
+      .filter((r) => Number(r.sales_order_id) === idNum)
+      .map((r) => {
+        const p = r.refs.dim_product || {};
+        const c = r.refs.dim_customer || {};
+        const t = r.refs.dim_territory || {};
+        const pr = r.refs.dim_promotion || {};
+        const sh = r.refs.dim_ship_method || {};
+        return {
+          date: r.date,
+          customerLabel: `${c.customer_name || 'Pelanggan Anonim'} (#${r.customerId || 'Unknown'})`,
+          territory: r.territory,
+          regionGroup: t.territory_group || '—',
+          currency: r.currency,
+          shipMethod: sh.ship_method_name || '—',
+          product: p.product_name || 'Produk tidak diketahui',
+          category: r.category,
+          qty: r.order_qty,
+          unitPrice: r.unit_price_scaled,
+          lineTotal: r.line_total_scaled,
+          promo: pr.description || 'No Discount'
+        };
+      });
+    window.K02.shell.openOrderDrawer(orderId, items);
+  }
   function renderOrderRows(rows) {
     const body = $('orders-table'); body.replaceChildren();
     if (!rows.length) { const tr = element('tr'), td = element('td', EMPTY); td.colSpan = 6; tr.append(td); body.append(tr); return; }
     const fragment = document.createDocumentFragment();
     for (const row of rows) {
-      const tr = element('tr');
+      const tr = element('tr', undefined, 'order-clickable');
+      tr.dataset.orderId = String(row[1]);
+      tr.title = `Klik untuk membuka rincian item pesanan #${row[1]}`;
       row.forEach((value, index) => tr.append(element('td', value, index === 0 || index >= 3 ? 'numeric' : undefined)));
+      tr.addEventListener('click', () => openOrderItems(row[1]));
       fragment.append(tr);
     }
     body.append(fragment);
@@ -264,10 +295,50 @@
     if (category) params.set('category', category);
     return params;
   }
+  function loadSnapshotOrders() {
+    const q = ($('orders-search').value || '').replace(/[^0-9]/g, '').slice(0, 20);
+    const map = new Map();
+    for (const r of state.filtered) {
+      const idStr = String(r.sales_order_id);
+      if (q && !idStr.includes(q)) continue;
+      let o = map.get(r.sales_order_id);
+      if (!o) {
+        o = { id: r.sales_order_id, date: r.date, details: 0, units: 0, revenue_scaled: 0 };
+        map.set(r.sales_order_id, o);
+      }
+      o.details += 1;
+      o.units += r.order_qty;
+      o.revenue_scaled += r.line_total_scaled;
+    }
+    const all = [...map.values()].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    orders.total = all.length;
+    orders.pages = Math.max(1, Math.ceil(all.length / orders.pageSize));
+    orders.page = Math.max(1, Math.min(orders.page, orders.pages));
+    const start = (orders.page - 1) * orders.pageSize;
+    orders.items = all.slice(start, start + orders.pageSize);
+    renderOrderRows(orders.items.map((order, index) => [
+      number.format(start + index + 1),
+      String(order.id),
+      String(order.date),
+      number.format(order.details),
+      number.format(order.units),
+      amount(order.revenue_scaled)
+    ]));
+    text('orders-total', number.format(orders.total));
+    text('orders-page-info', `Halaman ${number.format(orders.page)} dari ${number.format(orders.pages)} · ${number.format(orders.total)} pesanan cocok · ${orders.pageSize} per halaman`);
+    $('orders-prev').disabled = orders.page <= 1;
+    $('orders-next').disabled = orders.page >= orders.pages;
+    if ($('orders-source-note')) text('orders-source-note', 'Snapshot anonim · non-PII · klik baris untuk detail');
+    text('orders-status', `${q ? `Pencarian nomor pesanan ${q}` : 'Seluruh pesanan terfilter'} · mode SNAPSHOT ANONIM (non-PII). Klik baris pesanan untuk rincian produk.`);
+  }
   async function loadOrders() {
     const request = ++orders.request;
     if (orders.controller) orders.controller.abort();
     orders.controller = new AbortController();
+    if (state.mode === 'snapshot') {
+      loadSnapshotOrders();
+      return;
+    }
     if (state.mode !== 'live') {
       orders.items = []; orders.total = 0; orders.pages = 1;
       renderOrderRows([]);
@@ -275,7 +346,7 @@
       $('orders-prev').disabled = true; $('orders-next').disabled = true;
       text('orders-status', state.mode === 'auth'
         ? 'AUTHENTICATION REQUIRED — daftar pesanan memerlukan sesi terautentikasi dan API MySQL live.'
-        : 'SERVICE UNAVAILABLE — daftar pesanan hanya tersedia saat API MySQL live terhubung; data yang tampil adalah snapshot fallback.');
+        : 'SERVICE UNAVAILABLE — daftar pesanan tidak tersedia karena sumber data belum termuat.');
       return;
     }
     const params = ordersParams();
@@ -418,7 +489,7 @@
   $('menu-toggle').setAttribute('aria-controls','sidebar');$('menu-toggle').setAttribute('aria-expanded','false');$('menu-toggle').addEventListener('click',()=>{const open=!$('sidebar').classList.contains('open');if(open){$('sidebar').inert=false;$('sidebar').classList.add('open');$('sidebar-overlay').hidden=false;$('menu-toggle').setAttribute('aria-expanded','true');$('sidebar').querySelector('button').focus();}else closeMenu(true);});$('sidebar-overlay').addEventListener('click',()=>closeMenu(true));
   document.addEventListener('keydown',event=>{if(!$('sidebar').classList.contains('open'))return;if(event.key==='Escape'){event.preventDefault();closeMenu(true);}if(event.key==='Tab'){const controls=[...$('sidebar').querySelectorAll('button:not(:disabled),a[href]')];const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
   const mobile=matchMedia('(max-width: 900px)');const syncMobile=()=>{if(!mobile.matches){$('sidebar').inert=false;closeMenu();}else if(!$('sidebar').classList.contains('open'))$('sidebar').inert=true;};mobile.addEventListener('change',syncMobile);syncMobile();
-  $('retry-button').addEventListener('click',()=>load());$('orders-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();orders.page=1;loadOrders();}});$('orders-search').addEventListener('input',()=>{const input=$('orders-search');const clean=input.value.replace(/[^0-9]/g,'').slice(0,20);if(input.value!==clean)input.value=clean;});$('orders-prev').addEventListener('click',()=>{if(orders.page>1){orders.page--;loadOrders();}});$('orders-next').addEventListener('click',()=>{if(orders.page<orders.pages){orders.page++;loadOrders();}});document.querySelectorAll('.table-scroller').forEach(node=>{node.tabIndex=0;node.setAttribute('role','region');node.setAttribute('aria-label','Tabel dapat digulir horizontal');});
+  $('retry-button').addEventListener('click',()=>load());$('orders-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(orders.timer)clearTimeout(orders.timer);orders.page=1;loadOrders();}});$('orders-search').addEventListener('input',()=>{const input=$('orders-search');const clean=input.value.replace(/[^0-9]/g,'').slice(0,20);if(input.value!==clean)input.value=clean;if(orders.timer)clearTimeout(orders.timer);orders.timer=setTimeout(()=>{orders.page=1;if(state.view==='orders')loadOrders();},220);});$('orders-prev').addEventListener('click',()=>{if(orders.page>1){orders.page--;loadOrders();}});$('orders-next').addEventListener('click',()=>{if(orders.page<orders.pages){orders.page++;loadOrders();}});document.querySelectorAll('.table-scroller').forEach(node=>{node.tabIndex=0;node.setAttribute('role','region');node.setAttribute('aria-label','Tabel dapat digulir horizontal');});
   const note=element('p','Nilai penjualan dalam satuan sumber; tidak dikonversi ke mata uang lain.','summary-note');$('kpi-revenue').closest('.kpi-grid').after(note);
   navigate('overview');load();
 })();

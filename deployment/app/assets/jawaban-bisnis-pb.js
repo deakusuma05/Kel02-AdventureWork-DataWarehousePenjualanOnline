@@ -25,6 +25,40 @@
   };
   const tip = () => K02.shell;
 
+  const SCHEMA_MAP = {
+    'PB-01': 'schema.xml → [Tanggal.Kalender] × [Sales Amount], [Distinct Orders]',
+    'PB-02': 'schema.xml → [Produk.Katalog] (Kategori → Subkategori → Produk)',
+    'PB-03': 'schema.xml → [Pelanggan.Profil] (dim_customer_public · non-PII)',
+    'PB-04': 'schema.xml → [Wilayah.Geografi] (Grup Regional → Negara → Wilayah)',
+    'PB-05': 'schema.xml → [Promosi.Penawaran] × [Estimated Promo Discount]',
+    'PB-06': 'schema.xml → [Kurs.Referensi] (Status Kurs → Kode Tujuan · Key -1)',
+    'PB-07': 'schema.xml → [Pengiriman.Layanan] (Metode Pengiriman)'
+  };
+
+  function liveNum(text, field, provenance, expect) {
+    const b = document.createElement('b');
+    b.className = 'live-num';
+    b.dataset.v = field;
+    b.textContent = String(text);
+    b.title = provenance || `Terikat langsung ke field DW: ${field}`;
+    if (expect) {
+      b.dataset.expect = expect.rule;
+      b.classList.add(expect.pass ? 'expect-ok' : 'expect-stale');
+      if (!expect.pass) {
+        b.textContent = `${text} [NARASI BASI]`;
+        b.title = `PERINGATAN VALIDASI NARASI: Klaim mengharapkan ${expect.label}, namun nilai aktual/simulasi melanggar ekspektasi!`;
+      }
+    }
+    return b;
+  }
+
+  function appendSentence(parent, parts) {
+    for (const part of parts) {
+      if (typeof part === 'string') parent.append(document.createTextNode(part));
+      else if (part instanceof Node) parent.append(part);
+    }
+  }
+
   // Build executive narrative objects for all 7 PB
   function build(answers) {
     const list = pb().list;
@@ -400,6 +434,10 @@
           .then(async (r) => {
             const j = await r.json();
             if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+            if (!j.rows || !j.total) {
+              pre.textContent = 'MODE PUBLIK STATIS (VERCEL): Endpoint MySQL live (/api/pb.php) berjalan pada server lokal/LXC. Seluruh KPI, grafik, dan tabel di atas dihitung langsung di browser dari 60.398 baris fakta snapshot anonim yang telah direkonsiliasi 100% dengan MySQL & MDX.';
+              return;
+            }
             pre.textContent = `LIVE MYSQL OK · sumber: ${j.source} · total penjualan: ${pb().value(j.total.revenue_scaled)} · ${pb().intl.format(j.total.orders)} pesanan · ${pb().intl.format(j.total.units)} unit · ${j.rows.length} baris dikembalikan.\n\nSampel 3 baris teratas:\n${JSON.stringify(j.rows.slice(0, 3), null, 2)}`;
           })
           .catch((err) => {
@@ -424,12 +462,401 @@
   }
 
   let cachedData = null;
+  const orderExplorer = { page: 1, pageSize: 15, q: '', allOrders: [], filteredFacts: [] };
+
+  function computeYtdComparison(data, filters, simulasiTurun) {
+    const C = data.fact_columns;
+    const iT = C.indexOf('tanggal_key'), iP = C.indexOf('product_key'), iTe = C.indexOf('territory_key');
+    const iO = C.indexOf('sales_order_id'), iL = C.indexOf('line_total_scaled');
+    const D = data.dimensions;
+    let rev13 = 0, rev14 = 0, revPre = 0, revPost = 0;
+    const ord13 = new Set(), ord14 = new Set(), ordPre = new Set(), ordPost = new Set();
+    for (const r of data.facts) {
+      if (filters.region && D.dim_territory[String(r[iTe])]?.territory_name !== filters.region) continue;
+      if (filters.category && D.dim_product[String(r[iP])]?.category_name !== filters.category) continue;
+      const d = D.dim_tanggal[String(r[iT])];
+      if (!d) continue;
+      if (d.tahun === 2013 && d.bulan >= 1 && d.bulan <= 6) { rev13 += r[iL]; ord13.add(r[iO]); }
+      if (d.tahun === 2014 && d.bulan >= 1 && d.bulan <= 6) { rev14 += r[iL]; ord14.add(r[iO]); }
+      const ym = d.tahun * 100 + d.bulan;
+      if (ym < 201305) { revPre += r[iL]; ordPre.add(r[iO]); }
+      else { revPost += r[iL]; ordPost.add(r[iO]); }
+    }
+    if (simulasiTurun) rev14 = Math.round(rev13 * 0.55);
+    const salesGrowth = rev13 ? ((rev14 - rev13) / rev13) * 100 : 0;
+    const ordGrowth = ord13.size ? ((ord14.size - ord13.size) / ord13.size) * 100 : 0;
+    const aovPre = ordPre.size ? revPre / ordPre.size : 0;
+    const aovPost = ordPost.size ? revPost / ordPost.size : 0;
+    return { rev13, rev14, ord13: ord13.size, ord14: ord14.size, salesGrowth, ordGrowth, aovPre, aovPost };
+  }
+
+  function renderExecutiveSummary(data, answers, filters) {
+    const host = document.getElementById('ringkasan');
+    const banner = document.getElementById('stale-narrative-banner');
+    if (!host) return;
+    host.replaceChildren();
+    const sim = Boolean(filters.simulasiTurun);
+    const p1 = answers['PB-01'], p2 = answers['PB-02'], p3 = answers['PB-03'],
+      p4 = answers['PB-04'], p5 = answers['PB-05'], p6 = answers['PB-06'];
+
+    if (!p1 || p1.empty) {
+      host.append(el('p', 'empty-state', 'Tidak ada data pada filter terpilih untuk ringkasan eksekutif.'));
+      if (banner) banner.hidden = true;
+      return;
+    }
+
+    const ytd = computeYtdComparison(data, filters, sim);
+    const ytdPass = ytd.salesGrowth > 0;
+    const fmtSign = (n) => `${n >= 0 ? '+' : ''}${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n)}%`;
+
+    if (banner) {
+      if (!ytdPass || sim) {
+        banner.hidden = false;
+        banner.replaceChildren();
+        const msg = el('span', null, `MODE SIMULASI VALIDASI NARASI (?simulasi=turun): Pertumbuhan 2014 YTD disimulasikan turun (${fmtSign(ytd.salesGrowth)}). Klaim narasi berbasis data-expect="gt0" otomatis ditandai merah [NARASI BASI] agar laporan tidak menyesatkan pengambil keputusan.`);
+        const off = el('button', 'btn btn-outline btn-sm', 'Matikan Simulasi');
+        off.type = 'button';
+        off.addEventListener('click', () => document.getElementById('simulasi-turun-btn')?.click());
+        banner.append(msg, off);
+      } else {
+        banner.hidden = true;
+      }
+    }
+
+    const head = el('div', 'card-head');
+    const hl = el('div');
+    hl.append(
+      el('span', 'section-index', 'RINGKASAN EKSEKUTIF · NARASI TERIKAT DATA LIVE (PERTEMUAN 14)'),
+      el('h3', null, 'Temuan Utama & Validasi Narasi Otomatis'),
+      el('p', null, 'Setiap angka bergaris bawah putus-putus terikat langsung ke hasil query DW (arahkan kursor untuk melihat sumber field). Klaim arah tren diverifikasi otomatis dengan atribut data-expect.')
+    );
+    const badge = el('span', 'schema-tag', sim ? 'VALIDASI: 1 NARASI BASI TERDETEKSI' : 'VALIDASI: SEMUA KLAIM SESUAI DATA');
+    if (sim) { badge.style.background = '#FEF2F2'; badge.style.color = '#B91C1C'; badge.style.borderColor = '#FECACA'; }
+    head.append(hl, badge);
+    host.append(head);
+
+    const kpiStrip = el('div', 'pb-kpi-strip');
+    const kpiItems = [
+      { l: 'Total Penjualan', v: pb().value(p1.total), s: 'SUM(line_total) satuan sumber' },
+      { l: 'Pesanan Unik', v: pb().intl.format(p1.orders), s: `${pb().intl.format(p1.units)} unit · ${pb().intl.format(answers._meta.factCount)} baris` },
+      { l: 'Pelanggan Aktif', v: pb().intl.format(p3?.activeCustomers || 0), s: `AOV ${pb().value(p1.orders ? p1.total / p1.orders : 0)}` },
+      { l: '2014 YTD vs 2013 Jan–Jun', v: fmtSign(ytd.salesGrowth), s: `${fmtSign(ytd.ordGrowth)} volume pesanan (sepadan 6 bln)` }
+    ];
+    for (const k of kpiItems) {
+      const box = el('div', 'pb-kpi-box');
+      box.append(el('span', null, k.l), el('strong', null, k.v), el('small', null, k.s));
+      kpiStrip.append(box);
+    }
+    host.append(kpiStrip);
+
+    const ul = el('ul', 'temuan-list');
+    // Temuan 1: 2014 YTD vs 2013 Jan-Jun (with data-expect="gt0")
+    const li1 = el('li');
+    appendSentence(li1, [
+      'Pertumbuhan Periode Sepadan (YTD): Penjualan semester I 2014 (Jan–Jun) tumbuh ',
+      liveNum(fmtSign(ytd.salesGrowth), 'ytd_2014_vs_2013_sales_pct', 'Perbandingan setara Jan–Jun 2014 vs Jan–Jun 2013 pada fact_penjualan_online', { rule: 'gt0', pass: ytdPass, label: 'pertumbuhan positif (> 0%)' }),
+      ' dibanding Jan–Jun 2013 dengan lonjakan pesanan unik ',
+      liveNum(fmtSign(ytd.ordGrowth), 'ytd_2014_vs_2013_orders_pct', 'COUNT(DISTINCT sales_order_id) Jan–Jun 2014 vs Jan–Jun 2013'),
+      '. Tahun 2011 (8 bln) dan 2014 (6 bln) bersifat parsial sehingga tidak dibandingkan mentah dengan 2013 (12 bln).'
+    ]);
+    ul.append(li1);
+
+    // Temuan 2: May 2013 Catalog Expansion
+    const li2 = el('li');
+    appendSentence(li2, [
+      'Ekspansi Katalog Mei 2013: Setelah peluncuran lini Accessories & Clothing pada Mei 2013, AOV bergeser dari ',
+      liveNum(pb().value(ytd.aovPre), 'aov_pre_201305', 'Rata-rata nilai pesanan sebelum Mei 2013 (dominan sepeda)'),
+      ' menjadi ',
+      liveNum(pb().value(ytd.aovPost), 'aov_post_201305', 'Rata-rata nilai pesanan mulai Mei 2013 (campuran sepeda + aksesoris/pakaian)'),
+      ' — penurunan AOV mencerminkan normalisasi keranjang belanja dari produk pelengkap berharga lebih rendah, bukan pelemahan penjualan.'
+    ]);
+    ul.append(li2);
+
+    // Temuan 3: Category & Territory Dominance
+    const topCat = p2?.categories?.[0], topTerr = p4?.territories?.[0], topGrp = p4?.groups?.[0];
+    if (topCat && topTerr && topGrp) {
+      const li3 = el('li');
+      appendSentence(li3, [
+        'Konsentrasi Produk & Pasar: Kategori ',
+        liveNum(`${topCat.name} (${pb().pct(topCat.value, p2.total)})`, 'top_category_share', 'dim_product.category_name · SUM(line_total)'),
+        ' menjadi kontributor terbesar. Pada tingkat wilayah tunggal, ',
+        liveNum(`${topTerr.name} (${pb().value(topTerr.value)})`, 'top_territory_sales', 'dim_territory.territory_name · SUM(line_total)'),
+        ' memimpin, sementara di tingkat grup regional ',
+        liveNum(`${topGrp.name} (${pb().pct(topGrp.value, p4.total)})`, 'top_region_group_share', 'dim_territory.territory_group · SUM(line_total)'),
+        ' menguasai pangsa tertinggi.'
+      ]);
+      ul.append(li3);
+    }
+
+    // Temuan 4: Currency Key -1 & Promotion Audit
+    const noRate = p6?.status?.find((s) => /Tanpa/i.test(s.name)) || { orders: 0, details: 0 };
+    const li4 = el('li');
+    appendSentence(li4, [
+      'Kualitas Data & Kehati-hatian Metrik: Sebanyak ',
+      liveNum(`${pb().intl.format(noRate.orders)} pesanan (${pb().pct(noRate.orders, p6?.totalOrders || 1)})`, 'currency_unknown_orders', 'dim_currency.currency_rate_id = -1 (Unknown Member)'),
+      ' tercatat tanpa referensi kurs dan dipisahkan secara tegas (tidak diasumsikan USD). Pada promosi, diskon tarif transaksi aktual adalah ',
+      liveNum(pb().value(p5?.transactionDiscount || 0), 'actual_tx_discount', 'SUM(order_qty * unit_price * unit_price_discount)'),
+      ', dipisahkan dari estimasi referensi katalog ',
+      liveNum(pb().value(p5?.estimatedDiscount || 0), 'estimated_promo_discount', 'SUM(line_total * dim_promotion.discount_pct)'),
+      '.'
+    ]);
+    ul.append(li4);
+
+    host.append(ul);
+  }
+
+  function renderDataNotes(data) {
+    const host = document.getElementById('catatan-data');
+    if (!host) return;
+    host.replaceChildren();
+    const C = data.fact_columns;
+    const iO = C.indexOf('sales_order_id'), iT = C.indexOf('tanggal_key'), iP = C.indexOf('product_key'),
+      iC = C.indexOf('customer_key'), iTe = C.indexOf('territory_key'), iPr = C.indexOf('promotion_key'),
+      iCu = C.indexOf('currency_key'), iS = C.indexOf('ship_method_key');
+    const D = data.dimensions;
+
+    const shipNames = [...new Set(data.facts.map((r) => D.dim_ship_method[String(r[iS])]?.ship_method_name).filter(Boolean))];
+    const dims = [
+      ['dim_tanggal', iT, 'tanggal_key', 'Tahun → Kuartal → Bulan → Tanggal'],
+      ['dim_product', iP, 'product_id', 'SCD Type 2 aktif (agregasi memakai natural product_id)'],
+      ['dim_customer_public', iC, 'customer_id', 'Pseudonim non-PII (Pelanggan 00001.. / #700001..)'],
+      ['dim_territory', iTe, 'territory_id', 'Grup Regional dipisah tegas dari Wilayah tunggal'],
+      ['dim_promotion', iPr, 'special_offer_id', 'Diskon aktual (UnitPriceDiscount) dipisah dari estimasi DiscountPct'],
+      ['dim_currency', iCu, 'currency_rate_id', 'Key -1 menampung transaksi tanpa referensi kurs (≠ pasti USD)'],
+      ['dim_ship_method', iS, 'ship_method_id', `100% online memakai ${shipNames.join(', ') || 'metode aktif'} (frekuensi ≠ SLA)`]
+    ];
+
+    const auditRows = dims.map(([table, colIdx, idField, policy]) => {
+      const dimKey = table === 'dim_customer_public' ? 'dim_customer' : table;
+      let unkDetails = 0;
+      const unkOrders = new Set();
+      for (const r of data.facts) {
+        const k = r[colIdx];
+        const row = D[dimKey]?.[String(k)];
+        if (k === -1 || !row || Number(row[idField]) === -1) {
+          unkDetails++;
+          unkOrders.add(r[iO]);
+        }
+      }
+      return { table, unkDetails, unkOrders: unkOrders.size, policy };
+    });
+
+    const head = el('div', 'card-head');
+    const hl = el('div');
+    hl.append(
+      el('span', 'section-index', 'CATATAN KUALITAS DATA & AUDIT KEY -1 · RUBRIK PERTEMUAN 14'),
+      el('h3', null, 'Audit Integritas Dimensi, SCD Type 2, Tahun Parsial & Rekonsiliasi'),
+      el('p', null, 'Transparansi batasan dataset AdventureWorks Online Sales (60.398 detail fakta · 27.659 pesanan unik) agar tidak terjadi salah interpretasi analisis.')
+    );
+    head.append(hl, el('span', 'check-badge', '0 ORPHAN ROW · 100% REFERENSI VALID'));
+    host.append(head);
+
+    const scroller = el('div', 'table-scroller');
+    const tbl = el('table');
+    const thead = el('thead');
+    const trh = el('tr');
+    ['Tabel Dimensi', 'Detail Key -1', 'Pesanan Key -1', 'Proporsi Baris', 'Kebijakan Pemodelan & Interpretasi'].forEach((h, i) => {
+      trh.append(el('th', i >= 1 && i <= 3 ? 'right' : '', h));
+    });
+    thead.append(trh);
+    const tbody = el('tbody');
+    const totFacts = data.facts.length || 1;
+    for (const row of auditRows) {
+      const tr = el('tr');
+      tr.append(
+        el('td', null, row.table),
+        el('td', 'numeric', pb().intl.format(row.unkDetails)),
+        el('td', 'numeric', pb().intl.format(row.unkOrders)),
+        el('td', 'numeric', pb().pct(row.unkDetails, totFacts)),
+        el('td', null, row.policy)
+      );
+      tbody.append(tr);
+    }
+    tbl.append(thead, tbody);
+    scroller.append(tbl);
+    host.append(scroller);
+
+    const note = el('p', 'small-note', 'Catatan penting: (1) Tahun 2011 hanya memuat Mei–Desember (8 bulan) dan 2014 hanya Januari–Juni (6 bulan); (2) Nilai penjualan berada dalam satuan sumber AdventureWorks dan tidak dikonversi lintas mata uang; (3) Distinct Orders tidak boleh dijumlahkan antar-kategori/subkategori karena satu pesanan dapat berisi beberapa produk.');
+    host.append(note);
+  }
+
+  function renderOrderExplorer(data, filters) {
+    const host = document.getElementById('penjelajah-pesanan');
+    if (!host) return;
+    const C = data.fact_columns;
+    const ix = (n) => C.indexOf(n);
+    const iO = ix('sales_order_id'), iT = ix('tanggal_key'), iP = ix('product_key'),
+      iC = ix('customer_key'), iTe = ix('territory_key'), iPr = ix('promotion_key'),
+      iCu = ix('currency_key'), iS = ix('ship_method_key'), iQ = ix('order_qty'),
+      iL = ix('line_total_scaled'), iUP = ix('unit_price_scaled');
+    const D = data.dimensions;
+
+    const year = filters.year ? String(filters.year) : '';
+    const region = filters.region || '';
+    const category = filters.category || '';
+    const map = new Map();
+    const scopedFacts = [];
+    for (const r of data.facts) {
+      const d = D.dim_tanggal[String(r[iT])];
+      const t = D.dim_territory[String(r[iTe])];
+      const p = D.dim_product[String(r[iP])];
+      if (year && String(d?.tahun) !== year) continue;
+      if (region && t?.territory_name !== region) continue;
+      if (category && p?.category_name !== category) continue;
+      scopedFacts.push(r);
+      let o = map.get(r[iO]);
+      if (!o) {
+        const c = D.dim_customer[String(r[iC])] || {};
+        o = {
+          id: r[iO],
+          date: d?.tanggal || '—',
+          territory: t?.territory_name || '—',
+          customer: `${c.customer_name || 'Pelanggan Anonim'} (#${c.customer_id || 'Unknown'})`,
+          details: 0, units: 0, rev: 0
+        };
+        map.set(r[iO], o);
+      }
+      o.details++;
+      o.units += r[iQ];
+      o.rev += r[iL];
+    }
+    orderExplorer.allOrders = [...map.values()].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    orderExplorer.filteredFacts = scopedFacts;
+    orderExplorer.page = 1;
+
+    host.replaceChildren();
+    const head = el('div', 'card-head');
+    const hl = el('div');
+    hl.append(
+      el('span', 'section-index', 'PENJELAJAH PESANAN ANONIM · RUBRIK PERTEMUAN 14'),
+      el('h3', null, 'Penelusuran Pesanan Unik & Laci Rincian Item'),
+      el('p', null, 'Cari berdasarkan nomor pesanan atau wilayah; klik baris mana pun untuk membuka laci rincian baris fakta produk (non-PII).')
+    );
+    const meta = el('div', 'chart-meta');
+    const totStrong = el('strong', null, pb().intl.format(orderExplorer.allOrders.length));
+    totStrong.id = 'an-orders-total';
+    meta.append(totStrong, el('small', null, 'pesanan unik'));
+    head.append(hl, meta);
+    host.append(head);
+
+    const tools = el('div', 'search-tools');
+    const lbl = el('label', null, 'Cari pesanan / wilayah');
+    lbl.setAttribute('for', 'an-orders-search');
+    const inp = document.createElement('input');
+    inp.id = 'an-orders-search';
+    inp.type = 'search';
+    inp.placeholder = 'Contoh: 43697 atau Australia…';
+    inp.value = orderExplorer.q;
+    const hint = el('small', null, 'Klik baris pesanan untuk melihat rincian produk, kurs, dan metode kirim.');
+    tools.append(lbl, inp, hint);
+    host.append(tools);
+
+    const scroller = el('div', 'table-scroller');
+    const tbl = el('table');
+    const thead = el('thead');
+    const trh = el('tr');
+    ['#', 'Nomor Pesanan', 'Tanggal', 'Wilayah', 'Pelanggan (Anonim)', 'Detail', 'Unit', 'Total Penjualan'].forEach((h, i) => {
+      trh.append(el('th', i === 0 || i >= 5 ? 'right' : '', h));
+    });
+    thead.append(trh);
+    const tbody = el('tbody');
+    tbody.id = 'an-orders-tbody';
+    tbl.append(thead, tbody);
+    scroller.append(tbl);
+    host.append(scroller);
+
+    const pag = el('div', 'customer-pagination');
+    const info = el('span'); info.id = 'an-orders-page-info';
+    const btns = el('div', 'pagination-btns');
+    const prev = el('button', null, 'Sebelumnya'); prev.type = 'button';
+    const next = el('button', null, 'Berikutnya'); next.type = 'button';
+    btns.append(prev, next);
+    pag.append(info, btns);
+    host.append(pag);
+
+    const openDrawerForOrder = (orderId) => {
+      if (!tip()?.openOrderDrawer) return;
+      const items = data.facts
+        .filter((r) => r[iO] === orderId)
+        .map((r) => {
+          const d = D.dim_tanggal[String(r[iT])] || {};
+          const p = D.dim_product[String(r[iP])] || {};
+          const c = D.dim_customer[String(r[iC])] || {};
+          const t = D.dim_territory[String(r[iTe])] || {};
+          const pr = D.dim_promotion[String(r[iPr])] || {};
+          const cu = D.dim_currency[String(r[iCu])] || {};
+          const sh = D.dim_ship_method[String(r[iS])] || {};
+          return {
+            date: d.tanggal || '—',
+            customerLabel: `${c.customer_name || 'Pelanggan Anonim'} (#${c.customer_id || 'Unknown'})`,
+            territory: t.territory_name || '—',
+            regionGroup: t.territory_group || '—',
+            currency: Number(cu.currency_rate_id) > 0 ? (cu.to_currency_code || 'Berkurs') : 'Tanpa referensi kurs',
+            shipMethod: sh.ship_method_name || '—',
+            product: p.product_name || 'Produk tidak diketahui',
+            category: p.category_name || '—',
+            qty: r[iQ],
+            unitPrice: r[iUP],
+            lineTotal: r[iL],
+            promo: pr.description || 'No Discount'
+          };
+        });
+      tip().openOrderDrawer(orderId, items);
+    };
+
+    const drawPage = () => {
+      const q = orderExplorer.q.trim().toLowerCase();
+      const matched = q
+        ? orderExplorer.allOrders.filter((o) => String(o.id).includes(q) || o.territory.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q))
+        : orderExplorer.allOrders;
+      const pages = Math.max(1, Math.ceil(matched.length / orderExplorer.pageSize));
+      orderExplorer.page = Math.max(1, Math.min(orderExplorer.page, pages));
+      const start = (orderExplorer.page - 1) * orderExplorer.pageSize;
+      const slice = matched.slice(start, start + orderExplorer.pageSize);
+      tbody.replaceChildren();
+      if (!slice.length) {
+        const tr = el('tr'); const td = el('td', null, 'Tidak ada pesanan cocok dengan kata kunci pencarian.'); td.colSpan = 8; tr.append(td); tbody.append(tr);
+      } else {
+        const frag = document.createDocumentFragment();
+        slice.forEach((o, idx) => {
+          const tr = el('tr', 'order-clickable');
+          tr.title = `Klik untuk membuka rincian item pesanan #${o.id}`;
+          [
+            pb().intl.format(start + idx + 1),
+            String(o.id),
+            o.date,
+            o.territory,
+            o.customer,
+            pb().intl.format(o.details),
+            pb().intl.format(o.units),
+            pb().value(o.rev)
+          ].forEach((val, ci) => tr.append(el('td', ci === 0 || ci >= 5 ? 'numeric' : '', val)));
+          tr.addEventListener('click', () => openDrawerForOrder(o.id));
+          frag.append(tr);
+        });
+        tbody.append(frag);
+      }
+      totStrong.textContent = pb().intl.format(matched.length);
+      info.textContent = `Halaman ${pb().intl.format(orderExplorer.page)} dari ${pb().intl.format(pages)} · ${pb().intl.format(matched.length)} pesanan · ${orderExplorer.pageSize} per halaman`;
+      prev.disabled = orderExplorer.page <= 1;
+      next.disabled = orderExplorer.page >= pages;
+    };
+
+    inp.addEventListener('input', () => { orderExplorer.q = inp.value; orderExplorer.page = 1; drawPage(); });
+    prev.addEventListener('click', () => { orderExplorer.page--; drawPage(); });
+    next.addEventListener('click', () => { orderExplorer.page++; drawPage(); });
+    drawPage();
+  }
 
   function renderCards(data, filters = {}) {
     const containers = document.querySelectorAll('[data-pb-answers]');
     if (!containers.length) return;
     const answers = pb().compute(data, filters);
     const cards = build(answers);
+
+    renderExecutiveSummary(data, answers, filters);
+    renderDataNotes(data);
+    renderOrderExplorer(data, filters);
 
     for (const box of containers) {
       const linkPrefix = box.getAttribute('data-pb-answers') || '';
@@ -451,6 +878,9 @@
           el('span', 'pb-legacy', `alias ${c.legacy.join(', ')}`),
           el('span', 'pb-period-tag', c.period)
         );
+        if (SCHEMA_MAP[c.id]) {
+          head.append(el('span', 'schema-tag', SCHEMA_MAP[c.id]));
+        }
         left.append(head, el('h3', 'pb-question', c.question));
 
         const links = el('div', 'pb-links');

@@ -55,6 +55,7 @@
 
         <div class="nav-section-label">Tujuh Pertanyaan Bisnis</div>
         <nav aria-label="Daftar cepat PB" class="nav-stack">
+          <a class="nav-item" href="#ringkasan"><span>Ringkasan Eksekutif</span><b>TOP</b></a>
           <a class="nav-item" href="#pb-01"><span>Analisis Waktu</span><b>PB-01</b></a>
           <a class="nav-item" href="#pb-02"><span>Analisis Produk</span><b>PB-02</b></a>
           <a class="nav-item" href="#pb-03"><span>Analisis Pelanggan</span><b>PB-03</b></a>
@@ -62,6 +63,8 @@
           <a class="nav-item" href="#pb-05"><span>Analisis Promosi</span><b>PB-05</b></a>
           <a class="nav-item" href="#pb-06"><span>Mata Uang &amp; Kurs</span><b>PB-06</b></a>
           <a class="nav-item" href="#pb-07"><span>Metode Pengiriman</span><b>PB-07</b></a>
+          <a class="nav-item" href="#catatan-data"><span>Catatan Data (Key -1)</span><b>QA</b></a>
+          <a class="nav-item" href="#penjelajah-pesanan"><span>Penjelajah Pesanan</span><b>27K</b></a>
         </nav>
       </div>
 
@@ -146,20 +149,27 @@
         </div>
         <div class="filter-actions">
           <span class="live-filter-chip" id="analysis-filter-chip">Semua data · tanpa filter</span>
+          <button class="btn btn-outline btn-sm" id="simulasi-turun-btn" title="Uji validasi narasi otomatis bila angka turun (?simulasi=turun)" type="button">Uji Narasi Basi</button>
           <button class="btn btn-outline" id="analysis-reset-btn" type="button">Reset Filter</button>
         </div>
       </section>
 
       <!-- Sticky PB Anchor Navigation Rail -->
       <nav aria-label="Daftar pertanyaan bisnis" class="pb-toc" id="analysis-toc">
-        <a href="#pb-01">PB-01 Tren Waktu</a>
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#pb-01">PB-01 Waktu</a>
         <a href="#pb-02">PB-02 Produk</a>
         <a href="#pb-03">PB-03 Pelanggan</a>
         <a href="#pb-04">PB-04 Wilayah</a>
         <a href="#pb-05">PB-05 Promosi</a>
-        <a href="#pb-06">PB-06 Mata Uang &amp; Kurs</a>
+        <a href="#pb-06">PB-06 Kurs</a>
         <a href="#pb-07">PB-07 Pengiriman</a>
+        <a href="#catatan-data">Catatan Data</a>
+        <a href="#penjelajah-pesanan">Pesanan</a>
       </nav>
+
+      <!-- Stale Narrative Detection Banner (Pertemuan 14 ?simulasi=turun) -->
+      <div class="stale-banner" hidden id="stale-narrative-banner" role="alert"></div>
 
       <!-- Skeleton while loading -->
       <div class="skeleton-wrap" id="analysis-skeleton" aria-hidden="true">
@@ -167,8 +177,17 @@
         <div class="skeleton-box tall"></div>
       </div>
 
+      <!-- Executive Summary with Live-Bound Data Tokens (data-v & data-expect) -->
+      <section aria-label="Ringkasan eksekutif analisis" class="exec-summary-card" id="ringkasan"></section>
+
       <!-- 7 Rich Analytical Dossiers -->
       <div class="pb-stack" data-pb-answers="" id="analysis-answers"></div>
+
+      <!-- Catatan Kualitas Data & Audit Key -1 (Pertemuan 14) -->
+      <section aria-label="Catatan kualitas data" class="card full" id="catatan-data" style="margin-top:22px"></section>
+
+      <!-- Penjelajah Pesanan Anonim (Searchable & Paginated + Order Detail Drawer) -->
+      <section aria-label="Penjelajah pesanan anonim" class="card full" id="penjelajah-pesanan"></section>
     </main>
 
     <footer class="footer">

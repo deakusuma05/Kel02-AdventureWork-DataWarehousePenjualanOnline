@@ -9,8 +9,23 @@
   const mount = $('analysis-answers');
   if (!mount) return;
 
-  const state = { year: '', region: '', category: '' };
+  const params = new URLSearchParams(location.search);
+  const state = {
+    year: '',
+    region: '',
+    category: '',
+    simulasiTurun: params.get('simulasi') === 'turun'
+  };
   let lastCards = [];
+
+  function syncSimButton() {
+    const btn = $('simulasi-turun-btn');
+    if (!btn) return;
+    btn.classList.toggle('btn-primary', state.simulasiTurun);
+    btn.classList.toggle('btn-outline', !state.simulasiTurun);
+    btn.textContent = state.simulasiTurun ? 'Simulasi Basi: AKTIF' : 'Uji Narasi Basi';
+    btn.setAttribute('aria-pressed', String(state.simulasiTurun));
+  }
 
   function updateStatusUI(mode) {
     const chip = $('analysis-status-chip');
@@ -53,6 +68,7 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
+    syncSimButton();
     lastCards = K02.pbAnswers.rerender(state) || [];
   }
 
@@ -95,11 +111,21 @@
   });
   $('analysis-region-filter')?.addEventListener('change', (e) => { state.region = e.target.value; applyFilters(); });
   $('analysis-category-filter')?.addEventListener('change', (e) => { state.category = e.target.value; applyFilters(); });
+  $('simulasi-turun-btn')?.addEventListener('click', () => {
+    state.simulasiTurun = !state.simulasiTurun;
+    const u = new URL(location.href);
+    if (state.simulasiTurun) u.searchParams.set('simulasi', 'turun');
+    else u.searchParams.delete('simulasi');
+    history.replaceState(null, '', u.toString());
+    applyFilters();
+  });
 
   const resetAll = () => {
-    state.year = ''; state.region = ''; state.category = '';
+    state.year = ''; state.region = ''; state.category = ''; state.simulasiTurun = false;
     if ($('analysis-region-filter')) $('analysis-region-filter').value = '';
     if ($('analysis-category-filter')) $('analysis-category-filter').value = '';
+    const u = new URL(location.href); u.searchParams.delete('simulasi');
+    history.replaceState(null, '', u.toString());
     applyFilters();
   };
   $('analysis-reset-btn')?.addEventListener('click', resetAll);
@@ -110,9 +136,11 @@
     if (e.detail?.data) populateFilters(e.detail.data);
     if (e.detail?.mode) updateStatusUI(e.detail.mode);
     if (e.detail?.cards) lastCards = e.detail.cards;
+    syncSimButton();
     showAnchor();
   });
   window.addEventListener('hashchange', showAnchor);
 
+  syncSimButton();
   K02.pbAnswers.render(state);
 })();

@@ -42,14 +42,18 @@
       if (version !== checkVersion) return;
 
       if (payload.mode === 'VERCEL_STATIC_WITH_EXTERNAL_OLAP') {
-        status.className = 'k02-live-status';
+        status.className = 'k02-live-status ok';
         if (payload.publicUrl) {
           external.href = payload.publicUrl;
-          external.target = '_blank';
-          external.rel = 'noopener noreferrer';
-          external.textContent = 'Buka JPivot asli';
+          if (/^https?:/i.test(payload.publicUrl)) {
+            external.target = '_blank';
+            external.rel = 'noopener noreferrer';
+          } else {
+            external.removeAttribute('target');
+          }
+          external.textContent = payload.buttonLabel || 'Buka OLAP Cube Workbench';
           external.hidden = false;
-          status.textContent = 'JPivot live tersedia melalui endpoint eksternal yang dikonfigurasi.';
+          status.textContent = payload.message || 'OLAP tersedia melalui Public Cube Workbench (60.398 fakta anonim).';
         } else {
           external.removeAttribute('href');
           status.textContent = 'JPivot lokal belum terjangkau dari hosting statis.';

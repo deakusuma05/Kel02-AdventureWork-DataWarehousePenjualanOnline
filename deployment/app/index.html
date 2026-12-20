@@ -245,11 +245,17 @@
             <article class="kpi kpi-featured">
               <div class="kpi-top">
                 <span class="kpi-label">Total Penjualan</span>
-                <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                <div class="kpi-top-actions">
+                  <button class="sql-pill-btn" data-sql-key="PB-01" title="Lihat query SQL &amp; MDX pembanding" type="button">SQL</button>
+                  <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                </div>
               </div>
-              <div class="kpi-value-row">
-                <strong class="kpi-value" id="kpi-revenue">—</strong>
-                <span class="kpi-delta" id="kpi-rev-growth-pill">—</span>
+              <div class="kpi-spark-row">
+                <div class="kpi-value-row">
+                  <strong class="kpi-value" id="kpi-revenue">—</strong>
+                  <span class="kpi-delta" id="kpi-rev-growth-pill">—</span>
+                </div>
+                <svg aria-hidden="true" class="kpi-spark" id="spark-revenue" viewBox="0 0 220 26"></svg>
               </div>
               <p class="kpi-foot"><strong id="kpi-units-foot">—</strong> unit terjual · SUM(line_total) satuan sumber</p>
             </article>
@@ -257,11 +263,17 @@
             <article class="kpi kpi-orders">
               <div class="kpi-top">
                 <span class="kpi-label">Total Pesanan</span>
-                <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+                <div class="kpi-top-actions">
+                  <button class="sql-pill-btn" data-sql-key="PB-01" title="Lihat query SQL &amp; MDX pembanding" type="button">SQL</button>
+                  <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+                </div>
               </div>
-              <div class="kpi-value-row">
-                <strong class="kpi-value" id="kpi-orders">—</strong>
-                <span class="kpi-delta" id="kpi-ord-growth-pill">—</span>
+              <div class="kpi-spark-row">
+                <div class="kpi-value-row">
+                  <strong class="kpi-value" id="kpi-orders">—</strong>
+                  <span class="kpi-delta" id="kpi-ord-growth-pill">—</span>
+                </div>
+                <svg aria-hidden="true" class="kpi-spark" id="spark-orders" viewBox="0 0 220 26"></svg>
               </div>
               <p class="kpi-foot">AOV: <strong id="kpi-aov">—</strong> · COUNT(DISTINCT sales_order_id)</p>
             </article>
@@ -269,10 +281,16 @@
             <article class="kpi kpi-customers">
               <div class="kpi-top">
                 <span class="kpi-label">Pelanggan Aktif</span>
-                <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                <div class="kpi-top-actions">
+                  <button class="sql-pill-btn" data-sql-key="PB-03" title="Lihat query SQL &amp; MDX pembanding" type="button">SQL</button>
+                  <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                </div>
               </div>
-              <div class="kpi-value-row">
-                <strong class="kpi-value" id="kpi-customers">—</strong>
+              <div class="kpi-spark-row">
+                <div class="kpi-value-row">
+                  <strong class="kpi-value" id="kpi-customers">—</strong>
+                </div>
+                <svg aria-hidden="true" class="kpi-spark" id="spark-customers" viewBox="0 0 220 26"></svg>
               </div>
               <p class="kpi-foot"><strong id="kpi-orders-per-customer">—</strong> pesanan/pelanggan · customer_id &ne; -1</p>
             </article>
@@ -280,10 +298,16 @@
             <article class="kpi kpi-units">
               <div class="kpi-top">
                 <span class="kpi-label">Unit Terjual</span>
-                <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+                <div class="kpi-top-actions">
+                  <button class="sql-pill-btn" data-sql-key="PB-02" title="Lihat query SQL &amp; MDX pembanding" type="button">SQL</button>
+                  <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+                </div>
               </div>
-              <div class="kpi-value-row">
-                <strong class="kpi-value" id="kpi-units-main">—</strong>
+              <div class="kpi-spark-row">
+                <div class="kpi-value-row">
+                  <strong class="kpi-value" id="kpi-units-main">—</strong>
+                </div>
+                <svg aria-hidden="true" class="kpi-spark" id="spark-units" viewBox="0 0 220 26"></svg>
               </div>
               <p class="kpi-foot">Rev/Unit: <strong id="kpi-rev-per-unit-inline">—</strong> · SUM(order_qty)</p>
             </article>
@@ -327,10 +351,13 @@
               <div class="card-head">
                 <div>
                   <span class="section-index">PB-01 · TREN BULANAN</span>
-                  <h3>Tren Penjualan Bulanan &amp; Unit Terjual</h3>
-                  <p>Arahkan kursor pada titik bulan untuk detail penjualan, pesanan unik, dan unit terjual.</p>
+                  <h3 id="trend-chart-title">Tren Penjualan Bulanan &amp; Unit Terjual</h3>
+                  <p>Arahkan kursor pada titik bulan untuk detail penjualan, pesanan unik, dan unit terjual. Penanda Mei 2013 menunjukkan titik ekspansi katalog Accessories &amp; Clothing.</p>
                 </div>
-                <div class="chart-meta"><strong id="trend-months">—</strong><small>bulan terpilih</small></div>
+                <div class="kpi-top-actions">
+                  <button class="sql-pill-btn" data-sql-key="PB-01" type="button">SQL · MDX</button>
+                  <div class="chart-meta"><strong id="trend-months">—</strong><small>bulan terpilih</small></div>
+                </div>
               </div>
               <div aria-label="Legenda dua metrik" class="dual-legend">
                 <span><i class="legend-line sales"></i> Nilai penjualan (sumbu kiri)</span>
@@ -352,8 +379,9 @@
                 <div>
                   <span class="section-index">PB-01 · TREN TAHUNAN</span>
                   <h3>Penjualan per Tahun</h3>
-                  <p>Klik batang tahun untuk memfilter seluruh dashboard. Tahun 2011 &amp; 2014 bersifat parsial.</p>
+                  <p>Klik batang tahun untuk cross-filter dashboard. Tahun 2011 (8 bln) &amp; 2014 (6 bln) parsial.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-01" type="button">SQL</button>
               </div>
               <div class="line-wrap"><svg aria-label="Grafik penjualan tahunan 2011 sampai 2014" id="yearly-bar-chart" role="img" viewBox="0 0 420 310"></svg></div>
               <p class="small-note" id="yearly-bar-note">Memuat perbandingan 2011–2014…</p>
@@ -367,8 +395,9 @@
                 <div>
                   <span class="section-index">PB-02 · KOMPOSISI KATEGORI</span>
                   <h3>Penjualan per Kategori</h3>
-                  <p>Klik kategori untuk memfilter data secara langsung.</p>
+                  <p>Klik segmen kategori untuk cross-filter; kategori lain tetap terlihat untuk perpindahan 1 klik.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-02" type="button">SQL</button>
               </div>
               <div class="donut-panel">
                 <div class="donut-svg-wrap">
@@ -387,9 +416,10 @@
               <div class="card-head">
                 <div>
                   <span class="section-index">PB-02 · RINCIAN SUBKATEGORI</span>
-                  <h3>Penjualan per Subkategori (Top 8)</h3>
+                  <h3 id="subcat-chart-title">Penjualan per Subkategori (Top 8)</h3>
                   <p>Kontribusi subkategori produk terhadap total nilai penjualan aktif.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-02" type="button">SQL</button>
               </div>
               <div class="metric-bars" id="overview-subcategories"></div>
             </article>
@@ -404,6 +434,7 @@
                   <h3>Perbandingan Tren per Kategori</h3>
                   <p>Centang atau sembunyikan kategori untuk membandingkan pola penjualan bulanan.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-02" type="button">SQL</button>
               </div>
               <div aria-label="Tampilkan atau sembunyikan garis kategori" class="upgrade-legend" id="upgrade-category-legend"></div>
               <div class="line-wrap"><svg aria-label="Grafik tren bulanan per kategori produk" id="upgrade-category-chart" role="img" viewBox="0 0 900 290"></svg></div>
@@ -417,9 +448,10 @@
               <div class="card-head">
                 <div>
                   <span class="section-index">PB-04 · DISTRIBUSI GEOGRAFIS</span>
-                  <h3>Penjualan per Grup &amp; Wilayah</h3>
-                  <p>Grup regional dan 6 wilayah dengan kontribusi penjualan tertinggi.</p>
+                  <h3 id="geo-chart-title">Penjualan per Grup &amp; Wilayah</h3>
+                  <p>Klik batang wilayah untuk cross-filter dashboard; klik ulang untuk membatalkan.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-04" type="button">SQL</button>
               </div>
               <div class="region-pills-grid" id="overview-region-pills"></div>
               <div class="metric-bars" id="overview-territories"></div>
@@ -435,6 +467,7 @@
                   <h3>Top 10 Produk Terlaris</h3>
                   <p>Klik header kolom untuk mengurutkan. Natural ID digabung lintas SCD2.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-02" type="button">SQL</button>
               </div>
               <div class="table-scroller">
                 <table id="overview-top-products-table">
@@ -451,6 +484,7 @@
                   <h3>Top 10 Pelanggan Aktif</h3>
                   <p>Identitas dipseudonimkan demi privasi; tidak menampilkan nama/nomor akun asli.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-03" type="button">SQL</button>
               </div>
               <div class="table-scroller">
                 <table id="overview-top-customers-table">
@@ -470,6 +504,7 @@
                   <h3>Ringkasan Promosi</h3>
                   <p>Program berlabel diskon vs penjualan reguler.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-05" type="button">SQL</button>
               </div>
               <div class="metric-bars" id="overview-promo-bars"></div>
             </article>
@@ -481,6 +516,7 @@
                   <h3>Distribusi Kode Kurs</h3>
                   <p>Pesanan tanpa referensi kurs dipisah, tidak dianggap USD.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-06" type="button">SQL</button>
               </div>
               <div class="metric-bars" id="overview-currency-bars"></div>
             </article>
@@ -492,6 +528,7 @@
                   <h3>Metode Pengiriman</h3>
                   <p>Frekuensi pesanan unik per metode pengiriman.</p>
                 </div>
+                <button class="sql-pill-btn" data-sql-key="PB-07" type="button">SQL</button>
               </div>
               <div class="metric-bars" id="overview-ship-bars"></div>
               <p class="small-note" id="overview-ship-note">Mengukur pemakaian metode, bukan kecepatan pengiriman.</p>
@@ -652,17 +689,17 @@
           </article>
         </section>
 
-        <!-- ===== VIEW 7: LIVE ORDERS (MYSQL PDO) ===== -->
+        <!-- ===== VIEW 7: LIVE ORDERS (MYSQL PDO / ANONYMIZED EXPLORER) ===== -->
         <section class="view" hidden id="view-orders">
-          <div class="section-top"><div><span class="section-index">07 / DAFTAR PESANAN LIVE</span><h2>Daftar Pesanan dari MySQL PDO</h2></div><span class="section-note" id="orders-source-note">MySQL live · non-PII</span></div>
+          <div class="section-top"><div><span class="section-index">07 / PENJELAJAH PESANAN</span><h2>Daftar Pesanan &amp; Rincian Baris Fakta</h2></div><span class="section-note" id="orders-source-note">Non-PII · Klik baris untuk rincian</span></div>
           <article class="card full">
-            <div class="card-head"><div><span class="section-index">PENELUSURAN PESANAN</span><h3>Nomor Pesanan, Tanggal, Detail, Unit, dan Nilai</h3><p>Ditarik langsung dari <code>/api/orders.php</code> dengan prepared statement read-only tanpa data pribadi pelanggan.</p></div><div class="chart-meta"><strong id="orders-total">—</strong><small>pesanan cocok</small></div></div>
+            <div class="card-head"><div><span class="section-index">PENELUSURAN PESANAN</span><h3>Nomor Pesanan, Tanggal, Detail, Unit, dan Nilai</h3><p>Menarik dari <code>/api/orders.php</code> (MySQL PDO read-only) atau agregasi seluruh 27.659 pesanan anonim pada mode snapshot publik. Klik baris mana pun untuk membuka laci rincian produk.</p></div><div class="chart-meta"><strong id="orders-total">—</strong><small>pesanan cocok</small></div></div>
             <div class="search-tools">
               <label for="orders-search">Cari nomor pesanan</label>
               <input aria-label="Cari nomor pesanan (angka)" autocomplete="off" id="orders-search" inputmode="numeric" maxlength="20" placeholder="Contoh: 43697" type="search"/>
-              <small id="orders-search-hint">Tekan Enter untuk mencari; filter global tahun/wilayah/kategori tetap berlaku.</small>
+              <small id="orders-search-hint">Ketik nomor pesanan atau tekan Enter; filter global tahun/wilayah/kategori tetap berlaku.</small>
             </div>
-            <p class="small-note" id="orders-status" role="status" aria-live="polite">Memuat daftar pesanan dari MySQL live…</p>
+            <p class="small-note" id="orders-status" role="status" aria-live="polite">Memuat daftar pesanan…</p>
             <div class="table-scroller"><table><thead><tr><th class="right">#</th><th>Nomor Pesanan</th><th>Tanggal Pesanan</th><th class="right">Baris Detail</th><th class="right">Unit</th><th class="right">Nilai Penjualan</th></tr></thead><tbody id="orders-table"></tbody></table></div>
             <div class="customer-pagination">
               <span id="orders-page-info">—</span>
@@ -745,6 +782,79 @@
             <div class="security-footnote"><span aria-hidden="true">&#9672;</span><span><strong>Keamanan Read-Only:</strong> Seluruh endpoint API memakai PDO prepared statements dengan akun MySQL <code>kel02_local_olap_ro</code> (hanya SELECT).</span></div>
             <div class="hash-row">PRIVASI <code id="source-hash">Nama dan nomor akun pelanggan tidak dipublikasikan</code></div>
           </article>
+
+          <!-- Arsitektur Star Schema Interaktif (Pertemuan 9-12) -->
+          <article class="card full">
+            <div class="card-head">
+              <div>
+                <span class="section-index">ARSITEKTUR DATA WAREHOUSE · PEKAN 9–12</span>
+                <h3>Star Schema Interaktif — <code>fact_penjualan_online</code> &amp; 7 Dimensi</h3>
+                <p>Klik tabel fakta atau dimensi pada diagram di bawah untuk melihat grain, surrogate key, kebijakan SCD, dan status Unknown Member (Key -1).</p>
+              </div>
+              <button class="sql-pill-btn" data-sql-key="Q0" type="button">SQL · MDX Baseline</button>
+            </div>
+            <div class="dw-arch-svg-wrap" id="dw-star-schema-wrap"></div>
+            <div class="chart-audit-note" id="dw-schema-inspector">
+              <strong>fact_penjualan_online (Grain: 1 baris = 1 detail produk per pesanan online)</strong>
+              <span>60.398 baris fakta · 27.659 pesanan unik (degenerate dimension <code>sales_order_id</code>) · 7 foreign surrogate key</span>
+            </div>
+          </article>
+
+          <!-- Pentaho ETL Pipeline & Conformed Bus Matrix -->
+          <article class="card full">
+            <div class="card-head">
+              <div>
+                <span class="section-index">PIPELINE ETL PENTAHO &amp; BUS MATRIX · PEKAN 10–11</span>
+                <h3>Alur Integrasi Data &amp; Conformed Dimensions</h3>
+                <p>Tahapan transformasi dari OLTP AdventureWorks ke Star Schema MySQL dan Cube Mondrian <code>OnlineSalesCube</code>.</p>
+              </div>
+            </div>
+            <div class="etl-flow-grid">
+              <div class="etl-step"><span>Tahap 01</span><strong>Extract OLTP</strong><small>Filter <code>OnlineOrderFlag = 1</code> dari <code>SalesOrderHeader</code> &amp; <code>SalesOrderDetail</code>.</small></div>
+              <div class="etl-step"><span>Tahap 02</span><strong>Cleansing &amp; Key -1</strong><small>Tangani NULL <code>CurrencyRateID</code> ke Unknown Member <code>-1</code> (33.400 baris) tanpa asumsi USD.</small></div>
+              <div class="etl-step"><span>Tahap 03</span><strong>Dimensi &amp; SCD</strong><small><code>dim_product</code> SCD Type 2 (natural ID digabung), <code>dim_customer_public</code> pseudonim non-PII.</small></div>
+              <div class="etl-step"><span>Tahap 04</span><strong>Load Fact Table</strong><small>60.398 detail fakta dengan 7 surrogate key lengkap (0 orphan row, 0 duplikasi join).</small></div>
+              <div class="etl-step"><span>Tahap 05</span><strong>Cube &amp; Rekonsiliasi</strong><small>Schema <code>OnlineSalesCube</code> diverifikasi 100% cocok antara SQL, MDX, dan Dashboard.</small></div>
+            </div>
+          </article>
+
+          <!-- Rekonsiliasi SQL vs MDX vs Dashboard (2011-2014) -->
+          <article class="card full">
+            <div class="card-head">
+              <div>
+                <span class="section-index">REKONSILIASI MULTI-LAPISAN · PEKAN 12–14</span>
+                <h3>Tabel Rekonsiliasi Tahunan (SQL = MDX = Dashboard)</h3>
+                <p>Dihitung langsung dari seluruh baris fakta aktif; tahun parsial 2011 (Mei–Des) dan 2014 (Jan–Jun) ditandai eksplisit.</p>
+              </div>
+            </div>
+            <div class="table-scroller">
+              <table>
+                <thead><tr><th>Tahun</th><th>Cakupan Bulan</th><th class="right">Detail Fakta</th><th class="right">Pesanan Unik</th><th class="right">Unit</th><th class="right">Penjualan (Satuan Sumber)</th><th class="right">AOV</th><th>Status</th></tr></thead>
+                <tbody id="audit-parity-body"></tbody>
+              </table>
+            </div>
+            <p class="small-note"><strong>Catatan Ekspansi Katalog Mei 2013:</strong> Sejak Mei 2013 kategori Accessories &amp; Clothing mulai terjual masif secara online sehingga volume pesanan 2013 melonjak tajam (+432,9% pada 2014 YTD Jan–Jun vs 2013 Jan–Jun) sementara AOV turun dari ~2.326 menjadi ~851 karena komposisi keranjang berubah.</p>
+          </article>
+
+          <!-- Katalog Query & Identitas Tim Kelompok 02 -->
+          <article class="card full">
+            <div class="card-head">
+              <div>
+                <span class="section-index">TIM PENYUSUN · PRODI SISTEM INFORMASI UPN "VETERAN" JAWA TIMUR</span>
+                <h3>Kelompok 02 — AdventureWorks Online Sales Data Warehouse</h3>
+                <p>Dea Kusuma Ningrum · Siti Anisa Safitri · Fivediniar Edra Primaulidina · Alifa Zuriyatul Haq · Haura Taqiya Azza Nabila</p>
+              </div>
+              <div class="pb-links">
+                <button class="sql-pill-btn" data-sql-key="PB-01" type="button">PB-01</button>
+                <button class="sql-pill-btn" data-sql-key="PB-02" type="button">PB-02</button>
+                <button class="sql-pill-btn" data-sql-key="PB-03" type="button">PB-03</button>
+                <button class="sql-pill-btn" data-sql-key="PB-04" type="button">PB-04</button>
+                <button class="sql-pill-btn" data-sql-key="PB-05" type="button">PB-05</button>
+                <button class="sql-pill-btn" data-sql-key="PB-06" type="button">PB-06</button>
+                <button class="sql-pill-btn" data-sql-key="PB-07" type="button">PB-07</button>
+              </div>
+            </div>
+          </article>
         </section>
 
       </div>
@@ -759,6 +869,7 @@
 </div>
 
 <script defer src="assets/k02-shell.js"></script>
+<script defer src="assets/k02-pb.js"></script>
 <script defer src="assets/insights.js"></script>
 <script defer src="assets/visual-details.js"></script>
 <script defer src="assets/jawaban-bisnis.js"></script>

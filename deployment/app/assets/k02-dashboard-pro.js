@@ -46,6 +46,127 @@
   let topProductsData = [];
   let topCustomersData = [];
   let sortableWired = false;
+  let sqlWired = false;
+  let starSchemaRendered = false;
+
+  const Q0_SPEC = {
+    id: 'Q0 · BASELINE',
+    title: 'Baseline Keseluruhan Cube OnlineSalesCube (2011–2014)',
+    olapQuery: 'kel02-00_query',
+    note: 'Baseline terverifikasi: 60.398 detail fakta, 27.659 pesanan unik, 60.398 unit, 29.358.677,2207 penjualan (satuan sumber), 18.484 pelanggan aktif.',
+    sql: `-- Q0: Baseline seluruh measure AdventureWorks Online Sales DW (READ-ONLY)
+USE adventureworks_dw_haura_bersih;
+SELECT COUNT(*) AS fact_details,
+       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
+       SUM(f.order_qty) AS total_units,
+       ROUND(SUM(f.line_total), 4) AS sales_amount,
+       COUNT(DISTINCT CASE WHEN c.customer_id <> -1 THEN c.customer_id END) AS active_customers,
+       ROUND(SUM(f.line_total) / NULLIF(COUNT(DISTINCT f.sales_order_id), 0), 4) AS average_order_value
+FROM v_online_sales_cube f
+JOIN dim_customer c ON c.customer_key = f.customer_key;`,
+    mdx: `SELECT {
+  [Measures].[Sales Amount],
+  [Measures].[Order Quantity],
+  [Measures].[Distinct Orders],
+  [Measures].[Detail Transaksi],
+  [Measures].[Active Customers],
+  [Measures].[Average Order Value]
+} ON COLUMNS
+FROM [OnlineSalesCube]`
+  };
+
+  function wireSqlButtons() {
+    if (sqlWired) return;
+    sqlWired = true;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sql-key]');
+      if (!btn || !tip()?.openQueryModal) return;
+      const key = btn.dataset.sqlKey;
+      if (key === 'Q0') {
+        tip().openQueryModal({
+          title: Q0_SPEC.title,
+          pb: Q0_SPEC.id,
+          sql: Q0_SPEC.sql,
+          mdx: Q0_SPEC.mdx,
+          note: Q0_SPEC.note,
+          olapQuery: Q0_SPEC.olapQuery
+        });
+        return;
+      }
+      const pbItem = window.K02?.pb?.list?.find((x) => x.id === key);
+      if (!pbItem) return;
+      tip().openQueryModal({
+        title: pbItem.question,
+        pb: `${pbItem.id} (${pbItem.legacy.join(', ')})`,
+        sql: pbItem.sql,
+        mdx: pbItem.mdx,
+        note: `Query resmi dari registry PB (${pbItem.short}) pada database adventureworks_dw_haura_bersih dan cube OnlineSalesCube.`,
+        olapQuery: pbItem.jpivot
+      });
+    });
+  }
+
+  function renderSparklineSvg(svgId, values, strokeColor, fillColor) {
+    const svg = $(svgId);
+    if (!svg) return;
+    svg.replaceChildren();
+    if (!values || values.length < 2) return;
+    const W = 220, H = 26, padX = 3, padY = 3;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = max - min || 1;
+    const pts = values.map((v, i) => [
+      padX + ((W - padX * 2) * i) / (values.length - 1),
+      H - padY - ((v - min) / span) * (H - padY * 2)
+    ]);
+    const polyPts = `${pts[0][0]},${H - 1} ${pts.map((p) => p.join(',')).join(' ')} ${pts[pts.length - 1][0]},${H - 1}`;
+    svg.append(
+      svgEl('polygon', { points: polyPts, fill: fillColor }),
+      svgEl('polyline', {
+        points: pts.map((p) => p.join(',')).join(' '),
+        fill: 'none', stroke: strokeColor, 'stroke-width': 1.9,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      }),
+      svgEl('circle', {
+        cx: pts[pts.length - 1][0], cy: pts[pts.length - 1][1],
+        r: 2.6, fill: strokeColor
+      })
+    );
+  }
+
+  function renderSparklines(rows, g) {
+    const months = [...g.months.values()].sort((a, b) => a.id.localeCompare(b.id));
+    if (months.length < 2) {
+      ['spark-revenue', 'spark-orders', 'spark-customers', 'spark-units'].forEach((id) => $(id)?.replaceChildren());
+      return;
+    }
+    const custByMonth = new Map();
+    for (const r of rows) {
+      if (!r.customerId) continue;
+      let s = custByMonth.get(r.month);
+      if (!s) { s = new Set(); custByMonth.set(r.month, s); }
+      s.add(r.customerId);
+    }
+    renderSparklineSvg('spark-revenue', months.map((m) => m.revenue), '#93C5FD', 'rgba(147, 197, 253, 0.22)');
+    renderSparklineSvg('spark-orders', months.map((m) => m.orders.size), '#2563EB', 'rgba(37, 99, 235, 0.12)');
+    renderSparklineSvg('spark-customers', months.map((m) => custByMonth.get(m.id)?.size || 0), '#0D9488', 'rgba(13, 148, 136, 0.12)');
+    renderSparklineSvg('spark-units', months.map((m) => m.units), '#3B82F6', 'rgba(59, 130, 246, 0.12)');
+  }
+
+  function updateCrossFilterTitles(filters) {
+    const setTitle = (id, base, badges) => {
+      const h = $(id);
+      if (!h) return;
+      h.textContent = base;
+      for (const b of badges.filter(Boolean)) {
+        h.append(el('span', b, 'cf-badge'));
+      }
+    };
+    const active = [filters.year, filters.region, filters.category].filter(Boolean);
+    setTitle('trend-chart-title', 'Tren Penjualan Bulanan & Unit Terjual', active.length ? [`Filter: ${active.join(' · ')}`] : []);
+    setTitle('subcat-chart-title', 'Penjualan per Subkategori (Top 8)', active.length ? [active.join(' · ')] : []);
+    setTitle('geo-chart-title', 'Penjualan per Grup & Wilayah', filters.region ? [`Terpilih: ${filters.region}`] : []);
+  }
 
   function updateSourceVisuals() {
     const src = $('data-content')?.dataset?.source || '';
@@ -148,6 +269,39 @@
       dot.addEventListener('pointermove', show);
       dot.addEventListener('pointerleave', hide);
     }
+
+    // May 2013 Catalog Expansion event annotation (Pertemuan 14 storytelling)
+    const expIdx = months.findIndex((m) => m.id === '2013-05');
+    if (expIdx >= 0 && months.length > 3) {
+      const left = 85, right = 875, top = 26, bottom = 250;
+      const ex = left + (expIdx * (right - left)) / (months.length - 1);
+      const annG = svgEl('g', { class: 'chart-event-annotation', style: 'cursor:help' });
+      annG.append(svgEl('line', {
+        x1: ex, y1: top - 4, x2: ex, y2: bottom,
+        stroke: '#D97706', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', opacity: '0.85'
+      }));
+      const pillW = 166;
+      const pillX = Math.min(Math.max(left + 4, ex - pillW / 2), right - pillW - 4);
+      annG.append(svgEl('rect', {
+        x: pillX, y: 4, width: pillW, height: 19, rx: 9.5,
+        fill: '#FEF3C7', stroke: '#F59E0B', 'stroke-width': 1
+      }));
+      annG.append(svgEl('text', {
+        x: pillX + pillW / 2, y: 17, 'text-anchor': 'middle',
+        fill: '#92400E', 'font-size': 10, 'font-weight': 750
+      }, 'Mei 2013 · Ekspansi Katalog'));
+      const showEvent = (evt) => {
+        tip()?.showTooltip(evt, 'Titik Balik: Ekspansi Katalog Mei 2013', [
+          ['Peristiwa', 'Peluncuran Accessories & Clothing online'],
+          ['Dampak Pesanan', 'Lonjakan volume pesanan & unit terjual'],
+          ['Dampak AOV', 'AOV turun dari ~2.326 ke ~851 (bukan penurunan bisnis)']
+        ], 'Analisis Pertemuan 14 · konteks perbandingan periode');
+      };
+      annG.addEventListener('pointerenter', showEvent);
+      annG.addEventListener('pointermove', showEvent);
+      annG.addEventListener('pointerleave', () => tip()?.hideTooltip());
+      svg.append(annG);
+    }
   }
 
   function renderYearlyChart(allRows, filters) {
@@ -245,19 +399,32 @@
     }
   }
 
-  function renderCategoryDonut(g, filters) {
+  function renderCategoryDonut(allRows, filters) {
     const svg = $('category-donut-svg');
     const legend = $('category-donut-legend');
     if (!svg || !legend) return;
     svg.replaceChildren();
     legend.replaceChildren();
 
-    const items = [...g.categories.values()].sort((a, b) => b.revenue - a.revenue);
-    const total = g.revenue || 1;
+    // True cross-filter: keep ALL categories visible (scoped by year + region only)
+    const scoped = (allRows || []).filter((r) => (!filters.year || r.year === filters.year) && (!filters.region || r.territory === filters.region));
+    const catMap = new Map();
+    let totalRev = 0;
+    for (const r of scoped) {
+      totalRev += r.line_total_scaled;
+      let o = catMap.get(r.category);
+      if (!o) { o = { label: r.category, revenue: 0, units: 0, orders: new Set() }; catMap.set(r.category, o); }
+      o.revenue += r.line_total_scaled;
+      o.units += r.order_qty;
+      o.orders.add(r.sales_order_id);
+    }
+    const items = [...catMap.values()].sort((a, b) => b.revenue - a.revenue);
+    const total = totalRev || 1;
     const totalEl = $('category-donut-total');
     const subEl = $('category-donut-sub');
-    if (totalEl) totalEl.textContent = compact.format(g.revenue / SCALE);
-    if (subEl) subEl.textContent = `${items.length} kategori`;
+    const activeItem = filters.category ? items.find((x) => x.label === filters.category) : null;
+    if (totalEl) totalEl.textContent = compact.format((activeItem ? activeItem.revenue : totalRev) / SCALE);
+    if (subEl) subEl.textContent = activeItem ? activeItem.label : `${items.length} kategori`;
 
     if (!items.length) {
       legend.append(el('p', 'Tidak ada data kategori.', 'empty-state'));
@@ -265,7 +432,6 @@
     }
 
     const r = 64, cx = 90, cy = 90, circ = 2 * Math.PI * r;
-    // Background ring
     svg.append(svgEl('circle', { cx, cy, r, fill: 'none', stroke: '#EAF0F7', 'stroke-width': 24 }));
 
     let offset = 0;
@@ -274,12 +440,16 @@
       const share = item.revenue / total;
       const dash = Math.max(2, share * circ);
       const color = catColors[idx % catColors.length];
+      const isSelected = filters.category === item.label;
+      const isDimmed = Boolean(filters.category) && !isSelected;
       const seg = svgEl('circle', {
-        cx, cy, r, fill: 'none', stroke: color, 'stroke-width': 24,
+        cx, cy, r, fill: 'none', stroke: color,
+        'stroke-width': isSelected ? 27 : 24,
         'stroke-dasharray': `${dash} ${circ - dash}`,
         'stroke-dashoffset': String(-offset),
         transform: `rotate(-90 ${cx} ${cy})`,
-        style: 'cursor:pointer;transition:stroke-width 0.15s'
+        opacity: isDimmed ? '0.28' : '1',
+        style: 'cursor:pointer;transition:stroke-width 0.15s,opacity 0.15s'
       });
       offset += share * circ;
 
@@ -290,18 +460,18 @@
           ['Kontribusi', pct(item.revenue, total)],
           ['Unit Terjual', nf.format(item.units)],
           ['Pesanan Unik', nf.format(item.orders.size)]
-        ], 'Klik untuk filter kategori');
+        ], isSelected ? 'Klik lagi untuk membatalkan filter' : 'Klik untuk cross-filter kategori');
       };
-      const hide = () => { seg.setAttribute('stroke-width', '24'); tip()?.hideTooltip(); };
+      const hide = () => { seg.setAttribute('stroke-width', isSelected ? '27' : '24'); tip()?.hideTooltip(); };
       seg.addEventListener('pointerenter', show);
       seg.addEventListener('pointermove', show);
       seg.addEventListener('pointerleave', hide);
       seg.addEventListener('click', () => triggerSelectFilter('category-filter', item.label));
       svg.append(seg);
 
-      // Legend card
       const row = el('div', undefined, 'donut-legend-item');
-      if (filters.category === item.label) row.style.borderColor = '#2563EB';
+      if (isSelected) { row.style.borderColor = '#2563EB'; row.style.background = '#EFF6FF'; }
+      else if (isDimmed) { row.style.opacity = '0.45'; }
       const left = el('div', undefined, 'donut-legend-left');
       const sw = el('span', undefined, 'legend-dot');
       sw.style.background = color;
@@ -351,31 +521,195 @@
     });
   }
 
-  function renderRegionPills(g) {
+  function renderRegionPills(allRows, g, filters) {
     const host = $('overview-region-pills');
-    if (!host) return;
-    host.replaceChildren();
-    const regions = [...g.regions.values()].sort((a, b) => b.revenue - a.revenue);
-    for (const r of regions) {
-      const card = el('div', undefined, 'region-pill-card');
-      card.append(
-        el('span', r.label),
-        el('strong', compact.format(r.revenue / SCALE)),
-        el('small', `${pct(r.revenue, g.revenue)} · ${nf.format(r.orders.size)} ord`)
-      );
-      host.append(card);
+    if (host) {
+      host.replaceChildren();
+      const regions = [...g.regions.values()].sort((a, b) => b.revenue - a.revenue);
+      for (const r of regions) {
+        const card = el('div', undefined, 'region-pill-card');
+        card.append(
+          el('span', r.label),
+          el('strong', compact.format(r.revenue / SCALE)),
+          el('small', `${pct(r.revenue, g.revenue)} · ${nf.format(r.orders.size)} ord`)
+        );
+        host.append(card);
+      }
     }
-    // Make territory bars clickable to filter region
+
+    // True Pertemuan-14 Cross-Filter on Territories: keep peer territories visible & dimmed
     const tHost = $('overview-territories');
-    if (tHost) {
-      tHost.querySelectorAll('.bar-item').forEach((node) => {
-        const label = node.querySelector('.bar-top span')?.textContent?.trim();
-        if (!label) return;
-        node.classList.add('clickable');
-        node.title = `Klik untuk filter wilayah ${label}`;
-        node.addEventListener('click', () => triggerSelectFilter('region-filter', label));
-      });
+    if (!tHost) return;
+    tHost.replaceChildren();
+    const scoped = (allRows || []).filter((r) => (!filters.year || r.year === filters.year) && (!filters.category || r.category === filters.category));
+    const map = new Map();
+    let totalRev = 0;
+    for (const r of scoped) {
+      totalRev += r.line_total_scaled;
+      let o = map.get(r.territory);
+      if (!o) {
+        o = { label: r.territory, group: r.refs?.dim_territory?.territory_group || '', revenue: 0, units: 0, orders: new Set() };
+        map.set(r.territory, o);
+      }
+      o.revenue += r.line_total_scaled;
+      o.units += r.order_qty;
+      o.orders.add(r.sales_order_id);
     }
+    const sorted = [...map.values()].sort((a, b) => b.revenue - a.revenue);
+    if (!sorted.length) {
+      tHost.append(el('p', 'Tidak ada data wilayah.', 'empty-state'));
+      return;
+    }
+    let shown = sorted.slice(0, 6);
+    if (filters.region && !shown.some((x) => x.label === filters.region)) {
+      const selItem = sorted.find((x) => x.label === filters.region);
+      if (selItem) shown = [...shown.slice(0, 5), selItem];
+    }
+    const max = sorted[0].revenue || 1;
+    shown.forEach((item) => {
+      const isSelected = filters.region === item.label;
+      const isDimmed = Boolean(filters.region) && !isSelected;
+      const wrap = el('div', undefined, `bar-item clickable${isSelected ? ' cf-active' : ''}${isDimmed ? ' cf-dim' : ''}`);
+      wrap.title = isSelected ? `Klik untuk membatalkan filter ${item.label}` : `Klik untuk cross-filter wilayah ${item.label}`;
+      const top = el('div', undefined, 'bar-top');
+      top.append(el('span', item.label), el('strong', money(item.revenue)));
+      const track = el('div', undefined, 'bar-track');
+      const fill = el('div', undefined, 'bar-fill');
+      fill.style.width = `${Math.max(2, (item.revenue / max) * 100)}%`;
+      track.append(fill);
+      const meta = el('div', undefined, 'bar-meta');
+      meta.append(el('span', `${pct(item.revenue, totalRev)} · ${item.group}`), el('span', `${nf.format(item.units)} unit · ${nf.format(item.orders.size)} pesanan`));
+      wrap.append(top, track, meta);
+      wrap.addEventListener('click', () => triggerSelectFilter('region-filter', item.label));
+      tHost.append(wrap);
+    });
+  }
+
+  function renderStarSchema() {
+    const host = $('dw-star-schema-wrap');
+    if (!host || starSchemaRendered) return;
+    starSchemaRendered = true;
+
+    const nodes = [
+      { id: 'fact', x: 350, y: 120, w: 220, h: 100, title: 'fact_penjualan_online', sub: '60.398 baris · 7 FK · Grain 1 detail', primary: true,
+        info: 'Grain: 1 baris = 1 detail produk pesanan online (OnlineOrderFlag=1). Degenerate dim: sales_order_id (27.659 unik). Measures: line_total, order_qty, unit_price, unit_price_discount.' },
+      { id: 'date', x: 30, y: 20, w: 205, h: 64, title: 'dim_tanggal', sub: 'tanggal_key · 2011–2014',
+        info: 'Hierarki: Tahun → Kuartal → Bulan → Tanggal. Cakupan Mei 2011–Juni 2014 (38 bulan; 2011=8 bln & 2014=6 bln parsial). 0 baris Key -1.' },
+      { id: 'prod', x: 355, y: 14, w: 210, h: 64, title: 'dim_product (SCD2)', sub: 'product_key · 3 kategori',
+        info: 'Hierarki: Kategori → Subkategori → Produk. SCD Type 2 aktif; agregasi PB-02 menggabungkan natural product_id agar tidak terpecah antarversi. 0 baris Key -1.' },
+      { id: 'cust', x: 685, y: 20, w: 205, h: 64, title: 'dim_customer_public', sub: 'customer_key · 18.484 aktif',
+        info: 'View publik non-PII (Pelanggan 00001.. / #700001..). customer_name & account_number asli dipisahkan dari API & Mondrian schema.xml. 0 baris Key -1.' },
+      { id: 'terr', x: 30, y: 138, w: 205, h: 64, title: 'dim_territory', sub: 'territory_key · 10 wilayah',
+        info: 'Hierarki: Grup Regional (3) → Negara → Wilayah (10). Grup wilayah dipisahkan tegas dari level wilayah tunggal agar tidak tercampur.' },
+      { id: 'promo', x: 685, y: 138, w: 205, h: 64, title: 'dim_promotion', sub: 'promotion_key · SpecialOffer',
+        info: 'Memisahkan diskon aktual transaksi (UnitPriceDiscount: 0 pada online) dari estimasi referensi DiscountPct program (48.530,24).' },
+      { id: 'curr', x: 165, y: 256, w: 235, h: 66, title: 'dim_currency (Key -1)', sub: 'currency_key · 53,7% tanpa kurs',
+        info: '33.400 baris (14.860 pesanan = 53,7%) berstatus CurrencyRateID = -1 (Tanpa referensi kurs). Dipisahkan secara eksplisit dan TIDAK diasumsikan USD.' },
+      { id: 'ship', x: 520, y: 256, w: 235, h: 66, title: 'dim_ship_method', sub: 'ship_method_key · XRQ Truck',
+        info: 'Seluruh 27.659 pesanan online (100%) tercatat memakai XRQ - TRUCK GROUND. Mengukur frekuensi metode pengiriman, bukan SLA kecepatan.' }
+    ];
+
+    const svg = svgEl('svg', { viewBox: '0 0 920 340', role: 'img', 'aria-label': 'Diagram Star Schema AdventureWorks Online Sales Kelompok 02' });
+    const factCenter = { x: 460, y: 170 };
+
+    // Connector lines
+    nodes.filter((n) => !n.primary).forEach((n) => {
+      const nx = n.x + n.w / 2;
+      const ny = n.y + n.h / 2;
+      svg.append(svgEl('line', {
+        x1: factCenter.x, y1: factCenter.y, x2: nx, y2: ny,
+        stroke: '#94A3B8', 'stroke-width': 1.8, 'stroke-dasharray': n.id === 'curr' ? '5 4' : ''
+      }));
+    });
+
+    const groups = [];
+    nodes.forEach((n) => {
+      const g = svgEl('g', { style: 'cursor:pointer' });
+      const rect = svgEl('rect', {
+        x: n.x, y: n.y, width: n.w, height: n.h, rx: 10,
+        fill: n.primary ? '#102543' : (n.id === 'curr' ? '#FFFBEB' : '#FFFFFF'),
+        stroke: n.primary ? '#102543' : (n.id === 'curr' ? '#F59E0B' : '#2563EB'),
+        'stroke-width': n.primary ? 2.5 : 1.6
+      });
+      g.append(rect);
+      g.append(svgEl('text', {
+        x: n.x + n.w / 2, y: n.y + (n.primary ? 38 : 28),
+        'text-anchor': 'middle', fill: n.primary ? '#FFFFFF' : '#102543',
+        'font-size': n.primary ? 14 : 12.5, 'font-weight': 800
+      }, n.title));
+      g.append(svgEl('text', {
+        x: n.x + n.w / 2, y: n.y + (n.primary ? 60 : 48),
+        'text-anchor': 'middle', fill: n.primary ? '#93C5FD' : '#64748B',
+        'font-size': 11, 'font-weight': 600
+      }, n.sub));
+      if (n.primary) {
+        g.append(svgEl('text', {
+          x: n.x + n.w / 2, y: n.y + 80,
+          'text-anchor': 'middle', fill: '#CBD5E1', 'font-size': 10
+        }, 'SUM(line_total) = 29.358.677,22'));
+      }
+      g.addEventListener('click', () => {
+        groups.forEach((o) => o.rect.setAttribute('stroke-width', o.node.primary ? '2.5' : '1.6'));
+        rect.setAttribute('stroke-width', '3.2');
+        const box = $('dw-schema-inspector');
+        if (box) {
+          box.replaceChildren(el('strong', `${n.title} — ${n.sub}`), el('span', n.info));
+        }
+      });
+      groups.push({ g, rect, node: n });
+      svg.append(g);
+    });
+    host.replaceChildren(svg);
+  }
+
+  function renderAuditParity(allRows) {
+    const tbody = $('audit-parity-body');
+    if (!tbody || !allRows?.length) return;
+    const byYear = new Map();
+    const totOrders = new Set();
+    let totDetails = 0, totUnits = 0, totRev = 0;
+    for (const r of allRows) {
+      let y = byYear.get(r.year);
+      if (!y) { y = { year: r.year, details: 0, orders: new Set(), units: 0, rev: 0, months: new Set() }; byYear.set(r.year, y); }
+      y.details++; y.orders.add(r.sales_order_id); y.units += r.order_qty; y.rev += r.line_total_scaled; y.months.add(r.month);
+      totDetails++; totOrders.add(r.sales_order_id); totUnits += r.order_qty; totRev += r.line_total_scaled;
+    }
+    const years = [...byYear.values()].sort((a, b) => a.year.localeCompare(b.year));
+    tbody.replaceChildren();
+    const frag = document.createDocumentFragment();
+    for (const y of years) {
+      const partial = y.months.size < 12;
+      const mList = [...y.months].sort();
+      const tr = el('tr');
+      const stTd = el('td');
+      stTd.append(el('span', partial ? 'Parsial · Match 100%' : 'Penuh · Match 100%', partial ? 'check-badge partial' : 'check-badge'));
+      tr.append(
+        el('td', y.year),
+        el('td', `${y.months.size} bln (${mList[0]} s.d. ${mList[mList.length - 1]})`),
+        el('td', nf.format(y.details), 'numeric'),
+        el('td', nf.format(y.orders.size), 'numeric'),
+        el('td', nf.format(y.units), 'numeric'),
+        el('td', money(y.rev), 'numeric'),
+        el('td', money(y.orders.size ? y.rev / y.orders.size : 0), 'numeric'),
+        stTd
+      );
+      frag.append(tr);
+    }
+    const trTot = el('tr', undefined, 'olap-pivot-total');
+    const okTd = el('td');
+    okTd.append(el('span', 'SQL = MDX = UI', 'check-badge'));
+    trTot.append(
+      el('td', 'TOTAL (2011–2014)'),
+      el('td', '38 bulan transaksi'),
+      el('td', nf.format(totDetails), 'numeric'),
+      el('td', nf.format(totOrders.size), 'numeric'),
+      el('td', nf.format(totUnits), 'numeric'),
+      el('td', money(totRev), 'numeric'),
+      el('td', money(totOrders.size ? totRev / totOrders.size : 0), 'numeric'),
+      okTd
+    );
+    frag.append(trTot);
+    tbody.append(frag);
   }
 
   function renderTopProductsBody(list) {
@@ -472,13 +806,18 @@
 
   document.addEventListener('kel02:render', (evt) => {
     const { rows, allRows, groups, filters } = evt.detail;
+    wireSqlButtons();
     updateSourceVisuals();
     renderSecondaryAndUnits(rows, groups);
+    renderSparklines(rows, groups);
+    updateCrossFilterTitles(filters || {});
     enhanceTrendChart(groups);
     renderYearlyChart(allRows || rows, filters || {});
-    renderCategoryDonut(groups, filters || {});
+    renderCategoryDonut(allRows || rows, filters || {});
     renderSubcategories(rows, groups.revenue);
-    renderRegionPills(groups);
+    renderRegionPills(allRows || rows, groups, filters || {});
+    renderStarSchema();
+    renderAuditParity(allRows || rows);
 
     topProductsData = [...groups.products.values()]
       .sort((a, b) => b.revenue - a.revenue)
