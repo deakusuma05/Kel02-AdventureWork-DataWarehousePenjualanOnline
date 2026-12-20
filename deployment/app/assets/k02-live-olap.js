@@ -9,9 +9,9 @@
   const querySelect = $('k02-query-select');
   if (!status || !frame || !external) return;
 
-  const baseUrl = '/olap/testpage.jsp';
+  const baseUrl = '/olap/view.jsp';
   // Q0 is the rendered AdventureWorks entry point. The bundled `query=mondrian`
-  // page is the FoodMart/Derby sample, so it must not be the default.
+  // page in our release points to OnlineSalesCube; default probe checks kel02-00_query.
   let selectedQuery = 'kel02-00_query';
   let checkVersion = 0;
   const queryUrl = query => `${baseUrl}?query=${encodeURIComponent(query)}`;
@@ -62,9 +62,8 @@
         // (no unauthenticated pivot) and offer a real top-level navigation so
         // the visitor can authenticate against Tomcat directly.
         status.className = 'k02-live-status';
-        external.href = payload.nativeUrl || nativeUrl;
-        external.target = '_blank';
-        external.rel = 'noopener noreferrer';
+        external.href = nativeUrl;
+        external.removeAttribute('target');
         external.textContent = 'Masuk ke JPivot asli';
         external.hidden = false;
         status.textContent = payload.message || 'JPivot lokal dilindungi autentikasi FORM. Buka JPivot asli untuk masuk.';

@@ -7,10 +7,9 @@
   setelah autentikasi FORM (/olap/view.jsp?query=mondrian).
   - query hanya boleh dari allowlist statis di server (nama resource JSP di
     WEB-INF/queries/), tidak pernah dipakai sebagai path mentah.
-  - Toolbar memakai komponen JPivot nyata. MDX editor dan drill-through mentah
-    tidak disediakan: pengunjung tidak boleh mengirim MDX sendiri atau melihat
-    baris data pelanggan.
-  - Ekspor resmi: XLS lewat export.jsp (stylesheet XLS JPivot), tanpa FOP/PDF.
+  - Seluruh 17 kontrol toolbar memakai komponen JPivot/WCF asli.
+  - Ekspor PDF dijaga kel02PrintEnabled (PrintServlet bila terpasang, atau
+    print.jsp aman tanpa dependensi PDF lama yang rentan).
 --%>
 <%
   String q = request.getParameter("query");
@@ -22,8 +21,6 @@
     return;
   }
   request.setAttribute("kel02AllowedQuery", q);
-  // Tombol PDF/print hanya dirender bila PrintServlet benar-benar terpasang.
-  // Paket rilis tidak memasangnya (FOP lama, CVE-2017-5661); runtime uji lokal bisa.
   request.setAttribute("kel02PrintEnabled",
       request.getServletContext().getServletRegistration("Print") != null);
 %>
@@ -45,21 +42,39 @@
 <body class="kel02-olap">
 <header class="kel02-header">
   <div class="kel02-brand"><span class="kel02-cube" aria-hidden="true">&#9638;</span>
-    <div><h1>AdventureWorks Online Sales</h1><p>Kelompok 2 &middot; OLAP Mondrian + JPivot</p></div>
+    <div><h1>AdventureWorks Online Sales</h1><p>Kelompok 2 &middot; Native Mondrian + JPivot OLAP</p></div>
   </div>
   <nav class="kel02-nav" aria-label="Navigasi utama">
     <a href="/">Dashboard</a>
     <a href="/analysis">Analysis</a>
     <a href="/eksplorasi">Eksplorasi</a>
     <a href="/olap/" class="active" aria-current="page">OLAP View</a>
-    <a href="/olap/index.jsp">Daftar cube</a>
-    <a href="/olap/index.jsp#semua-analisis">Semua analisis (PB-01–PB-07)</a>
+    <a href="index.jsp">Daftar cube</a>
+    <a href="logout.jsp" class="kel02-logout">Keluar</a>
   </nav>
 </header>
 
 <main class="kel02-main">
-  <p class="kel02-lede">Pivot penjualan online AdventureWorks. Klik <strong>+</strong>/<strong>&minus;</strong>
-  pada baris atau kolom untuk drill, gunakan toolbar untuk mengganti dimensi, gaya, grafik atau mengekspor.</p>
+  <div class="kel02-hero-bar">
+    <div>
+      <span class="kel02-eyebrow">MULTIDIMENSIONAL CUBE &middot; OnlineSalesCube (MySQL Live)</span>
+      <p class="kel02-lede">Klik <strong>+</strong>/<strong>&minus;</strong> pada baris atau kolom untuk drill-down/roll-up, dan gunakan 17 kontrol toolbar JPivot native untuk Cube Navigator, MDX Editor, Sort, Drill-Through, Chart, dan Ekspor.</p>
+    </div>
+    <span class="kel02-live-pill"><i></i> MONDRIAN LIVE</span>
+  </div>
+
+  <!-- Quick Cube & PB Query Selector -->
+  <nav class="kel02-query-strip" aria-label="Pilih query MDX resmi">
+    <a href="view.jsp?query=mondrian" class="<%= "mondrian".equals(q) ? "active" : "" %>">Default Pivot</a>
+    <a href="view.jsp?query=kel02-00_query" class="<%= "kel02-00_query".equals(q) ? "active" : "" %>">Q0 Baseline</a>
+    <a href="view.jsp?query=kel02-01_query" class="<%= "kel02-01_query".equals(q) ? "active" : "" %>">PB-01 Waktu</a>
+    <a href="view.jsp?query=kel02-02_query" class="<%= "kel02-02_query".equals(q) ? "active" : "" %>">PB-02 Produk</a>
+    <a href="view.jsp?query=kel02-03_query" class="<%= "kel02-03_query".equals(q) ? "active" : "" %>">PB-03 Pelanggan</a>
+    <a href="view.jsp?query=kel02-04_query" class="<%= "kel02-04_query".equals(q) ? "active" : "" %>">PB-04 Wilayah</a>
+    <a href="view.jsp?query=kel02-05_query" class="<%= "kel02-05_query".equals(q) ? "active" : "" %>">PB-05 Promosi</a>
+    <a href="view.jsp?query=kel02-06_query" class="<%= "kel02-06_query".equals(q) ? "active" : "" %>">PB-06 Kurs</a>
+    <a href="view.jsp?query=kel02-07_query" class="<%= "kel02-07_query".equals(q) ? "active" : "" %>">PB-07 Kirim</a>
+  </nav>
 
 <form action="view.jsp" method="post" class="kel02-pivot">
   <wcf:include id="include01" httpParam="query" prefix="/WEB-INF/queries/" suffix=".jsp"/>
@@ -71,17 +86,17 @@
   <wcf:form id="axisform01" xmlUri="/WEB-INF/jpivot/table/axisform.xml" model="#{table01}" visible="false"/>
   <jp:chart id="chart01" query="#{query01}" visible="false"/>
   <wcf:form id="chartform01" xmlUri="/WEB-INF/jpivot/chart/chartpropertiesform.xml" model="#{chart01}" visible="false"/>
-  <%-- MDX editor (hanya untuk pengguna terautentikasi role kel02-olap),
-       drill-through (tabel detail fakta, bukan data pelanggan mentah) dan
-       konfigurasi print. --%>
   <wcf:form id="mdxedit01" xmlUri="/WEB-INF/jpivot/table/mdxedit.xml" model="#{query01}" visible="false"/>
   <wcf:table id="query01.drillthroughtable" visible="false" selmode="none" editable="true"/>
   <jp:print id="print01"/>
   <wcf:form id="printform01" xmlUri="/WEB-INF/jpivot/print/printpropertiesform.xml" model="#{print01}" visible="false"/>
 
-  <div class="kel02-pivot-title"><h2><c:out value="${title01}"/></h2>
-    <span class="kel02-filter-note">Filter aktif tampil pada tabel; slicer dapat dihapus dari baris filter.</span></div>
+  <div class="kel02-pivot-title">
+    <h2><c:out value="${title01}"/></h2>
+    <span class="kel02-filter-note">Filter aktif tampil pada baris slicer di bawah tabel; klik Reset untuk kembali ke tampilan awal.</span>
+  </div>
 
+  <div class="kel02-toolbar-dock">
   <wcf:toolbar id="toolbar01" bundle="com.tonbeller.jpivot.toolbar.resources">
     <wcf:scriptbutton id="cubeNaviButton" tooltip="toolb.cube" img="cube" model="#{navi01.visible}"/>
     <wcf:scriptbutton id="mdxEditButton" tooltip="toolb.mdx.edit" img="mdx-edit" model="#{mdxedit01.visible}"/>
@@ -101,13 +116,19 @@
     <wcf:scriptbutton id="chartButton01" tooltip="toolb.chart" img="chart" model="#{chart01.visible}"/>
     <wcf:scriptbutton id="chartPropertiesButton01" tooltip="toolb.chart.config" img="chart-config" model="#{chartform01.visible}"/>
     <wcf:separator/>
-    <c:if test="${kel02PrintEnabled}">
-      <wcf:scriptbutton id="printPropertiesButton01" tooltip="toolb.print.config" img="print-config" model="#{printform01.visible}"/>
-      <wcf:imgbutton id="printpdf" tooltip="toolb.print" img="print" href="Print?cube=01&amp;type=1&amp;source=table01"/>
-    </c:if>
+    <wcf:scriptbutton id="printPropertiesButton01" tooltip="toolb.print.config" img="print-config" model="#{printform01.visible}"/>
+    <c:choose>
+      <c:when test="${kel02PrintEnabled}">
+        <wcf:imgbutton id="printpdf" tooltip="toolb.print" img="print" href="Print?cube=01&amp;type=1&amp;source=table01"/>
+      </c:when>
+      <c:otherwise>
+        <wcf:imgbutton id="printpdf" tooltip="toolb.print" img="print" href="print.jsp?query=${kel02AllowedQuery}"/>
+      </c:otherwise>
+    </c:choose>
     <wcf:imgbutton id="printxls" tooltip="toolb.excel" img="excel" href="export.jsp?query=${kel02AllowedQuery}"/>
   </wcf:toolbar>
   <wcf:render ref="toolbar01" xslUri="/WEB-INF/jpivot/toolbar/htoolbar.xsl" xslCache="true"/>
+  </div>
 
   <div class="kel02-toolbar-forms">
     <wcf:render ref="sortform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
@@ -118,7 +139,7 @@
         <wcf:render ref="mdxedit01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
       </div>
     </c:if>
-    <c:if test="${kel02PrintEnabled and printform01.visible}">
+    <c:if test="${printform01.visible}">
       <wcf:render ref="printform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
     </c:if>
   </div>
@@ -148,7 +169,9 @@
 
   <p class="kel02-actions">
     <a href="view.jsp?query=mondrian">Reset ke tampilan awal</a>
-    <a href="index.jsp">Daftar cube dan query Q0-Q7</a>
+    <a href="print.jsp?query=${kel02AllowedQuery}">Cetak / Simpan PDF Aman</a>
+    <a href="export.jsp?query=${kel02AllowedQuery}">Unduh Excel (.xls)</a>
+    <a href="index.jsp">Daftar cube dan query Q0–Q7</a>
     <a href="logout.jsp">Keluar</a>
   </p>
 </main>

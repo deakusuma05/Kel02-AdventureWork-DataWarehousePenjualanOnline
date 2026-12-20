@@ -48,8 +48,8 @@ bash /opt/kel02-dwo/current/scripts/regression-test.sh
 ```
 
 Origin lokal:
-- Dashboard/API: `http://127.0.0.1:8081/`
-- JPivot: `http://127.0.0.1:8081/mondrian/` (login FORM)
+- Dashboard/Analysis/Eksplorasi/API: `http://127.0.0.1:8081/`
+- JPivot OLAP: `http://127.0.0.1:8081/olap/view.jsp?query=mondrian` (login FORM)
 - MySQL, Tomcat dan PHP hanya mendengarkan loopback (3306, 8080, 9000).
 
 Cloudflare Tunnel diarahkan ke `http://127.0.0.1:8081` (lihat `CLOUDFLARE.md`).

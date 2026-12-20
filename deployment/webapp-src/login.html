@@ -3,19 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Masuk - Kelompok 02 OLAP</title>
+  <title>Masuk — AdventureWorks OLAP (Kelompok 02)</title>
   <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      background: linear-gradient(135deg, #102543 0%, #17365D 60%, #1E40AF 100%);
+      font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+      color: #17253B;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #FFFFFF;
+      border-radius: 18px; padding: 28px 28px 24px;
+      box-shadow: 0 24px 60px rgba(8, 20, 40, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .badge {
+      width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #3B82F6, #2563EB); color: #fff; font-size: 20px; font-weight: 800;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.38);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; color: #102543; }
+    .brand small { display: block; font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+    p.desc { margin: 0 0 18px; font-size: 13px; color: #64748B; line-height: 1.5; }
+    label { display: block; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; margin: 12px 0 5px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; min-height: 42px; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid #DCE5F1; background: #F8FAFD; color: #17253B; font: inherit; font-size: 14px;
+    }
+    input:focus { outline: none; border-color: #2563EB; background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    button {
+      margin-top: 18px; width: 100%; min-height: 44px; border: 0; border-radius: 10px;
+      background: #2563EB; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.34);
+    }
+    button:hover { background: #1D4ED8; }
+    .back { display: block; text-align: center; margin-top: 14px; font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 600; }
+    .back:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>Masuk ke JPivot Kelompok 02</h1>
-    <p>Halaman OLAP ini hanya untuk pengguna terautorisasi Kelompok 02.</p>
+  <main class="login-card">
+    <div class="brand">
+      <span class="badge" aria-hidden="true">&#9638;</span>
+      <div><h1>OLAP Mondrian + JPivot</h1><small>AdventureWorks · Kelompok 02</small></div>
+    </div>
+    <p class="desc">Autentikasi FORM diperlukan untuk mengakses cube OLAP <strong>OnlineSalesCube</strong> dan 17 kontrol toolbar JPivot native.</p>
     <!-- Tomcat FORM auth expects j_security_check with j_username/j_password. -->
     <form method="POST" action="j_security_check">
-      <label>Nama pengguna <input type="text" name="j_username" autocomplete="username" required></label>
-      <label>Kata sandi <input type="password" name="j_password" autocomplete="current-password" required></label>
-      <button type="submit">Masuk</button>
+      <label for="j_username">Nama Pengguna</label>
+      <input id="j_username" type="text" name="j_username" autocomplete="username" placeholder="kel02-olap" required>
+      <label for="j_password">Kata Sandi</label>
+      <input id="j_password" type="password" name="j_password" autocomplete="current-password" required>
+      <button type="submit">Masuk ke OLAP View</button>
     </form>
+    <a class="back" href="/">&larr; Kembali ke Executive Dashboard</a>
   </main>
 </body>
 </html>

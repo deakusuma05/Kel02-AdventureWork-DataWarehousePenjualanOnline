@@ -59,6 +59,7 @@ http://:8081 {
 	# --- Native Mondrian/JPivot (context /olap) ----------------------------
 	# Proxy to Tomcat (loopback) preserving its FORM authentication; JPivot
 	# sets its own session cookie. The /olap prefix is kept intact.
+	redir /olap /olap/view.jsp?query=mondrian 302
 	handle /olap/* {
 		reverse_proxy 127.0.0.1:8080 {
 			header_up Host 127.0.0.1:8080

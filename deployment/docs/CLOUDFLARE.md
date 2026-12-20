@@ -21,7 +21,7 @@ mengubah firewall, jangan mengekspos MySQL (3306), Tomcat (8080) atau PHP-FPM (9
    - Domain: hostname di atas.
    - Policy: allow hanya email/akun pemilik Kelompok 02.
 4. Uji: akses hostname dari luar harus menampilkan login Access; setelah lolos,
-   dashboard tampil. `/mondrian/` tetap meminta login FORM Tomcat.
+   dashboard tampil. `/olap/view.jsp?query=mondrian` tetap meminta login FORM Tomcat.
 
 ## Verifikasi lokal
 

@@ -12,7 +12,7 @@ sudo -i
 mkdir -p /opt/kel02-dwo && cd /opt/kel02-dwo
 git clone --branch release/kel02-production \
   https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline.git repository
-cd repository/deployment/linux
+cd repository/deployment
 
 bash INSTALL-KEL02.sh --preflight
 bash INSTALL-KEL02.sh --dry-run
