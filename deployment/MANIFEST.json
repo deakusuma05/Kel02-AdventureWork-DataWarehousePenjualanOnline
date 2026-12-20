@@ -3,7 +3,7 @@
     "version":  "2.0.0-rc1-STAGING",
     "platform":  "linux-x86_64 (Ubuntu 22.04)",
     "status":  "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-    "generated_at":  "2026-12-20T09:21:37Z",
+    "generated_at":  "2026-12-20T09:25:56Z",
     "file_count":  909,
     "files":  [
                   {
@@ -4198,8 +4198,8 @@
                   },
                   {
                       "path":  "scripts/verify-package.sh",
-                      "size":  3643,
-                      "sha256":  "349e7497945e9e225255eede4e68a353d5904dd34d7accf68327ce3080d9aca0"
+                      "size":  4636,
+                      "sha256":  "a7f9a3b341f0128ea0ac1abdef511ad6829579844e7a239bf4a7ecba5bb861db"
                   },
                   {
                       "path":  "SECURITY.md",
