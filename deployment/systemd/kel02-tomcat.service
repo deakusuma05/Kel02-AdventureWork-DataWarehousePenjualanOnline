@@ -1,4 +1,4 @@
-# Kelompok 02 - Tomcat 9 hosting the /mondrian JPivot app (loopback 127.0.0.1:8080).
+# Kelompok 02 - Tomcat 9 hosting the /olap JPivot app (loopback 127.0.0.1:8080).
 [Unit]
 Description=Kelompok 02 Tomcat 9 (JPivot/Mondrian)
 After=network.target kel02-mysql.service

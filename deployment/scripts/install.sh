@@ -186,26 +186,8 @@ if [ "$FETCH_RUNTIME" = yes ] || [ -d "$P/runtime/vendor" ] || [ -d "$APP_ROOT/r
   [ -f "$RUNTIME/php/etc/php.ini" ] || install -m 640 -o root -g kel02-web /dev/null "$RUNTIME/php/etc/php.ini"
 
   # --- JPivot webapp deployment ---
-  # 1) assemble the sanitized webapp: webapp-src overlaid with jpivot-webapp
-  WEBAPP="$RUNTIME/tomcat-webapp/mondrian"
-  if [ ! -d "$REL/webapp-src/WEB-INF" ]; then die "webapp-src tidak lengkap."; fi
-  if [ ! -d "$REL/runtime/jpivot-webapp/WEB-INF" ]; then die "runtime/jpivot-webapp tidak lengkap."; fi
-  install -d -m 755 "$RUNTIME/tomcat-webapp"
-  rm -rf "$WEBAPP.tmp"; install -d -m 755 "$WEBAPP.tmp"
-  cp -a "$REL/webapp-src/." "$WEBAPP.tmp/"
-  cp -a "$REL/runtime/jpivot-webapp/classes/." "$WEBAPP.tmp/WEB-INF/classes/" 2>/dev/null || true
-  if [ -d "$REL/runtime/jpivot-webapp/WEB-INF/classes" ]; then cp -a "$REL/runtime/jpivot-webapp/WEB-INF/classes/." "$WEBAPP.tmp/WEB-INF/classes/"; fi
-  cp -a "$REL/runtime/jpivot-webapp/WEB-INF/lib/." "$WEBAPP.tmp/WEB-INF/lib/" 2>/dev/null || true
-  for d in jpivot wcf; do
-    [ -d "$REL/runtime/jpivot-webapp/$d" ] && cp -a "$REL/runtime/jpivot-webapp/$d" "$WEBAPP.tmp/"
-    [ -d "$REL/runtime/jpivot-webapp/WEB-INF/$d" ] && cp -a "$REL/runtime/jpivot-webapp/WEB-INF/$d" "$WEBAPP.tmp/WEB-INF/"
-  done
-  # schema + queries come from the release olap/ tree (single canonical source)
-  install -d -m 755 "$WEBAPP.tmp/WEB-INF/queries"
-  cp -f "$REL/olap/schema.xml" "$WEBAPP.tmp/WEB-INF/queries/adventureworks_online_sales.xml"
-  cp -f "$REL/olap/source_contract.json" "$WEBAPP.tmp/WEB-INF/queries/source_contract.json"
-  rm -rf "$WEBAPP"; mv "$WEBAPP.tmp" "$WEBAPP"
-  chown -R kel02-olap:kel02-olap "$RUNTIME/tomcat-webapp"
+  # 1) assemble the sanitized webapp from THIS release (shared with rollback.sh)
+  bash "$REL/scripts/deploy-webapp.sh" "$REL" || die "Perakitan webapp gagal."
 
   # 2) Tomcat base
   TB="$RUNTIME/tomcat-base"

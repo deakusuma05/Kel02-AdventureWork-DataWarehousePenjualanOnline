@@ -38,6 +38,13 @@ if [ "$DB" = no ]; then
   CUR="$(readlink -f "$APP_ROOT/current" 2>/dev/null || true)"
   [ "$TARGET" != "$CUR" ] || die "Release target sama dengan release aktif."
   bash "$TARGET/scripts/stop.sh" --keep-mysql || true
+  # The deployed webapp lives outside the release tree: rebuild it from the
+  # target release, otherwise the newer JSPs/classes stay active after rollback.
+  # Older releases may predate deploy-webapp.sh: fall back to the running one.
+  WEBAPP_DEPLOY="$TARGET/scripts/deploy-webapp.sh"
+  [ -f "$WEBAPP_DEPLOY" ] || WEBAPP_DEPLOY="$APP_ROOT/current/scripts/deploy-webapp.sh"
+  [ -f "$WEBAPP_DEPLOY" ] || die "deploy-webapp.sh tidak ditemukan (release target maupun aktif)."
+  bash "$WEBAPP_DEPLOY" "$TARGET" || die "Perakitan webapp release target gagal."
   ln -sfn "$TARGET" "$APP_ROOT/.current.tmp.$$"
   mv -Tf "$APP_ROOT/.current.tmp.$$" "$APP_ROOT/current"
   bash "$TARGET/scripts/start.sh" || die "Layanan gagal start setelah rollback."

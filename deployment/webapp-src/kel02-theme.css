@@ -1,0 +1,89 @@
+/* Kelompok 02 - tema OLAP (dimuat SETELAH CSS bawaan JPivot).
+   Hanya menata tampilan luar; struktur tabel bersarang JPivot tidak diubah. */
+:root {
+  --k02-hijau-tua: #123c2b;
+  --k02-hijau: #1f6b46;
+  --k02-hijau-muda: #e8f3ec;
+  --k02-hijau-garis: #b9d6c4;
+  --k02-teks: #17231c;
+  --k02-abu: #5c6b62;
+  --k02-putih: #ffffff;
+  --k02-error: #a4161a;
+}
+* { box-sizing: border-box; }
+body.kel02-olap {
+  margin: 0; background: #f4f7f5; color: var(--k02-teks);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+}
+.kel02-header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+  padding: 14px 22px; color: #fff;
+  background: linear-gradient(120deg, var(--k02-hijau-tua) 0%, var(--k02-hijau) 65%, #2f8a5c 100%);
+}
+.kel02-brand { display: flex; align-items: center; gap: 12px; }
+.kel02-cube { font-size: 30px; line-height: 1; }
+.kel02-brand h1 { margin: 0; font-size: 19px; letter-spacing: .2px; }
+.kel02-brand p { margin: 2px 0 0; font-size: 12px; opacity: .85; }
+.kel02-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.kel02-nav a {
+  color: #fff; text-decoration: none; padding: 6px 11px; border-radius: 6px; font-weight: 600;
+}
+.kel02-nav a:hover { background: rgba(255,255,255,.16); }
+.kel02-nav a.active { background: rgba(255,255,255,.26); }
+.kel02-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.kel02-main { max-width: 1320px; margin: 0 auto; padding: 18px 22px 40px; }
+.kel02-lede { color: var(--k02-abu); margin: 0 0 14px; }
+.kel02-card, .kel02-pivot {
+  background: var(--k02-putih); border: 1px solid var(--k02-hijau-garis);
+  border-radius: 12px; padding: 16px 18px; margin-bottom: 18px;
+  box-shadow: 0 1px 2px rgba(18,60,43,.06);
+}
+.kel02-pivot-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 12px 0 6px; }
+.kel02-pivot-title h2 { margin: 0; font-size: 17px; color: var(--k02-hijau-tua); }
+.kel02-filter-note { color: var(--k02-abu); font-size: 12px; }
+
+/* Toolbar JPivot */
+.kel02-pivot .toolbar, .kel02-pivot table.toolbar { background: transparent; }
+.kel02-pivot img { border: 0; vertical-align: middle; }
+.kel02-pivot .toolbar a { display: inline-block; padding: 3px; border-radius: 4px; }
+.kel02-pivot .toolbar a:hover { background: var(--k02-hijau-muda); }
+.kel02-pivot .toolbar a:focus-visible { outline: 2px solid var(--k02-hijau); }
+
+/* Tabel pivot: gulir horizontal hanya pada tabel, header tetap terlihat */
+.kel02-table-scroller { overflow-x: auto; margin-top: 8px; border: 1px solid var(--k02-hijau-garis); border-radius: 8px; }
+.kel02-table-scroller table { border-collapse: collapse; min-width: 100%; }
+.kel02-table-scroller th, .kel02-table-scroller thead td {
+  position: sticky; top: 0; z-index: 2; background: var(--k02-hijau-muda);
+  color: var(--k02-hijau-tua); font-weight: 700;
+}
+.kel02-table-scroller td, .kel02-table-scroller th { border: 1px solid var(--k02-hijau-garis); padding: 5px 8px; }
+/* Angka rata kanan; teks anggota rata kiri */
+.kel02-table-scroller td.cell, .kel02-table-scroller td[class*="num"] { text-align: right; font-variant-numeric: tabular-nums; }
+.kel02-table-scroller tbody tr:nth-child(even) td { background: #fafdfb; }
+.kel02-table-scroller tr.total td, .kel02-table-scroller tr[class*="total"] td { font-weight: 700; background: #e1efe6; }
+.kel02-table-scroller td a { color: var(--k02-hijau); }
+.kel02-table-scroller td a:focus-visible { outline: 2px solid var(--k02-hijau); }
+
+.kel02-navigator, .kel02-toolbar-forms, .kel02-chart { margin-top: 12px; }
+.kel02-chart img { max-width: 100%; height: auto; }
+.kel02-error { color: var(--k02-error); font-weight: 600; }
+.kel02-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.kel02-actions a { color: var(--k02-hijau); font-weight: 600; }
+
+/* Daftar cube / kartu query */
+.kel02-list { width: 100%; border-collapse: collapse; }
+.kel02-list th, .kel02-list td { border-bottom: 1px solid var(--k02-hijau-garis); padding: 8px; text-align: left; vertical-align: top; }
+.kel02-button { display: inline-block; background: var(--k02-hijau); color: #fff !important; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.kel02-query-cards { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.kel02-query-cards a { display: block; padding: 10px 12px; border: 1px solid var(--k02-hijau-garis); border-radius: 8px; color: var(--k02-teks); text-decoration: none; }
+.kel02-query-cards a:hover { background: var(--k02-hijau-muda); }
+.kel02-query-cards b { color: var(--k02-hijau-tua); margin-right: 6px; }
+
+@media (max-width: 640px) {
+  .kel02-main { padding: 12px; }
+  .kel02-header { padding: 12px; }
+  .kel02-nav { margin-left: 0; }
+  .kel02-card, .kel02-pivot { padding: 12px; border-radius: 8px; }
+}

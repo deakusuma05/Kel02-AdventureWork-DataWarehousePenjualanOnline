@@ -54,10 +54,10 @@ check_hidden() { # label url
 check_hidden "manager via web" "http://127.0.0.1:8081/manager/html"
 check_hidden "host-manager via web" "http://127.0.0.1:8081/host-manager/html"
 for path in mdxquery xmla examples docs; do
-  check_hidden "/mondrian/$path" "http://127.0.0.1:8081/mondrian/$path"
+  check_hidden "/olap/$path" "http://127.0.0.1:8081/olap/$path"
 done
 # Anonymous access must be denied (login form)
-ANON="$(curl -s --max-time 5 'http://127.0.0.1:8080/mondrian/testpage.jsp?query=kel02-00_query' || true)"
+ANON="$(curl -s --max-time 5 'http://127.0.0.1:8080/olap/testpage.jsp?query=kel02-00_query' || true)"
 if login_page "$ANON"; then pass "testpage anonim -> form login"; else fail "testpage anonim tidak menampilkan form login"; fi
 # PHP sources must never be served statically
 for p in dashboard/api/dashboard.php dashboard/api/orders.php dashboard/api/olap-status.php; do

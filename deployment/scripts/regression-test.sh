@@ -59,16 +59,16 @@ SRC="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$WEB/dashboard/api/d
 
 # --- native JPivot (real runtime) ----------------------------------------
 # anonymous must be denied
-ANON="$(curl -s --max-time 5 "$TC/mondrian/testpage.jsp?query=kel02-00_query")"
+ANON="$(curl -s --max-time 5 "$TC/olap/testpage.jsp?query=kel02-00_query")"
 login_page "$ANON" && pass "JPivot anonim form login" || fail "JPivot anonim bukan form login"
 # every non-allowlisted path falls behind the FORM login (never open content)
 for path in mdxquery xmla examples docs manager/html; do
-  body="$(curl -s --max-time 5 "$TC/mondrian/$path" || true)"
-  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$TC/mondrian/$path" || echo 000)"
+  body="$(curl -s --max-time 5 "$TC/olap/$path" || true)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$TC/olap/$path" || echo 000)"
   case "$code" in
-    404|403) pass "tomcat /mondrian/$path -> $code" ;;
-    200) login_page "$body" && pass "tomcat /mondrian/$path dilindungi login" || fail "tomcat /mondrian/$path -> 200 tanpa login" ;;
-    *) fail "tomcat /mondrian/$path -> $code" ;;
+    404|403) pass "tomcat /olap/$path -> $code" ;;
+    200) login_page "$body" && pass "tomcat /olap/$path dilindungi login" || fail "tomcat /olap/$path -> 200 tanpa login" ;;
+    *) fail "tomcat /olap/$path -> $code" ;;
   esac
 done
 # query allowlist enforcement

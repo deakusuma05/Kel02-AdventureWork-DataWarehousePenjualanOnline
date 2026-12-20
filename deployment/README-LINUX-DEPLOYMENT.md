@@ -27,6 +27,20 @@ bash VERIFY-KEL02.sh --public-host kel02.example.com
 Private files (mode 400/600) are prepared by the owner, never committed:
 the base-table dump and the two password files.
 
+### System prerequisites (already true on ildsrv unless noted)
+
+- Ubuntu 22.04 x86_64, `systemd`, `curl`, `ss`, `python3`, `unzip`.
+- For the JPivot chart button, AWT needs system fonts. If they are missing
+  (`fc-list` empty), the chart fails with "Fontconfig head is null" while the
+  pivot table still works. Install once and restart Tomcat:
+  `apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core`
+  then `systemctl restart kel02-tomcat`. `healthcheck.sh` prints a WARN when
+  fonts are missing.
+- The OLAP web app is served at the `/olap` context
+  (`http://127.0.0.1:8080/olap/`), proxied by Caddy at `/olap/`. The main pivot
+  is `/olap/view.jsp?query=mondrian`; `/olap/` redirects there, and
+  `/olap/index.jsp` lists the cube and the Q0-Q7 query cards.
+
 ## What gets installed
 
 Under `/opt/kel02-dwo` only: releases, isolated runtime (Java 11, Tomcat 9,

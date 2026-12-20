@@ -44,7 +44,7 @@ if (!is_string($query)) {
 }
 $allowed = ['kel02-00_query', 'kel02-01_query', 'kel02-02_query', 'kel02-03_query', 'kel02-04_query',
     'kel02-05_query', 'kel02-06_query', 'kel02-07_query'];
-$nativeUrl = '/mondrian/testpage.jsp?query=' . rawurlencode($query);
+$nativeUrl = '/olap/testpage.jsp?query=' . rawurlencode($query);
 if (!in_array($query, $allowed, true)) {
     olapRespond(200, [
         'mode' => 'MONDRIAN_QUERY_NOT_ALLOWED', 'connected' => false, 'nativeUrl' => null,
@@ -61,7 +61,7 @@ $origin = getenv('KEL02_TOMCAT_ORIGIN');
 if (!is_string($origin) || !preg_match('#^http://127\.0\.0\.1:([0-9]{1,5})$#D', $origin, $m) || (int)$m[1] < 1 || (int)$m[1] > 65535) {
     $origin = 'http://127.0.0.1:8080';
 }
-$target = $origin . '/mondrian/testpage.jsp?' . http_build_query(['query' => $query], '', '&', PHP_QUERY_RFC3986);
+$target = $origin . '/olap/testpage.jsp?' . http_build_query(['query' => $query], '', '&', PHP_QUERY_RFC3986);
 $ch = curl_init($target);
 if ($ch === false) { olapFailure('JPivot asli belum terverifikasi.'); }
 curl_setopt_array($ch, [

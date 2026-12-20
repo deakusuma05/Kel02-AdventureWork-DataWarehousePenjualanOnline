@@ -3,8 +3,8 @@
     "version":  "2.0.0-rc1-STAGING",
     "platform":  "linux-x86_64 (Ubuntu 22.04)",
     "status":  "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-    "generated_at":  "2026-12-19T17:09:21Z",
-    "file_count":  873,
+    "generated_at":  "2026-12-20T09:21:37Z",
+    "file_count":  909,
     "files":  [
                   {
                       "path":  "app/assets/dashboard.css",
@@ -48,8 +48,8 @@
                   },
                   {
                       "path":  "app/assets/k02-live-olap.js",
-                      "size":  4803,
-                      "sha256":  "f590a6bc9bd8a8b712cfca4faccd6a7f39783092162366c2cde70c3d7d7e8344"
+                      "size":  4799,
+                      "sha256":  "6d847496c9008ea824d91b5438647ef30a6e2e673f703537a4f10ff8c73e1f51"
                   },
                   {
                       "path":  "app/assets/k02-sankey.js",
@@ -103,8 +103,8 @@
                   },
                   {
                       "path":  "app/dashboard/api/olap-status.php",
-                      "size":  5854,
-                      "sha256":  "0b6b9705bdaef1cebcb282d3340076bae7eb83cb33973cdc3fe1f35947c8413a"
+                      "size":  5846,
+                      "sha256":  "a1da47817b4a93c79653a229cdb5c5ee5c8f05a7c4854862ee4b20584869b728"
                   },
                   {
                       "path":  "app/dashboard/api/orders.php",
@@ -113,13 +113,13 @@
                   },
                   {
                       "path":  "app/index.html",
-                      "size":  42256,
-                      "sha256":  "50a189d48b75423dd8b5cc94e919b8e2b065278353e52f7cbf9888c6eff93aac"
+                      "size":  42220,
+                      "sha256":  "1b759e642c9f674ccd03ceb8fe079c3531779bd96a333916b546d97da4a2922b"
                   },
                   {
                       "path":  "config/Caddyfile.template",
-                      "size":  2915,
-                      "sha256":  "85f2520951d1cdee06e46b8295f362f6ad1021894e5f79c4ae3a826ccec47b93"
+                      "size":  2943,
+                      "sha256":  "37d91cacfb8ad6e8b2674e075910baf13788ab03afccf243cb72ebd1231e4573"
                   },
                   {
                       "path":  "config/kel02-env.template",
@@ -143,8 +143,8 @@
                   },
                   {
                       "path":  "config/tomcat-server.xml.template",
-                      "size":  1567,
-                      "sha256":  "a4e93f2f3d5e7abc85df35fee5a301dbc9cd9f860cf444d552bc84e99922d558"
+                      "size":  2652,
+                      "sha256":  "c40e2d2efd1ec58a5ff8bc6a3ef06f0bdad4c87d8be9f6715f3500168ef42b07"
                   },
                   {
                       "path":  "config/tomcat-setenv.sh.template",
@@ -243,8 +243,8 @@
                   },
                   {
                       "path":  "olap/schema.xml",
-                      "size":  6329,
-                      "sha256":  "839448a6f1022d26af0b25e07a655c564d3f131d69f17d6c4ed7a8ffa3121885"
+                      "size":  7025,
+                      "sha256":  "7196269de4271b51cb4fa700a6ed510e4d7485cced19dddf16f9bd1d6785649c"
                   },
                   {
                       "path":  "olap/source_contract.json",
@@ -253,8 +253,8 @@
                   },
                   {
                       "path":  "README-LINUX-DEPLOYMENT.md",
-                      "size":  2007,
-                      "sha256":  "59ff878a2a4b388f2e0ea989d0a2d69cb2ef97579c7166f8fc3385d9826db0fb"
+                      "size":  2789,
+                      "sha256":  "23061adf23a70d57afe9d573a393e7b2fef8745c8df2d12f91c71250efb2ab31"
                   },
                   {
                       "path":  "ROLLBACK-KEL02.sh",
@@ -4128,13 +4128,13 @@
                   },
                   {
                       "path":  "scripts/configure.sh",
-                      "size":  6620,
-                      "sha256":  "497fc8645f1cbd2632a5d801e84309878ee2619ec20243a97aae6edc254d6c39"
+                      "size":  7003,
+                      "sha256":  "192071f461b24585221bc650ad7aa61bee30a788634bc22de9c2fcf042990f0b"
                   },
                   {
                       "path":  "scripts/healthcheck.sh",
-                      "size":  3093,
-                      "sha256":  "f14da3b3167a226344153d32e61aed779a2262c57b87d9dbb2452562938eefe3"
+                      "size":  3693,
+                      "sha256":  "d2bd5e019921a3036b89b695cf0f72056dc07faca534928ec2a6a8bc31bc9254"
                   },
                   {
                       "path":  "scripts/import-database.sh",
@@ -4143,8 +4143,8 @@
                   },
                   {
                       "path":  "scripts/install.sh",
-                      "size":  11035,
-                      "sha256":  "fde30e95eeb0bef9f5fda719c0f6b1a10974acc30d9c83a8f8cfc8fc0d1104fd"
+                      "size":  9723,
+                      "sha256":  "8aef18ac27c99f5b30af36400c5f4fbaa3d8b052f3479d539b5a851897974bd3"
                   },
                   {
                       "path":  "scripts/preflight.sh",
@@ -4153,18 +4153,18 @@
                   },
                   {
                       "path":  "scripts/regression-test.sh",
-                      "size":  5225,
-                      "sha256":  "0ade8fc4bb9e7dde6a1ea351b7f82ed6788e737de0167bb8b2022e3967a07210"
+                      "size":  5197,
+                      "sha256":  "f3c1587f0e8e4b05d30e93183e44ba960a57568a1c14382f00022d9115549697"
                   },
                   {
                       "path":  "scripts/rollback.sh",
-                      "size":  3042,
-                      "sha256":  "7652d7ebd0c444be1f0f3dd760ae1bc7bac698615c8cc406277d6ec37c01f00c"
+                      "size":  3598,
+                      "sha256":  "47fe9814988024184846860d1d3b199180fe0708b4790ac947e82bd346c19ccc"
                   },
                   {
                       "path":  "scripts/security-gate.sh",
-                      "size":  5301,
-                      "sha256":  "2c12dbdf9660af63d51d0d9db2371a03a775c9ad088885ced68a33fdc3625ebe"
+                      "size":  5289,
+                      "sha256":  "f1ca97adc0d47496f2c18f3f3ec627c412c185d9d9146ad99c02eab2f82be31e"
                   },
                   {
                       "path":  "scripts/start.sh",
@@ -4173,8 +4173,8 @@
                   },
                   {
                       "path":  "scripts/status.sh",
-                      "size":  1822,
-                      "sha256":  "98e7967b6352939ab042a7a559b4271c8a00d7a6bc2621e9830d48455dcdfa34"
+                      "size":  1818,
+                      "sha256":  "22f1ba1180fdbd83358e589850a4dfc7533a8a82d04b27477fb52eadd4ff29c2"
                   },
                   {
                       "path":  "scripts/stop.sh",
@@ -4198,8 +4198,8 @@
                   },
                   {
                       "path":  "scripts/verify-package.sh",
-                      "size":  3214,
-                      "sha256":  "824cb3ef8ca1063595cbccd2e166f063c0ae549f3da7cd060b509bd8b4f82d71"
+                      "size":  3643,
+                      "sha256":  "349e7497945e9e225255eede4e68a353d5904dd34d7accf68327ce3080d9aca0"
                   },
                   {
                       "path":  "SECURITY.md",
@@ -4223,8 +4223,8 @@
                   },
                   {
                       "path":  "systemd/kel02-tomcat.service",
-                      "size":  971,
-                      "sha256":  "ff65e2937038f9755aae0eb461aab0fc26ff90601d6e0044013a95501976919a"
+                      "size":  967,
+                      "sha256":  "4edb39075a07eb64c749f6ebee341aba6dd1969a1f21b9e85eaeddffd2c12094"
                   },
                   {
                       "path":  "systemd/kel02-web.service",
@@ -4263,13 +4263,13 @@
                   },
                   {
                       "path":  "webapp-src/export.jsp",
-                      "size":  3036,
-                      "sha256":  "8b69b7cb78d879a1f6bd12516fd8834921f44546acba9ae454915be19f4ead02"
+                      "size":  3049,
+                      "sha256":  "957ae2921e8f216ceffaa5182e4c9cf6e94e4d29ac38ea66b44257a4c528dc5d"
                   },
                   {
                       "path":  "webapp-src/index.html",
-                      "size":  378,
-                      "sha256":  "8a70f7afdda7d9385118dcf9b2bee9b5c9094f2061cb9dcb3f292c720b5640a4"
+                      "size":  440,
+                      "sha256":  "9f141e79f7b886b3956d896f87d77176b3827d9d08f6d9033c4e598060ee3ccd"
                   },
                   {
                       "path":  "webapp-src/kel02-olap.html",
@@ -4293,8 +4293,8 @@
                   },
                   {
                       "path":  "webapp-src/META-INF/context.xml",
-                      "size":  708,
-                      "sha256":  "be8eb3871e3b884b5d3a5228ea7fdfcd786302f507fa426e59b62e3454574a61"
+                      "size":  700,
+                      "sha256":  "406a33e116615e6c15b0d0869edda17d8fa8ad7930c3424dce9713b958ed035a"
                   },
                   {
                       "path":  "webapp-src/testpage.jsp",
@@ -4318,8 +4318,8 @@
                   },
                   {
                       "path":  "webapp-src/WEB-INF/queries/adventureworks_online_sales.xml",
-                      "size":  6329,
-                      "sha256":  "839448a6f1022d26af0b25e07a655c564d3f131d69f17d6c4ed7a8ffa3121885"
+                      "size":  7025,
+                      "sha256":  "7196269de4271b51cb4fa700a6ed510e4d7485cced19dddf16f9bd1d6785649c"
                   },
                   {
                       "path":  "webapp-src/WEB-INF/queries/kel02-00_query.jsp",
@@ -4368,8 +4368,188 @@
                   },
                   {
                       "path":  "webapp-src/WEB-INF/web.xml",
-                      "size":  4287,
-                      "sha256":  "b21ab0b24b397668ad526387743534b0bd2e1bd03189b4329a4a978aef04f92c"
+                      "size":  4601,
+                      "sha256":  "55654bf9618a8bf1baeb0da563bbfe5f648dc920d3291e8bf87e9cacef438133"
+                  },
+                  {
+                      "path":  ".gitattributes",
+                      "size":  178,
+                      "sha256":  "6d5a6fcfb82b917b743904dd2c515f5f2d398ec3f28f84b3f5690db3798d1782"
+                  },
+                  {
+                      "path":  "docs/CLOUDFLARE.md",
+                      "size":  1382,
+                      "sha256":  "aa9020527a4ba9fa8935885a0e36b99e10091c0096a97007ddeb75ae9fba346c"
+                  },
+                  {
+                      "path":  "docs/DEPLOY-LXC.md",
+                      "size":  2117,
+                      "sha256":  "d456c88f5d08690b71c17efa9a4042dadb3653b6f80df5cf6881e471ad33ee04"
+                  },
+                  {
+                      "path":  "docs/FINAL-ACCEPTANCE.md",
+                      "size":  1483,
+                      "sha256":  "88ca24ffcfb0a96f030ed77cb5f40ea52133362ea090d21f0d39af952ea7a967"
+                  },
+                  {
+                      "path":  "docs/ROLLBACK-LXC.md",
+                      "size":  762,
+                      "sha256":  "6cc37c1c7826071c6fff8555697067861d36d66c1496404911b19cc23605c028"
+                  },
+                  {
+                      "path":  "docs/SECURITY-DEPLOYMENT.md",
+                      "size":  1890,
+                      "sha256":  "46a2e84df0d1d2c5e390260a680bd2f4dc29430de67de65dd7f8b758046ed227"
+                  },
+                  {
+                      "path":  "docs/UPDATE-LXC.md",
+                      "size":  696,
+                      "sha256":  "8098650c3dc9779996f647ecf153a6b9b67aba9642bd6fcc3d2eb16913b49006"
+                  },
+                  {
+                      "path":  "docs/VERCEL.md",
+                      "size":  1069,
+                      "sha256":  "4d089c11b577752165b93aac0b4d1609fbbd276997e5fc26d9c9bd00e7cf122b"
+                  },
+                  {
+                      "path":  "evidence/README.md",
+                      "size":  505,
+                      "sha256":  "a0de2ea51652150e1103843fd84f587f04c67b9db27e174a8d4737ee0a7d8bbd"
+                  },
+                  {
+                      "path":  "olap/README.md",
+                      "size":  1124,
+                      "sha256":  "a72c5706cd1ff72f68580e31e7f2dda5d1ed226ea5618bb24016daf0e495fd4e"
+                  },
+                  {
+                      "path":  "runtime/vendor/apache-tomcat-9.0.125.tar.gz",
+                      "size":  13569408,
+                      "sha256":  "cdde875a3114caf1138dd24c83cc97e7c4a45d23e6954d71b538fb4607f211e0"
+                  },
+                  {
+                      "path":  "runtime/vendor/apache-tomcat-9.0.125.tar.gz.sha512",
+                      "size":  158,
+                      "sha256":  "cfda9f1f8196bdda3226ecf60b6f8939d57ab1245109e0808d44da38348f2b7f"
+                  },
+                  {
+                      "path":  "runtime/vendor/caddy_2.11.9_checksums.txt",
+                      "size":  6769,
+                      "sha256":  "e4e1e43b78299733b19b8aeab8abebcf57aef4f5dae617be125016f9e4e0299f"
+                  },
+                  {
+                      "path":  "runtime/vendor/caddy_2.11.9_linux_amd64.tar.gz",
+                      "size":  18020988,
+                      "sha256":  "5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb"
+                  },
+                  {
+                      "path":  "runtime/vendor/caddy_2.11.9_linux_amd64.tar.gz.bad",
+                      "size":  18020988,
+                      "sha256":  "5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb"
+                  },
+                  {
+                      "path":  "runtime/vendor/mysql-8.0.46-linux-glibc2.17-x86_64-minimal.tar.xz",
+                      "size":  61608108,
+                      "sha256":  "e2777d490fcaadc5a4be06db89b6935c78909bd9c3382af859ab284af0c950b0"
+                  },
+                  {
+                      "path":  "runtime/vendor/OpenJDK11U-jre_x64_linux_hotspot_11.0.33.1_1.tar.gz",
+                      "size":  43524308,
+                      "sha256":  "e32167b352a56497b0ac401409321c00948e0a4131d9d1f92abf0f901e7bf62d"
+                  },
+                  {
+                      "path":  "runtime/vendor/php-8.4.23-cli-linux-x86_64.tar.gz",
+                      "size":  12375301,
+                      "sha256":  "1aeed5bc7967977ca5b1da7163acd91bf9ba3ac56037045d4e91ee2ff2712bb7"
+                  },
+                  {
+                      "path":  "runtime/vendor/php-8.4.23-fpm-linux-x86_64.tar.gz",
+                      "size":  12398139,
+                      "sha256":  "baa5ddcf2f9aabff78848cb6851bb104a4c0873347b8ee65eb9bcf4760a4d31a"
+                  },
+                  {
+                      "path":  "scripts/deploy-webapp.sh",
+                      "size":  2280,
+                      "sha256":  "d261ffc26844ccc38028b7c6ba131e208d6bf1e64699cf9fc0fd9500ae7ac511"
+                  },
+                  {
+                      "path":  "tests/lib.sh",
+                      "size":  1485,
+                      "sha256":  "d220b99e81d3f3fc0e84ce7b492b1a8a208b6037d471bf1e2af571c1283420e7"
+                  },
+                  {
+                      "path":  "tests/live-smoke.sh",
+                      "size":  1921,
+                      "sha256":  "7443972d7650833c92960dcc7df1449d9bc2f110515581e25317c1379bb497f3"
+                  },
+                  {
+                      "path":  "tests/olap-landing.sh",
+                      "size":  2274,
+                      "sha256":  "a0faa2776bf688631610de48e609ad0370fdf4a98c3f2ff5adb1a87174561860"
+                  },
+                  {
+                      "path":  "tests/olap-visual.sh",
+                      "size":  3131,
+                      "sha256":  "1f9446e153d66b25bbcac7de0dfa7c4fb63c5e1bfae523e21dbf9e651a678525"
+                  },
+                  {
+                      "path":  "tests/package-completeness.sh",
+                      "size":  1714,
+                      "sha256":  "77c8fa2d52cd08a8feffb7ab702fb0a79a35f7c92c26e7ad514ca287aa7fc1b3"
+                  },
+                  {
+                      "path":  "tests/packaging-hygiene.sh",
+                      "size":  1123,
+                      "sha256":  "d95ca151f58274f8829b84cee92a672bfc7dae1d9ae37dfa00b84496e6c713e3"
+                  },
+                  {
+                      "path":  "tests/README.md",
+                      "size":  721,
+                      "sha256":  "3e45f595f6ff561616727bd7baa7218c15bfc5af8397fa5dbb8fd52c81a0feeb"
+                  },
+                  {
+                      "path":  "tests/REQUIRED-FILES",
+                      "size":  166,
+                      "sha256":  "2e1e3546edc188ce5e608d52ac01b3e891fd058ef14a290d3d105041c07deb98"
+                  },
+                  {
+                      "path":  "tests/run-all.sh",
+                      "size":  501,
+                      "sha256":  "10cecab6c8437001ade20dfab62f4bfd25b6aec3db80944543495de5e935dcea"
+                  },
+                  {
+                      "path":  "tests/static-invariants.sh",
+                      "size":  6781,
+                      "sha256":  "f320da859fa0dcd77e997af0dc65c51153a9c11a1ae91b27a0c04b87db017983"
+                  },
+                  {
+                      "path":  "tools/regenerate-manifest.ps1",
+                      "size":  2568,
+                      "sha256":  "1ea2a224f31502a693a3eb35f1e5a3ec5f57940572b85195b4299459c820a34a"
+                  },
+                  {
+                      "path":  "webapp-src/index.jsp",
+                      "size":  2795,
+                      "sha256":  "8c2ff5c02cf7bc4acbe5e03d6755bcd281411db38ae0079d9c3e29b9198c2a8e"
+                  },
+                  {
+                      "path":  "webapp-src/kel02-theme.css",
+                      "size":  4911,
+                      "sha256":  "3562b8632664cd2dd7b753f4f4a4d5630cd236bfaee6829a079dbd019dafd3c9"
+                  },
+                  {
+                      "path":  "webapp-src/view.jsp",
+                      "size":  7084,
+                      "sha256":  "c8cd13ad503b425d4e420f42c4796f234036883236641adbf69ed1c3a48238f5"
+                  },
+                  {
+                      "path":  "webapp-src/WEB-INF/queries/mondrian.jsp",
+                      "size":  1623,
+                      "sha256":  "b0a14c61380661508710aa07364a5582320c6391495fb7e0f88023ac68590684"
+                  },
+                  {
+                      "path":  "tests/local-acceptance.sh",
+                      "size":  374,
+                      "sha256":  "f7dbc061543edd79f57b683979b094bfc77b6cfc0811e1e53eb271f043c74749"
                   }
               ]
 }

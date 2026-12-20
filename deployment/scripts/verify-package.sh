@@ -22,7 +22,14 @@ for d in app olap runtime config database security systemd scripts tests evidenc
   [ -d "$P/$d" ] || die "Direktori wajib hilang: $d/"
 done
 [ -d "$P/app/dashboard" ] || [ -d "$P/dashboard" ] || die "Direktori wajib hilang: dashboard/"
-ok "Struktur direktori lengkap"
+# A directory existing is not enough: every file listed in tests/REQUIRED-FILES
+# must be present and non-empty (regression guard for an empty tests/).
+[ -s "$P/tests/REQUIRED-FILES" ] || die "tests/REQUIRED-FILES hilang: isi tes tidak dapat diverifikasi."
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  [ -s "$P/$rel" ] || die "File tes wajib hilang atau kosong: $rel"
+done < "$P/tests/REQUIRED-FILES"
+ok "Struktur direktori lengkap (tests/ terisi)"
 
 for f in VERSION MANIFEST.json SHA256SUMS README-LINUX-DEPLOYMENT.md DEPLOYMENT-STATUS.md INSTALL-KEL02.sh; do
   [ -f "$P/$f" ] || die "File wajib hilang: $f"

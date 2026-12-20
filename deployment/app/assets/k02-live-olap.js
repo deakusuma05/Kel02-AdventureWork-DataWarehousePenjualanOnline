@@ -9,7 +9,7 @@
   const querySelect = $('k02-query-select');
   if (!status || !frame || !external) return;
 
-  const baseUrl = '/mondrian/testpage.jsp';
+  const baseUrl = '/olap/testpage.jsp';
   // Q0 is the rendered AdventureWorks entry point. The bundled `query=mondrian`
   // page is the FoodMart/Derby sample, so it must not be the default.
   let selectedQuery = 'kel02-00_query';

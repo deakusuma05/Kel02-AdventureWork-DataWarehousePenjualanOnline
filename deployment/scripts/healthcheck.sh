@@ -42,8 +42,18 @@ ORD_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 'http://127.0.0.
 LIVE_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 'http://127.0.0.1:8081/api/olap/live-status?query=kel02-00_query' 2>/dev/null || echo 000)"
 [ "$LIVE_CODE" = 200 ] && ok "api/olap/live-status -> 200" || bad "api/olap/live-status -> $LIVE_CODE"
 # Tomcat loopback responds (login page or redirect)
-TC_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8080/mondrian/testpage.jsp?query=kel02-00_query 2>/dev/null || echo 000)"
-case "$TC_CODE" in 200|302|303) ok "Tomcat /mondrian -> $TC_CODE" ;; *) bad "Tomcat /mondrian -> $TC_CODE" ;; esac
+TC_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8080/olap/testpage.jsp?query=kel02-00_query 2>/dev/null || echo 000)"
+case "$TC_CODE" in 200|302|303) ok "tomcat /olap -> $TC_CODE" ;; *) bad "tomcat /olap -> $TC_CODE" ;; esac
+# JPivot chart rendering uses AWT fonts. Without system fonts the chart button
+# fails (Fontconfig head is null) while the pivot table still works, so this is
+# a WARN, not a FAIL. Install: apt-get install -y --no-install-recommends \
+#   fontconfig fonts-dejavu-core   then restart kel02-tomcat.
+if command -v fc-list >/dev/null 2>&1 && [ -n "$(fc-list 2>/dev/null | head -1)" ]; then
+  ok "font sistem tersedia (grafik JPivot)"
+else
+  printf '[HEALTH] WARN  font sistem tidak tersedia: tombol grafik JPivot akan gagal (pasang fontconfig + fonts-dejavu-core, lalu restart kel02-tomcat)\n'
+  R[fonts]=missing
+fi
 
 if [ -n "$JSON_OUT" ]; then
   mkdir -p "$(dirname "$JSON_OUT")"

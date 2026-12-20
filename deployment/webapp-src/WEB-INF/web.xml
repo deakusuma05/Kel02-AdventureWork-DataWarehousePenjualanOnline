@@ -37,6 +37,13 @@
     <filter-name>JPivotController</filter-name>
     <url-pattern>/testpage.jsp</url-pattern>
   </filter-mapping>
+  <!-- view.jsp (pivot utama) also uses wcf/jp tags: without this mapping the
+       WCF thread-local context is empty and the page fails with
+       EmptyThreadLocalStackException. -->
+  <filter-mapping>
+    <filter-name>JPivotController</filter-name>
+    <url-pattern>/view.jsp</url-pattern>
+  </filter-mapping>
 
   <listener>
     <listener-class>mondrian.web.taglib.Listener</listener-class>

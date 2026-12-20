@@ -50,10 +50,10 @@ http://:8081 {
 		php_fastcgi 127.0.0.1:9000
 	}
 
-	# --- Native Mondrian/JPivot ---------------------------------------------
+	# --- Native Mondrian/JPivot (context /olap) ----------------------------
 	# Proxy to Tomcat (loopback) preserving its FORM authentication; JPivot
-	# sets its own session cookie.
-	handle /mondrian/* {
+	# sets its own session cookie. The /olap prefix is kept intact.
+	handle /olap/* {
 		reverse_proxy 127.0.0.1:8080 {
 			header_up Host 127.0.0.1:8080
 			header_up X-Forwarded-Proto http

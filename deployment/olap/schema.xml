@@ -88,5 +88,17 @@ OLAP runtime unverified in this environment; run MDX smoke tests on your server.
       formula="IIf([Measures].[Order Quantity] = 0, NULL, [Measures].[Sales Amount] / [Measures].[Order Quantity])">
       <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0.00"/>
     </CalculatedMember>
+    <!-- Compatibility aliases for the team's original cube contract:
+         Total Rows = jumlah baris detail (Detail Count),
+         Average Unit Price = nilai penjualan per unit terjual (Revenue Per Unit,
+         bukan AVG(unit_price)). Defined identically in the team schema. -->
+    <CalculatedMember name="Total Rows" dimension="Measures"
+      formula="[Measures].[Detail Count]">
+      <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0"/>
+    </CalculatedMember>
+    <CalculatedMember name="Average Unit Price" dimension="Measures"
+      formula="[Measures].[Revenue Per Unit]">
+      <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0.00"/>
+    </CalculatedMember>
   </Cube>
 </Schema>

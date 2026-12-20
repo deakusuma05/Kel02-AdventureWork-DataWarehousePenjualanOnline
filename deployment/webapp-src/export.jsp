@@ -5,7 +5,7 @@
   // pivot table for one of the eight allowlisted queries to an Excel-readable
   // HTML workbook. It accepts no MDX, no path and no free-form parameters.
   String q = request.getParameter("query");
-  boolean allowed = q != null && q.matches("kel02-0[0-7]_query");
+  boolean allowed = q != null && q.matches("(?:mondrian|kel02-0[0-7]_query)");
   if (!allowed || !q.equals(session.getAttribute("kel02Query"))) {
     response.reset();
     response.setStatus(400);

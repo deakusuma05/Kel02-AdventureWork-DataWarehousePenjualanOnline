@@ -5,7 +5,7 @@
   - Shutdown port 8005 loopback only.
   - No AJP connector.
   - The web dashboard/API is served by Caddy/PHP on 8081; Tomcat only hosts
-    the /mondrian JPivot application, proxied by Caddy.
+    the /olap JPivot application, proxied by Caddy.
 -->
 <Server port="8005" shutdown="SHUTDOWN">
   <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
@@ -14,6 +14,16 @@
   <Listener className="org.apache.catalina.mbeans.GlobalResourcesLifecycleListener" />
   <Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener" />
 
+  <!-- User database used by the FORM authentication realm. It reads the
+       salted SHA-256 entries rendered into conf/tomcat-users.xml. -->
+  <GlobalNamingResources>
+    <Resource name="UserDatabase" auth="Container"
+              type="org.apache.catalina.UserDatabase"
+              description="Kelompok 02 OLAP users"
+              factory="org.apache.catalina.users.MemoryUserDatabaseFactory"
+              pathname="conf/tomcat-users.xml" />
+  </GlobalNamingResources>
+
   <Service name="Catalina">
     <Connector port="8080" protocol="HTTP/1.1"
                address="127.0.0.1" connectionTimeout="20000"
@@ -21,8 +31,18 @@
                server="Kelompok02-OLAP"
                relaxedPathChars="[]|" relaxedQueryChars="[]|{}^\`&quot;&lt;&gt;" />
     <Engine name="Catalina" defaultHost="localhost">
+      <!-- Salted SHA-256 digests (password+salt, 1000 iterations) as written by
+           scripts/configure.sh. Without this handler Tomcat compares the
+           stored digest as plain text and every login fails. -->
+      <Realm className="org.apache.catalina.realm.LockOutRealm">
+        <Realm className="org.apache.catalina.realm.UserDatabaseRealm"
+               resourceName="UserDatabase">
+          <CredentialHandler className="org.apache.catalina.realm.MessageDigestCredentialHandler"
+                             algorithm="SHA-256" iterations="1000" saltLength="16" />
+        </Realm>
+      </Realm>
       <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false" deployOnStartup="true">
-        <Context path="/mondrian" docBase="@APP_ROOT@/runtime/tomcat-webapp/mondrian" reloadable="false" />
+        <Context path="/olap" docBase="@APP_ROOT@/runtime/tomcat-webapp/olap" reloadable="false" />
         <Valve className="org.apache.catalina.valves.RemoteAddrValve" allow="127\.0\.0\.1" />
       </Host>
     </Engine>

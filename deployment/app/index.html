@@ -223,14 +223,14 @@
           <div class="card full k02-native-olap" id="k02-native-olap">
             <div class="olap-native-head"><h3>AdventureWorks Online Sales - Kelompok 2</h3><div class="olap-native-actions"><span class="k02-live-status pending" id="k02-live-status" role="status" aria-live="polite">Memeriksa koneksi JPivot…</span><a id="k02-open-native" hidden>Buka JPivot asli</a></div></div>
             <details class="olap-query-options"><summary>Pilihan Query MDX</summary><div class="k02-mondrian-queries" id="k02-mondrian-queries" hidden aria-label="Query MDX resmi Kelompok 02">
-              <a href="/mondrian/testpage.jsp?query=kel02-00_query" target="kel02-jpivot">Q0 · JPivot Berjalan</a>
-              <a href="/mondrian/testpage.jsp?query=kel02-01_query" target="kel02-jpivot">Q1 · Tren Penjualan</a>
-              <a href="/mondrian/testpage.jsp?query=kel02-02_query" target="kel02-jpivot">Q2 · Produk</a>
-              <a href="/mondrian/testpage.jsp?query=kel02-03_query" target="kel02-jpivot">Q3 · Pelanggan</a>
-              <a href="/mondrian/testpage.jsp?query=kel02-04_query" target="kel02-jpivot">Q4 · Wilayah</a>
-              <a href="/mondrian/testpage.jsp?query=kel02-05_query" target="kel02-jpivot">Q5 · Promosi</a>
-              <a href="/mondrian/testpage.jsp?query=kel02-06_query" target="kel02-jpivot">Q6 · Kurs</a>
-              <a href="/mondrian/testpage.jsp?query=kel02-07_query" target="kel02-jpivot">Q7 · Pengiriman</a>
+              <a href="/olap/testpage.jsp?query=kel02-00_query" target="kel02-jpivot">Q0 · JPivot Berjalan</a>
+              <a href="/olap/testpage.jsp?query=kel02-01_query" target="kel02-jpivot">Q1 · Tren Penjualan</a>
+              <a href="/olap/testpage.jsp?query=kel02-02_query" target="kel02-jpivot">Q2 · Produk</a>
+              <a href="/olap/testpage.jsp?query=kel02-03_query" target="kel02-jpivot">Q3 · Pelanggan</a>
+              <a href="/olap/testpage.jsp?query=kel02-04_query" target="kel02-jpivot">Q4 · Wilayah</a>
+              <a href="/olap/testpage.jsp?query=kel02-05_query" target="kel02-jpivot">Q5 · Promosi</a>
+              <a href="/olap/testpage.jsp?query=kel02-06_query" target="kel02-jpivot">Q6 · Kurs</a>
+              <a href="/olap/testpage.jsp?query=kel02-07_query" target="kel02-jpivot">Q7 · Pengiriman</a>
             </div></details>
             <iframe id="k02-mondrian-frame" name="kel02-jpivot" title="Pivot native JPivot — AdventureWorks Online Sales" loading="eager" hidden></iframe>
           </div>
@@ -253,7 +253,7 @@
             <div class="audit-rows"><div><span class="audit-dot ok"></span><div><b>Snapshot anonim.</b><p>Nama, ID bisnis, dan nomor akun pelanggan tidak dipublikasikan. Setiap baris tetap terhubung ke dimensi melalui surrogate key sehingga jumlah dan nilai pada halaman ini mengikuti filter global.</p></div></div>
               <div><span class="audit-dot ok"></span><div><b>Definisi metrik dapat ditelusuri.</b><p>Penjualan = SUM(line_total), pesanan = COUNT(DISTINCT sales_order_id), unit = SUM(order_qty), pelanggan aktif = customer_id bisnis unik (bukan unknown -1). Nilai penjualan ditampilkan dalam satuan sumber tanpa konversi mata uang.</p></div></div>
               <div><span class="audit-dot warn"></span><div><b>Unknown member dan kelengkapan referensi.</b><p id="audit-references">Menunggu data.</p><p id="audit-unknown">Menunggu data.</p></div></div>
-              <div><span class="audit-dot warn"></span><div><b>OLAP live dan ringkasan snapshot berbeda sumber.</b><p>Menu OLAP menampilkan JPivot/Mondrian langsung dari Tomcat. Halaman ringkasan memakai snapshot. Kesesuaian kueri MDX dengan SQL harus dibuktikan pada server aktif.</p></div></div>
+              <div><span class="audit-dot warn"></span><div><b>OLAP live dan ringkasan snapshot berbeda sumber.</b><p>Menu OLAP menampilkan JPivot/olap langsung dari Tomcat. Halaman ringkasan memakai snapshot. Kesesuaian kueri MDX dengan SQL harus dibuktikan pada server aktif.</p></div></div>
               <div><span class="audit-dot warn"></span><div><b>Keterbatasan sumber.</b><p id="audit-source-notes">Dump historis tidak membuktikan keberhasilan ETL ulang atau kepatuhan standar kalender resmi.</p></div></div>
             </div>
             <div class="security-footnote"><span aria-hidden="true">&#9672;</span><span><strong>Sumber publik:</strong> snapshot anonim tanpa kredensial database. Mode MySQL lokal tidak tersedia di hosting statis Vercel.</span></div>

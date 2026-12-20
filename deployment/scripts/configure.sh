@@ -64,11 +64,17 @@ ln -sfn "$APP_ROOT/private/olap/tomcat-olap.pw" "$APP_ROOT/private/tomcat-olap.p
 log "Secret file dipasang (tidak ditampilkan)"
 
 # --- tomcat-users.xml with salted SHA-256 digest ---------------------------
+# Tomcat's stored format is  <salt>$<iterations>$<hex digest>  (see
+# org.apache.catalina.realm.MessageDigestCredentialHandler.matchesSaltIterationsEncoded).
 SALT="$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 ITER=1000
 OLAP_PW="$(tr -d '\r\n' < "$OLAP_PW_FILE")"
 HASH="$(python3 - "$SALT" "$OLAP_PW" "$ITER" <<'PY'
 import hashlib, sys
+# Must match Tomcat MessageDigestCredentialHandler (verified against the
+# handler itself with a dummy password, see tests):
+#   digest = SHA-256(salt + password)
+#   repeated (iterations-1) times as SHA-256(previous digest)
 salt = bytes.fromhex(sys.argv[1])
 pw = sys.argv[2].encode()
 h = hashlib.sha256(salt + pw).digest()
@@ -83,7 +89,7 @@ cat > "$CONF/tomcat/tomcat-users.xml" <<EOF
 <!-- Kelompok 02 - satu peran kel02-olap; password disimpan sebagai digest. -->
 <tomcat-users xmlns="http://tomcat.apache.org/xml" version="1.0">
   <role rolename="kel02-olap"/>
-  <user username="kel02-olap" password="$HASH\$$SALT\$$ITER" roles="kel02-olap"/>
+  <user username="kel02-olap" password="$SALT\$$ITER\$$HASH" roles="kel02-olap"/>
 </tomcat-users>
 EOF
 chown root:kel02-olap "$CONF/tomcat/tomcat-users.xml"; chmod 640 "$CONF/tomcat/tomcat-users.xml"
