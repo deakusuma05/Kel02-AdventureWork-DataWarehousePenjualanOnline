@@ -36,12 +36,16 @@
 #   --olap-password-file F       Tomcat kel02-olap password (default: existing private file)
 #   --db-password-file F         kel02_local_olap_ro password (default: existing private file)
 #   --public-host H              Cloudflare/Access hostname (no scheme)
+#   --lan-address IP             LXC private IP the tunnel connector reaches
+#                                (Caddy also listens there on 8081; asked
+#                                interactively when omitted)
 #   --fetch-runtime              download the pinned runtimes over HTTPS
 #   --install-missing-packages   apt-get install ONLY the missing system pieces
 #                                (Java, mysql-client, PHP extension); default: report only
 #
 # Environment fallbacks: KEL02_DB_HOST, KEL02_DB_PORT, KEL02_ADMIN_USER,
-# KEL02_ADMIN_PW_FILE, KEL02_OLAP_PW_FILE, KEL02_DB_PW_FILE, KEL02_PUBLIC_HOST.
+# KEL02_ADMIN_PW_FILE, KEL02_OLAP_PW_FILE, KEL02_DB_PW_FILE, KEL02_PUBLIC_HOST,
+# KEL02_LAN_ADDRESS.
 set -euo pipefail
 IFS=$'\n\t'
 umask 077
@@ -63,6 +67,9 @@ ADMIN_PW_FILE="${KEL02_ADMIN_PW_FILE:-}"
 OLAP_PW_FILE="${KEL02_OLAP_PW_FILE:-}"
 DB_PW_FILE="${KEL02_DB_PW_FILE:-}"
 PUBLIC_HOST="${KEL02_PUBLIC_HOST:-}"
+LAN_ADDRESS="${KEL02_LAN_ADDRESS:-}"
+LAN_ADDRESS_SET=no
+[ -n "${KEL02_LAN_ADDRESS:-}" ] && LAN_ADDRESS_SET=yes
 FETCH_RUNTIME=no
 INSTALL_PKGS=no
 
@@ -86,6 +93,7 @@ while [ $# -gt 0 ]; do
     --olap-password-file) OLAP_PW_FILE="${2:-}"; shift ;;
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
     --public-host) PUBLIC_HOST="${2:-}"; shift ;;
+    --lan-address) LAN_ADDRESS="${2:-}"; LAN_ADDRESS_SET=yes; shift ;;
     --fetch-runtime) FETCH_RUNTIME=yes ;;
     --install-missing-packages) INSTALL_PKGS=yes ;;
     -h|--help) sed -n '2,52p' "$0"; exit 0 ;;
@@ -228,6 +236,10 @@ if [ "$NON_INTERACTIVE" != yes ]; then
   NEW_RO="$(read -r -p "Read-only DB password file [$APP_ROOT/private/mysql-ro.pw]: " x; printf '%s' "${x:-$APP_ROOT/private/mysql-ro.pw}")"
   [ -z "$DB_PW_FILE" ] && DB_PW_FILE="$NEW_RO"
   [ -z "$PUBLIC_HOST" ] && PUBLIC_HOST="$(read -r -p "Hostname Cloudflare publik (boleh kosong): " x; printf '%s' "$x")"
+  if [ "$LAN_ADDRESS_SET" != yes ]; then
+    DEF_LAN="$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1)"
+    LAN_ADDRESS="$(read -r -p "IP privat LXC untuk connector Cloudflare Tunnel [$DEF_LAN]: " x; printf '%s' "${x:-$DEF_LAN}")"
+  fi
   [ "$ASSUME_YES" = yes ] || { read -r -p "Lanjutkan deployment sebagai admin MySQL '$ADMIN_USER'? [y/N] " a; case "$a" in y|Y) ;; *) die "Dibatalkan." ;; esac; }
 fi
 for f in "$ADMIN_PW_FILE" "$OLAP_PW_FILE" "$DB_PW_FILE"; do
@@ -283,6 +295,7 @@ CFG_OPT=(--olap-password-file "$OLAP_PW_FILE" --db-password-file "$DB_PW_FILE"
          --db-mode existing --db-host "$DB_HOST" --db-port "$DB_PORT"
          --root-password-file "$ADMIN_PW_FILE")
 [ -n "$PUBLIC_HOST" ] && CFG_OPT+=(--public-host "$PUBLIC_HOST")
+[ -n "$LAN_ADDRESS" ] && CFG_OPT+=(--lan-address "$LAN_ADDRESS")
 bash "$DEPLOY_DIR/scripts/configure.sh" "${CFG_OPT[@]}" || die "configure.sh gagal."
 
 bash "$DEPLOY_DIR/scripts/prepare-database.sh" --db-password-file "$DB_PW_FILE" \

@@ -18,6 +18,7 @@ OLAP_PW_FILE=""
 DB_PW_FILE=""
 ROOT_PW_FILE=""
 PUBLIC_HOST=""
+LAN_ADDRESS=""
 DB_HOST=""
 DB_PORT=""
 DB_MODE=""
@@ -27,6 +28,7 @@ while [ $# -gt 0 ]; do
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
     --root-password-file) ROOT_PW_FILE="${2:-}"; shift ;;
     --public-host) PUBLIC_HOST="${2:-}"; shift ;;
+    --lan-address) LAN_ADDRESS="${2:-}"; shift ;;
     --db-host) DB_HOST="${2:-}"; shift ;;
     --db-port) DB_PORT="${2:-}"; shift ;;
     --db-mode) DB_MODE="${2:-}"; shift ;;
@@ -45,6 +47,20 @@ prev() { [ -f "$PREV_ENV" ] && sed -n "s/^$1=//p" "$PREV_ENV" | head -1; }
 DB_MODE="${DB_MODE:-$(prev KEL02_DB_MODE)}"; DB_MODE="${DB_MODE:-local}"
 DB_HOST="${DB_HOST:-$(prev DW_HOST)}"; DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_PORT="${DB_PORT:-$(prev DW_PORT)}"; DB_PORT="${DB_PORT:-3306}"
+# Keep the previous LAN address when omitted (update re-renders the Caddyfile).
+LAN_ADDRESS="${LAN_ADDRESS:-$(prev KEL02_LAN_ADDRESS)}"
+LAN_BIND=""
+if [ -n "$LAN_ADDRESS" ]; then
+  case "$LAN_ADDRESS" in
+    ''|*[!0-9.]*) echo "IP LAN tidak valid: $LAN_ADDRESS" >&2; exit 2 ;;
+  esac
+  # Only RFC1918 private addresses may be bound (never a public IP or 0.0.0.0).
+  if printf '%s' "$LAN_ADDRESS" | grep -Eq '^(10\.[0-9]{1,3}(\.[0-9]{1,3}){2}|192\.168\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3})$'; then
+    LAN_BIND=" $LAN_ADDRESS"
+  else
+    echo "IP LAN harus alamat privat RFC1918 (diterima: $LAN_ADDRESS)" >&2; exit 2
+  fi
+fi
 case "$DB_MODE" in local|existing) ;; *) echo "Mode database tidak dikenal: $DB_MODE" >&2; exit 2 ;; esac
 case "$DB_HOST" in *[!A-Za-z0-9.:-]*) echo "Host database tidak valid: $DB_HOST" >&2; exit 2 ;; esac
 case "$DB_PORT" in ''|*[!0-9]*) echo "Port database tidak valid: $DB_PORT" >&2; exit 2 ;; esac
@@ -121,6 +137,7 @@ render() { # render <template> <output> <group>
   sed -e "s|@APP_ROOT@|$APP_ROOT|g" \
       -e "s|@SHARED@|$APP_ROOT|g" \
       -e "s|@PUBLIC_HOST@|${PUBLIC_HOST:-kel02.invalid}|g" \
+      -e "s|@LAN_BIND@|$LAN_BIND|g" \
       -e "s|@DB_HOST@|$DB_HOST|g" \
       -e "s|@DB_PORT@|$DB_PORT|g" \
       -e "s|@DB_MODE@|$DB_MODE|g" "$tpl" > "$out"

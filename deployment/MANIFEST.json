@@ -3,8 +3,8 @@
   "version": "2.0.0-rc1-STAGING",
   "platform": "linux-x86_64 (Ubuntu 22.04)",
   "status": "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-  "generated_at": "2026-12-20T23:10:28Z",
-  "file_count": 948,
+  "generated_at": "2026-12-20T23:22:39Z",
+  "file_count": 950,
   "files": [
     {"path": ".gitattributes", "size": 178, "sha256": "6d5a6fcfb82b917b743904dd2c515f5f2d398ec3f28f84b3f5690db3798d1782"},
     {"path": "CONNECT-KEL02-LXC.ps1", "size": 4283, "sha256": "27ecd85eb41506addf2748a1b065d0b795a487809404761f4e22a43935c92c81"},
@@ -47,7 +47,7 @@
     {"path": "app/dashboard/api/pb.php", "size": 12245, "sha256": "1e400f9ae2fcc832ab54bfbb6481b4b781c38db71134de9ecd1b63e768faa26b"},
     {"path": "app/eksplorasi/index.html", "size": 16395, "sha256": "e0e610d53fd05944d13ce180cb2f5e84f1bc2215a7e4f5cefc333ce1a4873b68"},
     {"path": "app/index.html", "size": 68659, "sha256": "eba4b45a55d09ca737cdbf4264a0606a32e8daabe98e3c30593a74c74701a243"},
-    {"path": "config/Caddyfile.template", "size": 3139, "sha256": "39b329df82d1bf5e77abf520c848d3541be74d03392da5a2c01d882cd87e43ba"},
+    {"path": "config/Caddyfile.template", "size": 3550, "sha256": "419896f936f7e738cecf8ff19a77184e912301870693077459453403d8137811"},
     {"path": "config/kel02-env.template", "size": 635, "sha256": "18621831a4c5bbfa184f0dfa8a9368c85680b5b3e4ab5fe4ecb15bd0e5806d39"},
     {"path": "config/mysql-my.cnf.template", "size": 921, "sha256": "ebbf25ab51fcc6bfb3acdd56bfd82c25b1e506678b84ad242e3886e76ffcbe95"},
     {"path": "config/php-fpm-pool.conf.template", "size": 1303, "sha256": "2be97ac22ab8984bbbc5d02454c0d40ba9451d680be694a75a42e73ab1faa7ea"},
@@ -864,7 +864,7 @@
     {"path": "runtime/jpivot-webapp/wcf/wcf.css", "size": 308, "sha256": "e144a7a43c63ed803d6d79f32a347a24499807e1419a214c80333e9a2e2edf87"},
     {"path": "runtime/runtime-manifest.json", "size": 3094, "sha256": "0c14cbe2ea53b1846d43948699dad12e10062c9b81ac76ac69c7e062cc163a1a"},
     {"path": "scripts/activate-release.sh", "size": 1260, "sha256": "8d70ad3f8f16bea80499c424f42b30ea74b0b2f32068f7526f94d45b4ba07a46"},
-    {"path": "scripts/configure.sh", "size": 8565, "sha256": "2356d9b7bd10f103dd7e40c8060638a5fd737cc776513657781f0c242fdaa3f7"},
+    {"path": "scripts/configure.sh", "size": 9330, "sha256": "e3f567a957a0f145b7c38baa18633e86d7096a89882066970ac1f9582283466f"},
     {"path": "scripts/deploy-webapp.sh", "size": 2280, "sha256": "d261ffc26844ccc38028b7c6ba131e208d6bf1e64699cf9fc0fd9500ae7ac511"},
     {"path": "scripts/healthcheck.sh", "size": 4246, "sha256": "b94429fcbb731c978230522161c6cd610a242ef681f0f789c28624e247d8c2f6"},
     {"path": "scripts/import-database.sh", "size": 8878, "sha256": "bd0a72c633d3fe77d22cd4492ec1f1e1731c9773a8ce7f45c39598c8baad1be7"},
@@ -895,7 +895,7 @@
     {"path": "tests/package-completeness.sh", "size": 1778, "sha256": "3780fd37c681a4a322282216c5832d29517eaaf01ef72a5c2801243059766b0d"},
     {"path": "tests/packaging-hygiene.sh", "size": 1189, "sha256": "658e3090cba8f025fef785561597514e2d6c4f506ad1ef076880944c017d5dbd"},
     {"path": "tests/pb-contract.sh", "size": 6472, "sha256": "145ab67302ed09dc4b1feae602eeffd7bb531f8576700ce13cf550b2030cd8aa"},
-    {"path": "tests/run-all.sh", "size": 705, "sha256": "5a5699fdc0cd539807a1921d476c70d44d10ab49ecc77b0c0d151d6fd971c68e"},
+    {"path": "tests/run-all.sh", "size": 741, "sha256": "ac47133361f6ff496978c146ba201118d21008a7753b2292bdbd501631ee37ff"},
     {"path": "tests/static-invariants.sh", "size": 10155, "sha256": "721739edc8a2d6e55a5e29cc05b93115a149b581ffbdc760033b654fd92e520e"},
     {"path": "tools/regenerate-manifest.ps1", "size": 5365, "sha256": "a29778caa0f798ad6cc4ab5f599331b752dd130c0207609756d08469bc258e06"},
     {"path": "webapp-src/META-INF/context.xml", "size": 700, "sha256": "406a33e116615e6c15b0d0869edda17d8fa8ad7930c3424dce9713b958ed035a"},
@@ -950,9 +950,11 @@
     {"path": "scripts/lib-db-config.sh", "size": 2509, "sha256": "98cc23c936c33ba0a36ec4ecd5356f78ea1333042dda165787ad7f59007abdf6"},
     {"path": "scripts/prepare-database.sh", "size": 7345, "sha256": "0f089eac11b237f3e276df108821134504c8d80a8665f44c267218e1e1595adb"},
     {"path": "UPDATE-LXC-PASTE.sh", "size": 2409, "sha256": "759a7c4fd10cc36e32020b0d467c551822ba5a0cc60dcbb44f321f6a388eb07d"},
-    {"path": "DEPLOY-EXISTING-LXC.sh", "size": 15767, "sha256": "6926d5291a5b65eb737f8aa4c41cc92f6891959dee31c2fd8b15c39b7cccebd7"},
+    {"path": "DEPLOY-EXISTING-LXC.sh", "size": 16522, "sha256": "0bdfb8f74022749109e517b0c9f606349d1f7d317fd0c0f55c634a0abb407d9d"},
     {"path": "tests/fetch-runtime-forwarding.sh", "size": 3476, "sha256": "13ebdab401f388153a04915dcdf5eef12f6c204fde042239c21d3e51e04878f1"},
     {"path": "tests/olap-proxy-config.sh", "size": 2698, "sha256": "de9ab5a6d5f38ddc17cdaeb7c2bd80417254277ea9ae3a16c418725ea4a5e8ec"},
-    {"path": "tests/validate-database-runtime.sh", "size": 5242, "sha256": "1947a69599245dc91ad4f449d06c9879d11d8a9337b97b9d0bf23210c739e72b"}
+    {"path": "tests/validate-database-runtime.sh", "size": 5242, "sha256": "1947a69599245dc91ad4f449d06c9879d11d8a9337b97b9d0bf23210c739e72b"},
+    {"path": "tests/caddy-lan-bind.sh", "size": 3078, "sha256": "a969a8b8ec4579bbc61ab90f44c2dca972bbd0713e56b2ebfe669b9cd9c13308"},
+    {"path": "UPDATE-CADDY.sh", "size": 6180, "sha256": "c4236fd2155c58cf3fa8a37caa0431f81ed4b39cbaeeb2031b0f83de03705ae3"}
   ]
 }

@@ -10,8 +10,14 @@
 # All hosts on the loopback interface only: the `bind` directive restricts the
 # listener to 127.0.0.1, while the host matcher below rejects foreign Host
 # headers (Cloudflare Tunnel forwards the public hostname).
+# @LAN_BIND@ is rendered from --lan-address when the tunnel has a connector on
+# another host: Caddy then also listens on the LXC private IP (port 8081)
+# instead of the whole interface, so a remote connector can reach it.
 http://:8081 {
-	bind 127.0.0.1
+	bind 127.0.0.1@LAN_BIND@
+	# Private-network sources only (the tunnel connectors), never the world.
+	@notPrivate remote_ip private_ranges
+	respond @notPrivate "Akses jaringan privat tidak diizinkan." 403
 	# Public hostname allowed through the tunnel; localhost for local testing.
 	# (The `host` matcher ignores the port and compares case-insensitively.)
 	@badHost not host 127.0.0.1 localhost @PUBLIC_HOST@
