@@ -83,14 +83,14 @@ done
 case "$MODE" in
   preflight)
     log "Mode preflight (read-only). Akar paket: $SCRIPT_DIR"
-    PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"
-    bash "$SCRIPT_DIR/scripts/preflight.sh" $PF_OPT
+    PF_OPT=(); [ "$FETCH_RUNTIME" = yes ] && PF_OPT+=(--fetch-runtime)
+    bash "$SCRIPT_DIR/scripts/preflight.sh" "${PF_OPT[@]}"
     exit 0
     ;;
   dry-run)
     log "Mode dry-run: rencana instalasi (tidak ada perubahan)."
-    PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"
-    bash "$SCRIPT_DIR/scripts/preflight.sh" --dry-run $PF_OPT || die "Preflight gagal."
+    PF_OPT=(); [ "$FETCH_RUNTIME" = yes ] && PF_OPT+=(--fetch-runtime)
+    bash "$SCRIPT_DIR/scripts/preflight.sh" --dry-run "${PF_OPT[@]}" || die "Preflight gagal."
     bash "$SCRIPT_DIR/scripts/verify-package.sh" || die "Verifikasi paket gagal."
     cat <<'PLAN'
 [KEL02] Rencana --full:
@@ -160,11 +160,11 @@ else
 fi
 [ -f "$OLAP_PW_FILE" ] || die "Password file Tomcat wajib (--olap-password-file)."
 [ -f "$DB_PW_FILE" ] || die "Password file database read-only wajib (--db-password-file)."
-for f in ${DB_DUMP:+"$DB_DUMP"} "$OLAP_PW_FILE" "$DB_PW_FILE" ${DB_ROOT_PW_FILE:+"$DB_ROOT_PW_FILE"}; do
+while IFS= read -r f; do
   [ -f "$f" ] || continue
   perms="$(stat -c '%a' "$f")"
   case "$perms" in 400|600) ;; *) die "Permission $f harus 400/600 (sekarang $perms)." ;; esac
-done
+done < <(printf '%s\n' "$OLAP_PW_FILE" "$DB_PW_FILE" "$DB_DUMP" "$DB_ROOT_PW_FILE" | sed '/^$/d')
 
 if [ "$NON_INTERACTIVE" != yes ] && [ "$ASSUME_YES" != yes ]; then
   log "Host: $(hostname)  OS: $(. /etc/os-release; echo "$PRETTY_NAME")"
@@ -181,14 +181,14 @@ if [ "$NON_INTERACTIVE" != yes ] && [ "$ASSUME_YES" != yes ]; then
   [ "$answer" = y ] || [ "$answer" = Y ] || die "Dibatalkan oleh pengguna."
 fi
 
-PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"
-[ "$DB_MODE" = existing ] && PF_OPT="$PF_OPT --existing-db"
-bash "$SCRIPT_DIR/scripts/preflight.sh" $PF_OPT || die "Preflight gagal."
+PF_OPT=(); [ "$FETCH_RUNTIME" = yes ] && PF_OPT+=(--fetch-runtime)
+[ "$DB_MODE" = existing ] && PF_OPT+=(--existing-db)
+bash "$SCRIPT_DIR/scripts/preflight.sh" "${PF_OPT[@]}" || die "Preflight gagal."
 bash "$SCRIPT_DIR/scripts/verify-package.sh" || die "Verifikasi paket gagal."
 
-FETCH_OPT=""; [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT="--fetch-runtime"
-DB_OPT=""; [ "$DB_MODE" = existing ] && DB_OPT="--existing-db"
-bash "$SCRIPT_DIR/scripts/install.sh" --release-id "$RELEASE_ID" $FETCH_OPT $DB_OPT || die "install.sh gagal."
+FETCH_OPT=(); [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT+=(--fetch-runtime)
+DB_OPT=(); [ "$DB_MODE" = existing ] && DB_OPT+=(--existing-db)
+bash "$SCRIPT_DIR/scripts/install.sh" --release-id "$RELEASE_ID" "${FETCH_OPT[@]}" "${DB_OPT[@]}" || die "install.sh gagal."
 
 bash "$SCRIPT_DIR/scripts/configure.sh" \
   --olap-password-file "$OLAP_PW_FILE" \

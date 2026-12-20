@@ -55,7 +55,7 @@
         <span class="status-chip snapshot" id="wb-mode-chip"><i></i><span id="wb-mode-text">Snapshot &middot; 60.398 baris fakta</span></span>
       </div>
     </div>
-    <p class="olap-snapshot-note" id="wb-backend-note">Halaman ini menjalankan <strong>workbench OLAP dari snapshot data anonim</strong> yang sudah direkonsiliasi dengan MySQL dan MDX. Native JPivot (Mondrian/Tomcat) tersedia di server LXC melalui menu OLAP pada Dashboard.</p>
+    <p class="olap-snapshot-note" id="wb-backend-note">Halaman ini menjalankan <strong>workbench OLAP dari snapshot data anonim</strong> yang sudah direkonsiliasi dengan MySQL dan MDX. Ini bukan JPivot native: pivot, grafik, drill-through dan export dihitung di browser dari snapshot, bukan oleh Mondrian di server.</p>
     <details class="olap-guide-details">
       <summary>Panduan singkat: cara pakai dan fungsi 17 tombol OLAP</summary>
       <div class="olap-guide-grid">
@@ -253,7 +253,7 @@
 
 <footer class="footer">
   <span><strong>AdventureWorks Online Sales</strong> &middot; OLAP View Kelompok 02</span>
-  <span>Snapshot anonim 60.398 fakta (non-PII) &middot; native JPivot tersedia di server LXC</span>
+  <span>Snapshot anonim 60.398 fakta (non-PII) &middot; bukan JPivot native</span>
   <span>Schema <code>OnlineSalesCube</code> &middot; SQL, MDX dan pivot dari sumber yang sama</span>
 </footer>
 

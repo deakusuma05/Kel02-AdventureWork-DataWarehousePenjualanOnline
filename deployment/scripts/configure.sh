@@ -160,7 +160,9 @@ if [ -d "$UNITS" ]; then
   else
     log "Mode database existing: unit kel02-mysql tidak dipasang (server MySQL sudah berjalan di $DB_HOST:$DB_PORT)."
   fi
-  for u in $UNITS_TO_INSTALL; do
+  mapfile -t UNIT_LIST <<< "$(printf '%s' "$UNITS_TO_INSTALL" | tr ' ' '\n')"
+for u in "${UNIT_LIST[@]}"; do
+  [ -n "$u" ] || continue
     [ -f "$UNITS/$u" ] || die "Unit $u tidak ada di $UNITS"
     install -m 644 -o root -g root "$UNITS/$u" "/etc/systemd/system/$u"
   done

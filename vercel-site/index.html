@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; font-src 'self' data:; base-uri 'self'; object-src 'none'; form-action 'self'">
   <link rel="icon" href="data:,">
-  <meta name="description" content="AdventureWorks Online Sales — Dashboard penjualan online Kelompok 02. Data warehouse, 7 Pertanyaan Bisnis, Sankey interaktif, dan OLAP Mondrian/JPivot asli.">
+  <meta name="description" content="AdventureWorks Online Sales — Dashboard penjualan online Kelompok 02. Data warehouse, 7 Pertanyaan Bisnis, Sankey interaktif, dan OLAP snapshot anonim.">
   <title>Kelompok 02 | AdventureWorks Online Sales BI Dashboard</title>
   <link rel="stylesheet" href="assets/k02-enterprise.css">
   <link rel="stylesheet" href="assets/components/k02-transitions.css">
@@ -728,8 +728,8 @@
           <div class="section-top"><div><span class="section-index">08 / MONDRIAN + JPIVOT NATIVE</span><h2>OLAP Multidimensional Cube</h2></div><span class="section-note">Tomcat 9 · Same-Origin Reverse Proxy</span></div>
           <div class="olap-launch-banner">
             <div>
-              <h3>AdventureWorks Online Sales — Native Mondrian JPivot</h3>
-              <p>Akses tabel pivot OLAP multidimensional asli lengkap dengan 17 kontrol toolbar native JPivot (Cube Navigator, MDX Editor, Drill-down, Roll-up, Swap Axes, Drill-Through, Chart, dan Export Excel).</p>
+              <h3>AdventureWorks Online Sales — OLAP Snapshot Anonim</h3>
+              <p>Workbench OLAP berbasis snapshot anonim dengan 17 kontrol bergaya toolbar JPivot (Cube Navigator, MDX Editor, Drill-down, Roll-up, Swap Axes, Drill-Through, Chart, dan Export Excel). Pivot dan agregasi dihitung di browser, bukan oleh Mondrian/JPivot native di server.</p>
             </div>
             <a class="btn btn-primary" href="/olap/view.jsp?query=mondrian">Buka OLAP View Native</a>
           </div>
@@ -740,7 +740,7 @@
                 <a class="btn btn-primary btn-sm" href="/olap/view.jsp?query=mondrian">Buka OLAP View &rarr;</a>
               </div>
             </div>
-            <p class="small-note">Semua analisis terbuka di laman OLAP yang sama, lengkap dengan toolbar native JPivot. Gunakan tautan di bawah untuk langsung memilih query.</p>
+            <p class="small-note">Semua analisis terbuka di laman OLAP yang sama, dengan 17 kontrol bergaya toolbar JPivot. Gunakan tautan di bawah untuk langsung memilih query.</p>
             <div class="olap-quick-grid">
               <a class="olap-quick-card" href="/olap/view.jsp?query=mondrian"><strong>Pivot Umum</strong><span>Kalender &times; Kategori (7 Measures)</span></a>
               <a class="olap-quick-card" href="/olap/view.jsp?query=kel02-00_query"><strong>Q0 · Baseline</strong><span>Ringkasan seluruh measure cube</span></a>
@@ -757,7 +757,7 @@
             <div class="card-head"><div><span class="section-index">MONDRIAN XMLA OPSIONAL</span><h3>Uji Query XMLA (dinonaktifkan di paket rilis default-deny)</h3></div><strong class="olap-connection-tag" id="olap-live-state">BELUM TERVERIFIKASI</strong></div>
             <div class="olap-live-controls"><label>Query cube<select id="olap-live-query"><option value="summary">Q0 — Ringkasan</option><option value="year">Q1 — Tahun</option></select></label><label>Token akses<input autocomplete="off" id="olap-live-token" maxlength="128" type="password"/></label></div>
             <div class="olap-live-buttons"><button class="btn btn-outline btn-sm" id="olap-live-check" type="button">Cek konektor</button><button class="btn btn-primary btn-sm" disabled id="olap-live-run" type="button">Jalankan MDX</button></div>
-            <p class="small-note" id="olap-live-message" role="status">XMLA tidak diaktifkan pada web.xml demi keamanan default-deny; gunakan JPivot native di atas.</p>
+            <p class="small-note" id="olap-live-message" role="status">XMLA tidak diaktifkan pada web.xml demi keamanan default-deny; gunakan workbench OLAP snapshot di atas.</p>
             <div class="table-scroller" hidden id="olap-live-results"><table><thead id="olap-live-head"></thead><tbody id="olap-live-body"></tbody></table></div>
           </article></details>
           <details class="olap-secondary"><summary>Drill-down cepat di browser (agregasi JS, bukan MDX)</summary><article class="card full"><div class="card-head"><div><span class="section-index">PRATINJAU HIERARKI</span><h3>Drill-down cepat berbasis filter aktif</h3></div><div class="olap-controls"><label>Hierarki<select id="olap-hierarchy"><option value="time">Waktu</option><option value="product">Produk</option><option value="geo">Wilayah</option><option value="customer">Tipe pelanggan</option><option value="promo">Tipe promosi</option><option value="currency">Kurs / mata uang</option><option value="ship">Metode kirim</option></select></label><label>Ukuran<select id="olap-measure"><option value="revenue">Nilai Penjualan</option><option value="orders">Pesanan Unik</option><option value="units">Unit Terjual</option></select></label></div></div><div class="drill-toolbar"><div class="drill-steps" id="drill-steps"></div><div class="drill-actions"><button id="drill-back" type="button">Naik level</button><button id="drill-next" type="button">Turun level</button></div></div><div class="olap-member-tools"><label for="olap-search">Cari anggota</label><input autocomplete="off" id="olap-search" maxlength="100" placeholder="Cari anggota…" type="search"/><span id="olap-result-count" role="status">—</span></div><div class="olap-bars" id="olap-bars"></div><div class="olap-pagination"><span id="olap-page-info">—</span><div class="pagination-btns"><button id="olap-prev" type="button">Sebelumnya</button><button id="olap-next" type="button">Berikutnya</button></div></div><p class="small-note" id="olap-note">—</p></article></details>
@@ -865,7 +865,7 @@
     <footer class="footer">
       <span><strong>AdventureWorks Online Sales</strong> · Data Warehouse Kelompok 02</span>
       <span id="footer-source">Memuat sumber data…</span>
-      <span>SQL PDO &middot; Mondrian/JPivot Native &middot; 2011–2014</span>
+      <span>SQL PDO &middot; Snapshot Anonim &middot; 2011–2014</span>
     </footer>
   </div>
 </div>

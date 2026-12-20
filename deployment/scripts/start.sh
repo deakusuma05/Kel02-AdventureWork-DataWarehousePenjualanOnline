@@ -37,7 +37,9 @@ pid_owned_by_service() { # pid_owned_by_service <pid> <unit>
   main="$(systemctl show -p MainPID --value "$unit" 2>/dev/null || echo 0)"
   [ "$main" = "$pid" ]
 }
-for pair in $LOCAL_PORTS; do
+mapfile -t PORT_LIST <<< "$(printf '%s' "$LOCAL_PORTS" | tr ' ' '\n')"
+for pair in "${PORT_LIST[@]}"; do
+  [ -n "$pair" ] || continue
   port="${pair%%:*}"; unit="${pair#*:}"
   line="$(ss -lntp 2>/dev/null | awk -v p=":$port" '$4 ~ p"$"' | head -1 || true)"
   [ -n "$line" ] || continue
@@ -49,7 +51,9 @@ for pair in $LOCAL_PORTS; do
   fi
 done
 
-for u in $SERVICES; do
+mapfile -t SERVICE_LIST <<< "$(printf '%s' "$SERVICES" | tr ' ' '\n')"
+for u in "${SERVICE_LIST[@]}"; do
+  [ -n "$u" ] || continue
   systemctl is-enabled "$u" >/dev/null 2>&1 || systemctl enable "$u"
   if systemctl is-active --quiet "$u"; then
     log "$u sudah aktif"

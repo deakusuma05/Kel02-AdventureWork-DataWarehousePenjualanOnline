@@ -260,13 +260,13 @@ rollback() {
 # ---------------------------------------------------------------------------
 # 5. Preflight + package verification + install/update.
 # ---------------------------------------------------------------------------
-PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"; PF_OPT="$PF_OPT --existing-db"
-bash "$DEPLOY_DIR/scripts/preflight.sh" $PF_OPT || die "Preflight gagal."
+PF_OPT=(); [ "$FETCH_RUNTIME" = yes ] && PF_OPT+=(--fetch-runtime); PF_OPT+=(--existing-db)
+bash "$DEPLOY_DIR/scripts/preflight.sh" "${PF_OPT[@]}" || die "Preflight gagal."
 bash "$DEPLOY_DIR/scripts/verify-package.sh" || die "Verifikasi paket gagal (checksum)."
 
 RELEASE_ID="$STAMP"
-FETCH_OPT=""; [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT="--fetch-runtime"
-bash "$DEPLOY_DIR/scripts/install.sh" --release-id "$RELEASE_ID" $FETCH_OPT --existing-db || die "install.sh gagal."
+FETCH_OPT=(); [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT+=(--fetch-runtime)
+bash "$DEPLOY_DIR/scripts/install.sh" --release-id "$RELEASE_ID" "${FETCH_OPT[@]}" --existing-db || die "install.sh gagal."
 
 bash "$DEPLOY_DIR/scripts/configure.sh" \
   --olap-password-file "$OLAP_PW_FILE" \

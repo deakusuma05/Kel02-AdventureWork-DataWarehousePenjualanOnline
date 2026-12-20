@@ -38,10 +38,14 @@ wait_port_proc() { # port name - up to 60s (services may still be starting)
   return 1
 }
 
-for u in $UNITS; do
+mapfile -t UNIT_LIST <<< "$(printf '%s' "$UNITS" | tr ' ' '\n')"
+for u in "${UNIT_LIST[@]}"; do
+  [ -n "$u" ] || continue
   if systemctl is-active --quiet "$u"; then ok "$u aktif"; R[$u]=active; else bad "$u tidak aktif"; R[$u]=inactive; fi
 done
-for pair in $PORTS; do
+mapfile -t PORT_LIST <<< "$(printf '%s' "$PORTS" | tr ' ' '\n')"
+for pair in "${PORT_LIST[@]}"; do
+  [ -n "$pair" ] || continue
   p="${pair%%:*}"; n="${pair#*:}"
   if wait_port_proc "$p" "$n"; then ok "port $p milik $n"; else bad "port $p tidak dipegang $n"; fi
 done

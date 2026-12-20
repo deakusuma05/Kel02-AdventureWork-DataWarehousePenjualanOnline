@@ -132,7 +132,9 @@ if [ -n "$SRC_IP" ] && [ "$HOST" != 127.0.0.1 ] && [ "$HOST" != localhost ]; the
   RO_HOSTS="$RO_HOSTS $SRC_IP"
   log "Database di $HOST: akun juga dibuat untuk host sumber $SRC_IP (koneksi lintas IP)."
 fi
-for h in $RO_HOSTS; do
+mapfile -t RO_HOST_LIST <<< "$(printf '%s' "$RO_HOSTS" | tr ' ' '\n')"
+for h in "${RO_HOST_LIST[@]}"; do
+  [ -n "$h" ] || continue
   admin_sql -e "CREATE USER IF NOT EXISTS '$RO_USER'@'$h' IDENTIFIED BY '$RO_SQL_PW';"
   admin_sql -e "ALTER USER '$RO_USER'@'$h' IDENTIFIED BY '$RO_SQL_PW';"
   admin_sql -e "REVOKE ALL PRIVILEGES, GRANT OPTION FROM '$RO_USER'@'$h';" || true

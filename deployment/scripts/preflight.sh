@@ -108,7 +108,9 @@ if [ "$DB_MODE" = existing ]; then
 else
   PORT_PAIRS="8081:dashboard/API 8080:Tomcat/Mondrian 3306:MySQL kel02"
 fi
-for pair in $PORT_PAIRS; do
+mapfile -t PAIR_LIST <<< "$(printf '%s' "$PORT_PAIRS" | tr ' ' '\n')"
+for pair in "${PAIR_LIST[@]}"; do
+  [ -n "$pair" ] || continue
   port="${pair%%:*}"; label="${pair#*:}"
   if port_busy "$port"; then
     if port_owner_is_kel02 "$port"; then
