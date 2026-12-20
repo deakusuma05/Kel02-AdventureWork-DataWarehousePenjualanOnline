@@ -1,156 +1,205 @@
-/* Kelompok 02 - tema OLAP Enterprise (dimuat SETELAH CSS bawaan JPivot).
-   Hanya menata tampilan luar; struktur tabel dan form JPivot native tidak diubah.
-   Palet 100% seragam dengan k02-enterprise.css (Navy #102543, Blue #2563EB, #F5F7FB). */
+/* Kelompok 02 — Tema OLAP View Native (dimuat SETELAH CSS bawaan JPivot).
+   Menata tampilan luar persis layout OLAP View UPN "Veteran" Jawa Timur (Kubela)
+   dalam palet biru/navy Kelompok 02 tanpa mengubah struktur form JPivot native. */
 :root {
   --k02-navy: #102543;
-  --k02-navy-2: #17365D;
-  --k02-biru: #2563EB;
+  --k02-navy-2: #193D73;
+  --k02-biru: #1D5CE0;
   --k02-biru-2: #3B82F6;
   --k02-biru-muda: #EFF6FF;
   --k02-garis: #DCE5F1;
-  --k02-teks: #17253B;
-  --k02-abu: #64748B;
+  --k02-teks: #102543;
+  --k02-body: #1E3250;
+  --k02-abu: #5C728F;
   --k02-putih: #FFFFFF;
   --k02-error: #B91C1C;
   --k02-ok: #047857;
 }
 * { box-sizing: border-box; }
 body.kel02-olap {
-  margin: 0; background: #F5F7FB; color: var(--k02-teks);
+  margin: 0;
+  background: #F4F7FB;
+  color: var(--k02-body);
   font-family: "Plus Jakarta Sans", "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  font-size: 14px; line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Header gradient deep navy-blue (Image 4 layout, blue theme) */
 .kel02-header {
   position: sticky; top: 0; z-index: 30;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
-  padding: 13px 26px; color: #fff;
-  background: linear-gradient(90deg, var(--k02-navy) 0%, var(--k02-navy-2) 100%);
-  border-bottom: 1px solid rgba(255,255,255,.1);
-  box-shadow: 0 4px 18px rgba(16,37,67,.16);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px 24px;
+  padding: 13px 28px;
+  color: #fff;
+  background: linear-gradient(90deg, #102543 0%, #193D73 56%, #2356A0 100%);
+  box-shadow: 0 3px 16px rgba(16, 37, 67, 0.22);
 }
 .kel02-brand { display: flex; align-items: center; gap: 12px; }
 .kel02-cube {
   display: inline-grid; place-items: center;
-  width: 36px; height: 36px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--k02-biru-2), var(--k02-biru));
-  color: #fff; font-size: 18px;
-  box-shadow: 0 5px 14px rgba(37,99,235,.42);
+  width: 34px; height: 34px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fff; font-size: 17px;
 }
-.kel02-brand h1 { margin: 0; font-size: 16.5px; letter-spacing: -.02em; font-weight: 800; }
-.kel02-brand p { margin: 1px 0 0; font-size: 11px; opacity: .72; letter-spacing: .03em; }
-.kel02-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; align-items: center; }
+.kel02-brand-inline { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.kel02-brand-inline strong { font-size: 16.5px; font-weight: 800; letter-spacing: -0.015em; color: #fff; }
+.kel02-brand-inline span { font-size: 13px; color: rgba(219, 234, 254, 0.85); font-weight: 500; }
+.kel02-brand h1 { margin: 0; font-size: 16.5px; letter-spacing: -0.02em; font-weight: 800; }
+.kel02-brand p { margin: 1px 0 0; font-size: 11.5px; opacity: 0.78; }
+
+.kel02-nav { display: flex; flex-wrap: wrap; gap: 7px; margin-left: auto; align-items: center; }
 .kel02-nav a {
-  color: rgba(231,238,249,.84); text-decoration: none; padding: 7px 13px; border-radius: 9px;
-  font-weight: 650; font-size: 12.5px; transition: background .15s, color .15s;
+  display: inline-flex; align-items: center;
+  color: #fff; text-decoration: none;
+  padding: 6.5px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-weight: 650; font-size: 12.5px;
+  transition: background 0.15s, border-color 0.15s;
 }
-.kel02-nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
-.kel02-nav a.active { background: var(--k02-biru); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.38); }
-.kel02-nav a.kel02-logout { border: 1px solid rgba(255,255,255,.22); margin-left: 4px; }
+.kel02-nav a:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+.kel02-nav a.active { background: rgba(255, 255, 255, 0.26); border-color: rgba(255, 255, 255, 0.52); font-weight: 750; }
+.kel02-nav a.kel02-logout { background: rgba(16, 37, 67, 0.35); border-color: rgba(255, 255, 255, 0.28); }
 .kel02-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-.kel02-main { max-width: 1520px; margin: 0 auto; padding: 20px 26px 44px; }
-.kel02-hero-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-.kel02-eyebrow {
-  display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--k02-biru); margin-bottom: 3px;
-}
-.kel02-lede { color: var(--k02-abu); margin: 0; font-size: 13px; max-width: 820px; }
+/* Main canvas */
+.kel02-main { max-width: 1460px; margin: 0 auto; padding: 22px 28px 44px; }
+.kel02-page-head { margin-bottom: 14px; }
+.kel02-page-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.kel02-h1 { margin: 0 0 4px; font-size: clamp(22px, 2vw, 28px); font-weight: 850; letter-spacing: -0.025em; color: var(--k02-navy); }
+.kel02-desc { margin: 0 0 4px; font-size: 13.5px; color: var(--k02-body); }
+.kel02-lede { color: var(--k02-abu); margin: 0; font-size: 12.5px; max-width: 900px; }
 .kel02-live-pill {
   display: inline-flex; align-items: center; gap: 7px;
-  padding: 6px 12px; border-radius: 999px;
+  padding: 6px 13px; border-radius: 999px;
   background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;
-  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap;
 }
 .kel02-live-pill i { width: 7px; height: 7px; border-radius: 50%; background: #10B981; display: inline-block; }
 
+/* Compact Query Strip */
 .kel02-query-strip {
-  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
-  padding: 10px 12px; background: #fff; border: 1px solid var(--k02-garis);
-  border-radius: 12px; box-shadow: 0 1px 2px rgba(16,37,67,.04);
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
 }
 .kel02-query-strip a {
-  padding: 6px 12px; border-radius: 8px; border: 1px solid var(--k02-garis);
-  background: #F8FAFD; color: var(--k02-navy); text-decoration: none;
-  font-size: 12px; font-weight: 650; transition: all .14s;
+  padding: 5.5px 12px; border-radius: 999px; border: 1px solid var(--k02-garis);
+  background: #fff; color: var(--k02-navy); text-decoration: none;
+  font-size: 12px; font-weight: 650; transition: all 0.14s;
 }
-.kel02-query-strip a:hover { background: var(--k02-biru-muda); border-color: #BFD6FA; color: var(--k02-biru); }
+.kel02-query-strip a:hover { background: var(--k02-biru-muda); border-color: #B4D0FA; color: var(--k02-biru); }
 .kel02-query-strip a.active {
-  background: var(--k02-navy); color: #fff; border-color: var(--k02-navy);
-  box-shadow: 0 3px 10px rgba(16,37,67,.2);
+  background: var(--k02-biru); color: #fff; border-color: var(--k02-biru);
+  box-shadow: 0 2px 8px rgba(29, 92, 224, 0.24);
 }
+
+/* Floating White Rounded 17-Icon JPivot Toolbar Card (Image 4!) */
+.kel02-pivot-form { margin: 0; }
+.kel02-toolbar-dock {
+  padding: 10px 16px; margin-bottom: 12px;
+  background: #FFFFFF; border: 1px solid var(--k02-garis); border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(16, 37, 67, 0.05);
+  overflow-x: auto;
+}
+.kel02-pivot-form .toolbar, .kel02-pivot-form table.toolbar,
+.kel02-pivot .toolbar, .kel02-pivot table.toolbar {
+  background: transparent; max-width: 100%; border-collapse: separate; border-spacing: 3px;
+}
+.kel02-pivot-form table.toolbar td, .kel02-pivot table.toolbar td { padding: 1px; vertical-align: middle; }
+.kel02-pivot-form img, .kel02-pivot img { border: 0; vertical-align: middle; }
+.kel02-pivot-form .toolbar a, .kel02-pivot-form .toolbar input[type="image"],
+.kel02-pivot .toolbar a, .kel02-pivot .toolbar input[type="image"] {
+  display: inline-block; padding: 4px; border-radius: 7px; transition: background 0.12s;
+}
+.kel02-pivot-form .toolbar a:hover, .kel02-pivot-form .toolbar input[type="image"]:hover,
+.kel02-pivot .toolbar a:hover, .kel02-pivot .toolbar input[type="image"]:hover {
+  background: #E7F1FF;
+}
+
+/* Floating White Rounded "Filter aktif:" Slicer Bar ABOVE Table (Image 4!) */
+.kel02-slicer {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding: 11px 16px; margin-bottom: 14px;
+  background: #FFFFFF; border: 1px solid var(--k02-garis); border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(16, 37, 67, 0.05);
+  font-size: 12.5px; color: var(--k02-body);
+}
+.kel02-filter-pill {
+  display: inline-flex; align-items: center;
+  padding: 4px 11px; border-radius: 999px;
+  background: #E8F2FF; color: #1649BE;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.kel02-slicer-body { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Floating White Rounded Pivot Table Card (Image 4!) */
+.kel02-table-scroller {
+  overflow-x: auto;
+  background: #FFFFFF; border: 1px solid var(--k02-garis); border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(16, 37, 67, 0.05);
+}
+.kel02-table-scroller table { border-collapse: collapse; min-width: 100%; font-size: 12.5px; }
+.kel02-table-scroller th, .kel02-table-scroller thead td {
+  position: sticky; top: 0; z-index: 2;
+  background: #F4F7FA; color: var(--k02-navy);
+  font-weight: 750; font-size: 12px;
+}
+.kel02-table-scroller td, .kel02-table-scroller th {
+  border: 1px solid #E4ECF5; padding: 8px 12px;
+}
+.kel02-table-scroller td.cell, .kel02-table-scroller td[class*="num"] {
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+.kel02-table-scroller tbody tr:nth-child(even) td { background: #FAFBFD; }
+.kel02-table-scroller tbody tr:hover td { background: #EEF6FF; }
+.kel02-table-scroller tr.total td, .kel02-table-scroller tr[class*="total"] td {
+  font-weight: 750; background: #EAF2FF; color: var(--k02-navy);
+}
+.kel02-table-scroller td a { color: var(--k02-biru); font-weight: 650; }
+
+.kel02-navigator, .kel02-toolbar-forms, .kel02-chart, .kel02-drillthrough {
+  margin: 12px 0; overflow-x: auto;
+}
+.kel02-navigator > *, .kel02-toolbar-forms > *, .kel02-drillthrough > * {
+  background: #fff; border: 1px solid var(--k02-garis); border-radius: 12px; padding: 12px 14px;
+}
+.kel02-chart img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--k02-garis); }
+.kel02-error { color: var(--k02-error); font-weight: 650; }
 
 .kel02-card, .kel02-pivot {
   background: var(--k02-putih); border: 1px solid var(--k02-garis);
-  border-radius: 16px; padding: 20px 22px; margin-bottom: 18px;
-  box-shadow: 0 1px 3px rgba(16,37,67,.06), 0 8px 24px rgba(16,37,67,.05);
+  border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+  box-shadow: 0 2px 10px rgba(16, 37, 67, 0.05);
   min-width: 0; max-width: 100%;
 }
-.kel02-pivot { overflow-x: auto; }
-.kel02-card h2 { margin: 0 0 10px; font-size: 17px; color: var(--k02-navy); letter-spacing: -.02em; }
-.kel02-pivot-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; }
-.kel02-pivot-title h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--k02-navy); letter-spacing: -.02em; }
-.kel02-filter-note { color: var(--k02-abu); font-size: 12px; }
+.kel02-card h2 { margin: 0 0 10px; font-size: 17px; color: var(--k02-navy); letter-spacing: -0.02em; }
 
-/* Toolbar JPivot dock */
-.kel02-toolbar-dock {
-  padding: 8px 10px; margin-bottom: 12px;
-  background: #F8FAFD; border: 1px solid var(--k02-garis); border-radius: 11px;
-  overflow-x: auto;
-}
-.kel02-pivot .toolbar, .kel02-pivot table.toolbar { background: transparent; max-width: 100%; border-collapse: separate; border-spacing: 2px; }
-.kel02-pivot table.toolbar td { padding: 1px; vertical-align: middle; }
-.kel02-pivot img { border: 0; vertical-align: middle; }
-.kel02-pivot .toolbar a, .kel02-pivot .toolbar input[type="image"] {
-  display: inline-block; padding: 3px; border-radius: 6px; transition: background .12s;
-}
-.kel02-pivot .toolbar a:hover, .kel02-pivot .toolbar input[type="image"]:hover { background: #DBEAFE; }
-
-/* Tabel pivot */
-.kel02-table-scroller { overflow-x: auto; margin-top: 10px; border: 1px solid var(--k02-garis); border-radius: 12px; }
-.kel02-table-scroller table { border-collapse: collapse; min-width: 100%; font-size: 12.5px; }
-.kel02-table-scroller th, .kel02-table-scroller thead td {
-  position: sticky; top: 0; z-index: 2; background: #F1F5FB;
-  color: var(--k02-navy); font-weight: 750; font-size: 11.5px;
-}
-.kel02-table-scroller td, .kel02-table-scroller th { border: 1px solid var(--k02-garis); padding: 7px 10px; }
-.kel02-table-scroller td.cell, .kel02-table-scroller td[class*="num"] { text-align: right; font-variant-numeric: tabular-nums; }
-.kel02-table-scroller tbody tr:nth-child(even) td { background: #FAFBFD; }
-.kel02-table-scroller tbody tr:hover td { background: var(--k02-biru-muda); }
-.kel02-table-scroller tr.total td, .kel02-table-scroller tr[class*="total"] td { font-weight: 750; background: #E8F0FE; color: var(--k02-navy); }
-.kel02-table-scroller td a { color: var(--k02-biru); font-weight: 650; }
-
-.kel02-navigator, .kel02-toolbar-forms, .kel02-chart, .kel02-drillthrough { margin-top: 14px; overflow-x: auto; }
-.kel02-slicer { margin-top: 12px; padding: 8px 12px; border-radius: 9px; background: #F8FAFD; border: 1px solid var(--k02-garis); font-size: 12.5px; }
-.kel02-chart img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--k02-garis); }
-.kel02-error { color: var(--k02-error); font-weight: 650; }
-.kel02-actions { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 14px; }
+.kel02-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 16px; }
 .kel02-actions a {
-  display: inline-flex; align-items: center; padding: 7px 13px; border-radius: 8px;
+  display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px;
   border: 1px solid var(--k02-garis); background: #fff;
   color: var(--k02-navy); font-weight: 650; font-size: 12.5px; text-decoration: none;
 }
-.kel02-actions a:hover { background: var(--k02-biru-muda); border-color: #BFD6FA; color: var(--k02-biru); }
+.kel02-actions a:hover { background: var(--k02-biru-muda); border-color: #B4D0FA; color: var(--k02-biru); }
 
 .kel02-list { width: 100%; border-collapse: collapse; font-size: 13px; }
-.kel02-list th { background: #F3F6FB; color: var(--k02-navy); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 750; }
+.kel02-list th { background: #F3F6FB; color: var(--k02-navy); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 750; }
 .kel02-list th, .kel02-list td { border-bottom: 1px solid var(--k02-garis); padding: 10px 12px; text-align: left; vertical-align: top; }
 .kel02-list tbody tr:hover td { background: var(--k02-biru-muda); }
 .kel02-button {
   display: inline-block; background: var(--k02-biru); color: #fff !important;
-  padding: 7px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 12.5px;
-  box-shadow: 0 3px 10px rgba(37,99,235,.28);
+  padding: 7px 14px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 12.5px;
+  box-shadow: 0 3px 10px rgba(29, 92, 224, 0.26);
 }
 .kel02-button:hover { background: #1D4ED8; }
 .kel02-query-cards { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .kel02-query-cards a {
-  display: block; padding: 12px 14px; border: 1px solid var(--k02-garis); border-radius: 10px;
-  color: var(--k02-teks); text-decoration: none; background: #fff; font-size: 12.5px; font-weight: 600;
+  display: block; padding: 12px 14px; border: 1px solid var(--k02-garis); border-radius: 12px;
+  color: var(--k02-teks); text-decoration: none; background: #fff; font-size: 12.5px; font-weight: 650;
 }
-.kel02-query-cards a:hover { background: var(--k02-biru-muda); border-color: #BFD6FA; }
+.kel02-query-cards a:hover { background: var(--k02-biru-muda); border-color: #B4D0FA; }
 .kel02-query-cards b { color: var(--k02-biru); margin-right: 6px; font-weight: 800; }
 
 @media (max-width: 680px) {
@@ -158,5 +207,4 @@ body.kel02-olap {
   .kel02-header { padding: 12px 14px; }
   .kel02-nav { margin-left: 0; }
   .kel02-card, .kel02-pivot { padding: 14px; border-radius: 12px; }
-  .kel02-brand h1 { font-size: 15px; }
 }

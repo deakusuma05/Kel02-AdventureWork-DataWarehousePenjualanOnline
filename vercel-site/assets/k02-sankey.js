@@ -10,7 +10,7 @@
   const percent = (value) => `${new Intl.NumberFormat('id-ID', {maximumFractionDigits: 1}).format(value)}%`;
   const element = (tag, value, className) => { const n = document.createElement(tag); if (value !== undefined) n.textContent = String(value); if (className) n.className = className; return n; };
   const svgElement = (tag, attributes = {}, value) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(attributes).forEach(([key, val]) => n.setAttribute(key, String(val))); if (value !== undefined) n.textContent = String(value); return n; };
-  const COLORS = {region: '#1e6fd9', category: '#0e9e8c', ship: '#c98a1c'};
+  const COLORS = {region: '#1D4ED8', category: '#0D9488', ship: '#D97706'};
   const STAGES = [
     {key: 'region', label: 'Grup Wilayah', color: COLORS.region},
     {key: 'category', label: 'Kategori Produk', color: COLORS.category},
@@ -98,17 +98,17 @@
     const totalUnits = flows.reduce((sum, flow) => sum + flow.units, 0);
     const totalDetails = flows.reduce((sum, flow) => sum + flow.details, 0);
     $('sankey-total').textContent = measure === 'units' ? number.format(totalUnits) : measure === 'details' ? number.format(totalDetails) : amount(totalRevenue);
+    const chartAudit = renderChart(target, flows, measure);
     if (summary) {
       summary.replaceChildren();
       const addItem = (label, value) => { const wrap = element('div'); wrap.append(element('span', label), element('b', value)); summary.append(wrap); };
       addItem('Total nilai penjualan', amount(totalRevenue));
       addItem('Total unit terjual', number.format(totalUnits));
-       addItem('Pesanan unik', number.format(totalOrders));
-       addItem('Baris detail', number.format(totalDetails));
-       addItem('Baris aliran', number.format(flows.length));
-       addItem('Konservasi aliran', 'Nilai, unit, dan detail sama pada setiap tahap');
+      addItem('Pesanan unik (union)', number.format(totalOrders));
+      addItem('Baris detail', number.format(totalDetails));
+      addItem('Baris aliran', number.format(flows.length));
+      addItem('Konservasi 3 tahap', chartAudit && chartAudit.conserved ? '100% Sama (Selisih 0,00)' : 'Perlu cek');
     }
-    renderChart(target, flows, measure);
     renderTable(flows);
     return {flows, measure, activeFilters, totalRevenue, totalOrders, totalUnits, totalDetails};
   }
@@ -140,8 +140,10 @@
     const columnWidth = 176;
     const gap = 270;
     const top = 48, bottom = 40;
-    const nodes = STAGES.map(stage => new Map());
-    const linkList = [];
+    const nodes = STAGES.map(() => new Map());
+    const pairMaps = [new Map(), new Map()];
+    const measureOf = (x) => (measure === 'units' ? x.units : measure === 'details' ? x.details : x.revenue);
+
     for (const flow of flows) {
       for (let stage = 0; stage < STAGES.length; stage++) {
         const id = flow.path[stage];
@@ -152,45 +154,71 @@
         node.details += flow.details;
         flow.orderIds.forEach(order => node.orders.add(order));
       }
-      const a = nodes[0].get(flow.path[0]), b = nodes[1].get(flow.path[1]);
-      const c = nodes[2].get(flow.path[2]);
-      const value = measure === 'units' ? flow.units : measure === 'details' ? flow.details : flow.revenue;
-      linkList.push({source: a, target: b, value, revenue: flow.revenue, units: flow.units, details: flow.details, orders: flow.orders, stage: 1, path: flow.path});
-      linkList.push({source: b, target: c, value, revenue: flow.revenue, units: flow.units, details: flow.details, orders: flow.orders, stage: 2, path: flow.path});
+      // Aggregate links strictly per (source, target) pair with distinct order union — ZERO duplicate parallel ribbons!
+      const addLink = (stageIdx, srcNode, dstNode) => {
+        const key = `${srcNode.id}\u0000${dstNode.id}`;
+        let lnk = pairMaps[stageIdx].get(key);
+        if (!lnk) {
+          lnk = {source: srcNode, target: dstNode, revenue: 0, units: 0, details: 0, orderSet: new Set(), stage: stageIdx + 1};
+          pairMaps[stageIdx].set(key, lnk);
+        }
+        lnk.revenue += flow.revenue;
+        lnk.units += flow.units;
+        lnk.details += flow.details;
+        flow.orderIds.forEach(order => lnk.orderSet.add(order));
+      };
+      addLink(0, nodes[0].get(flow.path[0]), nodes[1].get(flow.path[1]));
+      addLink(1, nodes[1].get(flow.path[1]), nodes[2].get(flow.path[2]));
     }
-    const measureValue = value => measure === 'units' ? value.units : measure === 'details' ? value.details : value.revenue;
+
+    const stageSums = nodes.map(col => [...col.values()].reduce((s, n) => s + measureOf(n), 0));
+    const conserved = stageSums[0] === stageSums[1] && stageSums[1] === stageSums[2];
+    const maxTotal = Math.max(1, stageSums[0]);
     const largestColumn = Math.max(1, ...nodes.map(column => column.size));
-    const height = Math.max(620, top + bottom + largestColumn * 78 + 20);
+    const height = Math.max(540, top + bottom + largestColumn * 88 + 24);
     target.setAttribute('viewBox', `0 0 ${width} ${height}`);
     target.setAttribute('preserveAspectRatio', 'xMinYMin meet');
-    const maxTotal = Math.max(1, ...nodes.map(column => [...column.values()].reduce((sum, node) => sum + measureValue(node), 0)));
     const innerHeight = height - top - bottom;
-    const nodeGap = largestColumn > 1 ? Math.min(24, Math.max(10, innerHeight / (largestColumn * 3))) : 0;
-    const availableHeight = Math.max(1, innerHeight - nodeGap * (largestColumn - 1));
+    const nodeGap = largestColumn > 1 ? Math.min(26, Math.max(14, innerHeight / (largestColumn * 3.2))) : 0;
+    const availableHeight = Math.max(120, innerHeight - nodeGap * (largestColumn - 1));
+
     nodes.forEach((column, index) => {
-      const sorted = [...column.values()].sort((a, b) => measureValue(b) - measureValue(a));
-      const columnTotal = sorted.reduce((sum, node) => sum + measureValue(node), 0) || 1;
+      const sorted = [...column.values()].sort((a, b) => measureOf(b) - measureOf(a));
+      const columnTotal = sorted.reduce((sum, node) => sum + measureOf(node), 0) || 1;
+      const rawH = sorted.map(n => Math.max(14, (measureOf(n) / columnTotal) * availableHeight));
+      const rawSum = rawH.reduce((s, v) => s + v, 0);
+      const scaleH = rawSum > availableHeight ? availableHeight / rawSum : 1;
       let y = top;
-      for (const node of sorted) {
-        const proportion = measureValue(node) / columnTotal;
-        const heightPx = Math.max(8, proportion * availableHeight);
+      sorted.forEach((node, idx) => {
+        const heightPx = Math.max(8, rawH[idx] * scaleH);
         node.y = y; node.height = heightPx; node.x = 240 + index * (columnWidth + gap);
         y += heightPx + nodeGap;
-      }
+      });
     });
-    const colorFor = (stage) => STAGES[stage].color;
+
+    const defs = svgElement('defs');
+    const mkGrad = (id, c1, c2) => {
+      const g = svgElement('linearGradient', {id, x1: '0%', y1: '0%', x2: '100%', y2: '0%'});
+      g.append(
+        svgElement('stop', {offset: '0%', 'stop-color': c1, 'stop-opacity': '0.52'}),
+        svgElement('stop', {offset: '100%', 'stop-color': c2, 'stop-opacity': '0.52'})
+      );
+      defs.append(g);
+    };
+    mkGrad('k02DashSk01', STAGES[0].color, STAGES[1].color);
+    mkGrad('k02DashSk12', STAGES[1].color, STAGES[2].color);
+    target.append(defs);
+
     const tooltipNode = ensureTooltip();
     const showTooltip = (event, payload) => {
       const node = tooltipNode;
       node.replaceChildren();
-      const title = element('b', payload.title);
-      node.append(title);
+      node.append(element('b', payload.title));
       node.append(element('div', `Nilai penjualan: ${amount(payload.revenue)} · SUM(line_total)`));
       node.append(element('div', `Unit terjual: ${number.format(payload.units)}`));
       node.append(element('div', `Baris detail: ${number.format(payload.details)}`));
       node.append(element('div', `Pesanan unik: ${number.format(payload.orders)}`));
       if (payload.percentLabel) node.append(element('small', payload.percentLabel));
-      const bounds = target.getBoundingClientRect();
       const host = $('view-sankey').getBoundingClientRect();
       const x = event.clientX - host.left + 14;
       const y = event.clientY - host.top + 14;
@@ -199,29 +227,44 @@
       node.classList.add('show');
     };
     const hideTooltip = () => tooltipNode.classList.remove('show');
-    for (let stage = 1; stage < STAGES.length; stage++) {
+
+    // Draw normalized ribbons (sum of outgoing === src.height AND sum of incoming === dst.height — ZERO spillover!)
+    for (let stageIdx = 0; stageIdx < 2; stageIdx++) {
+      const stageLinks = [...pairMaps[stageIdx].values()].sort((a, b) => (a.source.y - b.source.y) || (a.target.y - b.target.y));
+      const outRaw = new Map(), inRaw = new Map();
+      for (const link of stageLinks) {
+        const val = measureOf(link);
+        link._val = val;
+        link._rawSrc = Math.max(1.5, (val / (measureOf(link.source) || 1)) * link.source.height);
+        link._rawDst = Math.max(1.5, (val / (measureOf(link.target) || 1)) * link.target.height);
+        outRaw.set(link.source.id, (outRaw.get(link.source.id) || 0) + link._rawSrc);
+        inRaw.set(link.target.id, (inRaw.get(link.target.id) || 0) + link._rawDst);
+      }
       const leftOffset = new Map(), rightOffset = new Map();
-      const stageLinks = linkList.filter(link => link.stage === stage);
+      const gradId = stageIdx === 0 ? 'k02DashSk01' : 'k02DashSk12';
       for (const link of stageLinks) {
         if (!leftOffset.has(link.source.id)) leftOffset.set(link.source.id, link.source.y);
         if (!rightOffset.has(link.target.id)) rightOffset.set(link.target.id, link.target.y);
-      }
-      for (const link of stageLinks) {
-        const sourceY = leftOffset.get(link.source.id);
-        const targetY = rightOffset.get(link.target.id);
-        const heightPx = Math.max(1, (link.value / maxTotal) * availableHeight);
-        leftOffset.set(link.source.id, sourceY + heightPx);
-        rightOffset.set(link.target.id, targetY + heightPx);
+        const hSrc = link._rawSrc * (link.source.height / (outRaw.get(link.source.id) || 1));
+        const hDst = link._rawDst * (link.target.height / (inRaw.get(link.target.id) || 1));
+        const sy0 = leftOffset.get(link.source.id);
+        const ty0 = rightOffset.get(link.target.id);
+        leftOffset.set(link.source.id, sy0 + hSrc);
+        rightOffset.set(link.target.id, ty0 + hDst);
+
+        const x0 = link.source.x + columnWidth;
+        const x1 = link.target.x;
+        const mx = (x0 + x1) / 2;
         const path = svgElement('path', {
           class: 'sankey-link',
-          d: `M${link.source.x + columnWidth},${sourceY} C${link.source.x + columnWidth + gap / 2},${sourceY} ${link.target.x - gap / 2},${targetY} ${link.target.x},${targetY} L${link.target.x},${targetY + heightPx} C${link.target.x - gap / 2},${targetY + heightPx} ${link.source.x + columnWidth + gap / 2},${sourceY + heightPx} ${link.source.x + columnWidth},${sourceY + heightPx} Z`,
-          fill: colorFor(stage === 1 ? 0 : 1),
-          opacity: '0.55'
+          d: `M${x0},${sy0} C${mx},${sy0} ${mx},${ty0} ${x1},${ty0} L${x1},${ty0 + hDst} C${mx},${ty0 + hDst} ${mx},${sy0 + hSrc} ${x0},${sy0 + hSrc} Z`,
+          fill: `url(#${gradId})`
         });
-        path.append(svgElement('title', {}, `${link.path.join(' → ')}\nNilai: ${amount(link.revenue)} · Unit: ${number.format(link.units)} · Detail: ${number.format(link.details)} · Pesanan unik pada jalur: ${number.format(link.orders)}`));
+        const label = `${link.source.label} → ${link.target.label}`;
+        path.append(svgElement('title', {}, `${label}\nNilai: ${amount(link.revenue)} · Unit: ${number.format(link.units)} · Detail: ${number.format(link.details)} · Pesanan unik: ${number.format(link.orderSet.size)}`));
         const linkTooltip = event => showTooltip(event, {
-          title: link.path.join(' → '), revenue: link.revenue, units: link.units, details: link.details, orders: link.orders,
-          percentLabel: `${percent(maxTotal ? link.value / maxTotal * 100 : 0)} dari total terpilih`
+          title: label, revenue: link.revenue, units: link.units, details: link.details, orders: link.orderSet.size,
+          percentLabel: `${percent(maxTotal ? link._val / maxTotal * 100 : 0)} dari total terpilih`
         });
         path.addEventListener('pointerenter', linkTooltip);
         path.addEventListener('pointermove', linkTooltip);
@@ -229,34 +272,35 @@
         target.append(path);
       }
     }
+
     nodes.forEach((column, index) => {
-      const columnTotal = [...column.values()].reduce((sum, node) => sum + measureValue(node), 0) || 1;
+      const columnTotal = [...column.values()].reduce((sum, node) => sum + measureOf(node), 0) || 1;
       for (const node of column.values()) {
         const group = svgElement('g', {class: 'sankey-node', tabindex: '0', role: 'group'});
-        group.append(svgElement('title', {}, `${node.label}\nNilai penjualan: ${amount(node.revenue)}\nUnit: ${number.format(node.units)}\nBaris detail: ${number.format(node.details)}\nPesanan unik: ${number.format(node.orders.size)}\n${percent(measureValue(node) / columnTotal * 100)} dari tahap ${STAGES[index].label.toLowerCase()}`));
-        const rect = svgElement('rect', {x: node.x, y: node.y, width: columnWidth, height: node.height, fill: STAGES[index].color, rx: '3', 'aria-label': `${STAGES[index].label}: ${node.label}, ${amount(node.revenue)}`});
+        group.append(svgElement('title', {}, `${node.label}\nNilai penjualan: ${amount(node.revenue)}\nUnit: ${number.format(node.units)}\nBaris detail: ${number.format(node.details)}\nPesanan unik: ${number.format(node.orders.size)}\n${percent(measureOf(node) / columnTotal * 100)} dari tahap ${STAGES[index].label.toLowerCase()}`));
+        const rect = svgElement('rect', {x: node.x, y: node.y, width: columnWidth, height: node.height, fill: STAGES[index].color, rx: '6', 'aria-label': `${STAGES[index].label}: ${node.label}, ${amount(node.revenue)}`});
         rect.append(svgElement('title', {}, `${node.label} · ${amount(node.revenue)}`));
         group.append(rect);
         const labelX = index === 0 ? node.x - 14 : index === STAGES.length - 1 ? node.x + columnWidth + 14 : node.x + columnWidth / 2;
         const anchor = index === 0 ? 'end' : index === STAGES.length - 1 ? 'start' : 'middle';
-        const label = svgElement('text', {x: labelX, y: node.y + node.height / 2, 'text-anchor': anchor, 'dominant-baseline': 'middle', fill: index === 1 ? '#fff' : '#293b50'}, node.label);
-        label.style.fill = index === 1 ? '#fff' : '#293b50';
+        const label = svgElement('text', {x: labelX, y: node.y + node.height / 2, 'text-anchor': anchor, 'dominant-baseline': 'middle', fill: index === 1 ? '#fff' : '#102543', 'font-weight': '700', 'font-size': '13'}, node.label);
+        label.style.fill = index === 1 ? '#fff' : '#102543';
         group.append(label);
         const nodeTooltip = event => showTooltip(event, {
           title: `${STAGES[index].label}: ${node.label}`, revenue: node.revenue, units: node.units, details: node.details,
-          orders: node.orders.size, percentLabel: `${percent(measureValue(node) / columnTotal * 100)} dari tahap`
+          orders: node.orders.size, percentLabel: `${percent(measureOf(node) / columnTotal * 100)} dari tahap`
         });
         group.addEventListener('pointerenter', nodeTooltip);
         group.addEventListener('pointermove', nodeTooltip);
         group.addEventListener('pointerleave', hideTooltip);
         target.append(group);
       }
-      const stageLabel = svgElement('text', {x: 240 + index * (columnWidth + gap) + columnWidth / 2, y: 26, 'text-anchor': 'middle', 'font-weight': '650'}, STAGES[index].label);
+      const stageLabel = svgElement('text', {x: 240 + index * (columnWidth + gap) + columnWidth / 2, y: 26, 'text-anchor': 'middle', 'font-weight': '800', fill: '#102543'}, STAGES[index].label);
       target.append(stageLabel);
     });
     const measureLabel = measure === 'units' ? 'unit terjual' : measure === 'details' ? 'baris detail' : 'nilai penjualan';
     target.setAttribute('aria-label', `Diagram Sankey: ${nodes[0].size} grup wilayah, ${nodes[1].size} kategori, ${nodes[2].size} metode pengiriman; bobot ${measureLabel}.`);
-    return maxTotal;
+    return {maxTotal, conserved, stageSums};
   }
 
   function exportCsv(flows) {

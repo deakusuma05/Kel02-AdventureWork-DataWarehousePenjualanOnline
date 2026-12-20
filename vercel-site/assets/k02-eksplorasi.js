@@ -38,7 +38,7 @@
     cat_sub_terr: {
       title: 'Kategori Produk → Subkategori → Wilayah Penjualan',
       stages: ['Kategori Produk', 'Subkategori', 'Wilayah Penjualan'],
-      colors: ['#102543', '#2563EB', '#0D9488'],
+      colors: ['#1D4ED8', '#0D9488', '#D97706'],
       olapQuery: 'kel02-02_query',
       maxMidNodes: 9,
       extract: (r, D, ix) => [
@@ -50,7 +50,7 @@
     cat_sub_grp: {
       title: 'Kategori Produk → Subkategori → Grup Wilayah',
       stages: ['Kategori Produk', 'Subkategori', 'Grup Wilayah'],
-      colors: ['#102543', '#2563EB', '#0D9488'],
+      colors: ['#1D4ED8', '#0D9488', '#D97706'],
       olapQuery: 'kel02-04_query',
       maxMidNodes: 10,
       extract: (r, D, ix) => [
@@ -62,7 +62,7 @@
     grp_cat_ship: {
       title: 'Grup Wilayah → Kategori Produk → Metode Pengiriman',
       stages: ['Grup Wilayah', 'Kategori Produk', 'Metode Pengiriman'],
-      colors: ['#102543', '#2563EB', '#0D9488'],
+      colors: ['#1D4ED8', '#0D9488', '#D97706'],
       olapQuery: 'kel02-07_query',
       maxMidNodes: 10,
       extract: (r, D, ix) => [
@@ -74,7 +74,7 @@
     year_cat_grp: {
       title: 'Tahun → Kategori Produk → Grup Wilayah',
       stages: ['Tahun', 'Kategori Produk', 'Grup Wilayah'],
-      colors: ['#102543', '#2563EB', '#0D9488'],
+      colors: ['#1D4ED8', '#0D9488', '#D97706'],
       olapQuery: 'kel02-01_query',
       maxMidNodes: 10,
       extract: (r, D, ix) => [
@@ -86,7 +86,7 @@
     cat_promo_curr: {
       title: 'Kategori Produk → Promosi → Status Referensi Kurs',
       stages: ['Kategori Produk', 'Tipe Promosi', 'Status Kurs'],
-      colors: ['#102543', '#2563EB', '#0D9488'],
+      colors: ['#1D4ED8', '#0D9488', '#D97706'],
       olapQuery: 'kel02-05_query',
       maxMidNodes: 8,
       extract: (r, D, ix) => [
@@ -340,6 +340,17 @@
     const sums = stageMaps.map((m) => [...m.values()].reduce((s, n) => s + n.value, 0));
     const conserved = sums[0] === sums[1] && sums[1] === sums[2] && sums[0] === totalMetric;
     $('sk-kpi-check').textContent = conserved ? '100% Terkonservasi' : 'Perlu Cek';
+    const auditEq = $('sk-audit-eq');
+    if (auditEq) {
+      const totalDetailsAll = flows.reduce((s, f) => s + f.details, 0);
+      const totalUnitsAll = flows.reduce((s, f) => s + f.units, 0);
+      const diff = Math.abs(sums[0] - sums[1]) + Math.abs(sums[1] - sums[2]);
+      auditEq.textContent = `Audit Konservasi: Σ Tahap 1 (${formatMeasure(sums[0])}) = Σ Tahap 2 (${formatMeasure(sums[1])}) = Σ Tahap 3 (${formatMeasure(sums[2])}) · Selisih ${diff === 0 ? '0,00' : formatMeasure(diff)} · ${nf.format(totalUnitsAll)} unit · ${nf.format(totalDetailsAll)} detail`;
+    }
+    const auditDist = $('sk-audit-distinct');
+    if (auditDist) {
+      auditDist.textContent = `Pesanan unik aktif: ${nf.format(activeOrderSet.size)} (himpunan union, jangan jumlahkan kolom pesanan antar-baris).`;
+    }
 
     // Layout geometry
     const W = 1320;
@@ -406,18 +417,28 @@
       }, label.toUpperCase()));
     });
 
-    // Draw Links
+    // Draw Links (Strictly normalized per source & target height — ZERO ribbon spillover!)
     const drawLinks = (pairMap, srcMap, dstMap, gradId, stageIdx) => {
       const links = [...pairMap.values()].sort((a, b) => {
         const sa = srcMap.get(a.sourceName), sb = srcMap.get(b.sourceName);
         if (sa.y !== sb.y) return sa.y - sb.y;
         return dstMap.get(a.targetName).y - dstMap.get(b.targetName).y;
       });
+      const outRawSum = new Map();
+      const inRawSum = new Map();
       for (const lnk of links) {
         const src = srcMap.get(lnk.sourceName);
         const dst = dstMap.get(lnk.targetName);
-        const hSrc = Math.max(1.4, (lnk.value / (src.value || 1)) * src.h);
-        const hDst = Math.max(1.4, (lnk.value / (dst.value || 1)) * dst.h);
+        lnk._rawSrc = Math.max(1.2, (lnk.value / (src.value || 1)) * src.h);
+        lnk._rawDst = Math.max(1.2, (lnk.value / (dst.value || 1)) * dst.h);
+        outRawSum.set(lnk.sourceName, (outRawSum.get(lnk.sourceName) || 0) + lnk._rawSrc);
+        inRawSum.set(lnk.targetName, (inRawSum.get(lnk.targetName) || 0) + lnk._rawDst);
+      }
+      for (const lnk of links) {
+        const src = srcMap.get(lnk.sourceName);
+        const dst = dstMap.get(lnk.targetName);
+        const hSrc = lnk._rawSrc * (src.h / (outRawSum.get(lnk.sourceName) || 1));
+        const hDst = lnk._rawDst * (dst.h / (inRawSum.get(lnk.targetName) || 1));
         const sy0 = src.outCursor; src.outCursor += hSrc;
         const ty0 = dst.inCursor; dst.inCursor += hDst;
         const x0 = src.x + colW;

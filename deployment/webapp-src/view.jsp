@@ -41,26 +41,47 @@
 </head>
 <body class="kel02-olap">
 <header class="kel02-header">
-  <div class="kel02-brand"><span class="kel02-cube" aria-hidden="true">&#9638;</span>
-    <div><h1>AdventureWorks Online Sales</h1><p>Kelompok 2 &middot; Native Mondrian + JPivot OLAP</p></div>
+  <div class="kel02-brand">
+    <span class="kel02-cube" aria-hidden="true">&#9638;</span>
+    <div class="kel02-brand-inline">
+      <strong>OLAP View</strong>
+      <span>UPN &ldquo;Veteran&rdquo; Jawa Timur &middot; Kelompok 02</span>
+    </div>
   </div>
   <nav class="kel02-nav" aria-label="Navigasi utama">
-    <a href="/">Dashboard</a>
-    <a href="/analysis">Analysis</a>
-    <a href="/eksplorasi">Eksplorasi</a>
-    <a href="/olap/" class="active" aria-current="page">OLAP View</a>
-    <a href="index.jsp">Daftar cube</a>
+    <a href="/">&larr; Dashboard</a>
+    <a href="/analysis">&larr; Semua analisis</a>
+    <a href="/eksplorasi">&larr; Eksplorasi</a>
+    <a href="/olap/" class="active" aria-current="page">Daftar cube</a>
     <a href="logout.jsp" class="kel02-logout">Keluar</a>
   </nav>
 </header>
 
 <main class="kel02-main">
-  <div class="kel02-hero-bar">
-    <div>
-      <span class="kel02-eyebrow">MULTIDIMENSIONAL CUBE &middot; OnlineSalesCube (MySQL Live)</span>
-      <p class="kel02-lede">Klik <strong>+</strong>/<strong>&minus;</strong> pada baris atau kolom untuk drill-down/roll-up, dan gunakan 17 kontrol toolbar JPivot native untuk Cube Navigator, MDX Editor, Sort, Drill-Through, Chart, dan Ekspor.</p>
+<form action="view.jsp" method="post" class="kel02-pivot-form">
+  <wcf:include id="include01" httpParam="query" prefix="/WEB-INF/queries/" suffix=".jsp"/>
+  <c:if test="${query01 == null}"><p class="kel02-error">Query tidak tersedia.</p></c:if>
+
+  <jp:table id="table01" query="#{query01}"/>
+  <jp:navigator id="navi01" query="#{query01}" visible="false"/>
+  <wcf:form id="sortform01" xmlUri="/WEB-INF/jpivot/table/sortform.xml" model="#{table01}" visible="false"/>
+  <wcf:form id="axisform01" xmlUri="/WEB-INF/jpivot/table/axisform.xml" model="#{table01}" visible="false"/>
+  <jp:chart id="chart01" query="#{query01}" visible="false"/>
+  <wcf:form id="chartform01" xmlUri="/WEB-INF/jpivot/chart/chartpropertiesform.xml" model="#{chart01}" visible="false"/>
+  <wcf:form id="mdxedit01" xmlUri="/WEB-INF/jpivot/table/mdxedit.xml" model="#{query01}" visible="false"/>
+  <wcf:table id="query01.drillthroughtable" visible="false" selmode="none" editable="true"/>
+  <jp:print id="print01"/>
+  <wcf:form id="printform01" xmlUri="/WEB-INF/jpivot/print/printpropertiesform.xml" model="#{print01}" visible="false"/>
+
+  <div class="kel02-page-head">
+    <div class="kel02-page-head-row">
+      <div>
+        <h1 class="kel02-h1"><c:out value="${title01}"/></h1>
+        <p class="kel02-desc">Nilai penjualan online, pesanan unik, dan unit terjual pada cube <code>OnlineSalesCube</code> (MySQL Live &middot; Mondrian + JPivot Native).</p>
+        <p class="kel02-lede">Klik <strong>+</strong> / <strong>&minus;</strong> pada judul baris atau kolom untuk drill. Tombol kubus di toolbar untuk mengganti dimensi; arahkan kursor ke ikon untuk melihat fungsinya.</p>
+      </div>
+      <span class="kel02-live-pill"><i></i> MONDRIAN LIVE</span>
     </div>
-    <span class="kel02-live-pill"><i></i> MONDRIAN LIVE</span>
   </div>
 
   <!-- Quick Cube & PB Query Selector -->
@@ -76,26 +97,7 @@
     <a href="view.jsp?query=kel02-07_query" class="<%= "kel02-07_query".equals(q) ? "active" : "" %>">PB-07 Kirim</a>
   </nav>
 
-<form action="view.jsp" method="post" class="kel02-pivot">
-  <wcf:include id="include01" httpParam="query" prefix="/WEB-INF/queries/" suffix=".jsp"/>
-  <c:if test="${query01 == null}"><p class="kel02-error">Query tidak tersedia.</p></c:if>
-
-  <jp:table id="table01" query="#{query01}"/>
-  <jp:navigator id="navi01" query="#{query01}" visible="false"/>
-  <wcf:form id="sortform01" xmlUri="/WEB-INF/jpivot/table/sortform.xml" model="#{table01}" visible="false"/>
-  <wcf:form id="axisform01" xmlUri="/WEB-INF/jpivot/table/axisform.xml" model="#{table01}" visible="false"/>
-  <jp:chart id="chart01" query="#{query01}" visible="false"/>
-  <wcf:form id="chartform01" xmlUri="/WEB-INF/jpivot/chart/chartpropertiesform.xml" model="#{chart01}" visible="false"/>
-  <wcf:form id="mdxedit01" xmlUri="/WEB-INF/jpivot/table/mdxedit.xml" model="#{query01}" visible="false"/>
-  <wcf:table id="query01.drillthroughtable" visible="false" selmode="none" editable="true"/>
-  <jp:print id="print01"/>
-  <wcf:form id="printform01" xmlUri="/WEB-INF/jpivot/print/printpropertiesform.xml" model="#{print01}" visible="false"/>
-
-  <div class="kel02-pivot-title">
-    <h2><c:out value="${title01}"/></h2>
-    <span class="kel02-filter-note">Filter aktif tampil pada baris slicer di bawah tabel; klik Reset untuk kembali ke tampilan awal.</span>
-  </div>
-
+  <!-- Floating White 17-Control Native JPivot Toolbar Card -->
   <div class="kel02-toolbar-dock">
   <wcf:toolbar id="toolbar01" bundle="com.tonbeller.jpivot.toolbar.resources">
     <wcf:scriptbutton id="cubeNaviButton" tooltip="toolb.cube" img="cube" model="#{navi01.visible}"/>
@@ -130,6 +132,12 @@
   <wcf:render ref="toolbar01" xslUri="/WEB-INF/jpivot/toolbar/htoolbar.xsl" xslCache="true"/>
   </div>
 
+  <%-- Slicer Card ABOVE Pivot Table (Filter aktif: sesuai layout OLAP View Kubela) --%>
+  <div class="kel02-slicer" id="slicer">
+    <span class="kel02-filter-pill">Filter aktif:</span>
+    <span class="kel02-slicer-body"><wcf:render ref="table01" xslUri="/WEB-INF/jpivot/table/mdxslicer.xsl" xslCache="true"/></span>
+  </div>
+
   <div class="kel02-toolbar-forms">
     <wcf:render ref="sortform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
     <wcf:render ref="axisform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
@@ -150,11 +158,6 @@
     <wcf:render ref="table01" xslUri="/WEB-INF/jpivot/table/mdxtable.xsl" xslCache="true"/>
   </div>
 
-  <%-- Slicer: filter yang sedang aktif, terlihat dan bisa dihapus. --%>
-  <div class="kel02-slicer" id="slicer">
-    <wcf:render ref="table01" xslUri="/WEB-INF/jpivot/table/mdxslicer.xsl" xslCache="true"/>
-  </div>
-
   <%-- Drill-through: detail fakta untuk sel yang dipilih (dibatasi role login). --%>
   <div class="kel02-drillthrough">
     <wcf:render ref="query01.drillthroughtable" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
@@ -171,7 +174,7 @@
     <a href="view.jsp?query=mondrian">Reset ke tampilan awal</a>
     <a href="print.jsp?query=${kel02AllowedQuery}">Cetak / Simpan PDF Aman</a>
     <a href="export.jsp?query=${kel02AllowedQuery}">Unduh Excel (.xls)</a>
-    <a href="index.jsp">Daftar cube dan query Q0–Q7</a>
+    <a href="index.jsp">Daftar cube dan query Q0&ndash;Q7</a>
     <a href="logout.jsp">Keluar</a>
   </p>
 </main>

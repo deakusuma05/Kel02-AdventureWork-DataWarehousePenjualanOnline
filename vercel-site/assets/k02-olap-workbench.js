@@ -1,9 +1,10 @@
-/* Kelompok 02 — Interactive Multidimensional OLAP Cube Workbench (Public Vercel Edition)
+/* Kelompok 02 — OLAP View Workbench matching Kubela JPivot Layout (Image 4)
    Operates directly on all 60,398 anonymized fact rows of OnlineSalesCube (reconciled 100% with Mondrian MDX).
-   Supports: 9 Official Query Presets (?query=mondrian | kel02-00_query..kel02-07_query),
-   7 Conformed Dimensions with multi-level +/- Drill-Down & Roll-Up, Cross-Tab Columns, Swap Axes,
-   Non-Empty toggle, Sort, 7 Measures + Calculated Members (AOV, Rev/Unit), Live MDX/SQL Code Viewer,
-   Cell-Level Drill-Through (non-PII) + Order Detail Drawer, Synced SVG Chart, Excel (.xls), CSV, Print/PDF. */
+   Wires ALL 17 JPivot Toolbar Controls:
+   1. Cube Navigator  2. MDX Editor  3. Sort Config  4. Level Style  5. Hide Spans
+   6. Show Properties 7. Non Empty   8. Swap Axes    9. Drill Member 10. Drill Position
+   11. Drill Replace  12. Drill Through 13. Show Chart 14. Chart Config
+   15. Print Config   16. Export PDF/Print 17. Export Excel (.xls) */
 'use strict';
 (() => {
   const K02 = (window.K02 = window.K02 || {});
@@ -11,6 +12,7 @@
   const SCALE = 10000;
   const nf = new Intl.NumberFormat('id-ID');
   const dec2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dec1 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
   const compact = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
   const money = (s) => dec2.format((Number(s) || 0) / SCALE);
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -29,24 +31,30 @@
   };
 
   const DIMS = {
-    time: {
-      name: '[Tanggal.Kalender]',
-      levels: [
-        { label: 'Tahun', mdx: '[Tanggal.Kalender].[Tahun]', get: (r) => r.year },
-        { label: 'Kuartal', mdx: '[Tanggal.Kalender].[Kuartal]', get: (r) => `${r.year} · Q${r.kuartal}` },
-        { label: 'Bulan', mdx: '[Tanggal.Kalender].[Bulan]', get: (r) => r.month }
-      ]
-    },
     product: {
       name: '[Produk.Katalog]',
+      short: 'Produk',
+      allLabel: 'Semua Produk',
       levels: [
         { label: 'Kategori', mdx: '[Produk.Katalog].[Kategori]', get: (r) => r.category },
         { label: 'Subkategori', mdx: '[Produk.Katalog].[Subkategori]', get: (r) => r.subcategory },
         { label: 'Produk', mdx: '[Produk.Katalog].[Produk]', get: (r) => r.product }
       ]
     },
+    time: {
+      name: '[Tanggal.Kalender]',
+      short: 'Waktu',
+      allLabel: 'Semua Waktu',
+      levels: [
+        { label: 'Tahun', mdx: '[Tanggal.Kalender].[Tahun]', get: (r) => r.year },
+        { label: 'Kuartal', mdx: '[Tanggal.Kalender].[Kuartal]', get: (r) => `${r.year} · Q${r.kuartal}` },
+        { label: 'Bulan', mdx: '[Tanggal.Kalender].[Bulan]', get: (r) => r.month }
+      ]
+    },
     geo: {
       name: '[Wilayah.Geografi]',
+      short: 'Wilayah',
+      allLabel: 'Semua Wilayah',
       levels: [
         { label: 'Grup Regional', mdx: '[Wilayah.Geografi].[Grup Regional]', get: (r) => r.regionGroup },
         { label: 'Negara', mdx: '[Wilayah.Geografi].[Negara]', get: (r) => r.country },
@@ -55,6 +63,8 @@
     },
     customer: {
       name: '[Pelanggan.Profil]',
+      short: 'Pelanggan',
+      allLabel: 'Semua Pelanggan',
       levels: [
         { label: 'Tipe Pelanggan', mdx: '[Pelanggan.Profil].[Tipe]', get: (r) => r.customerType },
         { label: 'Pelanggan Anonim', mdx: '[Pelanggan.Profil].[Pelanggan]', get: (r) => r.customerLabel }
@@ -62,6 +72,8 @@
     },
     promo: {
       name: '[Promosi.Penawaran]',
+      short: 'Promosi',
+      allLabel: 'Semua Promosi',
       levels: [
         { label: 'Tipe Promosi', mdx: '[Promosi.Penawaran].[Tipe]', get: (r) => r.promoType },
         { label: 'Penawaran', mdx: '[Promosi.Penawaran].[Penawaran]', get: (r) => r.promoDesc }
@@ -69,6 +81,8 @@
     },
     currency: {
       name: '[Kurs.Referensi]',
+      short: 'Kurs',
+      allLabel: 'Semua Kurs',
       levels: [
         { label: 'Status Kurs', mdx: '[Kurs.Referensi].[Status Kurs]', get: (r) => r.rateStatus },
         { label: 'Kode Tujuan', mdx: '[Kurs.Referensi].[Kode Tujuan]', get: (r) => r.currencyCode }
@@ -76,6 +90,8 @@
     },
     ship: {
       name: '[Pengiriman.Layanan]',
+      short: 'Pengiriman',
+      allLabel: 'Semua Metode',
       levels: [
         { label: 'Metode Kirim', mdx: '[Pengiriman.Layanan].[Metode]', get: (r) => r.shipMethod }
       ]
@@ -83,48 +99,103 @@
   };
 
   const COL_DIMS = {
-    '': { label: 'Measures', mdx: null, get: null },
-    year: { label: 'Tahun', mdx: '[Tanggal.Kalender].[Tahun].Members', get: (r) => r.year },
-    category: { label: 'Kategori', mdx: '[Produk.Katalog].[Kategori].Members', get: (r) => r.category },
-    regionGroup: { label: 'Grup Regional', mdx: '[Wilayah.Geografi].[Grup Regional].Members', get: (r) => r.regionGroup },
-    rateStatus: { label: 'Status Kurs', mdx: '[Kurs.Referensi].[Status Kurs].Members', get: (r) => r.rateStatus }
+    '': { label: 'Measures', allLabel: 'Semua', mdx: null, get: null, childGet: null },
+    year: { label: 'Waktu', allLabel: 'Semua Waktu', mdx: '[Tanggal.Kalender].[Tahun].Members', get: (r) => r.year, childGet: (r) => `${r.year}-Q${r.kuartal}` },
+    category: { label: 'Produk', allLabel: 'Semua Kategori', mdx: '[Produk.Katalog].[Kategori].Members', get: (r) => r.category, childGet: (r) => r.subcategory },
+    regionGroup: { label: 'Wilayah', allLabel: 'Semua Wilayah', mdx: '[Wilayah.Geografi].[Grup Regional].Members', get: (r) => r.regionGroup, childGet: (r) => r.territory },
+    rateStatus: { label: 'Status Kurs', allLabel: 'Semua Kurs', mdx: '[Kurs.Referensi].[Status Kurs].Members', get: (r) => r.rateStatus, childGet: (r) => r.currencyCode }
   };
 
   const MEASURES = [
-    { key: 'sales', label: 'Sales Amount', mdx: '[Measures].[Sales Amount]', fmt: (a) => money(a.sales), val: (a) => a.sales },
-    { key: 'orders', label: 'Distinct Orders', mdx: '[Measures].[Distinct Orders]', fmt: (a) => nf.format(a.orders.size), val: (a) => a.orders.size },
-    { key: 'units', label: 'Order Quantity', mdx: '[Measures].[Order Quantity]', fmt: (a) => nf.format(a.units), val: (a) => a.units },
+    { key: 'sales', label: 'Nilai Penjualan', mdx: '[Measures].[Sales Amount]', fmt: (a) => money(a.sales), val: (a) => a.sales },
+    { key: 'orders', label: 'Pesanan Unik', mdx: '[Measures].[Distinct Orders]', fmt: (a) => nf.format(a.orders.size), val: (a) => a.orders.size },
+    { key: 'units', label: 'Unit Terjual', mdx: '[Measures].[Order Quantity]', fmt: (a) => nf.format(a.units), val: (a) => a.units },
     { key: 'details', label: 'Detail Transaksi', mdx: '[Measures].[Detail Transaksi]', fmt: (a) => nf.format(a.details), val: (a) => a.details },
     { key: 'aov', label: 'AOV (Calc)', mdx: '[Measures].[Average Order Value]', fmt: (a) => money(a.orders.size ? a.sales / a.orders.size : 0), val: (a) => (a.orders.size ? a.sales / a.orders.size : 0) },
     { key: 'rpu', label: 'Rev/Unit (Calc)', mdx: '[Measures].[Revenue per Unit]', fmt: (a) => money(a.units ? a.sales / a.units : 0), val: (a) => (a.units ? a.sales / a.units : 0) },
-    { key: 'estPromo', label: 'Est. Promo Discount', mdx: '[Measures].[Estimated Promo Discount]', fmt: (a) => money(a.estPromo), val: (a) => a.estPromo }
+    { key: 'estPromo', label: 'Est. Promo', mdx: '[Measures].[Estimated Promo Discount]', fmt: (a) => money(a.estPromo), val: (a) => a.estPromo }
   ];
 
   const PRESETS = {
-    mondrian: { title: 'Default Pivot — Kalender × Kategori', pb: null, rowDim: 'time', colDim: 'category', levelDepth: 0, measures: ['sales', 'orders', 'units'], limit: 50, sortMode: 'label' },
-    'kel02-00_query': { title: 'Q0 — Baseline Seluruh Measure Cube', pb: null, rowDim: 'time', colDim: '', levelDepth: 0, measures: ['sales', 'orders', 'units', 'details', 'aov', 'rpu'], limit: 50, sortMode: 'label' },
-    'kel02-01_query': { title: 'PB-01 (Q1) — Tren Penjualan Bulanan', pb: 'PB-01', rowDim: 'time', colDim: '', levelDepth: 2, measures: ['sales', 'orders', 'units', 'aov'], limit: 60, sortMode: 'label' },
-    'kel02-02_query': { title: 'PB-02 (Q2) — Top Produk & Kategori', pb: 'PB-02', rowDim: 'product', colDim: '', levelDepth: 2, measures: ['sales', 'units', 'orders', 'rpu'], limit: 15, sortMode: 'desc' },
-    'kel02-03_query': { title: 'PB-03 (Q4) — Top Pelanggan Anonim', pb: 'PB-03', rowDim: 'customer', colDim: '', levelDepth: 1, measures: ['sales', 'orders', 'aov', 'units'], limit: 15, sortMode: 'desc' },
-    'kel02-04_query': { title: 'PB-04 (Q3) — Distribusi Geografis Wilayah', pb: 'PB-04', rowDim: 'geo', colDim: '', levelDepth: 2, measures: ['sales', 'orders', 'units', 'aov'], limit: 25, sortMode: 'desc' },
-    'kel02-05_query': { title: 'PB-05 (Q5) — Kontribusi Program Promosi', pb: 'PB-05', rowDim: 'promo', colDim: '', levelDepth: 1, measures: ['sales', 'orders', 'details', 'estPromo'], limit: 25, sortMode: 'desc' },
-    'kel02-06_query': { title: 'PB-06 (Q7) — Status Referensi Kurs & Mata Uang', pb: 'PB-06', rowDim: 'currency', colDim: '', levelDepth: 1, measures: ['orders', 'details', 'sales'], limit: 25, sortMode: 'desc' },
-    'kel02-07_query': { title: 'PB-07 (Q6) — Frekuensi Metode Pengiriman', pb: 'PB-07', rowDim: 'ship', colDim: '', levelDepth: 0, measures: ['orders', 'units', 'details', 'sales'], limit: 25, sortMode: 'desc' }
+    mondrian: {
+      title: 'Penjualan Online AdventureWorks',
+      desc: 'Nilai penjualan online dan jumlah pesanan unik per kategori produk dan per tahun pada OnlineSalesCube.',
+      pb: null, rowDim: 'product', colDim: 'year', levelDepth: null,
+      measures: ['sales', 'orders'], limit: 50, sortMode: 'desc'
+    },
+    'kel02-00_query': {
+      title: 'Q0 — Baseline Seluruh Measure Cube',
+      desc: 'Ringkasan seluruh measure utama (Penjualan, Pesanan Unik, Unit, Detail, AOV, Rev/Unit) lintas tahun.',
+      pb: null, rowDim: 'time', colDim: '', levelDepth: null,
+      measures: ['sales', 'orders', 'units', 'details', 'aov', 'rpu'], limit: 50, sortMode: 'label'
+    },
+    'kel02-01_query': {
+      title: 'PB-01 — Tren Penjualan Bulanan & Tahunan',
+      desc: 'Perkembangan nilai penjualan online, pesanan unik, dan unit terjual per periode kalender.',
+      pb: 'PB-01', rowDim: 'time', colDim: '', levelDepth: 2,
+      measures: ['sales', 'orders', 'units', 'aov'], limit: 60, sortMode: 'label'
+    },
+    'kel02-02_query': {
+      title: 'PB-02 — Produk & Subkategori Terlaris',
+      desc: 'Kontribusi penjualan dan volume unit per kategori, subkategori, dan produk.',
+      pb: 'PB-02', rowDim: 'product', colDim: 'year', levelDepth: 1,
+      measures: ['sales', 'units'], limit: 25, sortMode: 'desc'
+    },
+    'kel02-03_query': {
+      title: 'PB-03 — Pelanggan Aktif & Top Kontributor',
+      desc: 'Rekapitulasi nilai penjualan dan AOV pelanggan anonim (non-PII).',
+      pb: 'PB-03', rowDim: 'customer', colDim: '', levelDepth: 1,
+      measures: ['sales', 'orders', 'aov', 'units'], limit: 20, sortMode: 'desc'
+    },
+    'kel02-04_query': {
+      title: 'PB-04 — Distribusi Wilayah Geografis',
+      desc: 'Perbandingan performa penjualan lintas grup regional, negara, dan wilayah penjualan.',
+      pb: 'PB-04', rowDim: 'geo', colDim: 'year', levelDepth: null,
+      measures: ['sales', 'orders'], limit: 25, sortMode: 'desc'
+    },
+    'kel02-05_query': {
+      title: 'PB-05 — Kontribusi Program Promosi',
+      desc: 'Nilai penjualan berlabel promosi dan estimasi diskon indikatif per penawaran.',
+      pb: 'PB-05', rowDim: 'promo', colDim: '', levelDepth: 1,
+      measures: ['sales', 'orders', 'details', 'estPromo'], limit: 25, sortMode: 'desc'
+    },
+    'kel02-06_query': {
+      title: 'PB-06 — Status Referensi Kurs & Mata Uang',
+      desc: 'Distribusi transaksi berdasarkan keberadaan referensi kurs (CurrencyRateID vs Key -1).',
+      pb: 'PB-06', rowDim: 'currency', colDim: '', levelDepth: 1,
+      measures: ['orders', 'details', 'sales'], limit: 25, sortMode: 'desc'
+    },
+    'kel02-07_query': {
+      title: 'PB-07 — Frekuensi Metode Pengiriman',
+      desc: 'Volume pesanan, unit, dan nilai penjualan menurut metode pengiriman.',
+      pb: 'PB-07', rowDim: 'ship', colDim: 'year', levelDepth: null,
+      measures: ['orders', 'sales'], limit: 25, sortMode: 'desc'
+    }
   };
 
   const state = {
     preset: 'mondrian',
-    rowDim: 'time',
-    colDim: 'category',
+    rowDim: 'product',
+    colDim: 'year',
     sliceYear: '',
     sliceCat: '',
     sliceRegion: '',
-    activeMeasures: new Set(['sales', 'orders', 'units']),
+    activeMeasures: new Set(['sales', 'orders']),
+    rootExpanded: true,
+    colRootExpanded: true,
     expanded: new Set(),
-    flatDepth: null, // null = hierarchical drill; 0..2 = show specific level directly
+    expandedCols: new Set(),
+    flatDepth: null,
+    levelStyleFlat: false,
+    hideSpans: false,
+    showProperties: false,
     nonEmpty: true,
-    sortMode: 'desc', // 'desc' | 'asc' | 'label'
-    showChart: true,
+    sortMode: 'desc',
+    drillThroughEnabled: true,
+    showChart: false,
+    chartHorizontal: false,
+    printCompact: false,
+    showCubeDrawer: false,
     showCode: false,
     codeTab: 'mdx',
     limit: 50,
@@ -177,18 +248,8 @@
     });
   }
 
-  function newAgg() {
-    return { sales: 0, units: 0, details: 0, estPromo: 0, orders: new Set(), sampleRows: [] };
-  }
-  function addAgg(a, r) {
-    a.sales += r.sales;
-    a.units += r.qty;
-    a.details += 1;
-    a.estPromo += r.estPromo;
-    a.orders.add(r.orderId);
-    if (a.sampleRows.length < 150) a.sampleRows.push(r);
-  }
-
+  function newAgg() { return { sales: 0, units: 0, details: 0, estPromo: 0, orders: new Set() }; }
+  function addAgg(a, r) { a.sales += r.sales; a.units += r.qty; a.details += 1; a.estPromo += r.estPromo; a.orders.add(r.orderId); }
   function filteredRows() {
     return state.rows.filter((r) =>
       (!state.sliceYear || r.year === state.sliceYear) &&
@@ -198,12 +259,12 @@
   }
 
   function openDrillThrough(label, rows) {
+    if (!state.drillThroughEnabled) return;
     document.getElementById('k02-dt-backdrop')?.remove();
     const back = el('div', 'k02-modal-backdrop');
     back.id = 'k02-dt-backdrop';
     back.setAttribute('role', 'dialog');
     back.setAttribute('aria-modal', 'true');
-
     const modal = el('div', 'k02-modal');
     modal.style.maxWidth = '900px';
     const close = () => back.remove();
@@ -225,16 +286,12 @@
     const tbl = el('table');
     const thead = el('thead');
     const trh = el('tr');
-    ['Order ID', 'Tanggal', 'Produk', 'Wilayah', 'Pelanggan Anonim', 'Qty', 'Penjualan'].forEach((h, i) => {
-      trh.append(el('th', i >= 5 ? 'right' : '', h));
-    });
+    ['Order ID', 'Tanggal', 'Produk', 'Wilayah', 'Pelanggan Anonim', 'Qty', 'Penjualan'].forEach((h, i) => trh.append(el('th', i >= 5 ? 'right' : '', h)));
     thead.append(trh);
     const tbody = el('tbody');
     rows.slice(0, 100).forEach((r) => {
       const tr = el('tr', 'order-clickable');
-      [String(r.orderId), r.date, r.product, r.territory, r.customerLabel, nf.format(r.qty), money(r.sales)].forEach((v, i) => {
-        tr.append(el('td', i >= 5 ? 'numeric' : '', v));
-      });
+      [String(r.orderId), r.date, r.product, r.territory, r.customerLabel, nf.format(r.qty), money(r.sales)].forEach((v, i) => tr.append(el('td', i >= 5 ? 'numeric' : '', v)));
       tr.addEventListener('click', () => {
         const orderItems = state.rows.filter((x) => x.orderId === r.orderId).map((x) => ({
           date: x.date, customerLabel: x.customerLabel, territory: x.territory, regionGroup: x.regionGroup,
@@ -249,7 +306,6 @@
     tbl.append(thead, tbody);
     scroller.append(tbl);
     body.append(scroller);
-
     modal.append(head, body);
     back.append(modal);
     back.addEventListener('click', (e) => { if (e.target === back) close(); });
@@ -261,9 +317,9 @@
     const depth = state.flatDepth !== null ? Math.min(state.flatDepth, dim.levels.length - 1) : 0;
     const ms = MEASURES.filter((m) => state.activeMeasures.has(m.key)).map((m) => m.mdx);
     const colMdx = state.colDim
-      ? `CrossJoin({${COL_DIMS[state.colDim].mdx}}, {${ms[0] || '[Measures].[Sales Amount]'}})`
+      ? `CrossJoin({${COL_DIMS[state.colDim].mdx}}, {${ms.join(', ')}})`
       : `{${ms.join(', ')}}`;
-    const rowExpr = `${state.nonEmpty ? 'NON EMPTY ' : ''}${dim.levels[depth].mdx}.Members`;
+    const rowExpr = `${state.nonEmpty ? 'NON EMPTY ' : ''}Hierarchize(Union({${dim.name}.[All]}, ${dim.levels[depth].mdx}.Members))`;
     const slicers = [];
     if (state.sliceYear) slicers.push(`[Tanggal.Kalender].[${state.sliceYear}]`);
     if (state.sliceCat) slicers.push(`[Produk.Katalog].[${state.sliceCat}]`);
@@ -278,7 +334,35 @@
       const item = K02.pb?.list?.find((x) => x.id === presetObj.pb);
       if (item?.sql) return item.sql;
     }
-    return `-- Query SQL pembanding OnlineSalesCube (READ-ONLY)\nUSE adventureworks_dw_haura_bersih;\nSELECT d.tahun, p.category_name,\n       ROUND(SUM(f.line_total), 4) AS sales_amount,\n       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n       SUM(f.order_qty) AS order_quantity\nFROM v_online_sales_cube f\nJOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\nJOIN dim_product p ON p.product_key = f.product_key\nGROUP BY d.tahun, p.category_name\nORDER BY d.tahun, sales_amount DESC;`;
+    return `-- Query SQL pembanding OnlineSalesCube (READ-ONLY)\nUSE adventureworks_dw_haura_bersih;\nSELECT p.category_name, d.tahun,\n       ROUND(SUM(f.line_total), 4) AS sales_amount,\n       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n       SUM(f.order_qty) AS order_quantity\nFROM v_online_sales_cube f\nJOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\nJOIN dim_product p ON p.product_key = f.product_key\nGROUP BY p.category_name, d.tahun\nORDER BY sales_amount DESC, d.tahun;`;
+  }
+
+  function renderSlicerBar(rows, grandAgg) {
+    const host = $('wb-slicer-bar');
+    if (!host) return;
+    host.replaceChildren();
+    const chips = [];
+    if (state.sliceYear) chips.push({ label: `Tahun: ${state.sliceYear}`, clear: () => { state.sliceYear = ''; $('wb-slice-year').value = ''; renderPivot(); } });
+    if (state.sliceCat) chips.push({ label: `Kategori: ${state.sliceCat}`, clear: () => { state.sliceCat = ''; $('wb-slice-cat').value = ''; renderPivot(); } });
+    if (state.sliceRegion) chips.push({ label: `Wilayah: ${state.sliceRegion}`, clear: () => { state.sliceRegion = ''; $('wb-slice-region').value = ''; renderPivot(); } });
+
+    if (!chips.length) {
+      host.append(el('span', null, `Semua data OnlineSalesCube (${nf.format(rows.length)} baris fakta · ${nf.format(grandAgg.orders.size)} pesanan unik)`));
+      host.style.color = '#5C728F';
+      return;
+    }
+    host.style.color = '';
+    for (const c of chips) {
+      const chip = el('span', 'jp-slicer-chip');
+      chip.append(document.createTextNode(c.label));
+      const x = el('button', null, '×');
+      x.type = 'button';
+      x.title = `Hapus filter ${c.label}`;
+      x.addEventListener('click', c.clear);
+      chip.append(x);
+      host.append(chip);
+    }
+    host.append(el('span', null, `(${nf.format(rows.length)} fakta · ${nf.format(grandAgg.orders.size)} pesanan unik)`));
   }
 
   function renderChart(displayRows, primaryMeasure) {
@@ -288,18 +372,35 @@
     card.hidden = !state.showChart;
     if (!state.showChart) return;
     svg.replaceChildren();
-    const topRows = displayRows.filter((r) => r.depth === (state.flatDepth !== null ? Math.min(state.flatDepth, DIMS[state.rowDim].levels.length - 1) : 0)).slice(0, 12);
+    const targetDepth = state.flatDepth !== null ? Math.min(state.flatDepth, DIMS[state.rowDim].levels.length - 1) : 0;
+    const topRows = displayRows.filter((r) => r.depth === targetDepth).slice(0, 12);
     if (!topRows.length) {
       svg.append(svgEl('text', { x: 460, y: 130, 'text-anchor': 'middle', fill: '#64748B', 'font-size': 13 }, 'Tidak ada data untuk digambar.'));
       return;
     }
-    const W = 920, H = 260, left = 64, right = 900, top = 24, bottom = 212;
     const vals = topRows.map((r) => primaryMeasure.val(r.agg));
     const max = Math.max(1, ...vals);
+    if (state.chartHorizontal) {
+      const H = Math.max(220, 36 + topRows.length * 30);
+      svg.setAttribute('viewBox', `0 0 920 ${H}`);
+      topRows.forEach((row, idx) => {
+        const y = 20 + idx * 30;
+        const w = Math.max(4, (vals[idx] / max) * 580);
+        const shortLbl = row.label.length > 22 ? `${row.label.slice(0, 21)}…` : row.label;
+        svg.append(svgEl('text', { x: 180, y: y + 14, 'text-anchor': 'end', fill: '#102543', 'font-size': 11.5, 'font-weight': 700 }, shortLbl));
+        const rect = svgEl('rect', { x: 192, y, width: w, height: 20, rx: 6, fill: idx === 0 ? '#102543' : '#2563EB', style: 'cursor:pointer' });
+        rect.addEventListener('click', () => openDrillThrough(row.label, row.rows));
+        svg.append(rect);
+        svg.append(svgEl('text', { x: 200 + w, y: y + 14, fill: '#1E3250', 'font-size': 11, 'font-weight': 700 }, primaryMeasure.fmt(row.agg)));
+      });
+      return;
+    }
+    svg.setAttribute('viewBox', '0 0 920 260');
+    const left = 64, right = 900, top = 24, bottom = 212;
     for (let i = 0; i <= 4; i++) {
       const y = bottom - ((bottom - top) * i) / 4;
       svg.append(svgEl('line', { x1: left, y1: y, x2: right, y2: y, stroke: '#E5EDF8', 'stroke-width': 1 }));
-      const tickVal = primaryMeasure.key === 'sales' || primaryMeasure.key === 'aov' || primaryMeasure.key === 'rpu' || primaryMeasure.key === 'estPromo'
+      const tickVal = ['sales', 'aov', 'rpu', 'estPromo'].includes(primaryMeasure.key)
         ? compact.format((max * i) / 4 / SCALE) : compact.format((max * i) / 4);
       svg.append(svgEl('text', { x: left - 8, y: y + 4, 'text-anchor': 'end', fill: '#64748B', 'font-size': 10.5 }, tickVal));
     }
@@ -325,7 +426,7 @@
       rect.addEventListener('click', () => openDrillThrough(row.label, row.rows));
       svg.append(rect);
       const shortLbl = row.label.length > 13 ? `${row.label.slice(0, 12)}…` : row.label;
-      svg.append(svgEl('text', { x: cx, y: bottom + 18, 'text-anchor': 'middle', fill: '#17253B', 'font-size': 10.5, 'font-weight': 650 }, shortLbl));
+      svg.append(svgEl('text', { x: cx, y: bottom + 18, 'text-anchor': 'middle', fill: '#102543', 'font-size': 10.5, 'font-weight': 700 }, shortLbl));
     });
   }
 
@@ -338,31 +439,62 @@
     const colDimDef = COL_DIMS[state.colDim] || COL_DIMS[''];
 
     const grandAgg = newAgg();
-    const colKeysSet = new Set();
+    const colParentSet = new Set();
+    const colChildrenByParent = new Map();
     for (const r of rows) {
       addAgg(grandAgg, r);
-      if (colDimDef.get) colKeysSet.add(colDimDef.get(r));
+      if (colDimDef.get) {
+        const ck = colDimDef.get(r);
+        colParentSet.add(ck);
+        if (colDimDef.childGet) {
+          if (!colChildrenByParent.has(ck)) colChildrenByParent.set(ck, new Set());
+          colChildrenByParent.get(ck).add(colDimDef.childGet(r));
+        }
+      }
     }
-    const colKeys = [...colKeysSet].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    const sortedParents = [...colParentSet].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
 
-    // Build flat OR hierarchical rows
+    // Build column blocks (Image 4: "−Semua Waktu", "+2011", "+2012", "+2013", "+2014", plus expanded child columns!)
+    const colBlocks = [];
+    if (colDimDef.get) {
+      colBlocks.push({
+        key: '__ALL__', label: colDimDef.allLabel, isRoot: true, isChild: false,
+        canDrill: sortedParents.length > 0, isExpanded: state.colRootExpanded,
+        filterFn: () => true
+      });
+      if (state.colRootExpanded) {
+        for (const ck of sortedParents) {
+          const kids = colChildrenByParent.get(ck) ? [...colChildrenByParent.get(ck)].sort((a, b) => a.localeCompare(b, 'id', { numeric: true })) : [];
+          const exp = state.expandedCols.has(ck);
+          colBlocks.push({
+            key: ck, label: ck, isRoot: false, isChild: false,
+            canDrill: kids.length > 1, isExpanded: exp,
+            filterFn: (r) => colDimDef.get(r) === ck
+          });
+          if (exp) {
+            for (const kid of kids) {
+              colBlocks.push({
+                key: `${ck}::${kid}`, label: kid, isRoot: false, isChild: true,
+                canDrill: false, isExpanded: false,
+                filterFn: (r) => colDimDef.get(r) === ck && colDimDef.childGet(r) === kid
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // Build hierarchical rows
     const displayRows = [];
-    const buildLevel = (subset, depth, prefixKey) => {
+    const buildLevel = (subset, depth, prefixKey, parentLabel) => {
       const level = dim.levels[depth];
       const map = new Map();
       for (const r of subset) {
         const k = level.get(r);
         let entry = map.get(k);
-        if (!entry) { entry = { label: k, pathKey: `${prefixKey}/${k}`, depth, agg: newAgg(), byCol: new Map(), rows: [] }; map.set(k, entry); }
+        if (!entry) { entry = { label: k, parentLabel, pathKey: `${prefixKey}/${k}`, depth, agg: newAgg(), rows: [] }; map.set(k, entry); }
         addAgg(entry.agg, r);
         entry.rows.push(r);
-        if (colDimDef.get) {
-          const ck = colDimDef.get(r);
-          let ca = entry.byCol.get(ck);
-          if (!ca) { ca = { agg: newAgg(), rows: [] }; entry.byCol.set(ck, ca); }
-          addAgg(ca.agg, r);
-          ca.rows.push(r);
-        }
       }
       let list = [...map.values()];
       if (state.nonEmpty) list = list.filter((x) => x.agg.details > 0);
@@ -376,61 +508,176 @@
         displayRows.push(item);
         const canDrill = state.flatDepth === null && depth < dim.levels.length - 1;
         if (canDrill && state.expanded.has(item.pathKey)) {
-          buildLevel(item.rows, depth + 1, item.pathKey);
+          buildLevel(item.rows, depth + 1, item.pathKey, item.label);
         }
       }
     };
 
     if (state.flatDepth !== null) {
-      const targetDepth = Math.min(state.flatDepth, dim.levels.length - 1);
-      buildLevel(rows, targetDepth, 'flat');
-    } else {
-      buildLevel(rows, 0, 'root');
+      buildLevel(rows, Math.min(state.flatDepth, dim.levels.length - 1), 'flat', '');
+    } else if (state.rootExpanded) {
+      buildLevel(rows, 0, 'root', '');
     }
 
-    // Render Table Header
+    // Render Table Header (Exact Image-4 Multi-Level Nested Headers!)
     const thead = $('wb-pivot-head');
     const tbody = $('wb-pivot-body');
+    const tbl = $('wb-pivot-table');
     thead.replaceChildren();
     tbody.replaceChildren();
+    tbl.style.fontSize = state.printCompact ? '11.5px' : '12.5px';
 
-    const trH = el('tr');
-    const rowHeaderTitle = state.flatDepth !== null
-      ? `${dim.name} · ${dim.levels[Math.min(state.flatDepth, dim.levels.length - 1)].label}`
-      : `${dim.name} (${dim.levels.map((l) => l.label).join(' › ')})`;
-    trH.append(el('th', null, rowHeaderTitle));
+    const exportHeaders = [dim.short];
+    const propCols = state.showProperties ? ['Kontribusi %', 'Detail'] : [];
 
-    const exportHeaders = [rowHeaderTitle];
     if (colDimDef.get) {
-      for (const ck of colKeys) {
-        const hdr = `${ck} (${primaryMeasure.label})`;
-        trH.append(el('th', 'right', hdr));
-        exportHeaders.push(hdr);
+      // Row 1: Top dimension title ("Waktu" / "Produk" / etc.)
+      const r1 = el('tr');
+      const corner1 = el('th');
+      corner1.rowSpan = 3;
+      if (state.showProperties) corner1.colSpan = 3;
+      r1.append(corner1);
+      const thTopDim = el('th', null, colDimDef.label);
+      thTopDim.colSpan = colBlocks.length * activeMs.length;
+      r1.append(thTopDim);
+      thead.append(r1);
+
+      // Row 2: Column members with +/- drill buttons ("−Semua Waktu", "+2011", "+2012", "+2013", "+2014")
+      const r2 = el('tr');
+      for (const blk of colBlocks) {
+        const th = el('th');
+        th.colSpan = activeMs.length;
+        if (blk.canDrill) {
+          const btn = el('button', 'olap-drill-btn', blk.isExpanded ? '−' : '+');
+          btn.type = 'button';
+          btn.title = blk.isExpanded ? `Roll-up ${blk.label}` : `Drill-down ${blk.label}`;
+          btn.addEventListener('click', () => {
+            if (blk.isRoot) state.colRootExpanded = !state.colRootExpanded;
+            else if (state.expandedCols.has(blk.key)) state.expandedCols.delete(blk.key);
+            else state.expandedCols.add(blk.key);
+            renderPivot();
+          });
+          th.append(btn);
+        }
+        th.append(document.createTextNode(blk.label));
+        r2.append(th);
       }
-      trH.append(el('th', 'right', `Total (${primaryMeasure.label})`));
-      exportHeaders.push(`Total (${primaryMeasure.label})`);
+      thead.append(r2);
+
+      // Row 3: "Measures" label above each column block
+      const r3 = el('tr');
+      for (const blk of colBlocks) {
+        const th = el('th', null, 'Measures');
+        th.colSpan = activeMs.length;
+        th.style.fontWeight = '650';
+        th.style.color = '#475569';
+        r3.append(th);
+      }
+      thead.append(r3);
+
+      // Row 4: Row dim name + individual Measure headers with dot indicator
+      const r4 = el('tr');
+      r4.append(el('th', null, dim.short));
+      for (const pc of propCols) { r4.append(el('th', 'col-num', pc)); exportHeaders.push(pc); }
+      for (const blk of colBlocks) {
+        for (const m of activeMs) {
+          const th = el('th', 'col-num');
+          th.append(el('span', 'jp-col-sort-dot'), document.createTextNode(m.label));
+          r4.append(th);
+          exportHeaders.push(`${blk.label} · ${m.label}`);
+        }
+      }
+      thead.append(r4);
     } else {
+      const rH = el('tr');
+      rH.append(el('th', null, `${dim.short} (${dim.levels.map((l) => l.label).join(' › ')})`));
+      for (const pc of propCols) { rH.append(el('th', 'col-num', pc)); exportHeaders.push(pc); }
       for (const m of activeMs) {
-        trH.append(el('th', 'right', m.label));
+        const th = el('th', 'col-num');
+        th.append(el('span', 'jp-col-sort-dot'), document.createTextNode(m.label));
+        rH.append(th);
         exportHeaders.push(m.label);
       }
+      thead.append(rH);
     }
-    thead.append(trH);
 
     const exportRows = [];
-    if (!displayRows.length) {
+    const frag = document.createDocumentFragment();
+    const grandPrimaryVal = primaryMeasure.val(grandAgg) || 1;
+
+    const appendMetricCells = (tr, rowLabel, subsetRows, rowAgg, rowExport) => {
+      if (state.showProperties) {
+        const shareStr = `${dec1.format((primaryMeasure.val(rowAgg) / grandPrimaryVal) * 100)}%`;
+        tr.append(el('td', 'numeric', shareStr), el('td', 'numeric', nf.format(rowAgg.details)));
+        rowExport.push(shareStr, nf.format(rowAgg.details));
+      }
+      if (colDimDef.get) {
+        for (const blk of colBlocks) {
+          const cellRows = blk.isRoot ? subsetRows : subsetRows.filter(blk.filterFn);
+          const cellAgg = blk.isRoot ? rowAgg : (() => { const a = newAgg(); cellRows.forEach((r) => addAgg(a, r)); return a; })();
+          activeMs.forEach((m, mi) => {
+            const td = el('td', 'numeric');
+            if (cellAgg.details > 0) {
+              const txt = m.fmt(cellAgg);
+              if (mi === 0) {
+                const arrow = el('span', `jp-trend-dot ${primaryMeasure.val(cellAgg) / grandPrimaryVal >= 0.15 ? 'up' : 'mid'}`, '↓');
+                td.append(arrow);
+              }
+              const sp = el('span', 'olap-cell-drill', txt);
+              sp.title = state.drillThroughEnabled ? 'Klik untuk Drill-Through baris fakta non-PII' : 'Aktifkan Drill Through di toolbar';
+              sp.addEventListener('click', () => openDrillThrough(`${rowLabel} × ${blk.label}`, cellRows));
+              td.append(sp);
+              rowExport.push(txt);
+            } else {
+              td.textContent = '—';
+              rowExport.push('0');
+            }
+            tr.append(td);
+          });
+        }
+      } else {
+        activeMs.forEach((m, mi) => {
+          const td = el('td', 'numeric');
+          const txt = m.fmt(rowAgg);
+          if (mi === 0) td.append(el('span', 'jp-trend-dot up', '↓'));
+          const sp = el('span', 'olap-cell-drill', txt);
+          sp.title = state.drillThroughEnabled ? 'Klik untuk Drill-Through baris fakta non-PII' : 'Aktifkan Drill Through di toolbar';
+          sp.addEventListener('click', () => openDrillThrough(rowLabel, subsetRows));
+          td.append(sp);
+          tr.append(td);
+          rowExport.push(txt);
+        });
+      }
+    };
+
+    // Root Summary Row at Top ("−Semua Produk" — exact Image 4 structure!)
+    if (state.flatDepth === null) {
+      const trRoot = el('tr', 'jp-row-root');
+      const tdRoot = el('td');
+      const rootBtn = el('button', 'olap-drill-btn', state.rootExpanded ? '−' : '+');
+      rootBtn.type = 'button';
+      rootBtn.title = state.rootExpanded ? `Roll-up ${dim.allLabel}` : `Drill-down ${dim.allLabel}`;
+      rootBtn.addEventListener('click', () => { state.rootExpanded = !state.rootExpanded; renderPivot(); });
+      tdRoot.append(rootBtn, document.createTextNode(dim.allLabel));
+      trRoot.append(tdRoot);
+      const rootExport = [dim.allLabel];
+      appendMetricCells(trRoot, dim.allLabel, rows, grandAgg, rootExport);
+      exportRows.push(rootExport);
+      frag.append(trRoot);
+    }
+
+    if (!displayRows.length && state.flatDepth !== null) {
       const tr = el('tr');
       const td = el('td', null, 'Tidak ada data yang cocok dengan slicer terpilih.');
       td.colSpan = exportHeaders.length;
       tr.append(td);
-      tbody.append(tr);
+      frag.append(tr);
     } else {
-      const frag = document.createDocumentFragment();
       for (const item of displayRows) {
         const tr = el('tr');
         const tdLbl = el('td');
-        const indent = state.flatDepth === null ? item.depth * 20 : 0;
-        tdLbl.style.paddingLeft = `${12 + indent}px`;
+        const indentPx = state.flatDepth !== null || state.levelStyleFlat ? 12 : 24 + item.depth * 20;
+        tdLbl.style.paddingLeft = `${indentPx}px`;
         const canDrill = state.flatDepth === null && item.depth < dim.levels.length - 1;
         if (canDrill) {
           const isExp = state.expanded.has(item.pathKey);
@@ -444,93 +691,27 @@
           });
           tdLbl.append(btn);
         }
-        tdLbl.append(document.createTextNode(item.label));
+        const labelText = state.hideSpans && item.parentLabel ? `${item.parentLabel} › ${item.label}` : item.label;
+        tdLbl.append(document.createTextNode(labelText));
         tr.append(tdLbl);
 
-        const rowExport = [ `${'  '.repeat(state.flatDepth === null ? item.depth : 0)}${item.label}` ];
-        if (colDimDef.get) {
-          for (const ck of colKeys) {
-            const cell = item.byCol.get(ck);
-            const td = el('td', 'numeric');
-            if (cell) {
-              const txt = primaryMeasure.fmt(cell.agg);
-              const sp = el('span', 'olap-cell-drill', txt);
-              sp.title = 'Klik untuk Drill-Through baris fakta';
-              sp.addEventListener('click', () => openDrillThrough(`${item.label} × ${ck}`, cell.rows));
-              td.append(sp);
-              rowExport.push(txt);
-            } else {
-              td.textContent = '—';
-              rowExport.push('0');
-            }
-            tr.append(td);
-          }
-          const tdTot = el('td', 'numeric');
-          const totTxt = primaryMeasure.fmt(item.agg);
-          const spT = el('span', 'olap-cell-drill', totTxt);
-          spT.addEventListener('click', () => openDrillThrough(item.label, item.rows));
-          tdTot.append(spT);
-          tr.append(tdTot);
-          rowExport.push(totTxt);
-        } else {
-          for (const m of activeMs) {
-            const td = el('td', 'numeric');
-            const txt = m.fmt(item.agg);
-            const sp = el('span', 'olap-cell-drill', txt);
-            sp.title = 'Klik untuk Drill-Through baris fakta';
-            sp.addEventListener('click', () => openDrillThrough(item.label, item.rows));
-            td.append(sp);
-            tr.append(td);
-            rowExport.push(txt);
-          }
-        }
+        const rowExport = [`${'  '.repeat(state.flatDepth === null ? item.depth + 1 : 0)}${labelText}`];
+        appendMetricCells(tr, labelText, item.rows, item.agg, rowExport);
         exportRows.push(rowExport);
         frag.append(tr);
       }
-
-      // Grand Total Row
-      const trTot = el('tr', 'olap-pivot-total');
-      trTot.append(el('td', null, 'GRAND TOTAL (OnlineSalesCube)'));
-      const totExport = ['GRAND TOTAL'];
-      if (colDimDef.get) {
-        const colTotals = new Map();
-        for (const r of rows) {
-          const ck = colDimDef.get(r);
-          let a = colTotals.get(ck);
-          if (!a) { a = newAgg(); colTotals.set(ck, a); }
-          addAgg(a, r);
-        }
-        for (const ck of colKeys) {
-          const v = colTotals.get(ck) ? primaryMeasure.fmt(colTotals.get(ck)) : '—';
-          trTot.append(el('td', 'numeric', v));
-          totExport.push(v);
-        }
-        const gv = primaryMeasure.fmt(grandAgg);
-        trTot.append(el('td', 'numeric', gv));
-        totExport.push(gv);
-      } else {
-        for (const m of activeMs) {
-          const v = m.fmt(grandAgg);
-          trTot.append(el('td', 'numeric', v));
-          totExport.push(v);
-        }
-      }
-      exportRows.push(totExport);
-      frag.append(trTot);
-      tbody.append(frag);
     }
 
+    tbody.append(frag);
     state.lastTable = { headers: exportHeaders, rows: exportRows };
 
-    // Update KPIs, Slicer bar, Code panel, Chart
     $('wb-row-count').textContent = nf.format(displayRows.length);
     $('wb-total-kpi').textContent = primaryMeasure.fmt(grandAgg);
     $('wb-total-sub').textContent = `${primaryMeasure.label} · ${nf.format(rows.length)} fakta`;
     $('wb-chart-title').textContent = `${primaryMeasure.label} menurut ${dim.name}`;
-    $('wb-slicer-bar').textContent = `Slicer Aktif: [Tahun: ${state.sliceYear || 'Semua'}] · [Kategori: ${state.sliceCat || 'Semua'}] · [Wilayah: ${state.sliceRegion || 'Semua'}] · ${nf.format(rows.length)} baris fakta · ${nf.format(grandAgg.orders.size)} pesanan unik`;
+    renderSlicerBar(rows, grandAgg);
 
-    const codeCard = $('wb-code-card');
-    codeCard.hidden = !state.showCode;
+    $('wb-code-card').hidden = !state.showCode;
     if (state.showCode) {
       $('wb-code-pre').textContent = state.codeTab === 'mdx' ? buildGeneratedMdx() : buildGeneratedSql();
     }
@@ -543,21 +724,22 @@
     state.preset = key;
     state.rowDim = p.rowDim;
     state.colDim = p.colDim;
-    state.flatDepth = key === 'mondrian' || key === 'kel02-00_query' ? null : p.levelDepth;
+    state.flatDepth = p.levelDepth;
+    state.rootExpanded = true;
+    state.colRootExpanded = true;
     state.expanded.clear();
+    state.expandedCols.clear();
     state.activeMeasures = new Set(p.measures);
     state.limit = p.limit;
     state.sortMode = p.sortMode;
 
     $('wb-row-dim').value = state.rowDim;
     $('wb-col-dim').value = state.colDim;
-    $('wb-preset-heading').textContent = `OnlineSalesCube — ${p.title}`;
+    $('wb-preset-heading').textContent = p.title;
+    $('wb-preset-desc').textContent = p.desc;
     $('wb-topbar-title').textContent = p.title;
-    $('wb-sort-btn').textContent = state.sortMode === 'desc' ? 'Urut: Nilai ↓' : state.sortMode === 'asc' ? 'Urut: Nilai ↑' : 'Urut: Label A–Z';
 
-    document.querySelectorAll('[data-preset]').forEach((a) => {
-      a.classList.toggle('active', a.dataset.preset === key);
-    });
+    document.querySelectorAll('[data-preset]').forEach((a) => a.classList.toggle('active', a.dataset.preset === key));
     syncMeasureBar();
     if (pushUrl) {
       const u = new URL(location.href);
@@ -598,14 +780,12 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-
   function exportCsv() {
     const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
     const lines = [state.lastTable.headers.map(esc).join(',')];
     for (const r of state.lastTable.rows) lines.push(r.map(esc).join(','));
     downloadFile('\uFEFF' + lines.join('\r\n') + '\r\n', 'text/csv;charset=utf-8', `kel02-olap-${state.preset}.csv`);
   }
-
   function exportExcel() {
     const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const ths = state.lastTable.headers.map((h) => `<th style="background:#102543;color:#fff;padding:6px;border:1px solid #cbd5e1">${esc(h)}</th>`).join('');
@@ -614,74 +794,180 @@
     downloadFile(html, 'application/vnd.ms-excel;charset=utf-8', `kel02-olap-${state.preset}.xls`);
   }
 
+  function setModeText(msg) {
+    const n = $('wb-mode-indicator');
+    if (n) n.textContent = msg;
+  }
+
   function wireControls() {
-    $('wb-row-dim').addEventListener('change', (e) => {
-      state.rowDim = e.target.value;
-      state.flatDepth = null;
-      state.expanded.clear();
+    const toggleBtn = (id, active) => {
+      const b = $(id);
+      if (!b) return;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    };
+
+    // 1. Cube Navigator
+    const toggleCube = () => {
+      state.showCubeDrawer = !state.showCubeDrawer;
+      $('wb-cube-drawer').hidden = !state.showCubeDrawer;
+      toggleBtn('jp-cube', state.showCubeDrawer);
+    };
+    $('jp-cube').addEventListener('click', toggleCube);
+    $('wb-cube-list-btn')?.addEventListener('click', toggleCube);
+    $('wb-close-cube')?.addEventListener('click', toggleCube);
+
+    // 2. MDX Editor
+    $('jp-mdx').addEventListener('click', () => {
+      state.showCode = !state.showCode;
+      toggleBtn('jp-mdx', state.showCode);
       renderPivot();
     });
-    $('wb-col-dim').addEventListener('change', (e) => { state.colDim = e.target.value; renderPivot(); });
-    $('wb-slice-year').addEventListener('change', (e) => { state.sliceYear = e.target.value; renderPivot(); });
-    $('wb-slice-cat').addEventListener('change', (e) => { state.sliceCat = e.target.value; renderPivot(); });
-    $('wb-slice-region').addEventListener('change', (e) => { state.sliceRegion = e.target.value; renderPivot(); });
 
-    $('wb-swap-btn').addEventListener('click', () => {
+    // 3. Sort Config
+    $('jp-sort').addEventListener('click', () => {
+      const order = ['desc', 'asc', 'label'];
+      state.sortMode = order[(order.indexOf(state.sortMode) + 1) % order.length];
+      setModeText(`Urutan: ${state.sortMode === 'desc' ? 'Nilai ↓' : state.sortMode === 'asc' ? 'Nilai ↑' : 'Label A–Z'}`);
+      renderPivot();
+    });
+
+    // 4. Level Style
+    $('jp-level').addEventListener('click', () => {
+      state.levelStyleFlat = !state.levelStyleFlat;
+      toggleBtn('jp-level', state.levelStyleFlat);
+      setModeText(state.levelStyleFlat ? 'Level Style: Datar' : 'Level Style: Hierarki Menjorok');
+      renderPivot();
+    });
+
+    // 5. Hide Spans
+    $('jp-spans').addEventListener('click', () => {
+      state.hideSpans = !state.hideSpans;
+      toggleBtn('jp-spans', state.hideSpans);
+      setModeText(state.hideSpans ? 'Hide Spans: Label induk ditampilkan di setiap anak' : 'Hide Spans: Nonaktif');
+      renderPivot();
+    });
+
+    // 6. Show Properties
+    $('jp-props').addEventListener('click', () => {
+      state.showProperties = !state.showProperties;
+      toggleBtn('jp-props', state.showProperties);
+      setModeText(state.showProperties ? 'Properti anggota (Kontribusi % & Detail) ditampilkan' : 'Properti anggota disembunyikan');
+      renderPivot();
+    });
+
+    // 7. Non Empty
+    $('jp-nonempty').addEventListener('click', () => {
+      state.nonEmpty = !state.nonEmpty;
+      toggleBtn('jp-nonempty', state.nonEmpty);
+      renderPivot();
+    });
+
+    // 8. Swap Axes
+    $('jp-swap').addEventListener('click', () => {
       const colToRow = { year: 'time', category: 'product', regionGroup: 'geo', rateStatus: 'currency' };
       const rowToCol = { time: 'year', product: 'category', geo: 'regionGroup', currency: 'rateStatus' };
-      const nextRow = colToRow[state.colDim] || (state.rowDim === 'time' ? 'product' : 'time');
+      const nextRow = colToRow[state.colDim] || (state.rowDim === 'product' ? 'time' : 'product');
       const nextCol = rowToCol[state.rowDim] || '';
       state.rowDim = nextRow;
       state.colDim = nextCol;
       state.flatDepth = null;
+      state.rootExpanded = true;
+      state.colRootExpanded = true;
       state.expanded.clear();
+      state.expandedCols.clear();
       $('wb-row-dim').value = state.rowDim;
       $('wb-col-dim').value = state.colDim;
+      setModeText(`Swap Axes: Baris ${DIMS[state.rowDim].short} × Kolom ${COL_DIMS[state.colDim].label}`);
       renderPivot();
     });
 
-    $('wb-expand-btn').addEventListener('click', () => {
+    // 9. Drill Member
+    $('jp-drill-member').addEventListener('click', () => {
       state.flatDepth = null;
+      state.rootExpanded = true;
+      toggleBtn('jp-drill-member', true);
+      toggleBtn('jp-drill-pos', false);
+      toggleBtn('jp-drill-replace', false);
+      setModeText('Mode: Drill Member (klik + / − per anggota)');
+      renderPivot();
+    });
+
+    // 10. Drill Position (Expand all L0 children)
+    $('jp-drill-pos').addEventListener('click', () => {
+      state.flatDepth = null;
+      state.rootExpanded = true;
       const dim = DIMS[state.rowDim];
       const rows = filteredRows();
-      const l0 = new Set(rows.map((r) => dim.levels[0].get(r)));
-      l0.forEach((k) => state.expanded.add(`root/${k}`));
+      new Set(rows.map((r) => dim.levels[0].get(r))).forEach((k) => state.expanded.add(`root/${k}`));
+      toggleBtn('jp-drill-pos', true);
+      toggleBtn('jp-drill-member', false);
+      toggleBtn('jp-drill-replace', false);
+      setModeText('Drill Position: Seluruh cabang tingkat 1 dibuka');
       renderPivot();
     });
 
-    $('wb-collapse-btn').addEventListener('click', () => {
-      state.flatDepth = null;
-      state.expanded.clear();
+    // 11. Drill Replace (Cycle depth)
+    $('jp-drill-replace').addEventListener('click', () => {
+      const maxD = DIMS[state.rowDim].levels.length - 1;
+      state.flatDepth = state.flatDepth === null ? Math.min(1, maxD) : state.flatDepth < maxD ? state.flatDepth + 1 : null;
+      toggleBtn('jp-drill-replace', state.flatDepth !== null);
+      toggleBtn('jp-drill-member', state.flatDepth === null);
+      toggleBtn('jp-drill-pos', false);
+      setModeText(state.flatDepth !== null ? `Drill Replace: Level ${DIMS[state.rowDim].levels[state.flatDepth].label}` : 'Mode: Drill Member (Hierarki penuh)');
       renderPivot();
     });
 
-    $('wb-nonempty-btn').addEventListener('click', (e) => {
-      state.nonEmpty = !state.nonEmpty;
-      e.currentTarget.classList.toggle('active', state.nonEmpty);
-      e.currentTarget.setAttribute('aria-pressed', String(state.nonEmpty));
+    // 12. Drill Through
+    $('jp-drill-thru').addEventListener('click', () => {
+      state.drillThroughEnabled = !state.drillThroughEnabled;
+      toggleBtn('jp-drill-thru', state.drillThroughEnabled);
+      setModeText(state.drillThroughEnabled ? 'Drill-Through Aktif (klik angka sel mana pun)' : 'Drill-Through Nonaktif');
       renderPivot();
     });
 
-    $('wb-sort-btn').addEventListener('click', (e) => {
-      const order = ['desc', 'asc', 'label'];
-      state.sortMode = order[(order.indexOf(state.sortMode) + 1) % order.length];
-      e.currentTarget.textContent = state.sortMode === 'desc' ? 'Urut: Nilai ↓' : state.sortMode === 'asc' ? 'Urut: Nilai ↑' : 'Urut: Label A–Z';
-      renderPivot();
-    });
-
-    $('wb-chart-btn').addEventListener('click', (e) => {
+    // 13. Show Chart
+    $('jp-chart').addEventListener('click', () => {
       state.showChart = !state.showChart;
-      e.currentTarget.classList.toggle('active', state.showChart);
-      e.currentTarget.setAttribute('aria-pressed', String(state.showChart));
+      toggleBtn('jp-chart', state.showChart);
       renderPivot();
     });
 
-    $('wb-mdx-btn').addEventListener('click', (e) => {
-      state.showCode = !state.showCode;
-      e.currentTarget.classList.toggle('active', state.showCode);
-      e.currentTarget.setAttribute('aria-pressed', String(state.showCode));
+    // 14. Chart Config
+    $('jp-chart-cfg').addEventListener('click', () => {
+      state.showChart = true;
+      state.chartHorizontal = !state.chartHorizontal;
+      toggleBtn('jp-chart', true);
+      toggleBtn('jp-chart-cfg', state.chartHorizontal);
+      setModeText(state.chartHorizontal ? 'Grafik: Batang Horizontal' : 'Grafik: Batang Vertikal');
       renderPivot();
     });
+
+    // 15. Print Config
+    $('jp-print-cfg').addEventListener('click', () => {
+      state.printCompact = !state.printCompact;
+      toggleBtn('jp-print-cfg', state.printCompact);
+      setModeText(state.printCompact ? 'Tata letak cetak: Ringkas' : 'Tata letak cetak: Standar');
+      renderPivot();
+    });
+
+    // 16. Export PDF / Print
+    $('jp-print-pdf').addEventListener('click', () => window.print());
+
+    // 17. Export Excel
+    $('jp-export-xls').addEventListener('click', exportExcel);
+    $('wb-csv-btn')?.addEventListener('click', exportCsv);
+
+    // Axis & Slicer Selects
+    $('wb-row-dim').addEventListener('change', (e) => {
+      state.rowDim = e.target.value; state.flatDepth = null; state.rootExpanded = true; state.expanded.clear(); renderPivot();
+    });
+    $('wb-col-dim').addEventListener('change', (e) => {
+      state.colDim = e.target.value; state.colRootExpanded = true; state.expandedCols.clear(); renderPivot();
+    });
+    $('wb-slice-year').addEventListener('change', (e) => { state.sliceYear = e.target.value; renderPivot(); });
+    $('wb-slice-cat').addEventListener('change', (e) => { state.sliceCat = e.target.value; renderPivot(); });
+    $('wb-slice-region').addEventListener('change', (e) => { state.sliceRegion = e.target.value; renderPivot(); });
 
     $('wb-tab-mdx').addEventListener('click', () => {
       state.codeTab = 'mdx';
@@ -700,24 +986,14 @@
       }).catch(() => {});
     });
 
-    $('wb-excel-btn').addEventListener('click', exportExcel);
-    $('wb-side-excel').addEventListener('click', exportExcel);
-    $('wb-csv-btn').addEventListener('click', exportCsv);
-    $('wb-print-btn').addEventListener('click', () => window.print());
-
-    const doReset = () => {
+    $('wb-reset-btn').addEventListener('click', () => {
       state.sliceYear = ''; state.sliceCat = ''; state.sliceRegion = '';
       $('wb-slice-year').value = ''; $('wb-slice-cat').value = ''; $('wb-slice-region').value = '';
       applyPreset('mondrian', true);
-    };
-    $('wb-reset-btn').addEventListener('click', doReset);
-    $('wb-side-reset').addEventListener('click', doReset);
+    });
 
     document.querySelectorAll('[data-preset]').forEach((a) => {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        applyPreset(a.dataset.preset, true);
-      });
+      a.addEventListener('click', (e) => { e.preventDefault(); applyPreset(a.dataset.preset, true); });
     });
   }
 
@@ -730,13 +1006,12 @@
       state.rows = unpackFacts(data);
       const cats = [...new Set(state.rows.map((r) => r.category))].sort();
       const regs = [...new Set(state.rows.map((r) => r.territory))].sort();
-      cats.forEach((v) => $('wb-slice-cat').add(new Option(v, v)));
-      regs.forEach((v) => $('wb-slice-region').add(new Option(v, v)));
+      cats.forEach((v) => $('wb-slice-cat').add(new Option(`Kategori: ${v}`, v)));
+      regs.forEach((v) => $('wb-slice-region').add(new Option(`Wilayah: ${v}`, v)));
       $('wb-skeleton').hidden = true;
       renderPivot();
     } catch (err) {
       $('wb-skeleton').hidden = true;
-      $('wb-pivot-body').replaceChildren(el('tr', null, ''));
       $('wb-slicer-bar').textContent = `Gagal memuat data cube: ${err.message}`;
     }
   }

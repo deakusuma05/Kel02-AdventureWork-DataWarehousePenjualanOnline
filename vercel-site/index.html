@@ -68,16 +68,24 @@
         <button aria-label="Buka menu navigasi" class="icon-btn mobile-menu" id="menu-toggle" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
+        <span class="brand-pixel-badge" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="18" height="18" shape-rendering="crispEdges">
+            <rect x="3" y="10" width="3" height="7" fill="#1D5CE0"/>
+            <rect x="8" y="6" width="3" height="11" fill="#3B82F6"/>
+            <rect x="13" y="3" width="4" height="14" fill="#102543"/>
+            <rect x="2" y="17" width="16" height="1" fill="#102543"/>
+          </svg>
+        </span>
         <a class="editorial-brand" href="/">AdventureWorks<span class="dot">.</span></a>
         <span class="brand-divider" aria-hidden="true"></span>
         <span class="brand-meta">Online Sales DW · Kelompok 02</span>
       </div>
 
       <nav aria-label="Navigasi utama" class="top-primary-nav">
-        <a class="top-nav-link active" href="/" aria-current="page">Dashboard</a>
-        <a class="top-nav-link" href="/analysis">Analysis</a>
-        <a class="top-nav-link" href="/eksplorasi">Eksplorasi</a>
-        <a class="top-nav-link" href="/olap/view.jsp?query=mondrian">OLAP View</a>
+        <a class="top-nav-link active" href="/" aria-current="page"><span class="nav-step-num">1</span>Dashboard</a>
+        <a class="top-nav-link" href="/analysis"><span class="nav-step-num">2</span>Analysis</a>
+        <a class="top-nav-link" href="/eksplorasi"><span class="nav-step-num">3</span>Eksplorasi</a>
+        <a class="top-nav-link" href="/olap/view.jsp?query=mondrian"><span class="nav-step-num">4</span>OLAP View</a>
       </nav>
 
       <div class="topbar-right">
@@ -174,11 +182,19 @@
         <!-- ===== VIEW 1: EXECUTIVE OVERVIEW ===== -->
         <section class="view" id="view-overview">
 
-          <!-- 4 Tonal-Blue Editorial KPI Cards (White -> Ice -> Sky -> Cobalt Anchor) -->
+          <!-- 4 Cozy Pastel Tactile KPI Cards (Sky · Mint · Lavender · Sky-Cobalt Anchor) -->
           <div class="kpi-grid">
             <article class="kpi kpi-tone-1">
               <div class="kpi-top">
-                <span class="kpi-label">Nilai Penjualan Online.</span>
+                <span class="kpi-label">Nilai Penjualan Online</span>
+                <span class="kpi-pixel-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+                    <rect x="4" y="2" width="8" height="12" fill="#FBBF24"/>
+                    <rect x="2" y="4" width="12" height="8" fill="#FBBF24"/>
+                    <rect x="5" y="4" width="6" height="8" fill="#FEF08A"/>
+                    <rect x="7" y="5" width="2" height="6" fill="#D97706"/>
+                  </svg>
+                </span>
               </div>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-revenue">—</strong>
@@ -192,7 +208,15 @@
 
             <article class="kpi kpi-tone-2">
               <div class="kpi-top">
-                <span class="kpi-label">Jumlah Pesanan Unik.</span>
+                <span class="kpi-label">Jumlah Pesanan Unik</span>
+                <span class="kpi-pixel-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+                    <rect x="3" y="2" width="10" height="12" fill="#10B981"/>
+                    <rect x="5" y="4" width="6" height="2" fill="#FFFFFF"/>
+                    <rect x="5" y="7" width="6" height="2" fill="#FFFFFF"/>
+                    <rect x="5" y="10" width="4" height="2" fill="#FFFFFF"/>
+                  </svg>
+                </span>
               </div>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-orders">—</strong>
@@ -206,7 +230,14 @@
 
             <article class="kpi kpi-tone-3">
               <div class="kpi-top">
-                <span class="kpi-label">Pelanggan Aktif.</span>
+                <span class="kpi-label">Pelanggan Aktif</span>
+                <span class="kpi-pixel-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+                    <rect x="6" y="2" width="4" height="4" fill="#6366F1"/>
+                    <rect x="3" y="8" width="10" height="6" fill="#818CF8"/>
+                    <rect x="5" y="9" width="6" height="5" fill="#6366F1"/>
+                  </svg>
+                </span>
               </div>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-customers">—</strong>
@@ -219,7 +250,14 @@
 
             <article class="kpi kpi-tone-4">
               <div class="kpi-top">
-                <span class="kpi-label">Unit Terjual.</span>
+                <span class="kpi-label">Unit Terjual</span>
+                <span class="kpi-pixel-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+                    <rect x="3" y="4" width="10" height="9" fill="#93C5FD"/>
+                    <rect x="5" y="2" width="6" height="3" fill="#FFFFFF"/>
+                    <rect x="7" y="6" width="2" height="5" fill="#FFFFFF"/>
+                  </svg>
+                </span>
               </div>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-units-main">—</strong>
@@ -229,6 +267,28 @@
                 <span>Est. Promo: <span id="kpi-discount-estimate">—</span></span>
               </p>
             </article>
+          </div>
+
+          <!-- Warm Buttercream Business Focus Callout Banner (Live-Bound to Active Filter) -->
+          <div class="goal-callout" id="business-goal-banner" aria-label="Fokus bisnis utama filter aktif">
+            <div class="goal-callout-left">
+              <span class="goal-star-badge" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges">
+                  <rect x="7" y="1" width="2" height="14" fill="#F59E0B"/>
+                  <rect x="1" y="6" width="14" height="3" fill="#F59E0B"/>
+                  <rect x="4" y="4" width="8" height="8" fill="#FBBF24"/>
+                  <rect x="6" y="6" width="4" height="4" fill="#FEF08A"/>
+                </svg>
+              </span>
+              <div class="goal-callout-copy">
+                <span class="goal-callout-kicker">FOKUS BISNIS &amp; INTI TEMUAN FILTER AKTIF</span>
+                <p id="business-goal-text">Menghitung ringkasan performa dan titik perubahan katalog dari data warehouse…</p>
+              </div>
+            </div>
+            <div class="goal-callout-actions">
+              <a class="btn btn-soft btn-sm" href="/analysis">7 Pertanyaan Bisnis &rarr;</a>
+              <a class="btn btn-primary btn-sm" href="/olap/view.jsp?query=mondrian">Buka OLAP View</a>
+            </div>
           </div>
 
           <!-- Compact 1-Line Business Context Strip (Zero Extra Card Bloat) -->

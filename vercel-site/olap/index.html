@@ -7,235 +7,241 @@
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; font-src 'self' data:; base-uri 'self'; object-src 'none'; form-action 'self'">
   <link rel="icon" href="data:,">
-  <meta name="description" content="OLAP Multidimensional Cube Workbench — AdventureWorks Online Sales (OnlineSalesCube) Kelompok 02. Pivot, Drill-Down, Roll-Up, Slice, Dice, Swap Axes, Drill-Through, MDX/SQL, Chart, dan Export Excel.">
-  <title>Kelompok 02 | OLAP View — OnlineSalesCube Workbench</title>
+  <meta name="description" content="OLAP View OnlineSalesCube — AdventureWorks Online Sales Kelompok 02 (UPN Veteran Jawa Timur). 17 Kontrol Toolbar JPivot, Pivot Multidimensi, Drill-Down, MDX/SQL, Chart, dan Ekspor.">
+  <title>OLAP View — AdventureWorks Online Sales — Kelompok 02</title>
   <link rel="stylesheet" href="/assets/k02-enterprise.css">
 </head>
-<body>
+<body class="olap-page">
 <a class="page-skip" href="#main-content">Langsung ke tabel pivot OLAP</a>
-<div class="app-shell layout-wide" data-build="K02-OLAP-EDITORIAL-20261221">
 
-  <!-- ===== MOBILE-ONLY DRAWER ===== -->
-  <aside class="sidebar" id="sidebar" aria-label="Menu navigasi mobile">
-    <div class="sidebar-frame">
-      <div class="sidebar-head-drawer">
-        <div>
-          <strong>AdventureWorks.</strong>
-          <small>Online Sales DW · Kel. 02</small>
-        </div>
+<!-- Deep Navy-Blue Header matching Kubela OLAP View (Image 4) -->
+<header class="olap-top-banner">
+  <div class="olap-top-left">
+    <span class="olap-cube-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+        <path d="M12 22V12"/>
+        <path d="M21 7l-9 5-9-5"/>
+      </svg>
+    </span>
+    <div class="olap-top-title">
+      <strong>OLAP View</strong>
+      <span>UPN &ldquo;Veteran&rdquo; Jawa Timur &middot; Kelompok 02</span>
+    </div>
+  </div>
+  <nav class="olap-top-pills" aria-label="Navigasi OLAP View">
+    <a class="olap-top-pill" href="/">&larr; Dashboard</a>
+    <a class="olap-top-pill" href="/analysis">&larr; Semua analisis</a>
+    <a class="olap-top-pill" href="/eksplorasi">&larr; Eksplorasi</a>
+    <button class="olap-top-pill" id="wb-cube-list-btn" type="button" style="cursor:pointer">&#8862; Daftar cube</button>
+  </nav>
+</header>
+
+<main class="olap-canvas" id="main-content" tabindex="-1">
+  <!-- Clean Editorial Page Heading (Exact Image 4 Hierarchy) -->
+  <section class="olap-page-head" aria-label="Judul cube OLAP">
+    <div class="olap-page-head-row">
+      <div>
+        <h1 id="wb-preset-heading">Penjualan Online AdventureWorks</h1>
+        <p class="olap-page-desc" id="wb-preset-desc">Nilai penjualan online, jumlah pesanan unik, dan unit terjual per kategori produk dan per tahun pada <code>OnlineSalesCube</code>.</p>
+        <p class="olap-page-hint">Klik <strong>+</strong> / <strong>&minus;</strong> pada judul baris atau kolom untuk drill. Tombol kubus di toolbar untuk mengganti dimensi; arahkan kursor ke ikon untuk melihat fungsinya.</p>
       </div>
-
-      <div class="sidebar-main">
-        <div class="nav-section-label">Halaman Utama</div>
-        <nav aria-label="Halaman utama mobile" class="nav-stack">
-          <a class="nav-item" href="/"><span>Dashboard</span><b>BI</b></a>
-          <a class="nav-item" href="/analysis"><span>Analysis</span><b>7 PB</b></a>
-          <a class="nav-item" href="/eksplorasi"><span>Eksplorasi</span><b>FLOW</b></a>
-          <a class="nav-item active" href="/olap/view.jsp?query=mondrian" aria-current="page"><span>OLAP View</span><b>CUBE</b></a>
-        </nav>
-
-        <div class="nav-section-label">Query MDX Resmi</div>
-        <nav aria-label="Daftar query resmi cube" class="nav-stack" id="wb-sidebar-presets">
-          <a class="nav-item" data-preset="mondrian" href="/olap/view.jsp?query=mondrian"><span>Default Pivot</span><b>CUBE</b></a>
-          <a class="nav-item" data-preset="kel02-00_query" href="/olap/view.jsp?query=kel02-00_query"><span>Ringkasan Measure</span><b>Q0</b></a>
-          <a class="nav-item" data-preset="kel02-01_query" href="/olap/view.jsp?query=kel02-01_query"><span>Tren Bulanan</span><b>PB-01</b></a>
-          <a class="nav-item" data-preset="kel02-02_query" href="/olap/view.jsp?query=kel02-02_query"><span>Top Produk</span><b>PB-02</b></a>
-          <a class="nav-item" data-preset="kel02-03_query" href="/olap/view.jsp?query=kel02-03_query"><span>Top Pelanggan</span><b>PB-03</b></a>
-          <a class="nav-item" data-preset="kel02-04_query" href="/olap/view.jsp?query=kel02-04_query"><span>Wilayah Geografi</span><b>PB-04</b></a>
-          <a class="nav-item" data-preset="kel02-05_query" href="/olap/view.jsp?query=kel02-05_query"><span>Penawaran Promosi</span><b>PB-05</b></a>
-          <a class="nav-item" data-preset="kel02-06_query" href="/olap/view.jsp?query=kel02-06_query"><span>Status Kurs</span><b>PB-06</b></a>
-          <a class="nav-item" data-preset="kel02-07_query" href="/olap/view.jsp?query=kel02-07_query"><span>Metode Kirim</span><b>PB-07</b></a>
-        </nav>
-      </div>
-
-      <div aria-label="Tindakan cepat" class="sidebar-tools">
-        <button class="sidebar-tool" id="wb-side-excel" type="button">Export Excel (.xls)</button>
-        <button class="sidebar-tool" id="wb-side-reset" type="button">Reset Cube</button>
-      </div>
-
-      <div class="sidebar-bottom">
-        <div class="side-data-label"><span class="live-dot warn" id="sidebar-dot"></span><span id="sidebar-source">PUBLIC CUBE WORKBENCH</span></div>
-        <p>Schema <code>OnlineSalesCube</code> (60.398 fakta anonim terrekonsiliasi 100% dengan Mondrian MDX).</p>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="status-chip snapshot" id="wb-status-chip"><i></i><span id="wb-status-text">PUBLIC CUBE &middot; 60.398 FAKTA</span></span>
+        <span class="check-badge">MDX = SQL = PIVOT 100%</span>
       </div>
     </div>
-  </aside>
-  <div class="overlay" id="sidebar-overlay" hidden></div>
+  </section>
 
-  <!-- ===== MAIN EDITORIAL WORKSPACE ===== -->
-  <div class="main-shell">
-    <header class="topbar">
-      <div class="topbar-brand-group">
-        <button aria-label="Buka menu navigasi" class="icon-btn mobile-menu" id="menu-toggle" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-        <a class="editorial-brand" href="/">AdventureWorks<span class="dot">.</span></a>
-        <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-meta">Online Sales DW · Kelompok 02</span>
-      </div>
+  <!-- Floating White 17-Icon JPivot Toolbar Card (Exact 5 Groups from Image 4) -->
+  <div class="jpivot-toolbar-card" role="toolbar" aria-label="17 Kontrol Toolbar OLAP JPivot">
+    <!-- Group 1: Cube Navigator, MDX Editor, Sort Config -->
+    <button class="jp-btn" id="jp-cube" type="button" title="1. Cube Navigator — Ganti dimensi baris, kolom, dan measures" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5L3.5 6.2v7.6L10 17.5l6.5-3.7V6.2L10 2.5z"/><path d="M10 17.5V10m6.5-3.8L10 10 3.5 6.2"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-mdx" type="button" title="2. MDX Editor — Lihat &amp; salin query MDX Mondrian serta SQL pembanding" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="18" height="18"><rect x="1.5" y="3.5" width="17" height="13" rx="2" fill="#E8F1FD" stroke="#1E3A5F" stroke-width="1.3"/><text x="10" y="12.5" text-anchor="middle" font-size="6.4" font-weight="800" fill="#102543" font-family="sans-serif">MDX</text></svg>
+    </button>
+    <button class="jp-btn" id="jp-sort" type="button" title="3. Sort Configuration — Ubah urutan (Nilai ↓ / Nilai ↑ / Label A–Z)">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h6M4 10h4M4 15h3"/><path d="M14 4v12m0 0l-2.5-2.5M14 16l2.5-2.5" stroke="#1D5CE0"/></svg>
+    </button>
 
-      <nav aria-label="Navigasi utama" class="top-primary-nav">
-        <a class="top-nav-link" href="/">Dashboard</a>
-        <a class="top-nav-link" href="/analysis">Analysis</a>
-        <a class="top-nav-link" href="/eksplorasi">Eksplorasi</a>
-        <a class="top-nav-link active" href="/olap/view.jsp?query=mondrian" aria-current="page">OLAP View</a>
-      </nav>
+    <span class="jp-sep" aria-hidden="true"></span>
 
-      <div class="topbar-right">
-        <span class="status-chip snapshot" id="wb-status-chip"><i></i><span id="wb-status-text">PUBLIC CUBE · 60.398 FAKTA</span></span>
-        <span class="schema-pill" id="wb-topbar-title">OnlineSalesCube</span>
-      </div>
-    </header>
+    <!-- Group 2: Level Style, Hide Spans, Show Properties, Non Empty, Swap Axes -->
+    <button class="jp-btn" id="jp-level" type="button" title="4. Level Style — Ubah tampilan hierarki menjorok atau datar" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M6 7h8M8 10h6M10 13h4" stroke="#1D5CE0"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-spans" type="button" title="5. Hide Spans — Tampilkan atau sembunyikan pengulangan label induk" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M8 3v14M3 8h14M3 13h14"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-props" type="button" title="6. Show Properties — Tampilkan kolom properti (Kontribusi % &amp; Baris Detail)" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M6 7h2v2H6zM10 8h4M6 11h2v2H6zM10 12h4"/></svg>
+    </button>
+    <button class="jp-btn active" id="jp-nonempty" type="button" title="7. Non Empty — Sembunyikan baris/kolom bernilai kosong" aria-pressed="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M6 10h8M10 6v8" stroke="#059669" stroke-width="1.8"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-swap" type="button" title="8. Swap Axes — Tukar sumbu dimensi baris dan kolom">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 14V7a3 3 0 0 1 3-3h7m0 0l-2.5-2M15 4l-2.5 2"/><path d="M15 6v7a3 3 0 0 1-3 3H5m0 0l2.5 2M5 16l2.5-2" stroke="#1D5CE0"/></svg>
+    </button>
 
-    <main id="main-content" tabindex="-1">
-      <!-- Clean Editorial Header -->
-      <section class="hero-split" aria-label="Judul OLAP Cube">
-        <div class="hero-copy">
-          <h1 id="wb-preset-heading">OnlineSalesCube Pivot<span class="dot">.</span></h1>
-          <p id="wb-preset-desc">Eksplorasi multidimensi (Slice, Dice, Drill-Down, Roll-Up, Swap Axes, Drill-Through non-PII, MDX/SQL, Export Excel) langsung pada 60.398 baris fakta <code>OnlineSalesCube</code> yang terverifikasi 100% cocok dengan Mondrian MDX. Runtime Tomcat 9 JPivot native berjalan penuh di server lokal/LXC.</p>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="check-badge">MDX = SQL = PIVOT 100%</span>
-        </div>
-      </section>
+    <span class="jp-sep" aria-hidden="true"></span>
 
-      <!-- Query Preset Strip -->
-      <nav aria-label="Preset Query Resmi" class="pb-toc" id="wb-preset-strip">
-        <a data-preset="mondrian" href="/olap/view.jsp?query=mondrian">Default Pivot</a>
-        <a data-preset="kel02-00_query" href="/olap/view.jsp?query=kel02-00_query">Q0 Baseline</a>
-        <a data-preset="kel02-01_query" href="/olap/view.jsp?query=kel02-01_query">PB-01 Waktu</a>
-        <a data-preset="kel02-02_query" href="/olap/view.jsp?query=kel02-02_query">PB-02 Produk</a>
-        <a data-preset="kel02-03_query" href="/olap/view.jsp?query=kel02-03_query">PB-03 Pelanggan</a>
-        <a data-preset="kel02-04_query" href="/olap/view.jsp?query=kel02-04_query">PB-04 Wilayah</a>
-        <a data-preset="kel02-05_query" href="/olap/view.jsp?query=kel02-05_query">PB-05 Promosi</a>
-        <a data-preset="kel02-06_query" href="/olap/view.jsp?query=kel02-06_query">PB-06 Kurs</a>
-        <a data-preset="kel02-07_query" href="/olap/view.jsp?query=kel02-07_query">PB-07 Pengiriman</a>
-      </nav>
+    <!-- Group 3: Drill Member, Drill Position, Drill Replace, Drill Through -->
+    <button class="jp-btn active" id="jp-drill-member" type="button" title="9. Drill Member — Buka/tutup anggota hierarki dengan tombol + / −" aria-pressed="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="6" height="6" rx="1"/><path d="M6 5.8v2.4M4.8 7h2.4" stroke="#1D5CE0"/><path d="M11 7h6M11 12h6M7 12h2"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-drill-pos" type="button" title="10. Drill Position — Expand seluruh anggota tingkat atas satu level ke bawah">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3.5" width="6" height="5" rx="1"/><rect x="11" y="11" width="6" height="5" rx="1" stroke="#1D5CE0"/><path d="M6 8.5V13.5h5"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-drill-replace" type="button" title="11. Drill Replace — Ganti level baris ke tingkat lebih rinci / kembali ke ringkas">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="14" height="5" rx="1"/><path d="M10 10v6m0 0l-2.5-2.5M10 16l2.5-2.5" stroke="#D97706"/></svg>
+    </button>
+    <button class="jp-btn active" id="jp-drill-thru" type="button" title="12. Drill Through — Klik sel angka mana pun untuk melihat baris fakta non-PII" aria-pressed="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M10 6v8m0 0l-3-3m3 3l3-3" stroke="#059669" stroke-width="1.8"/></svg>
+    </button>
 
-      <!-- Axis & Slicer Navigator -->
-      <section aria-label="Cube Navigator & Slicer" class="filter-island" style="max-width:none;margin-bottom:14px">
-        <div class="filter-row">
-          <label class="filter-select-wrap">Baris
-            <select id="wb-row-dim">
-              <option value="time">[Tanggal.Kalender] (Tahun → Kuartal → Bulan)</option>
-              <option value="product">[Produk.Katalog] (Kategori → Subkategori → Produk)</option>
-              <option value="geo">[Wilayah.Geografi] (Grup → Negara → Wilayah)</option>
-              <option value="customer">[Pelanggan.Profil] (Tipe → Pelanggan Anonim)</option>
-              <option value="promo">[Promosi.Penawaran] (Tipe → Penawaran)</option>
-              <option value="currency">[Kurs.Referensi] (Status Kurs → Kode Tujuan)</option>
-              <option value="ship">[Pengiriman.Layanan] (Metode Pengiriman)</option>
-            </select>
-          </label>
-          <label class="filter-select-wrap">Kolom
-            <select id="wb-col-dim">
-              <option value="">Measures pada Kolom (Standar)</option>
-              <option value="year">[Tanggal.Kalender].[Tahun]</option>
-              <option value="category">[Produk.Katalog].[Kategori]</option>
-              <option value="regionGroup">[Wilayah.Geografi].[Grup Regional]</option>
-              <option value="rateStatus">[Kurs.Referensi].[Status Kurs]</option>
-            </select>
-          </label>
-          <label class="filter-select-wrap">Tahun
-            <select id="wb-slice-year">
-              <option value="">Semua Tahun</option>
-              <option value="2011">2011 (Parsial)</option>
-              <option value="2012">2012</option>
-              <option value="2013">2013</option>
-              <option value="2014">2014 (Parsial)</option>
-            </select>
-          </label>
-          <label class="filter-select-wrap">Kategori
-            <select id="wb-slice-cat"><option value="">Semua Kategori</option></select>
-          </label>
-          <label class="filter-select-wrap">Wilayah
-            <select id="wb-slice-region"><option value="">Semua Wilayah</option></select>
-          </label>
-          <button class="btn btn-dark btn-sm" id="wb-reset-btn" type="button">&#8634; Reset</button>
-        </div>
-      </section>
+    <span class="jp-sep" aria-hidden="true"></span>
 
-      <!-- OLAP Operations Toolbar -->
-      <div class="olap-wb-toolbar" role="toolbar" aria-label="Toolbar Operasi OLAP">
-        <button class="olap-wb-btn" id="wb-swap-btn" type="button" title="Tukar sumbu baris dan kolom">⇄ Swap Axes</button>
-        <button class="olap-wb-btn" id="wb-expand-btn" type="button" title="Drill-down seluruh baris satu tingkat">＋ Expand All</button>
-        <button class="olap-wb-btn" id="wb-collapse-btn" type="button" title="Roll-up seluruh baris ke tingkat atas">− Collapse All</button>
-        <span class="olap-wb-sep"></span>
-        <button class="olap-wb-btn active" id="wb-nonempty-btn" type="button" aria-pressed="true">Non Empty</button>
-        <button class="olap-wb-btn" id="wb-sort-btn" type="button">Urut: Penjualan ↓</button>
-        <span class="olap-wb-sep"></span>
-        <button class="olap-wb-btn active" id="wb-chart-btn" type="button" aria-pressed="true">Tampilkan Grafik</button>
-        <button class="olap-wb-btn" id="wb-mdx-btn" type="button" aria-pressed="false">MDX &amp; SQL</button>
-        <span class="olap-wb-sep"></span>
-        <button class="olap-wb-btn" id="wb-excel-btn" type="button">Export Excel</button>
-        <button class="olap-wb-btn" id="wb-csv-btn" type="button">Export CSV</button>
-        <button class="olap-wb-btn" id="wb-print-btn" type="button">Print / PDF</button>
-      </div>
+    <!-- Group 4: Show Chart, Chart Configuration -->
+    <button class="jp-btn" id="jp-chart" type="button" title="13. Show Chart — Tampilkan atau sembunyikan grafik pivot tersinkronisasi" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 16h14"/><rect x="4.5" y="10" width="2.8" height="6" fill="#3B82F6" stroke="none"/><rect x="8.6" y="6" width="2.8" height="10" fill="#1D5CE0" stroke="none"/><rect x="12.7" y="8" width="2.8" height="8" fill="#10B981" stroke="none"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-chart-cfg" type="button" title="14. Chart Configuration — Ubah orientasi grafik (Batang Vertikal / Horizontal)">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="9" width="2.5" height="6" fill="#2563EB" stroke="none"/><rect x="8" y="6" width="2.5" height="9" fill="#10B981" stroke="none"/><circle cx="14.5" cy="12.5" r="2.5" stroke="#102543"/><path d="M14.5 8.5v1.3M14.5 15.2v1.3M10.5 12.5h1.3M17.2 12.5h1.3"/></svg>
+    </button>
 
-      <!-- Measure Selector Pills -->
-      <div class="dual-legend" id="wb-measure-bar" aria-label="Pilih measures aktif"></div>
+    <span class="jp-sep" aria-hidden="true"></span>
 
-      <!-- Loading Skeleton -->
-      <div class="skeleton-wrap" id="wb-skeleton" aria-hidden="true">
-        <div class="skeleton-box tall"></div>
-      </div>
+    <!-- Group 5: Print Config, Export PDF/Print, Export Excel -->
+    <button class="jp-btn" id="jp-print-cfg" type="button" title="15. Print Configuration — Ubah kepadatan tabel untuk cetak/presentasi" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h8v4H6z"/><rect x="3" y="7" width="14" height="6" rx="1.5"/><path d="M6 13h8v4H6z"/></svg>
+    </button>
+    <button class="jp-btn" id="jp-print-pdf" type="button" title="16. Export PDF / Print Aman — Cetak atau simpan PDF dari browser">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2.5h7l3.5 3.5V17.5H5z"/><path d="M12 2.5V6h3.5"/><text x="10" y="14.5" text-anchor="middle" font-size="5.3" font-weight="800" fill="#DC2626" stroke="none" font-family="sans-serif">PDF</text></svg>
+    </button>
+    <button class="jp-btn" id="jp-export-xls" type="button" title="17. Export Excel (.xls) — Unduh tabel pivot aktif ke Microsoft Excel">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2.5h7l3.5 3.5V17.5H5z" stroke="#047857"/><path d="M12 2.5V6h3.5" stroke="#047857"/><path d="M7.5 10l4 5m0-5l-4 5" stroke="#047857" stroke-width="1.7"/></svg>
+    </button>
 
-      <!-- MDX & SQL Live Code Panel (Collapsible) -->
-      <article class="card full" id="wb-code-card" hidden>
-        <div class="card-head">
-          <div>
-            <span class="section-index">GENERATED MDX &amp; SQL PEMBANDING</span>
-            <h3>Query MDX Aktif pada <code>OnlineSalesCube</code></h3>
-          </div>
-          <div style="display:flex;gap:8px">
-            <div class="segmented">
-              <button class="active" id="wb-tab-mdx" type="button">MDX (Mondrian)</button>
-              <button id="wb-tab-sql" type="button">SQL (MySQL DW)</button>
-            </div>
-            <button class="btn btn-outline btn-sm" id="wb-copy-code" type="button">Salin</button>
-          </div>
-        </div>
-        <pre class="k02-code-block" id="wb-code-pre"></pre>
-      </article>
-
-      <!-- Synchronized Pivot Chart -->
-      <article class="card full" id="wb-chart-card">
-        <div class="card-head">
-          <div>
-            <span class="section-index">VISUALISASI PIVOT TERSINKRONISASI</span>
-            <h3 id="wb-chart-title">Grafik Pivot Aktif</h3>
-            <p>Menampilkan 12 anggota teratas sesuai dimensi, measure utama, dan slicer aktif.</p>
-          </div>
-          <div class="chart-meta"><strong id="wb-total-kpi">—</strong><small id="wb-total-sub">total aktif</small></div>
-        </div>
-        <div class="line-wrap"><svg id="wb-chart-svg" viewBox="0 0 920 260" role="img" aria-label="Grafik pivot OLAP"></svg></div>
-      </article>
-
-      <!-- Interactive Pivot Table -->
-      <article class="card full">
-        <div class="card-head">
-          <div>
-            <span class="section-index">PIVOT TABLE MULTIDIMENSIONAL</span>
-            <h3 id="wb-table-title">Tabel Pivot OnlineSalesCube</h3>
-            <p>Klik tombol <strong>+</strong> / <strong>−</strong> untuk Drill-Down / Roll-Up hierarki. Klik angka sel mana pun untuk <strong>Drill-Through</strong> ke baris fakta non-PII.</p>
-          </div>
-          <div class="chart-meta"><strong id="wb-row-count">—</strong><small>baris pivot</small></div>
-        </div>
-        <div class="table-scroller">
-          <table id="wb-pivot-table">
-            <thead id="wb-pivot-head"></thead>
-            <tbody id="wb-pivot-body"></tbody>
-          </table>
-        </div>
-        <div class="olap-slicer-bar" id="wb-slicer-bar">Slicer: [Semua Tahun] · [Semua Kategori] · [Semua Wilayah]</div>
-      </article>
-    </main>
-
-    <footer class="footer">
-      <span><strong>AdventureWorks Online Sales</strong> · OLAP Cube Workbench Kelompok 02</span>
-      <span>Public Cube Workbench · 60.398 Fakta Anonim (Non-PII)</span>
-      <span>Schema <code>OnlineSalesCube</code> · SQL = MDX = Pivot 100% Terverifikasi</span>
-    </footer>
+    <span style="margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted)" id="wb-mode-indicator">Mode: Drill Member &middot; Drill-Through Aktif</span>
   </div>
-</div>
+
+  <!-- Collapsible Cube Navigator Drawer (Opened by Button #1 or "Daftar cube") -->
+  <section class="olap-wb-panel" id="wb-cube-drawer" hidden aria-label="Cube Navigator &amp; Pilihan Preset">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <strong style="font-size:13.5px;color:var(--navy)">Cube Navigator &middot; OnlineSalesCube (Dimensi, Measures &amp; 9 Query Resmi)</strong>
+      <button class="btn btn-outline btn-sm" id="wb-close-cube" type="button">Tutup</button>
+    </div>
+    <nav aria-label="Preset Query Resmi" class="k02-mondrian-queries" id="wb-preset-strip" style="margin-bottom:12px">
+      <a data-preset="mondrian" href="/olap/view.jsp?query=mondrian">Default Pivot</a>
+      <a data-preset="kel02-00_query" href="/olap/view.jsp?query=kel02-00_query">Q0 Baseline</a>
+      <a data-preset="kel02-01_query" href="/olap/view.jsp?query=kel02-01_query">PB-01 Waktu</a>
+      <a data-preset="kel02-02_query" href="/olap/view.jsp?query=kel02-02_query">PB-02 Produk</a>
+      <a data-preset="kel02-03_query" href="/olap/view.jsp?query=kel02-03_query">PB-03 Pelanggan</a>
+      <a data-preset="kel02-04_query" href="/olap/view.jsp?query=kel02-04_query">PB-04 Wilayah</a>
+      <a data-preset="kel02-05_query" href="/olap/view.jsp?query=kel02-05_query">PB-05 Promosi</a>
+      <a data-preset="kel02-06_query" href="/olap/view.jsp?query=kel02-06_query">PB-06 Kurs</a>
+      <a data-preset="kel02-07_query" href="/olap/view.jsp?query=kel02-07_query">PB-07 Pengiriman</a>
+    </nav>
+    <div class="filter-row" style="margin-bottom:10px">
+      <label class="filter-select-wrap">Dimensi Baris
+        <select id="wb-row-dim">
+          <option value="product">[Produk.Katalog] (Kategori &rarr; Subkategori &rarr; Produk)</option>
+          <option value="time">[Tanggal.Kalender] (Tahun &rarr; Kuartal &rarr; Bulan)</option>
+          <option value="geo">[Wilayah.Geografi] (Grup &rarr; Negara &rarr; Wilayah)</option>
+          <option value="customer">[Pelanggan.Profil] (Tipe &rarr; Pelanggan Anonim)</option>
+          <option value="promo">[Promosi.Penawaran] (Tipe &rarr; Penawaran)</option>
+          <option value="currency">[Kurs.Referensi] (Status Kurs &rarr; Kode Tujuan)</option>
+          <option value="ship">[Pengiriman.Layanan] (Metode Pengiriman)</option>
+        </select>
+      </label>
+      <label class="filter-select-wrap">Dimensi Kolom
+        <select id="wb-col-dim">
+          <option value="year">[Tanggal.Kalender].[Tahun] (Semua Waktu + 2011&ndash;2014)</option>
+          <option value="">Measures Saja pada Kolom</option>
+          <option value="category">[Produk.Katalog].[Kategori]</option>
+          <option value="regionGroup">[Wilayah.Geografi].[Grup Regional]</option>
+          <option value="rateStatus">[Kurs.Referensi].[Status Kurs]</option>
+        </select>
+      </label>
+      <button class="btn btn-outline btn-sm" id="wb-csv-btn" type="button">&#8595; Unduh CSV</button>
+    </div>
+    <div class="dual-legend" id="wb-measure-bar" style="margin-bottom:0" aria-label="Pilih measures aktif"></div>
+  </section>
+
+  <!-- Collapsible MDX & SQL Panel (Opened by Button #2) -->
+  <section class="olap-wb-panel" id="wb-code-card" hidden aria-label="Editor MDX dan SQL Pembanding">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <strong style="font-size:13.5px;color:var(--navy)">Query MDX Aktif &amp; SQL Pembanding pada <code>OnlineSalesCube</code></strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="segmented">
+          <button class="active" id="wb-tab-mdx" type="button">MDX (Mondrian)</button>
+          <button id="wb-tab-sql" type="button">SQL (MySQL DW)</button>
+        </div>
+        <button class="btn btn-outline btn-sm" id="wb-copy-code" type="button">Salin</button>
+      </div>
+    </div>
+    <pre class="k02-code-block" id="wb-code-pre"></pre>
+  </section>
+
+  <!-- Floating White "Filter aktif:" Slicer Bar DIRECTLY ABOVE Pivot Table (Exact Image 4!) -->
+  <div class="jpivot-filter-card" aria-label="Filter slicer aktif">
+    <span class="jp-filter-pill">Filter aktif:</span>
+    <div id="wb-slicer-bar" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px">Memuat cube…</div>
+    <div class="jp-filter-inline-selects">
+      <select class="jp-mini-select" id="wb-slice-year" aria-label="Filter Tahun">
+        <option value="">Tahun: Semua</option>
+        <option value="2011">Tahun: 2011 (Parsial)</option>
+        <option value="2012">Tahun: 2012</option>
+        <option value="2013">Tahun: 2013</option>
+        <option value="2014">Tahun: 2014 (Parsial)</option>
+      </select>
+      <select class="jp-mini-select" id="wb-slice-cat" aria-label="Filter Kategori">
+        <option value="">Kategori: Semua</option>
+      </select>
+      <select class="jp-mini-select" id="wb-slice-region" aria-label="Filter Wilayah">
+        <option value="">Wilayah: Semua</option>
+      </select>
+      <button class="btn btn-outline btn-sm" id="wb-reset-btn" type="button">&#8634; Reset</button>
+    </div>
+  </div>
+
+  <!-- Loading Skeleton -->
+  <div class="skeleton-wrap" id="wb-skeleton" aria-hidden="true">
+    <div class="skeleton-box tall"></div>
+  </div>
+
+  <!-- Floating White Nested-Header Pivot Table Card (Exact Image 4!) -->
+  <section class="jpivot-table-card" aria-label="Tabel pivot OLAP OnlineSalesCube">
+    <div class="jpivot-table-scroller">
+      <table class="jpivot-table" id="wb-pivot-table">
+        <thead id="wb-pivot-head"></thead>
+        <tbody id="wb-pivot-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Collapsible Synchronized Pivot Chart (Toggled by Button #13 & #14) -->
+  <section class="olap-wb-panel" id="wb-chart-card" hidden aria-label="Grafik pivot tersinkronisasi">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <strong id="wb-chart-title" style="font-size:14px;color:var(--navy)">Grafik Pivot Aktif</strong>
+        <span style="display:block;font-size:12px;color:var(--muted)">Menampilkan anggota teratas sesuai dimensi, measure utama, dan slicer aktif.</span>
+      </div>
+      <div class="chart-meta"><strong id="wb-total-kpi">&mdash;</strong><small id="wb-total-sub">total aktif</small></div>
+    </div>
+    <div class="line-wrap"><svg id="wb-chart-svg" viewBox="0 0 920 260" role="img" aria-label="Grafik pivot OLAP"></svg></div>
+  </section>
+
+  <div class="sr-only"><span id="wb-row-count"></span><span id="wb-topbar-title"></span></div>
+</main>
+
+<footer class="footer">
+  <span><strong>AdventureWorks Online Sales</strong> &middot; OLAP View Kelompok 02 (UPN &ldquo;Veteran&rdquo; Jawa Timur)</span>
+  <span>Public Cube Workbench &middot; 60.398 Fakta Anonim (Non-PII) &middot; Native Tomcat 9 JPivot di server lokal/LXC</span>
+  <span>Schema <code>OnlineSalesCube</code> &middot; SQL = MDX = Pivot 100%</span>
+</footer>
 
 <script defer src="/assets/k02-shell.js"></script>
 <script defer src="/assets/k02-pb.js"></script>

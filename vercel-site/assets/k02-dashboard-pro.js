@@ -309,12 +309,25 @@ FROM [OnlineSalesCube]`
         x: pillX + pillW / 2, y: 17, 'text-anchor': 'middle',
         fill: '#92400E', 'font-size': 10, 'font-weight': 750
       }, 'Mei 2013 · Ekspansi Katalog'));
+      const preM = months.filter((m) => m.id < '2013-05');
+      const postM = months.filter((m) => m.id >= '2013-05');
+      const sumM = (arr) => {
+        const rev = arr.reduce((s, m) => s + m.revenue, 0);
+        const ord = new Set();
+        arr.forEach((m) => m.orders.forEach((o) => ord.add(o)));
+        return ord.size ? rev / ord.size : 0;
+      };
+      const preAov = sumM(preM);
+      const postAov = sumM(postM);
+      const aovDesc = preAov > 0 && postAov > 0
+        ? `AOV berubah dari ${money(preAov)} menjadi ${money(postAov)} (efek komposisi produk, bukan penurunan bisnis)`
+        : 'Ekspansi katalog memperluas keranjang produk non-sepeda';
       const showEvent = (evt) => {
         tip()?.showTooltip(evt, 'Titik Balik: Ekspansi Katalog Mei 2013', [
           ['Peristiwa', 'Peluncuran Accessories & Clothing online'],
           ['Dampak Pesanan', 'Lonjakan volume pesanan & unit terjual'],
-          ['Dampak AOV', 'AOV turun dari ~2.326 ke ~851 (bukan penurunan bisnis)']
-        ], 'Analisis Pertemuan 14 · konteks perbandingan periode');
+          ['Dampak AOV (Terhitung)', aovDesc]
+        ], 'Analisis Pertemuan 14 · dihitung langsung dari data aktif');
       };
       annG.addEventListener('pointerenter', showEvent);
       annG.addEventListener('pointermove', showEvent);
@@ -823,11 +836,29 @@ FROM [OnlineSalesCube]`
     }
   }
 
+  function renderBusinessGoalCallout(g, filters) {
+    const out = $('business-goal-text');
+    if (!out) return;
+    const months = [...g.months.values()].sort((a, b) => a.id.localeCompare(b.id));
+    if (!months.length) {
+      out.textContent = 'Tidak ada transaksi pada kombinasi filter saat ini. Klik Reset untuk mengembalikan seluruh 60.398 baris fakta.';
+      return;
+    }
+    const peak = months.reduce((a, b) => (b.revenue > a.revenue ? b : a), months[0]);
+    const topCat = [...g.categories.values()].sort((a, b) => b.revenue - a.revenue)[0];
+    const topReg = [...g.regions.values()].sort((a, b) => b.revenue - a.revenue)[0];
+    const noRateOrders = g.withoutRate.size;
+    const scopeParts = [filters?.year && `Tahun ${filters.year}`, filters?.region, filters?.category].filter(Boolean);
+    const scopePrefix = scopeParts.length ? `Cakupan [${scopeParts.join(' · ')}]: ` : '';
+    out.textContent = `${scopePrefix}${topCat ? `${topCat.label} menyumbang ${pct(topCat.revenue, g.revenue)} penjualan` : ''}${topReg ? `, dipimpin grup regional ${topReg.label} (${pct(topReg.revenue, g.revenue)})` : ''}. Puncak bulanan jatuh pada ${peak.label} (${money(peak.revenue)} · ${nf.format(peak.orders.size)} pesanan unik), dengan ${pct(noRateOrders, g.orders.size)} pesanan tanpa referensi kurs (Key -1).`;
+  }
+
   document.addEventListener('kel02:render', (evt) => {
     const { rows, allRows, groups, filters } = evt.detail;
     wireSqlButtons();
     updateSourceVisuals();
     renderSecondaryAndUnits(rows, groups);
+    renderBusinessGoalCallout(groups, filters || {});
     updateCrossFilterTitles(filters || {});
     enhanceTrendChart(groups);
     renderYearlyChart(allRows || rows, filters || {});
