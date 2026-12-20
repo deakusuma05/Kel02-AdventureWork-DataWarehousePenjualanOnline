@@ -552,7 +552,7 @@ Periksa driver JDBC. File Connector/J harus berada di:
 C:\xampp\tomcat\webapps\mondrian\WEB-INF\lib
 ```
 
-Lalu deploy file proyek dengan PowerShell berikut. Ubah `$tomcat` jika lokasi Tomcat berbeda:
+Lalu deploy file proyek dengan PowerShell berikut. Ubah `$tomcat` jika lokasi XAMPP/Tomcat berbeda (misalnya `C:\xampp4\tomcat`). Runtime JPivot telah teruji berjalan baik pada **Apache Tomcat 8.5.96** maupun **Tomcat 9**:
 
 ```powershell
 $tomcat = 'C:\xampp\tomcat'
@@ -583,12 +583,13 @@ Buka URL berikut satu per satu:
 | Bagian | URL |
 |---|---|
 | Ringkasan | `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks` |
-| Waktu | `http://localhost:8080/mondrian/testpage.jsp?query=aw_waktu` |
-| Produk | `http://localhost:8080/mondrian/testpage.jsp?query=aw_produk` |
-| Wilayah | `http://localhost:8080/mondrian/testpage.jsp?query=aw_wilayah` |
-| Promosi | `http://localhost:8080/mondrian/testpage.jsp?query=aw_promosi` |
-| Kurs | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kurs` |
-| Pengiriman | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kirim` |
+| Waktu (PB-01) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_waktu` |
+| Produk (PB-02) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_produk` |
+| Pelanggan (PB-03) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_pelanggan` |
+| Wilayah (PB-04) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_wilayah` |
+| Promosi (PB-05) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_promosi` |
+| Kurs (PB-06) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kurs` |
+| Pengiriman (PB-07) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kirim` |
 
 Setiap URL harus menampilkan tabel JPivot dan tidak boleh menampilkan `JPivot had an error`, `JasperException`, atau `Could not load Jdbc Driver`.
 
@@ -630,9 +631,9 @@ Kemudian lakukan pemeriksaan manual:
 Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa langkah tambahan. Simpan:
 
 1. Nama penguji dan tanggal pengujian.
-2. Versi Git, XAMPP, PHP, Java, MySQL/MariaDB, dan Tomcat.
-3. Screenshot Dashboard, Analysis, dan ketujuh URL JPivot.
-4. Hasil uji API dan pemeriksaan sintaks.
+2. Versi Git, OS, XAMPP, PHP, Java, MySQL/MariaDB, dan Tomcat.
+3. Screenshot Dashboard, Analysis, dan seluruh URL JPivot (Ringkasan + PB-01 s.d. PB-07).
+4. Hasil uji API dan pemeriksaan sintaks (`php -l`, `node --check`).
 5. Masalah yang ditemukan serta perubahan README yang diperlukan.
 
-Tag `v1.0` dianggap siap dipakai untuk presentasi setelah uji ini lulus.
+Hasil uji coba anggota non-penulis README (Siti Annisa Safitri, 20 Desember 2026, 25 screenshot) terdokumentasi di [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md) dan direkapitulasi pada [`laporan/pekan-15.md`](laporan/pekan-15.md). Tag `v1.0` dianggap siap dipakai untuk presentasi setelah uji ini lulus.
