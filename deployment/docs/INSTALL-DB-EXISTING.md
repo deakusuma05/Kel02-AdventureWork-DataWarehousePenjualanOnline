@@ -13,26 +13,32 @@ analitik, akun read-only, dan menjalankan 12 baseline validasi.
 - File password (mode 400/600, dibuat pemilik, tidak di-commit):
   - `/root/private/olap.pw` - password login Tomcat (kel02-olap)
   - `/root/private/ro.pw` - password akun MySQL read-only `kel02_local_olap_ro`
-  - `/root/private/mysql-root.pw` - password akun admin MySQL untuk membuat view/akun
+  - `/opt/kel02-dwo/private/mysql-root.pw` - password akun admin MySQL (mis. `root1`) untuk membuat view/akun
 
 ## Perintah
 
-Di console LXC sebagai root (menu interaktif menanyakan host/port database dan
-hostname Cloudflare; password tidak pernah ditanyakan karena dibaca dari file):
+Di console LXC sebagai root:
 
 ```bash
-cd /opt/kel02-dwo/repository && git pull --ff-only && cd deployment && \
-  bash INSTALL-KEL02.sh --full --authorized --fetch-runtime --existing-db \
-    --db-host 127.0.0.1 --db-port 3306 \
-    --olap-password-file /root/private/olap.pw \
-    --db-password-file /root/private/ro.pw \
-    --admin-user root1 \
-    --db-root-password-file /opt/kel02-dwo/private/mysql-root.pw
+cd /opt/kel02-dwo/repository && git fetch origin release/kel02-production && \
+git checkout release/kel02-production && git pull --ff-only origin release/kel02-production && \
+bash deployment/DEPLOY-EXISTING-LXC.sh --full --yes --fetch-runtime \
+  --admin-user root1 \
+  --admin-password-file /opt/kel02-dwo/private/mysql-root.pw \
+  --olap-password-file /root/private/olap.pw \
+  --db-password-file /root/private/ro.pw
 ```
 
+Saat berjalan, skrip menanyakan **IP/host dan port server MySQL** (interaktif,
+tekan Enter untuk nilai terdeteksi), lalu hostname Cloudflare publik, dan
+meminta konfirmasi. Password tidak pernah ditanyakan atau dicetak karena
+dibaca dari file.
+
 - `--existing-db` memilih mode database existing (tanpa `--db-dump`).
-- `--db-host`/`--db-port`: server MySQL tempat database berada.
-- Tanpa `--db-host`/`--db-port`, nilai default 127.0.0.1:3306 dipakai.
+- `--db-host`/`--db-port`: server MySQL tempat database berada (bila tidak
+  diberikan, skrip menanyakannya secara interaktif; Enter = 127.0.0.1:3306).
+- `--admin-user`: akun admin MySQL untuk provisioning (mis. `root1`). PHP dan
+  Mondrian/JPivot selalu memakai akun read-only.
 - `--public-host` opsional; bila dikosongkan, installer menanyakannya.
 
 ## Yang dijalankan installer (mode existing)

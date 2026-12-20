@@ -3,7 +3,7 @@
   "version": "2.0.0-rc1-STAGING",
   "platform": "linux-x86_64 (Ubuntu 22.04)",
   "status": "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-  "generated_at": "2026-12-20T22:32:05Z",
+  "generated_at": "2026-12-20T22:35:46Z",
   "file_count": 947,
   "files": [
     {"path": ".gitattributes", "size": 178, "sha256": "6d5a6fcfb82b917b743904dd2c515f5f2d398ec3f28f84b3f5690db3798d1782"},
@@ -946,7 +946,7 @@
     {"path": "app/assets/components/k02-transitions.css", "size": 8936, "sha256": "302ba6f2568c529de3b6d5e633fbdf07c232d0acbe644f073fb7fe5cf18dee4e"},
     {"path": "webapp-src/css/k02-enterprise.css", "size": 89820, "sha256": "8d7b58dfc8ad1bbfc5b2446644ca9a2befbef5287cc7cbb114c574bc8e07cb59"},
     {"path": "webapp-src/css/k02-transitions.css", "size": 8272, "sha256": "f34366d687c59738ed529bad0cd86b2adb95015d719e39de19a147bfddb2acea"},
-    {"path": "docs/INSTALL-DB-EXISTING.md", "size": 2859, "sha256": "75c95d8a6259157edd53103008f0e18ae926eeea3b901ffe09d1505e3cc1e826"},
+    {"path": "docs/INSTALL-DB-EXISTING.md", "size": 3188, "sha256": "05a198ebfa620073b129e0848514d82a9b7044c2cfb1b1b7d435d7c2f17574d6"},
     {"path": "scripts/lib-db-config.sh", "size": 2509, "sha256": "98cc23c936c33ba0a36ec4ecd5356f78ea1333042dda165787ad7f59007abdf6"},
     {"path": "scripts/prepare-database.sh", "size": 7345, "sha256": "0f089eac11b237f3e276df108821134504c8d80a8665f44c267218e1e1595adb"},
     {"path": "UPDATE-LXC-PASTE.sh", "size": 2409, "sha256": "759a7c4fd10cc36e32020b0d467c551822ba5a0cc60dcbb44f321f6a388eb07d"},
