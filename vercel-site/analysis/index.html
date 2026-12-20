@@ -10,6 +10,7 @@
   <meta name="description" content="Analysis Kelompok 02 — 7 Pertanyaan Bisnis AdventureWorks Online Sales (PB-01 sampai PB-07) lengkap dengan KPI, grafik, tabel, insight, SQL pembanding, MDX, dan JPivot.">
   <title>Kelompok 02 | Analysis — Tujuh Pertanyaan Bisnis</title>
   <link rel="stylesheet" href="/assets/k02-enterprise.css">
+  <link rel="stylesheet" href="/assets/components/k02-transitions.css">
 </head>
 <body>
 <a class="page-skip" href="#main-content">Langsung ke konten analysis</a>
@@ -99,7 +100,7 @@
       <section class="hero-split" aria-label="Judul dan filter analysis">
         <div class="hero-copy">
           <h1>Analysis: Tujuh Pertanyaan Bisnis<span class="dot">.</span></h1>
-          <p>Jawaban analitis PB-01 sampai PB-07 langsung dari data warehouse — dilengkapi angka terikat data live, uji narasi basi, audit Key -1, kueri SQL/MDX, dan penjelajah pesanan.</p>
+          <p>Jawaban lugas untuk 7 pertanyaan utama penjualan online AdventureWorks (waktu, produk, pelanggan, wilayah, promosi, kurs, dan pengiriman). Setiap angka bergaris bawah terhubung langsung ke database dan dilengkapi pemeriksaan konsistensi narasi.</p>
           <div class="scope-chip-row">
             <span class="live-filter-chip" id="analysis-filter-chip">Semua data · tanpa filter</span>
           </div>
@@ -125,7 +126,7 @@
             <label class="filter-select-wrap">Kategori
               <select id="analysis-category-filter"><option value="">Semua Kategori</option></select>
             </label>
-            <button class="btn btn-outline btn-sm" id="simulasi-turun-btn" title="Uji validasi narasi otomatis bila angka turun (?simulasi=turun)" type="button">Uji Narasi Basi</button>
+            <button class="btn btn-outline btn-sm" id="simulasi-turun-btn" title="Uji validasi narasi otomatis bila angka turun (?simulasi=turun)" type="button">Uji Konsistensi Narasi</button>
             <button class="btn btn-dark btn-sm" id="analysis-reset-btn" type="button">&#8634; Reset</button>
           </div>
         </div>
@@ -175,6 +176,9 @@
   </div>
 </div>
 
+<script defer src="/assets/components/k02-splash-screen.js"></script>
+<script defer src="/assets/components/k02-preloader.js"></script>
+<script defer src="/assets/components/k02-skeleton-screen.js"></script>
 <script defer src="/assets/k02-shell.js"></script>
 <script defer src="/assets/k02-pb.js"></script>
 <script defer src="/assets/jawaban-bisnis-pb.js"></script>

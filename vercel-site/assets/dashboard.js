@@ -192,7 +192,7 @@
   }
 
   function setSource(mode) {
-    const labels = {live: 'LIVE MYSQL', snapshot: 'SNAPSHOT FALLBACK', auth: 'AUTHENTICATION REQUIRED', unavailable: 'SERVICE UNAVAILABLE'};
+    const labels = {live: 'Terhubung ke database', snapshot: 'Data tersimpan', auth: 'Perlu masuk', unavailable: 'Layanan tidak tersedia'};
     const label = labels[mode] || labels.unavailable;
     const meta = (state.data && state.data.meta) || {};
     const rows = state.rows || [];
@@ -215,7 +215,7 @@
     const last = /^\d{4}-\d{2}-\d{2}$/.test(metaLast) ? metaLast : (dates.at(-1) || '—');
     const range = first === '—' || last === '—' ? 'tanggal dataset tidak diketahui' : `${first} s.d. ${last}`;
     const sourceName = meta.source_file || (mode === 'live' ? 'Data Warehouse MySQL lokal' : 'Data Warehouse lokal');
-    const rangeTitle = mode === 'live' ? `LIVE MYSQL · ${range}` : mode === 'snapshot' ? `SNAPSHOT FALLBACK · ${range}` : `AUTHENTICATION REQUIRED · SNAPSHOT FALLBACK · ${range}`;
+    const rangeTitle = mode === 'live' ? `Terhubung ke database · ${range}` : mode === 'snapshot' ? `Data tersimpan · ${range}` : `Perlu masuk · data tersimpan · ${range}`;
     text('source-description', mode === 'auth'
       ? `API live memerlukan autentikasi · menampilkan snapshot: ${sourceName} · dataset ${range}`
       : `${sourceName} · dataset ${range} · relasi melalui surrogate key`);
@@ -329,7 +329,7 @@
     $('orders-prev').disabled = orders.page <= 1;
     $('orders-next').disabled = orders.page >= orders.pages;
     if ($('orders-source-note')) text('orders-source-note', 'Snapshot anonim · non-PII · klik baris untuk detail');
-    text('orders-status', `${q ? `Pencarian nomor pesanan ${q}` : 'Seluruh pesanan terfilter'} · mode SNAPSHOT ANONIM (non-PII). Klik baris pesanan untuk rincian produk.`);
+    text('orders-status', `${q ? `Pencarian nomor pesanan ${q}` : 'Seluruh pesanan terfilter'} · data anonim (non-PII). Klik baris pesanan untuk rincian produk.`);
   }
   async function loadOrders() {
     const request = ++orders.request;
@@ -345,8 +345,8 @@
       text('orders-total', '—'); text('orders-page-info', '—');
       $('orders-prev').disabled = true; $('orders-next').disabled = true;
       text('orders-status', state.mode === 'auth'
-        ? 'AUTHENTICATION REQUIRED — daftar pesanan memerlukan sesi terautentikasi dan API MySQL live.'
-        : 'SERVICE UNAVAILABLE — daftar pesanan tidak tersedia karena sumber data belum termuat.');
+        ? 'Perlu masuk — daftar pesanan memerlukan sesi terautentikasi.'
+        : 'Daftar pesanan belum tersedia karena sumber data belum termuat.');
       return;
     }
     const params = ordersParams();

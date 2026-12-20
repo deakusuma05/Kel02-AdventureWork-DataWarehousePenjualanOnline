@@ -1010,8 +1010,10 @@
       regs.forEach((v) => $('wb-slice-region').add(new Option(`Wilayah: ${v}`, v)));
       $('wb-skeleton').hidden = true;
       renderPivot();
+      document.dispatchEvent(new CustomEvent('kel02:olap-ready'));
     } catch (err) {
       $('wb-skeleton').hidden = true;
+      document.dispatchEvent(new CustomEvent('kel02:olap-ready'));
       $('wb-slicer-bar').textContent = `Gagal memuat data cube: ${err.message}`;
     }
   }
