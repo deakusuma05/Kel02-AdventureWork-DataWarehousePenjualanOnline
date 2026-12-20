@@ -99,6 +99,22 @@
     </user-data-constraint>
   </security-constraint>
 
+  <!-- Public read-only view: like the local JPivot, visitors see the pivot
+       for the nine allowlisted preset queries WITHOUT logging in. The
+       constraint above still protects everything else: the MDX editor
+       (free MDX), chart, XLS export, testpage.jsp and every other path.
+       view.jsp itself checks that the query is a preset (no free MDX) and
+       the database account stays read-only. -->
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Public preset pivot view</web-resource-name>
+      <url-pattern>/view.jsp</url-pattern>
+      <http-method>GET</http-method>
+      <http-method>HEAD</http-method>
+    </web-resource-collection>
+    <auth-constraint/>
+  </security-constraint>
+
   <login-config>
     <auth-method>FORM</auth-method>
     <realm-name>Kelompok 02 OLAP</realm-name>

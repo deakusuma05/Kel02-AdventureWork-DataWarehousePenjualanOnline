@@ -3,7 +3,7 @@
   "version": "2.0.0-rc1-STAGING",
   "platform": "linux-x86_64 (Ubuntu 22.04)",
   "status": "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-  "generated_at": "2026-12-20T22:45:01Z",
+  "generated_at": "2026-12-20T23:10:28Z",
   "file_count": 948,
   "files": [
     {"path": ".gitattributes", "size": 178, "sha256": "6d5a6fcfb82b917b743904dd2c515f5f2d398ec3f28f84b3f5690db3798d1782"},
@@ -913,7 +913,7 @@
     {"path": "webapp-src/WEB-INF/queries/kel02-07_query.jsp", "size": 766, "sha256": "f45d90b234dd5633d1788a683d9d474072fead5021297d2fbd775ee6c5fab901"},
     {"path": "webapp-src/WEB-INF/queries/mondrian.jsp", "size": 1623, "sha256": "b0a14c61380661508710aa07364a5582320c6391495fb7e0f88023ac68590684"},
     {"path": "webapp-src/WEB-INF/queries/source_contract.json", "size": 1171, "sha256": "979ec94e29e0856df7cce2e43bc6050fc13895c641875e70d44514f07e3b9d87"},
-    {"path": "webapp-src/WEB-INF/web.xml", "size": 4601, "sha256": "55654bf9618a8bf1baeb0da563bbfe5f648dc920d3291e8bf87e9cacef438133"},
+    {"path": "webapp-src/WEB-INF/web.xml", "size": 5338, "sha256": "827badd44b74e23b608002cf9b004e4756a1ac9f19fa70fe245b29ef29a3b6ed"},
     {"path": "webapp-src/busy.jsp", "size": 545, "sha256": "5a1f8a5e94970d904350371524548a2ac75d8b39e4a2e4046a0c3124ebbc5477"},
     {"path": "webapp-src/error.jsp", "size": 664, "sha256": "c829b8f5aaf698fc2a143705606e1829d8d3ed92ee509e59873e8ffd0e4a94a9"},
     {"path": "webapp-src/export.jsp", "size": 3049, "sha256": "957ae2921e8f216ceffaa5182e4c9cf6e94e4d29ac38ea66b44257a4c528dc5d"},
