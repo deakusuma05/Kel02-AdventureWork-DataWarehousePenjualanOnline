@@ -10,6 +10,7 @@
 
 GRANT USAGE ON *.* TO {{ACCOUNT}};
 GRANT SELECT ON `{{SCHEMA}}`.`dim_customer` TO {{ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_customer_public` TO {{ACCOUNT}};
 GRANT SELECT ON `{{SCHEMA}}`.`dim_product` TO {{ACCOUNT}};
 GRANT SELECT ON `{{SCHEMA}}`.`dim_promotion` TO {{ACCOUNT}};
 GRANT SELECT ON `{{SCHEMA}}`.`dim_ship_method` TO {{ACCOUNT}};

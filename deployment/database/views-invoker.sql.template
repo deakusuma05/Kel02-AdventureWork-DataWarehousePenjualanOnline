@@ -33,6 +33,14 @@ SELECT
   `negara` AS `country`
 FROM `{{SCHEMA}}`.`dim_pelanggan`;
 
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_customer_public` AS
+SELECT
+  `customer_key`,
+  `customer_id`,
+  `customer_type`,
+  `customer_name` AS `customer_pseudonym`
+FROM `{{SCHEMA}}`.`dim_customer`;
+
 CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_date` AS
 SELECT
   `tanggal_key`, `tanggal`, `tahun`, `semester`, `kuartal`, `bulan`,
