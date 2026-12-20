@@ -486,7 +486,7 @@ File tersebut membuat user:
 
 ```text
 username : dashboard_ro
-password : dw_kel2_readonly_2026
+password : ganti-kata-sandi-baca-saja (sesuaikan dengan password lokal Anda)
 hak akses: SELECT saja pada adventureworks_dw
 ```
 
@@ -507,7 +507,7 @@ Isi file tersebut dengan koneksi database lokal. Contoh default:
 return [
     'dsn'  => 'mysql:host=127.0.0.1;port=3306;dbname=adventureworks_dw;charset=utf8mb4',
     'user' => 'dashboard_ro',
-    'pass' => 'dw_kel2_readonly_2026',
+    'pass' => 'ganti-kata-sandi-baca-saja',
 ];
 ```
 

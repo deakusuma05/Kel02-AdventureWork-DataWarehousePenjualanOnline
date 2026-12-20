@@ -4,8 +4,8 @@
 -- Jalankan sebagai root di phpMyAdmin atau MySQL CLI.
 -- =============================================================================
 
-CREATE USER IF NOT EXISTS 'dashboard_ro'@'localhost' IDENTIFIED BY 'dw_kel2_readonly_2026';
-CREATE USER IF NOT EXISTS 'dashboard_ro'@'127.0.0.1' IDENTIFIED BY 'dw_kel2_readonly_2026';
+CREATE USER IF NOT EXISTS 'dashboard_ro'@'localhost' IDENTIFIED BY 'ganti-kata-sandi-baca-saja';
+CREATE USER IF NOT EXISTS 'dashboard_ro'@'127.0.0.1' IDENTIFIED BY 'ganti-kata-sandi-baca-saja';
 
 GRANT SELECT ON adventureworks_dw.* TO 'dashboard_ro'@'localhost';
 GRANT SELECT ON adventureworks_dw.* TO 'dashboard_ro'@'127.0.0.1';

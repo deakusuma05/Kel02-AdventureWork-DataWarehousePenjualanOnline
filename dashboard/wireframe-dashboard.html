@@ -273,6 +273,12 @@
           <p class="text-[13px] text-[#64748B] mt-2">
             Rekapitulasi transaksi <strong>adventureworks_dw</strong> (60.398 baris detail • 27.659 pesanan unik • Mei 2011 – Juni 2014)
           </p>
+          <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11.5px]">
+            <span id="active-filter-chip" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EDF4FD] border border-[#DCEBFE] text-[#17324F] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#2379F5]"></span>
+              <span>Semua data · tanpa filter</span>
+            </span>
+          </div>
         </div>
 
         <!-- ========================================== -->
@@ -309,7 +315,10 @@
           </div>
 
           <button onclick="resetGlobalFilters()" class="filter-control px-3 py-1.5 rounded-xl bg-[#111318] hover:bg-[#2379F5] text-white font-bold transition-colors duration-150">
-            Reset
+            ↺ Reset
+          </button>
+          <button id="btn-export-csv" type="button" onclick="exportDashboardLiveCSV()" disabled title="Unduh ringkasan laporan live sesuai filter aktif dalam format CSV" class="filter-control px-3.5 py-1.5 rounded-xl bg-[#2379F5] hover:bg-[#17324F] disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold transition-colors duration-150">
+            ↓ Unduh CSV
           </button>
         </div>
       </div>
@@ -550,12 +559,18 @@
 
       <!-- Pelanggan Teratas (P3) -->
       <div class="bento-white p-6">
-        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
           <div>
             <h3 class="font-extrabold text-[#111318] text-[17px] tracking-tight">Top 10 Pelanggan Aktif (P3).</h3>
             <p class="text-[12px] text-[#64748B]">Kontribusi pelanggan dengan nilai penjualan tertinggi sesuai filter aktif.<span class="fokus-wilayah font-bold text-[#2379F5]"></span></p>
           </div>
-          <a href="analysis.html#jelajah" class="text-[12px] font-bold text-[#2379F5] hover:underline">Buka Penjelajah Pesanan Lengkap →</a>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2 bg-[#F5F9FF] px-3 py-1.5 rounded-xl border border-[#DCEBFE]">
+              <input id="cust-search-live" type="search" autocomplete="off" maxlength="100" oninput="renderTopCustomers()" placeholder="Cari nama / ID pelanggan…" aria-label="Cari dalam tabel pelanggan teratas" class="bg-transparent text-[12px] text-[#17324F] placeholder-[#94A3B8] focus:outline-none w-44 sm:w-52" />
+              <span id="cust-search-count" class="text-[11px] font-bold text-[#64748B] whitespace-nowrap"></span>
+            </div>
+            <a href="analysis.html#jelajah" class="text-[12px] font-bold text-[#2379F5] hover:underline whitespace-nowrap">Buka Penjelajah Pesanan Lengkap →</a>
+          </div>
         </div>
         <div class="overflow-x-auto rounded-2xl border border-[#E1EEFF]">
           <table class="w-full text-left text-[12.5px]">
@@ -1125,11 +1140,144 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
     function resetGlobalFilters() {
       document.getElementById('flt-region').value = 'ALL';
       document.getElementById('flt-category').value = 'ALL';
+      const searchEl = document.getElementById('cust-search-live');
+      if (searchEl) searchEl.value = '';
       applyYearFilter('ALL');
     }
 
     function triggerFilterChange() {
       muatDashboardLive();
+    }
+
+    let liveExportState = null;
+
+    function csvCell(value) {
+      let out = String(value ?? '');
+      if (/^[\s\u0000-\u001f]*[=+@-]/.test(out) || /^[\t\r\n]/.test(out)) {
+        out = "'" + out;
+      }
+      return '"' + out.replaceAll('"', '""') + '"';
+    }
+
+    function updateActiveFilterChip(f) {
+      const chip = document.getElementById('active-filter-chip');
+      if (!chip) return;
+      const parts = [];
+      if (f.tahun) parts.push('Tahun ' + f.tahun);
+      if (f.wilayah) parts.push('Wilayah: ' + f.wilayah);
+      if (f.kategori) parts.push('Kategori: ' + f.kategori);
+      const label = parts.length ? ('Filter aktif: ' + parts.join(' · ')) : 'Semua data · tanpa filter';
+      const span = chip.querySelector('span:last-child');
+      if (span) span.textContent = label;
+    }
+
+    function renderTopCustomers() {
+      const cBody = document.getElementById('cust-tbody-live');
+      const countEl = document.getElementById('cust-search-count');
+      const searchEl = document.getElementById('cust-search-live');
+      const cust = (liveExportState && liveExportState.cust) || [];
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const filtered = q
+        ? cust.filter(r =>
+            String(r.nama_pelanggan || '').toLowerCase().includes(q) ||
+            String(r.customer_id || '').toLowerCase().includes(q)
+          )
+        : cust;
+
+      if (countEl) {
+        countEl.textContent = cust.length
+          ? (q ? `${filtered.length}/${cust.length}` : `${cust.length} teratas`)
+          : '';
+      }
+
+      cBody.innerHTML = filtered.length ? filtered.map((r, i) => `
+        <tr class="${i % 2 ? 'bg-[#F8FAFF]' : 'bg-white'} hover:bg-[#F0F6FF]">
+          <td class="py-2.5 px-3 font-bold text-[#64748B]">${i + 1}</td>
+          <td class="py-2.5 px-3 font-bold text-[#17324F]">${esc(r.nama_pelanggan)} <span class="text-[11px] font-normal text-[#64748B]">(#${r.customer_id})</span></td>
+          <td class="py-2.5 px-3 text-right tabular-nums">${fmt.bil(r.pesanan)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums">${fmt.bil(r.unit)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-[#111318] tabular-nums">${fmt.rp(r.nilai)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-[#2379F5] tabular-nums">${fmt.rp(r.aov)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" class="py-4 px-3 text-[#64748B]">${q ? 'Tidak ada pelanggan yang cocok dengan kata kunci pencarian.' : 'Tidak ada data pelanggan.'}</td></tr>`;
+    }
+
+    function exportDashboardLiveCSV() {
+      if (!liveExportState) return;
+      const { filter, kpi, tren, top, wil, kat, promo, cust, kurs, kirim } = liveExportState;
+      const k = kpi.sekarang || {};
+      const lines = [];
+      const pushRow = arr => lines.push(arr.map(csvCell).join(','));
+
+      pushRow(['Laporan Dashboard Penjualan Online AdventureWorks — Kelompok 2']);
+      pushRow(['Filter Tahun', filter.tahun || 'Semua', 'Filter Wilayah', filter.wilayah || 'Semua', 'Filter Kategori', filter.kategori || 'Semua']);
+      pushRow(['Sumber', 'MySQL Live PDO (adventureworks_dw)', 'Waktu Ekspor', new Date().toISOString()]);
+      pushRow([]);
+
+      pushRow(['=== RINGKASAN KPI ===']);
+      pushRow(['Metrik', 'Nilai']);
+      pushRow(['Nilai Penjualan (SUM line_total)', Number(k.nilai_penjualan || 0).toFixed(4)]);
+      pushRow(['Pesanan Unik (COUNT DISTINCT sales_order_id)', k.jumlah_pesanan || 0]);
+      pushRow(['Pelanggan Aktif (COUNT DISTINCT customer_id)', k.pelanggan_aktif || 0]);
+      pushRow(['Unit Terjual (SUM order_qty)', k.jumlah_unit || 0]);
+      pushRow(['Rata-rata per Pesanan (AOV)', Number(k.aov || 0).toFixed(4)]);
+      pushRow(['Rata-rata Harga per Unit', Number(k.rata_harga_unit || 0).toFixed(4)]);
+      pushRow(['Estimasi Diskon Promosi', Number(k.estimasi_diskon || 0).toFixed(4)]);
+      pushRow([]);
+
+      pushRow(['=== P1: TREN BULANAN PER KATEGORI ===']);
+      pushRow(['Tahun', 'Bulan', 'Kategori', 'Nilai Penjualan', 'Pesanan Unik', 'Unit Terjual']);
+      (tren || []).forEach(r => pushRow([r.tahun, r.bulan, r.kategori, Number(r.nilai || 0).toFixed(4), r.pesanan, r.unit]));
+      pushRow([]);
+
+      pushRow(['=== P2: TOP 10 PRODUK TERLARIS ===']);
+      pushRow(['Peringkat', 'Product ID', 'Nama Produk', 'Kategori', 'Nilai Penjualan', 'Unit Terjual', 'Pesanan Unik']);
+      (top || []).forEach((r, i) => pushRow([i + 1, r.product_id, r.nama_produk, r.kategori, Number(r.nilai || 0).toFixed(4), r.unit, r.pesanan]));
+      pushRow([]);
+
+      pushRow(['=== P2: KOMPOSISI KATEGORI ===']);
+      pushRow(['Kategori', 'Nilai Penjualan', 'Porsi (%)', 'Unit Terjual', 'Pesanan Unik', 'AOV']);
+      (kat || []).forEach(r => pushRow([r.kategori, Number(r.nilai || 0).toFixed(4), ((r.porsi || 0) * 100).toFixed(2), r.unit, r.pesanan, Number(r.aov || 0).toFixed(4)]));
+      pushRow([]);
+
+      pushRow(['=== P3: TOP 10 PELANGGAN AKTIF ===']);
+      pushRow(['Peringkat', 'Customer ID', 'Nama Pelanggan', 'Pesanan Unik', 'Unit Terjual', 'Nilai Penjualan', 'AOV']);
+      (cust || []).forEach((r, i) => pushRow([i + 1, r.customer_id, r.nama_pelanggan, r.pesanan, r.unit, Number(r.nilai || 0).toFixed(4), Number(r.aov || 0).toFixed(4)]));
+      pushRow([]);
+
+      pushRow(['=== P4: PENJUALAN PER WILAYAH ===']);
+      pushRow(['Wilayah', 'Kode Negara', 'Grup Wilayah', 'Nilai Penjualan', 'Pesanan Unik', 'Unit Terjual']);
+      (wil || []).forEach(r => pushRow([r.wilayah, r.kode_negara, r.grup, Number(r.nilai || 0).toFixed(4), r.pesanan, r.unit]));
+      pushRow([]);
+
+      pushRow(['=== P5: PROGRAM PROMOSI ===']);
+      pushRow(['Jenis', 'Deskripsi', 'Tarif Referensi (%)', 'Baris Detail', 'Pesanan Unik', 'Nilai Penjualan', 'Estimasi Diskon']);
+      (promo || []).forEach(r => pushRow([r.jenis, r.deskripsi, ((r.tarif_ref || 0) * 100).toFixed(2), r.baris, r.pesanan, Number(r.nilai || 0).toFixed(4), Number(r.est_diskon || 0).toFixed(4)]));
+      pushRow([]);
+
+      pushRow(['=== P6: REFERENSI KURS ===']);
+      pushRow(['Status Kurs', 'Kode Tujuan', 'Pesanan Unik', 'Nilai Penjualan']);
+      (kurs || []).forEach(r => pushRow([r.status_kurs, r.kode, r.pesanan, Number(r.nilai || 0).toFixed(4)]));
+      pushRow([]);
+
+      pushRow(['=== P7: METODE PENGIRIMAN ===']);
+      pushRow(['Metode Pengiriman', 'Pesanan Unik', 'Baris Detail', 'Nilai Penjualan']);
+      (kirim || []).forEach(r => pushRow([r.metode, r.pesanan, r.baris, Number(r.nilai || 0).toFixed(4)]));
+
+      const suffix = [filter.tahun || 'semua', filter.wilayah || '', filter.kategori || '']
+        .filter(Boolean)
+        .join('-')
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '_');
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kelompok-2-penjualan-live-${suffix}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function renderDelta(elId, kini, lalu, isDarkCard = false) {
@@ -1168,6 +1316,9 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       const statusPill = document.getElementById('api-status-pill');
       const f = getActiveFilter();
       const fNoWil = getFilterTanpaWilayah();
+      const exportBtn = document.getElementById('btn-export-csv');
+      if (exportBtn) exportBtn.disabled = true;
+      updateActiveFilterChip(f);
       setChartLoading(true, 'Menghubungkan ke API MySQL...');
       if (statusPill) statusPill.textContent = '◌ Menghubungkan API';
 
@@ -1184,6 +1335,8 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
           api('kirim', f)
         ]);
 
+        liveExportState = { filter: f, kpi, tren, top, wil, kat, promo, cust, kurs, kirim };
+        if (exportBtn) exportBtn.disabled = false;
         errBanner.classList.add('hidden');
         setChartLoading(false);
         if (statusPill) statusPill.textContent = '● MySQL PDO Live';
@@ -1337,17 +1490,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
         `).join('') : '<tr><td colspan="4" class="py-4 px-3 text-[#64748B]">Tidak ada data promosi.</td></tr>';
 
         // P3: Top 10 Customers Table
-        const cBody = document.getElementById('cust-tbody-live');
-        cBody.innerHTML = cust.length ? cust.map((r, i) => `
-          <tr class="${i % 2 ? 'bg-[#F8FAFF]' : 'bg-white'} hover:bg-[#F0F6FF]">
-            <td class="py-2.5 px-3 font-bold text-[#64748B]">${i + 1}</td>
-            <td class="py-2.5 px-3 font-bold text-[#17324F]">${esc(r.nama_pelanggan)} <span class="text-[11px] font-normal text-[#64748B]">(#${r.customer_id})</span></td>
-            <td class="py-2.5 px-3 text-right tabular-nums">${fmt.bil(r.pesanan)}</td>
-            <td class="py-2.5 px-3 text-right tabular-nums">${fmt.bil(r.unit)}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-[#111318] tabular-nums">${fmt.rp(r.nilai)}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-[#2379F5] tabular-nums">${fmt.rp(r.aov)}</td>
-          </tr>
-        `).join('') : '<tr><td colspan="6" class="py-4 px-3 text-[#64748B]">Tidak ada data pelanggan.</td></tr>';
+        renderTopCustomers();
 
         // P7: Shipping Bars (Page 2)
         const sHost = document.getElementById('ship-bars-live');
@@ -1422,6 +1565,8 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
         if (errText) errText.textContent = message;
         else errBanner.textContent = message;
         if (statusPill) statusPill.textContent = '○ API Offline';
+        liveExportState = null;
+        if (exportBtn) exportBtn.disabled = true;
         errBanner.classList.remove('hidden');
       }
     }
@@ -1759,17 +1904,20 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
 
     function exportOlapTableCSV() {
       const dim = OLAP_DATA_SOURCES[olapCurrentDim];
-      let csv = `Hierarki;Sales Amount;Order Quantity;Distinct Orders;Average Order Value;Average Unit Price\n`;
+      const header = ['Hierarki', 'Sales Amount', 'Order Quantity', 'Distinct Orders', 'Average Order Value', 'Average Unit Price'];
+      const lines = [header.map(csvCell).join(',')];
       dim.rows.forEach(r => {
         const prefix = r.parent ? '  - ' : '';
-        csv += `"${prefix}${r.name}";"${r.sales}";"${r.qty}";"${r.orders}";"${r.aov}";"${r.unitPrice}"\n`;
+        lines.push([prefix + r.name, r.sales, r.qty, r.orders, r.aov, r.unitPrice].map(csvCell).join(','));
       });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `OLAP_AdventureWorks_${olapCurrentDim}.csv`;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
