@@ -220,6 +220,28 @@ Pengujian dari nol telah dilaksanakan pada laptop terpisah oleh anggota non-penu
 | Screenshot tersimpan | **Ya (25 file PNG)** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/) |
 | Catatan perbaikan README | Path XAMPP bisa berbeda (`C:\xampp4\tomcat`), Tomcat 8.5.96 kompatibel selain Tomcat 9, hindari membuka lewat `file://`, dan pastikan Connector/J + deploy JSP dilakukan sebelum start Tomcat (sudah diakomodasi di `README.md`) |
 
+### Contoh Tangkapan Layar Bukti Uji Anggota (Siti Annisa Safitri)
+
+Berikut cuplikan representatif dari 25 bukti screenshot pengujian dari nol pada laptop anggota non-penulis README:
+
+1. **Dashboard Utama — 4 Kartu KPI & Tren Penjualan Bulanan (P1) terhubung MySQL PDO Live:**  
+   ![Bukti Uji Anggota — Dashboard KPI dan Tren Bulanan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132857.png)
+
+2. **Dashboard Bagian Bawah — Product Performance (P2), Cross-Filter Wilayah (P4), Promosi (P5), dan Top 10 Pelanggan Aktif (P3):**  
+   ![Bukti Uji Anggota — Produk, Wilayah Cross-Filter, Promosi, dan Top 10 Pelanggan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132926.png)
+
+3. **Laman Analysis — Ringkasan Dinamis (`data-v`) dan 4 Temuan Utama Berbasis Data:**  
+   ![Bukti Uji Anggota — Laman Analysis Ringkasan dan Temuan Utama](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135135.png)
+
+4. **Laman Analysis — Penjelajah Pesanan (`sales_order_id` Degenerate Dimension, 27.659 Pesanan):**  
+   ![Bukti Uji Anggota — Penjelajah Pesanan Lengkap](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135332.png)
+
+5. **OLAP View — Tabel Pivot Mondrian JPivot Live (Query Ringkasan & Drill-Down Waktu × Produk):**  
+   ![Bukti Uji Anggota — OLAP View JPivot Ringkasan](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135618.png)
+
+6. **OLAP View — Query PB-01 Waktu beserta Panel Kode MDX OLAP & SQL Pembanding:**  
+   ![Bukti Uji Anggota — OLAP View PB-01 dan Panel Query MDX/SQL](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135732.png)
+
 ### Catatan pelengkap minor yang dapat ditambahkan penguji (opsional sebelum video final)
 
 1. Mencantumkan **versi Git** (`git --version`) dan **versi Windows/OS** di `catatan-uji-coba-anggota.md`.
