@@ -33,11 +33,11 @@ if [ -z "$DB_PW_FILE" ]; then
 fi
 [ -f "$DB_PW_FILE" ] || { echo "--db-password-file wajib." >&2; exit 1; }
 
-.lib_hint="$(dirname "${BASH_SOURCE[0]}")/lib-db-config.sh"
+LIB_DB_CONFIG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-db-config.sh"
 if [ -z "$HOST" ] || [ -z "$PORT" ]; then
-  if [ -f "$.lib_hint" ]; then
+  if [ -f "$LIB_DB_CONFIG" ]; then
     # shellcheck source=lib-db-config.sh
-    . "$.lib_hint"
+    . "$LIB_DB_CONFIG"
     if kel02_load_db_config 2>/dev/null; then
       HOST="${HOST:-$KEL02_DB_HOST}"; PORT="${PORT:-$KEL02_DB_PORT}"
     fi

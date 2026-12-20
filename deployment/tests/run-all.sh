@@ -7,6 +7,7 @@ rc=0
 bash "$D/package-completeness.sh" || rc=1
 bash "$D/packaging-hygiene.sh" || rc=1
 bash "$D/static-invariants.sh" || rc=1
+bash "$D/validate-database-runtime.sh" || rc=1
 bash "$D/fetch-runtime-forwarding.sh" || rc=1
 bash "$D/olap-proxy-config.sh" || rc=1
 bash "$D/olap-landing.sh" || rc=1
