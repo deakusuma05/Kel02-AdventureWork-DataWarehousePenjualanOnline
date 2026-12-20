@@ -48,32 +48,72 @@ export function isProxyEnabled(config) {
   return (config.rewrites || []).some((r) => /^https:\/\//.test(r.destination || "") && r.source.startsWith("/olap"));
 }
 
+// JPivot renders inline scripts/styles and its chart/export helpers load from
+// the same origin. The site-wide CSP (`script-src 'self'`, no inline) would
+// block it, so /olap gets its own, still-restrictive policy. Same header key:
+// Vercel applies the most specific matching source.
+const OLAP_CSP = [
+  "default-src 'none'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "font-src 'self' data:",
+  "frame-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+function olapHeaders() {
+  return {
+    source: "/olap/(.*)",
+    headers: [
+      { key: "Content-Security-Policy", value: OLAP_CSP },
+      // The JPivot session cookie must stay host-only for the proxy host.
+      { key: "Cache-Control", value: "no-store" },
+    ],
+  };
+}
+
 export function enableProxy(config, origin) {
   const others = (config.rewrites || []).filter((r) => !r.source.startsWith("/olap"));
+  const headers = (config.headers || []).filter((h) => !String(h.source).startsWith("/olap"));
   // Proxy rules first: they must win over the local snapshot rewrites.
-  return { ...config, rewrites: [...proxyRewrites(origin), ...others] };
+  return { ...config, rewrites: [...proxyRewrites(origin), ...others], headers: [olapHeaders(), ...headers] };
 }
 
 export function disableProxy(config) {
   const others = (config.rewrites || []).filter((r) => !(r.source.startsWith("/olap") && /^https:\/\//.test(r.destination || "")));
+  const headers = (config.headers || []).filter((h) => !String(h.source).startsWith("/olap"));
   const snapshot = [
     { source: "/olap", destination: "/olap/index.html" },
     { source: "/olap/", destination: "/olap/index.html" },
   ];
   const hasSnapshot = others.some((r) => r.source === "/olap" && r.destination === "/olap/index.html");
-  return { ...config, rewrites: hasSnapshot ? others : [...snapshot, ...others] };
+  return { ...config, rewrites: hasSnapshot ? others : [...snapshot, ...others], headers };
 }
 
-// Probe the origin like a browser would: the landing page and one static asset.
-export async function probeOrigin(origin) {
-  const results = [];
-  for (const path of ["/olap/", "/olap/view.jsp"]) {
-    const res = await fetch(`${origin}${path}`, { redirect: "manual", method: "GET" });
-    const body = await res.text();
-    const jpivot = /jp:chart|jp:table|jp:form|JPivot|Mondrian|j_username/i.test(body);
-    results.push({ path, status: res.status, jpivot });
+// Probe the origin like a browser would: the JPivot entry point must answer
+// and really be JPivot/Mondrian (FORM login is fine). The LXC origin can be
+// briefly unavailable, so each probe is retried before it counts as failed.
+export async function probeOrigin(origin, attempts = 4) {
+  const path = "/olap/view.jsp?query=mondrian";
+  let last = { path, status: 0, jpivot: false };
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(`${origin}${path}`, { redirect: "manual", method: "GET" });
+      const body = await res.text();
+      const jpivot = /jp:chart|jp:table|jp:form|JPivot|Mondrian|j_username/i.test(body);
+      last = { path, status: res.status, jpivot };
+      if (res.status === 200 && jpivot) return [last];
+    } catch {
+      last = { path, status: 0, jpivot: false };
+    }
+    if (i < attempts - 1) await new Promise((r) => setTimeout(r, 3000));
   }
-  return results;
+  return [last];
 }
 
 if (import.meta.main) {
@@ -94,8 +134,10 @@ if (import.meta.main) {
       for (const r of results) console.error(`  ${origin}${r.path} -> HTTP ${r.status}${r.jpivot ? " JPivot" : ""}`);
       process.exit(1);
     }
-    await writeFile(configPath, JSON.stringify(enableProxy(config, origin), null, 2) + "\n");
+    const next = enableProxy(config, origin);
+    await writeFile(configPath, JSON.stringify(next, null, 2) + "\n");
     console.log(`Proxy /olap dan /olap/* -> ${origin} diaktifkan di vercel.json`);
+    console.log(JSON.stringify(next.rewrites.slice(0, 3), null, 2));
   } else if (arg === "--remove") {
     await writeFile(configPath, JSON.stringify(disableProxy(config), null, 2) + "\n");
     console.log("Proxy dihapus: /olap kembali ke workbench snapshot anonim.");

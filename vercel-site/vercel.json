@@ -4,27 +4,80 @@
   "cleanUrls": false,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/analysis", "destination": "/analysis/index.html" },
-    { "source": "/analysis/", "destination": "/analysis/index.html" },
-    { "source": "/eksplorasi", "destination": "/eksplorasi/index.html" },
-    { "source": "/eksplorasi/", "destination": "/eksplorasi/index.html" },
-    { "source": "/olap", "destination": "/olap/index.html" },
-    { "source": "/olap/", "destination": "/olap/index.html" },
-    { "source": "/olap/view.jsp", "destination": "/olap/index.html" },
-    { "source": "/olap/index.jsp", "destination": "/olap/index.html" },
-    { "source": "/olap/testpage.jsp", "destination": "/olap/index.html" },
-    { "source": "/api/dashboard.php", "destination": "/assets/data/static-api-status.json" },
-    { "source": "/api/pb.php", "destination": "/assets/data/static-api-status.json" }
+    {
+      "source": "/olap",
+      "destination": "https://kel02-dwo.islab.web.id/olap"
+    },
+    {
+      "source": "/olap/",
+      "destination": "https://kel02-dwo.islab.web.id/olap/"
+    },
+    {
+      "source": "/olap/:path*",
+      "destination": "https://kel02-dwo.islab.web.id/olap/:path*"
+    },
+    {
+      "source": "/analysis",
+      "destination": "/analysis/index.html"
+    },
+    {
+      "source": "/analysis/",
+      "destination": "/analysis/index.html"
+    },
+    {
+      "source": "/eksplorasi",
+      "destination": "/eksplorasi/index.html"
+    },
+    {
+      "source": "/eksplorasi/",
+      "destination": "/eksplorasi/index.html"
+    },
+    {
+      "source": "/api/dashboard.php",
+      "destination": "/assets/data/static-api-status.json"
+    },
+    {
+      "source": "/api/pb.php",
+      "destination": "/assets/data/static-api-status.json"
+    }
   ],
   "headers": [
     {
+      "source": "/olap/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; frame-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; frame-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"
@@ -34,13 +87,19 @@
     {
       "source": "/index.html",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/assets/data/snapshot-anonymized.json",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, must-revalidate"
+        }
       ]
     }
   ]
