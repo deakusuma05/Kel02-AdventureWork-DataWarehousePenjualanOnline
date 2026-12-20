@@ -25,7 +25,10 @@ OLAP runtime unverified in this environment; run MDX smoke tests on your server.
         <Table name="dim_product"/>
         <Level name="Kategori" column="category_name" type="String" uniqueMembers="false"/>
         <Level name="Subkategori" column="subcategory_name" type="String" uniqueMembers="false"/>
-        <Level name="Produk" column="product_id" nameColumn="product_name" type="Numeric" uniqueMembers="false"/>
+        <Level name="Produk" column="product_id" nameColumn="product_name" type="Numeric" uniqueMembers="false">
+          <Property name="Warna" column="color"/>
+          <Property name="Nomor Produk" column="product_number"/>
+        </Level>
       </Hierarchy>
     </Dimension>
     <Dimension name="Pelanggan" foreignKey="customer_key">

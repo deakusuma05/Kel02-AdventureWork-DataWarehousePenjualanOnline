@@ -53,6 +53,12 @@ $manifest = [ordered]@{
   file_count   = $order.Count
   files        = @($files)
 }
-$json = $manifest | ConvertTo-Json -Depth 5
+# Keep the reviewed compact layout: 2-space header, one file per line.
+$head = [ordered]@{}
+foreach ($k in 'name','version','platform','status','generated_at','file_count') { $head[$k] = $manifest[$k] }
+$headJson = (($head | ConvertTo-Json -Depth 3) -replace '^\{\r?\n', '' -replace '\r?\n\}$', '') -replace '(?m)^    ', '  '
+$headJson = $headJson -replace '":  ', '": '
+$fileLines = ($files | ForEach-Object { '    {"path": "' + $_.path + '", "size": ' + $_.size + ', "sha256": "' + $_.sha256 + '"}' }) -join ",`n"
+$json = "{`n$headJson,`n  `"files`": [`n$fileLines`n  ]`n}"
 [IO.File]::WriteAllText($manifestPath, $json + "`n", (New-Object System.Text.UTF8Encoding($false)))
 Write-Output "MANIFEST.json + SHA256SUMS: $($order.Count) entri"

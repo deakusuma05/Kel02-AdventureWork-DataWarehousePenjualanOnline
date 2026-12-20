@@ -22,6 +22,10 @@
     return;
   }
   request.setAttribute("kel02AllowedQuery", q);
+  // Tombol PDF/print hanya dirender bila PrintServlet benar-benar terpasang.
+  // Paket rilis tidak memasangnya (FOP lama, CVE-2017-5661); runtime uji lokal bisa.
+  request.setAttribute("kel02PrintEnabled",
+      request.getServletContext().getServletRegistration("Print") != null);
 %>
 <!doctype html>
 <html lang="id">
@@ -67,12 +71,20 @@
   <wcf:form id="axisform01" xmlUri="/WEB-INF/jpivot/table/axisform.xml" model="#{table01}" visible="false"/>
   <jp:chart id="chart01" query="#{query01}" visible="false"/>
   <wcf:form id="chartform01" xmlUri="/WEB-INF/jpivot/chart/chartpropertiesform.xml" model="#{chart01}" visible="false"/>
+  <%-- MDX editor (hanya untuk pengguna terautentikasi role kel02-olap),
+       drill-through (tabel detail fakta, bukan data pelanggan mentah) dan
+       konfigurasi print. --%>
+  <wcf:form id="mdxedit01" xmlUri="/WEB-INF/jpivot/table/mdxedit.xml" model="#{query01}" visible="false"/>
+  <wcf:table id="query01.drillthroughtable" visible="false" selmode="none" editable="true"/>
+  <jp:print id="print01"/>
+  <wcf:form id="printform01" xmlUri="/WEB-INF/jpivot/print/printpropertiesform.xml" model="#{print01}" visible="false"/>
 
   <div class="kel02-pivot-title"><h2><c:out value="${title01}"/></h2>
     <span class="kel02-filter-note">Filter aktif tampil pada tabel; slicer dapat dihapus dari baris filter.</span></div>
 
   <wcf:toolbar id="toolbar01" bundle="com.tonbeller.jpivot.toolbar.resources">
     <wcf:scriptbutton id="cubeNaviButton" tooltip="toolb.cube" img="cube" model="#{navi01.visible}"/>
+    <wcf:scriptbutton id="mdxEditButton" tooltip="toolb.mdx.edit" img="mdx-edit" model="#{mdxedit01.visible}"/>
     <wcf:scriptbutton id="sortConfigButton" tooltip="toolb.table.config" img="sort-asc" model="#{sortform01.visible}"/>
     <wcf:separator/>
     <wcf:scriptbutton id="levelStyle" tooltip="toolb.level.style" img="level-style" model="#{table01.extensions.axisStyle.levelStyle}"/>
@@ -84,10 +96,13 @@
     <wcf:scriptbutton model="#{table01.extensions.drillMember.enabled}" tooltip="toolb.navi.member" radioGroup="navi" id="drillMember" img="navi-member"/>
     <wcf:scriptbutton model="#{table01.extensions.drillPosition.enabled}" tooltip="toolb.navi.position" radioGroup="navi" id="drillPosition" img="navi-position"/>
     <wcf:scriptbutton model="#{table01.extensions.drillReplace.enabled}" tooltip="toolb.navi.replace" radioGroup="navi" id="drillReplace" img="navi-replace"/>
+    <wcf:scriptbutton model="#{table01.extensions.drillThrough.enabled}" tooltip="toolb.navi.drillthru" id="drillThrough01" img="navi-through"/>
     <wcf:separator/>
     <wcf:scriptbutton id="chartButton01" tooltip="toolb.chart" img="chart" model="#{chart01.visible}"/>
     <wcf:scriptbutton id="chartPropertiesButton01" tooltip="toolb.chart.config" img="chart-config" model="#{chartform01.visible}"/>
     <wcf:separator/>
+    <wcf:scriptbutton id="printPropertiesButton01" tooltip="toolb.print.config" img="print-config" model="#{printform01.visible}"/>
+    <wcf:imgbutton id="printpdf" tooltip="toolb.print" img="print" href="Print?cube=01&amp;type=1&amp;source=table01"/>
     <wcf:imgbutton id="printxls" tooltip="toolb.excel" img="excel" href="export.jsp?query=${kel02AllowedQuery}"/>
   </wcf:toolbar>
   <wcf:render ref="toolbar01" xslUri="/WEB-INF/jpivot/toolbar/htoolbar.xsl" xslCache="true"/>
@@ -96,6 +111,14 @@
     <wcf:render ref="sortform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
     <wcf:render ref="axisform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
     <wcf:render ref="chartform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
+    <c:if test="${mdxedit01.visible}">
+      <div class="kel02-mdx-editor">
+        <wcf:render ref="mdxedit01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
+      </div>
+    </c:if>
+    <c:if test="${printform01.visible}">
+      <wcf:render ref="printform01" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
+    </c:if>
   </div>
 
   <div class="kel02-navigator" id="navigator"><wcf:render ref="navi01" xslUri="/WEB-INF/jpivot/navi/navigator.xsl" xslCache="true"/></div>
@@ -107,6 +130,11 @@
   <%-- Slicer: filter yang sedang aktif, terlihat dan bisa dihapus. --%>
   <div class="kel02-slicer" id="slicer">
     <wcf:render ref="table01" xslUri="/WEB-INF/jpivot/table/mdxslicer.xsl" xslCache="true"/>
+  </div>
+
+  <%-- Drill-through: detail fakta untuk sel yang dipilih (dibatasi role login). --%>
+  <div class="kel02-drillthrough">
+    <wcf:render ref="query01.drillthroughtable" xslUri="/WEB-INF/wcf/wcf.xsl" xslCache="true"/>
   </div>
 
   <div class="kel02-chart"><wcf:render ref="chart01" xslUri="/WEB-INF/jpivot/chart/chart.xsl" xslCache="true"/></div>

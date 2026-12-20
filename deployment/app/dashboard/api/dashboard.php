@@ -116,7 +116,7 @@ try {
     // objects, or grant option. INVOKER views evaluate with the caller's grants,
     // so SELECT on the base tables behind the eight analytical objects is also
     // permitted; the allowlist stays closed.
-    $viewObjects = array_values(array_unique(array_merge(array_values($sources), ['dim_customer','dim_date','dim_promotion'])));
+    $viewObjects = array_values(array_unique(array_merge(array_values($sources), ['dim_customer','dim_customer_public','dim_date','dim_promotion'])));
     $baseObjects = ['dim_pelanggan','dim_produk','dim_promosi','dim_wilayah','dim_metode_kirim','dim_mata_uang','fact_penjualan_online'];
     $allowedObjects = array_values(array_unique(array_merge($viewObjects, $baseObjects)));
     $allowedObjectPattern = implode('|', array_map(static fn(string $name): string => preg_quote($name, '/'), $allowedObjects));

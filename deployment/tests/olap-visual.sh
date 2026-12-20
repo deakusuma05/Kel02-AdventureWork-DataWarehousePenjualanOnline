@@ -20,15 +20,17 @@ if [ -f "$V" ]; then
     fail "tema harus dimuat setelah CSS JPivot bawaan (stock=${stock:-?}, tema=${theme:-?})"
   fi
 fi
-# Toolbar contract: real JPivot controls, no MDX editor, no unsafe print servlet.
-for id in cubeNaviButton sortConfigButton levelStyle hideSpans propertiesButton nonEmpty swapAxes drillMember drillPosition drillReplace chartButton01 chartPropertiesButton01 printxls; do
+# Toolbar contract: real JPivot controls, including the MDX editor and
+# drill-through (both restricted: authenticated role, anonymised/allowlisted data).
+for id in cubeNaviButton sortConfigButton levelStyle hideSpans propertiesButton nonEmpty swapAxes drillMember drillPosition drillReplace chartButton01 chartPropertiesButton01 printxls mdxEditButton drillThrough01; do
   contains "toolbar punya #$id" "$V" "id=\"$id\""
 done
-not_contains "toolbar tanpa MDX editor" "$V" 'id="mdxEditButton"'
-not_contains "toolbar tanpa PrintServlet PDF" "$V" 'href="./Print'
+# PDF print is conditional: rendered only when the PrintServlet is actually installed.
+contains "PDF dijaga oleh kel02PrintEnabled" "$V" 'kel02PrintEnabled'
+contains "pendaftaran servlet Print diperiksa" "$V" 'getServletRegistration("Print")'
 not_contains "tanpa dependensi FOP" "$V" 'fop'
 # Drill-through is deliberately limited to allowlisted, anonymised data.
-not_contains "toolbar tanpa drill-through mentah" "$V" 'id="drillThrough01"'
+contains "drill-through memakai tabel detail JPivot" "$V" 'drillthroughtable'
 # Slicer / filter visibility and reset.
 contains "menampilkan slicer aktif" "$V" 'slicer'
 contains "tombol reset tersedia" "$V" 'Reset ke tampilan awal'

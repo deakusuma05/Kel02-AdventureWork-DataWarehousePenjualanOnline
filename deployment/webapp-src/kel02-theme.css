@@ -1,89 +1,142 @@
 /* Kelompok 02 - tema OLAP (dimuat SETELAH CSS bawaan JPivot).
-   Hanya menata tampilan luar; struktur tabel bersarang JPivot tidak diubah. */
+   Hanya menata tampilan luar; struktur tabel bersarang JPivot tidak diubah.
+   Palet mengikuti design system halaman Dashboard/Analysis/Eksplorasi:
+   navy #102543, biru #2563EB, biru muda #EFF6FF, latar #F5F7FB. */
 :root {
-  --k02-hijau-tua: #123c2b;
-  --k02-hijau: #1f6b46;
-  --k02-hijau-muda: #e8f3ec;
-  --k02-hijau-garis: #b9d6c4;
-  --k02-teks: #17231c;
-  --k02-abu: #5c6b62;
+  --k02-navy: #102543;
+  --k02-biru: #2563EB;
+  --k02-biru-2: #3B82F6;
+  --k02-biru-muda: #EFF6FF;
+  --k02-garis: #DCE5F1;
+  --k02-teks: #17253B;
+  --k02-abu: #64748B;
   --k02-putih: #ffffff;
-  --k02-error: #a4161a;
+  --k02-error: #B91C1C;
+  --k02-ok: #047857;
 }
 * { box-sizing: border-box; }
 body.kel02-olap {
-  margin: 0; background: #f4f7f5; color: var(--k02-teks);
-  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  margin: 0; background: #F5F7FB; color: var(--k02-teks);
+  font-family: "Segoe UI", Inter, "Plus Jakarta Sans", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 .kel02-header {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
-  padding: 14px 22px; color: #fff;
-  background: linear-gradient(120deg, var(--k02-hijau-tua) 0%, var(--k02-hijau) 65%, #2f8a5c 100%);
+  padding: 12px 22px; color: #fff;
+  background: var(--k02-navy);
+  border-bottom: 1px solid rgba(255,255,255,.08);
 }
 .kel02-brand { display: flex; align-items: center; gap: 12px; }
-.kel02-cube { font-size: 30px; line-height: 1; }
-.kel02-brand h1 { margin: 0; font-size: 19px; letter-spacing: .2px; }
-.kel02-brand p { margin: 2px 0 0; font-size: 12px; opacity: .85; }
+.kel02-cube {
+  display: inline-grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--k02-biru); color: #fff; font-size: 18px;
+  box-shadow: 0 4px 12px rgba(37,99,235,.45);
+}
+.kel02-brand h1 { margin: 0; font-size: 17px; letter-spacing: -.2px; font-weight: 750; }
+.kel02-brand p { margin: 1px 0 0; font-size: 11.5px; opacity: .65; letter-spacing: .02em; }
 .kel02-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 .kel02-nav a {
-  color: #fff; text-decoration: none; padding: 6px 11px; border-radius: 6px; font-weight: 600;
+  color: rgba(231,238,249,.8); text-decoration: none; padding: 7px 12px; border-radius: 8px;
+  font-weight: 600; font-size: 12.5px;
 }
-.kel02-nav a:hover { background: rgba(255,255,255,.16); }
-.kel02-nav a.active { background: rgba(255,255,255,.26); }
+.kel02-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.kel02-nav a.active { background: var(--k02-biru); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.35); }
 .kel02-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-.kel02-main { max-width: 1320px; margin: 0 auto; padding: 18px 22px 40px; }
-.kel02-lede { color: var(--k02-abu); margin: 0 0 14px; }
+.kel02-main { max-width: 1480px; margin: 0 auto; padding: 22px 24px 44px; }
+.kel02-lede { color: var(--k02-abu); margin: 0 0 14px; font-size: 13px; }
 .kel02-card, .kel02-pivot {
-  background: var(--k02-putih); border: 1px solid var(--k02-hijau-garis);
-  border-radius: 12px; padding: 16px 18px; margin-bottom: 18px;
-  box-shadow: 0 1px 2px rgba(18,60,43,.06);
+  background: var(--k02-putih); border: 1px solid var(--k02-garis);
+  border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;
+  box-shadow: 0 1px 2px rgba(16,37,67,.05), 0 8px 24px rgba(16,37,67,.06);
+  min-width: 0; max-width: 100%;
 }
-.kel02-pivot-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 12px 0 6px; }
-.kel02-pivot-title h2 { margin: 0; font-size: 17px; color: var(--k02-hijau-tua); }
+/* The native pivot and toolbar are wide by nature; scroll inside the card
+   instead of pushing the page sideways on small screens. */
+.kel02-pivot { overflow-x: auto; }
+.kel02-card h2 { margin: 0 0 10px; font-size: 17px; color: var(--k02-navy); letter-spacing: -.2px; }
+.kel02-pivot-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 14px 0 6px; }
+.kel02-pivot-title h2 { margin: 0; font-size: 17px; color: var(--k02-navy); letter-spacing: -.2px; }
 .kel02-filter-note { color: var(--k02-abu); font-size: 12px; }
 
 /* Toolbar JPivot */
-.kel02-pivot .toolbar, .kel02-pivot table.toolbar { background: transparent; }
+.kel02-pivot .toolbar, .kel02-pivot table.toolbar { background: transparent; max-width: 100%; }
+/* The native toolbar is one wide table; let it scroll inside the card on phones
+   instead of widening the whole page. Buttons and their actions are unchanged. */
+.kel02-pivot table.toolbar { display: block; overflow-x: auto; }
+.kel02-pivot table.toolbar td { padding: 1px; }
 .kel02-pivot img { border: 0; vertical-align: middle; }
-.kel02-pivot .toolbar a { display: inline-block; padding: 3px; border-radius: 4px; }
-.kel02-pivot .toolbar a:hover { background: var(--k02-hijau-muda); }
-.kel02-pivot .toolbar a:focus-visible { outline: 2px solid var(--k02-hijau); }
+.kel02-pivot .toolbar a { display: inline-block; padding: 3px; border-radius: 6px; }
+.kel02-pivot .toolbar a:hover { background: var(--k02-biru-muda); }
+.kel02-pivot .toolbar a:focus-visible { outline: 2px solid var(--k02-biru); outline-offset: 1px; }
 
 /* Tabel pivot: gulir horizontal hanya pada tabel, header tetap terlihat */
-.kel02-table-scroller { overflow-x: auto; margin-top: 8px; border: 1px solid var(--k02-hijau-garis); border-radius: 8px; }
-.kel02-table-scroller table { border-collapse: collapse; min-width: 100%; }
+.kel02-table-scroller { overflow-x: auto; margin-top: 10px; border: 1px solid var(--k02-garis); border-radius: 10px; }
+.kel02-table-scroller table { border-collapse: collapse; min-width: 100%; font-size: 12.5px; }
 .kel02-table-scroller th, .kel02-table-scroller thead td {
-  position: sticky; top: 0; z-index: 2; background: var(--k02-hijau-muda);
-  color: var(--k02-hijau-tua); font-weight: 700;
+  position: sticky; top: 0; z-index: 2; background: #F3F6FB;
+  color: var(--k02-navy); font-weight: 750; font-size: 11.5px;
 }
-.kel02-table-scroller td, .kel02-table-scroller th { border: 1px solid var(--k02-hijau-garis); padding: 5px 8px; }
+.kel02-table-scroller td, .kel02-table-scroller th { border: 1px solid var(--k02-garis); padding: 6px 9px; }
 /* Angka rata kanan; teks anggota rata kiri */
 .kel02-table-scroller td.cell, .kel02-table-scroller td[class*="num"] { text-align: right; font-variant-numeric: tabular-nums; }
-.kel02-table-scroller tbody tr:nth-child(even) td { background: #fafdfb; }
-.kel02-table-scroller tr.total td, .kel02-table-scroller tr[class*="total"] td { font-weight: 700; background: #e1efe6; }
-.kel02-table-scroller td a { color: var(--k02-hijau); }
-.kel02-table-scroller td a:focus-visible { outline: 2px solid var(--k02-hijau); }
+.kel02-table-scroller tbody tr:nth-child(even) td { background: #FAFBFD; }
+.kel02-table-scroller tbody tr:hover td { background: var(--k02-biru-muda); }
+.kel02-table-scroller tr.total td, .kel02-table-scroller tr[class*="total"] td { font-weight: 700; background: #E8F0FE; color: var(--k02-navy); }
+.kel02-table-scroller td a { color: var(--k02-biru); font-weight: 600; }
+.kel02-table-scroller td a:focus-visible { outline: 2px solid var(--k02-biru); }
 
 .kel02-navigator, .kel02-toolbar-forms, .kel02-chart { margin-top: 12px; }
 .kel02-chart img { max-width: 100%; height: auto; }
 .kel02-error { color: var(--k02-error); font-weight: 600; }
 .kel02-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
-.kel02-actions a { color: var(--k02-hijau); font-weight: 600; }
+.kel02-actions a { color: var(--k02-biru); font-weight: 600; text-decoration: none; }
+.kel02-actions a:hover { text-decoration: underline; }
 
 /* Daftar cube / kartu query */
-.kel02-list { width: 100%; border-collapse: collapse; }
-.kel02-list th, .kel02-list td { border-bottom: 1px solid var(--k02-hijau-garis); padding: 8px; text-align: left; vertical-align: top; }
-.kel02-button { display: inline-block; background: var(--k02-hijau); color: #fff !important; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; }
-.kel02-query-cards { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.kel02-query-cards a { display: block; padding: 10px 12px; border: 1px solid var(--k02-hijau-garis); border-radius: 8px; color: var(--k02-teks); text-decoration: none; }
-.kel02-query-cards a:hover { background: var(--k02-hijau-muda); }
-.kel02-query-cards b { color: var(--k02-hijau-tua); margin-right: 6px; }
+.kel02-list { width: 100%; border-collapse: collapse; font-size: 13px; }
+.kel02-list th {
+  background: #F3F6FB; color: var(--k02-navy); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: .05em; font-weight: 750;
+}
+.kel02-list th, .kel02-list td { border-bottom: 1px solid var(--k02-garis); padding: 9px 10px; text-align: left; vertical-align: top; }
+.kel02-list tbody tr:hover td { background: var(--k02-biru-muda); }
+.kel02-button {
+  display: inline-block; background: var(--k02-biru); color: #fff !important;
+  padding: 6px 13px; border-radius: 8px; text-decoration: none; font-weight: 650; font-size: 12.5px;
+  box-shadow: 0 3px 8px rgba(37,99,235,.28);
+}
+.kel02-button:hover { background: #1D4ED8; }
+.kel02-query-cards { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.kel02-query-cards a {
+  display: block; padding: 12px 14px; border: 1px solid var(--k02-garis); border-radius: 10px;
+  color: var(--k02-teks); text-decoration: none; background: #fff; font-size: 12.5px; font-weight: 550;
+}
+.kel02-query-cards a:hover { background: var(--k02-biru-muda); border-color: #BFD6FA; }
+.kel02-query-cards b { color: var(--k02-biru); margin-right: 6px; font-weight: 750; }
+
+/* Form login native (FORM auth) dengan identitas yang sama */
+.kel02-login { max-width: 420px; margin: 8vh auto; }
+.kel02-login label { display: block; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--k02-abu); margin: 10px 0 4px; }
+.kel02-login input[type="text"], .kel02-login input[type="password"] {
+  width: 100%; min-height: 38px; padding: 8px 10px; font: inherit;
+  border: 1px solid var(--k02-garis); border-radius: 8px; background: #fff;
+}
+.kel02-login input:focus { outline: 2px solid var(--k02-biru-2); border-color: var(--k02-biru); }
+.kel02-login button {
+  margin-top: 14px; width: 100%; min-height: 40px; border: 0; border-radius: 8px;
+  background: var(--k02-biru); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37,99,235,.3);
+}
+.kel02-login button:hover { background: #1D4ED8; }
 
 @media (max-width: 640px) {
-  .kel02-main { padding: 12px; }
+  .kel02-main { padding: 14px 12px 32px; }
   .kel02-header { padding: 12px; }
   .kel02-nav { margin-left: 0; }
-  .kel02-card, .kel02-pivot { padding: 12px; border-radius: 8px; }
+  .kel02-card, .kel02-pivot { padding: 13px; border-radius: 10px; }
+  .kel02-brand h1 { font-size: 15px; }
 }

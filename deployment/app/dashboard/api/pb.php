@@ -126,10 +126,13 @@ try {
         'dim_pelanggan', 'dim_produk', 'dim_promosi', 'dim_wilayah', 'dim_metode_kirim',
         'dim_mata_uang', 'fact_penjualan_online'];
     $objectPattern = implode('|', array_map(static fn(string $name): string => preg_quote($name, '/'), $objects));
+    // Account may hold schema-scoped SELECT or object-level SELECT; anything
+    // else (INSERT/UPDATE/DELETE, grant option) is rejected.
+    $schemaSelect = '/^GRANT SELECT ON [`]?' . preg_quote($database, '/') . '[`]?\.\* TO /i';
     $objectSelect = '/^GRANT SELECT ON [`]?' . preg_quote($database, '/') . '[`]?\.[`]?(' . $objectPattern . ')[`]?\s+TO /i';
     $usage = '/^GRANT USAGE ON \*\.\* TO /i';
     foreach ($pdo->query('SHOW GRANTS')->fetchAll(PDO::FETCH_COLUMN) as $grant) {
-        if ((!preg_match($objectSelect, $grant) && !preg_match($usage, $grant))
+        if ((!preg_match($schemaSelect, $grant) && !preg_match($objectSelect, $grant) && !preg_match($usage, $grant))
             || str_contains(strtoupper($grant), 'WITH GRANT OPTION')) {
             throw new RuntimeException('Read-only account required');
         }
