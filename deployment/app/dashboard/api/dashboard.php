@@ -87,7 +87,9 @@ try {
     $host = envRequired('DW_HOST');
     $port = envRequired('DW_PORT');
     $database = envRequired('DW_DATABASE');
-    if (!in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+    // The host is the operator-provided MySQL server (loopback or external);
+    // it is a validated name/IP, not a free-form DSN fragment.
+    if (!preg_match('/^[A-Za-z0-9.:-]{1,253}$/D', $host)
         || !ctype_digit($port) || (int)$port < 1 || (int)$port > 65535
         || !preg_match('/^[a-zA-Z0-9_]+$/D', $database)) {
         throw new RuntimeException('Invalid configuration');

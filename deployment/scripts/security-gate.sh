@@ -33,7 +33,16 @@ loopback_only() {
   if [ -z "$any" ]; then pass "port $port hanya loopback ($(printf '%s ' $addrs))"
   else fail "port $port terbuka non-loopback:$any"; fi
 }
-loopback_only 3306
+DB_MODE=local
+if [ -f "$APP_ROOT/config/kel02.env" ]; then
+  DB_MODE="$(sed -n 's/^KEL02_DB_MODE=//p' "$APP_ROOT/config/kel02.env" | head -1)"
+  DB_MODE="${DB_MODE:-local}"
+fi
+if [ "$DB_MODE" = existing ]; then
+  pass "mode database existing: port 3306 milik server MySQL yang sudah ada (bukan layanan kel02)"
+else
+  loopback_only 3306
+fi
 loopback_only 8080
 loopback_only 8081
 

@@ -12,10 +12,12 @@ umask 077
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DRY_RUN=no
 FETCH_RUNTIME=no
+DB_MODE=local
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=yes ;;
     --fetch-runtime) FETCH_RUNTIME=yes ;;
+    --existing-db) DB_MODE=existing ;;
   esac
 done
 
@@ -60,7 +62,11 @@ ok "Perintah dasar tersedia"
 # --- Isolated runtimes in the package -------------------------------------
 # Missing archives are only fatal when they cannot be fetched: with
 # --fetch-runtime the installer downloads and checksum-verifies them.
+# An existing installation already has the runtimes unpacked in
+# $APP_ROOT/runtime, so the archives are not needed again.
 V="$SCRIPT_DIR/runtime/vendor"
+RUNTIME_DIRS=0
+for d in java tomcat php; do [ -d "/opt/kel02-dwo/runtime/$d" ] && RUNTIME_DIRS=$((RUNTIME_DIRS + 1)); done
 MISSING_RUNTIME=0
 for f in \
   "php-8.4.23-fpm-linux-x86_64.tar.gz" \
@@ -73,22 +79,45 @@ for f in \
 done
 if [ "$MISSING_RUNTIME" -eq 0 ]; then
   ok "Semua runtime terisolasi ada di runtime/vendor"
+elif [ "$RUNTIME_DIRS" -ge 2 ]; then
+  ok "Runtime terisolasi sudah terpasang di /opt/kel02-dwo/runtime (arsip tidak diperlukan)"
 elif [ "$FETCH_RUNTIME" = yes ]; then
   warn "$MISSING_RUNTIME runtime akan diunduh (--fetch-runtime) dan diverifikasi checksum."
 else
   die "$MISSING_RUNTIME runtime tidak ada di runtime/vendor dan --fetch-runtime tidak diberikan."
 fi
 
-# --- Ports 8080/8081/3306 must be free -------------------------------------
+# --- Ports 8080/8081 must be free (3306 too in local mode) ------------------
 port_busy() {
   ss -lnt 2>/dev/null | awk '{print $4}' | grep -Eq "[:.]$1\$"
 }
-for pair in "8081:dashboard/API" "8080:Tomcat/Mondrian" "3306:MySQL kel02"; do
+# A port held by an existing kel02 unit is ours: an update restarts it later.
+port_owner_is_kel02() {
+  local port="$1" pid cg
+  for pid in $(ss -lntp 2>/dev/null | awk -v p="[:.]$1\$" '$4 ~ p {print $6}' | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
+    cg="$(cat "/proc/$pid/cgroup" 2>/dev/null || true)"
+    case "$cg" in *kel02-*) return 0 ;; esac
+  done
+  return 1
+}
+if [ "$DB_MODE" = existing ]; then
+  PORT_PAIRS="8081:dashboard/API 8080:Tomcat/Mondrian"
+  # The existing database may live on this LXC or on another host: a missing
+  # local listener is only a hint, never proof that the database is absent.
+  if port_busy 3306; then ok "Port 3306 dipakai server MySQL existing (dipertahankan, tidak dihentikan)"; else warn "Port 3306 tidak listen lokal - pastikan server MySQL existing berjalan di host/port yang dikonfigurasi."; fi
+else
+  PORT_PAIRS="8081:dashboard/API 8080:Tomcat/Mondrian 3306:MySQL kel02"
+fi
+for pair in $PORT_PAIRS; do
   port="${pair%%:*}"; label="${pair#*:}"
   if port_busy "$port"; then
-    printf '[PREFLIGHT] FAIL  Port %s (%s) sudah dipakai:\n' "$port" "$label"
-    ss -lntp 2>/dev/null | grep -E "[:.]$port\b" || true
-    FAILED=1
+    if port_owner_is_kel02 "$port"; then
+      ok "Port $port ($label) dipakai unit kel02 yang ada (akan di-restart saat update)"
+    else
+      printf '[PREFLIGHT] FAIL  Port %s (%s) sudah dipakai:\n' "$port" "$label"
+      ss -lntp 2>/dev/null | grep -E "[:.]$port\b" || true
+      FAILED=1
+    fi
   else
     ok "Port $port ($label) kosong"
   fi

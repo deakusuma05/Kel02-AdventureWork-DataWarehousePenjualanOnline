@@ -53,6 +53,14 @@ if [ "$DB" = no ]; then
 fi
 
 # --- database rollback ----------------------------------------------------
+# Only the isolated local instance can be restored from the installer's
+# backups. An existing database (KEL02_DB_MODE=existing) is never dropped or
+# overwritten: restore it from the phpMyAdmin/DBA backup you control.
+DB_MODE=local
+[ -f "$APP_ROOT/config/kel02.env" ] && DB_MODE="$(sed -n 's/^KEL02_DB_MODE=//p' "$APP_ROOT/config/kel02.env" | head -1)"
+if [ "${DB_MODE:-local}" = existing ]; then
+  die "Mode database existing: rollback database tidak dilakukan otomatis (pulihkan dari backup phpMyAdmin Anda)."
+fi
 BK_DIR="$APP_ROOT/backups"
 LATEST="$(ls -1t "$BK_DIR"/*.sql.gz 2>/dev/null | head -1 || true)"
 [ -n "$LATEST" ] || die "Tidak ada backup database di $BK_DIR."

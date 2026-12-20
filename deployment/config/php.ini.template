@@ -32,7 +32,8 @@ opcache.validate_timestamps = 1
 opcache.revalidate_freq = 2
 
 [MySQLi]
-mysqli.default_port = 3306
+mysqli.default_port = @DB_PORT@
 
 [Pdo_mysql]
-pdo_mysql.default_socket = /var/lib/kel02-mysql/mysql.sock
+; The application connects over TCP to DW_HOST:DW_PORT (config/kel02.env):
+; the isolated local instance or an existing MySQL server. No fixed socket.

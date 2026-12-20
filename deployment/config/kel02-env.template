@@ -1,8 +1,11 @@
 # Kelompok 02 - environment for PHP-FPM/Caddy (rendered by scripts/configure.sh).
 # No password here: DW_PASSWORD_FILE points to a root-owned private file.
 # This file is owned root:kel02-web mode 640 and never committed.
-DW_HOST=127.0.0.1
-DW_PORT=3306
+# KEL02_DB_MODE=local uses the isolated instance; KEL02_DB_MODE=existing uses
+# an already running MySQL server (host/port below) without re-importing it.
+KEL02_DB_MODE=@DB_MODE@
+DW_HOST=@DB_HOST@
+DW_PORT=@DB_PORT@
 DW_DATABASE=adventureworks_dw_haura_bersih
 DW_USER=kel02_local_olap_ro
 DW_PASSWORD_FILE=@APP_ROOT@/private/web/mysql-ro.pw

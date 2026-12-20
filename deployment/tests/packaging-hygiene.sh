@@ -16,6 +16,7 @@ done < <(find "$P" \( -path "$P/runtime" -o -path "$P/app" -o -path "$P/olap" \)
 # Path capitalisation: required names must exist exactly as spelled.
 for rel in INSTALL-KEL02.sh UPDATE-KEL02.sh VERIFY-KEL02.sh ROLLBACK-KEL02.sh LXC-PREFLIGHT.sh \
            scripts/install.sh scripts/preflight.sh scripts/verify-package.sh scripts/deploy-webapp.sh \
+           scripts/lib-db-config.sh scripts/prepare-database.sh \
            tests/run-all.sh tests/static-invariants.sh tests/package-completeness.sh; do
   [ -f "$P/$rel" ] || { echo "FAIL path: $rel"; rc=1; }
 done

@@ -19,10 +19,12 @@ P="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_ROOT=/opt/kel02-dwo
 RELEASE_ID=""
 FETCH_RUNTIME=no
+DB_MODE=local
 while [ $# -gt 0 ]; do
   case "$1" in
     --release-id) RELEASE_ID="${2:-}"; shift ;;
     --fetch-runtime) FETCH_RUNTIME=yes ;;
+    --existing-db) DB_MODE=existing ;;
     *) echo "Opsi tidak dikenal: $1" >&2; exit 2 ;;
   esac
   shift
@@ -64,7 +66,11 @@ install -d -m 751 -o root -g root "$APP_ROOT/private"
 install -d -m 750 -o kel02-web -g kel02-web  "$APP_ROOT/logs/web"
 install -d -m 750 -o kel02-olap -g kel02-olap "$APP_ROOT/logs/tomcat"
 install -d -m 750 -o kel02-db -g kel02-db   "$APP_ROOT/logs/mysql"
-install -d -m 750 -o kel02-db -g kel02-db /var/lib/kel02-mysql
+if [ "$DB_MODE" = local ]; then
+  install -d -m 750 -o kel02-db -g kel02-db /var/lib/kel02-mysql
+else
+  log "Mode database existing: tidak menyiapkan /var/lib/kel02-mysql (server MySQL eksternal)."
+fi
 # Runtime config dirs used by the systemd units
 install -d -m 750 -o root -g kel02-web  "$APP_ROOT/config/php" "$APP_ROOT/config/caddy"
 install -d -m 750 -o root -g kel02-olap "$APP_ROOT/config/tomcat"

@@ -50,7 +50,8 @@ check "schema salinan webapp identik" cmp -s "$PKG_DIR/olap/schema.xml" "$W/WEB-
 check "view.jsp ada" test -s "$W/view.jsp"
 check "index.jsp daftar cube ada" test -s "$W/index.jsp"
 contains "mondrian.jsp id query01" "$W/WEB-INF/queries/mondrian.jsp" 'id="query01"'
-contains "view.jsp judul AdventureWorks" "$W/view.jsp" 'AdventureWorks Online Sales - Kelompok 2'
+contains "view.jsp judul OLAP" "$W/view.jsp" 'Analisis Data dengan OLAP'
+contains "view.jsp judul AdventureWorks" "$W/view.jsp" 'AdventureWorks Online Sales'
 contains "view.jsp query=mondrian default" "$W/view.jsp" 'mondrian'
 
 # --- Loopback-only bindings ------------------------------------------------
@@ -95,5 +96,31 @@ check "tidak ada dump SQL privat" bash -c "! find '$PKG_DIR' -name '*.sql' | gre
 contains "akun read-only dipakai API" "$PKG_DIR/app/dashboard/api/dashboard.php" "kel02_local_olap_ro"
 contains "akun read-only dipakai JPivot" "$W/WEB-INF/jspf/runtime-config.jspf" 'kel02_local_olap_ro'
 not_contains "tanpa password hardcoded di JPivot" "$W/WEB-INF/jspf/runtime-config.jspf" 'jdbcPassword="[A-Za-z0-9]'
+
+# --- Database target: local instance OR existing server --------------------
+# Both modes read the same host/port from config/kel02.env so the PHP API and
+# Mondrian/JPivot always use the same database. The host must not be locked
+# to loopback, otherwise an existing (phpMyAdmin-imported) server is rejected.
+contains "env memuat mode database" "$PKG_DIR/config/kel02-env.template" 'KEL02_DB_MODE=@DB_MODE@'
+contains "env host dari konfigurasi" "$PKG_DIR/config/kel02-env.template" 'DW_HOST=@DB_HOST@'
+contains "env port dari konfigurasi" "$PKG_DIR/config/kel02-env.template" 'DW_PORT=@DB_PORT@'
+contains "JPivot host sama dengan API" "$PKG_DIR/config/tomcat-setenv.sh.template" 'KEL02_DB_HOST="@DB_HOST@"'
+contains "JPivot port sama dengan API" "$PKG_DIR/config/tomcat-setenv.sh.template" 'KEL02_DB_PORT="@DB_PORT@"'
+not_contains "JPivot tidak mengunci host loopback" "$W/WEB-INF/jspf/runtime-config.jspf" 'JDBC host must be loopback'
+contains "validator mendukung host/port" "$PKG_DIR/scripts/validate-database.sh" '--host'
+# Existing-database mode never imports: it only prepares views and grants.
+contains "INSTALL mendukung --existing-db" "$PKG_DIR/INSTALL-KEL02.sh" '--existing-db'
+contains "importer melewati impor untuk DB existing" "$PKG_DIR/scripts/import-database.sh" 'prepare-database.sh'
+contains "prepare memakai template view" "$PKG_DIR/scripts/prepare-database.sh" 'views-invoker.sql.template'
+contains "prepare memakai grant read-only" "$PKG_DIR/scripts/prepare-database.sh" 'grants-readonly.sql.template'
+contains "prepare menjalankan validasi" "$PKG_DIR/scripts/prepare-database.sh" 'validate-database.sh'
+not_contains "prepare tidak menghapus database" "$PKG_DIR/scripts/prepare-database.sh" 'DROP DATABASE'
+not_contains "prepare tidak mengimpor dump" "$PKG_DIR/scripts/prepare-database.sh" 'mysqldump|SOURCE |< "\$DUMP"'
+# In existing mode the dedicated MySQL unit is neither installed nor required.
+contains "configure melewati unit mysql di mode existing" "$PKG_DIR/scripts/configure.sh" 'unit kel02-mysql tidak dipasang'
+not_contains "unit php tanpa Requires mysql" "$PKG_DIR/systemd/kel02-php.service" 'Requires=kel02-mysql'
+not_contains "unit tomcat tanpa Requires mysql" "$PKG_DIR/systemd/kel02-tomcat.service" 'Requires=kel02-mysql'
+# Docs for the existing-database installation path.
+check "panduan DB existing ada" test -s "$PKG_DIR/docs/INSTALL-DB-EXISTING.md"
 
 summary

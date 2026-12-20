@@ -2,8 +2,11 @@
 # Kelompok 02 - generate runtime configuration for the current release.
 # Usage: sudo bash scripts/configure.sh --olap-password-file <f> --db-password-file <f>
 #        [--public-host <h>] [--root-password-file <f>]
+#        [--db-host <h> --db-port <p> --db-mode local|existing]
 # Renders templates in config/ into /opt/kel02-dwo/config/ with restrictive
-# permissions and installs the four systemd units (not started here).
+# permissions and installs the systemd units (not started here). In
+# --db-mode existing the dedicated kel02-mysql unit is not installed because
+# the data warehouse lives on an already running MySQL server.
 # Passwords come ONLY from files and are never echoed.
 # Apache2, PostgreSQL and cloudflared are never touched.
 set -euo pipefail
@@ -15,12 +18,18 @@ OLAP_PW_FILE=""
 DB_PW_FILE=""
 ROOT_PW_FILE=""
 PUBLIC_HOST=""
+DB_HOST=""
+DB_PORT=""
+DB_MODE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --olap-password-file) OLAP_PW_FILE="${2:-}"; shift ;;
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
     --root-password-file) ROOT_PW_FILE="${2:-}"; shift ;;
     --public-host) PUBLIC_HOST="${2:-}"; shift ;;
+    --db-host) DB_HOST="${2:-}"; shift ;;
+    --db-port) DB_PORT="${2:-}"; shift ;;
+    --db-mode) DB_MODE="${2:-}"; shift ;;
     *) echo "Opsi tidak dikenal: $1" >&2; exit 2 ;;
   esac
   shift
@@ -28,6 +37,17 @@ done
 [ "$(id -u)" -eq 0 ] || { echo "Jalankan sebagai root." >&2; exit 1; }
 [ -f "$OLAP_PW_FILE" ] || { echo "--olap-password-file wajib dan harus ada." >&2; exit 1; }
 [ -f "$DB_PW_FILE" ] || { echo "--db-password-file wajib dan harus ada." >&2; exit 1; }
+
+# Keep the previous target when an option is omitted (UPDATE mode re-renders
+# configuration too): read the active kel02.env if it exists.
+PREV_ENV="$APP_ROOT/config/kel02.env"
+prev() { [ -f "$PREV_ENV" ] && sed -n "s/^$1=//p" "$PREV_ENV" | head -1; }
+DB_MODE="${DB_MODE:-$(prev KEL02_DB_MODE)}"; DB_MODE="${DB_MODE:-local}"
+DB_HOST="${DB_HOST:-$(prev DW_HOST)}"; DB_HOST="${DB_HOST:-127.0.0.1}"
+DB_PORT="${DB_PORT:-$(prev DW_PORT)}"; DB_PORT="${DB_PORT:-3306}"
+case "$DB_MODE" in local|existing) ;; *) echo "Mode database tidak dikenal: $DB_MODE" >&2; exit 2 ;; esac
+case "$DB_HOST" in *[!A-Za-z0-9.:-]*) echo "Host database tidak valid: $DB_HOST" >&2; exit 2 ;; esac
+case "$DB_PORT" in ''|*[!0-9]*) echo "Port database tidak valid: $DB_PORT" >&2; exit 2 ;; esac
 
 log() { printf '[CONFIGURE] %s\n' "$*"; }
 die() { printf '[CONFIGURE] FAIL: %s\n' "$*" >&2; exit 1; }
@@ -100,7 +120,10 @@ render() { # render <template> <output> <group>
   [ -f "$tpl" ] || die "Template tidak ditemukan: $tpl"
   sed -e "s|@APP_ROOT@|$APP_ROOT|g" \
       -e "s|@SHARED@|$APP_ROOT|g" \
-      -e "s|@PUBLIC_HOST@|${PUBLIC_HOST:-kel02.invalid}|g" "$tpl" > "$out"
+      -e "s|@PUBLIC_HOST@|${PUBLIC_HOST:-kel02.invalid}|g" \
+      -e "s|@DB_HOST@|$DB_HOST|g" \
+      -e "s|@DB_PORT@|$DB_PORT|g" \
+      -e "s|@DB_MODE@|$DB_MODE|g" "$tpl" > "$out"
   chown root:"$grp" "$out"; chmod 640 "$out"
 }
 render "$CFG/php-fpm-pool.conf.template" "$CONF/php/kel02-php-fpm.conf" kel02-web
@@ -131,12 +154,18 @@ cp -f "$CONF/php/php.ini" "$RT/php/etc/php.ini" 2>/dev/null || true
 UNITS="$CURRENT/systemd"
 [ -d "$UNITS" ] || UNITS="$APP_ROOT/systemd"
 if [ -d "$UNITS" ]; then
-  for u in kel02-mysql.service kel02-php.service kel02-tomcat.service kel02-web.service; do
+  UNITS_TO_INSTALL="kel02-php.service kel02-tomcat.service kel02-web.service"
+  if [ "$DB_MODE" = local ]; then
+    UNITS_TO_INSTALL="kel02-mysql.service $UNITS_TO_INSTALL"
+  else
+    log "Mode database existing: unit kel02-mysql tidak dipasang (server MySQL sudah berjalan di $DB_HOST:$DB_PORT)."
+  fi
+  for u in $UNITS_TO_INSTALL; do
     [ -f "$UNITS/$u" ] || die "Unit $u tidak ada di $UNITS"
     install -m 644 -o root -g root "$UNITS/$u" "/etc/systemd/system/$u"
   done
   systemctl daemon-reload
-  log "Unit systemd kel02-{mysql,php,tomcat,web}.service terpasang (belum dijalankan)"
+  log "Unit systemd terpasang ($UNITS_TO_INSTALL), belum dijalankan"
 else
   die "systemd/ tidak ditemukan."
 fi

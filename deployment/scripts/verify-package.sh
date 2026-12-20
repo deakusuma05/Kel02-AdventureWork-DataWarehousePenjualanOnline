@@ -69,6 +69,9 @@ if [ "$FULL" = yes ]; then
   # downloads and checksum-verifies them (preflight --fetch-runtime). When they
   # are absent from a fresh clone, report them as WARN instead of FAIL; every
   # other entry is still verified strictly.
+  # Text files are hashed after the same normalisation the generator uses
+  # (LF, no BOM, valid UTF-8), so a Windows checkout verifies like a fresh
+  # Linux clone. Binary files are hashed raw.
   SUMS_TMP="$(mktemp)"
   trap 'rm -f "$SUMS_TMP"' EXIT
   awk '$2 ~ /^runtime\/vendor\// { next } { print }' "$P/SHA256SUMS" > "$SUMS_TMP"
@@ -79,8 +82,26 @@ if [ "$FULL" = yes ]; then
     VENDOR_LISTED=$((VENDOR_LISTED + 1))
     [ -f "$P/$rel" ] || VENDOR_MISSING=$((VENDOR_MISSING + 1))
   done < <(awk '$2 ~ /^runtime\/vendor\// { print $2 }' "$P/SHA256SUMS")
-  ( cd "$P" && sha256sum -c "$SUMS_TMP" --quiet ) || die "Checksum tidak cocok."
-  ok "Semua checksum non-vendor cocok ($(wc -l < "$SUMS_TMP") entri)"
+  BAD=0
+  CHECKED=0
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    want="${line%% *}"
+    rel="${line#*  }"
+    [ -f "$P/$rel" ] || { warn "hilang: $rel"; BAD=$((BAD + 1)); continue; }
+    case "$rel" in
+      *.sh|*.css|*.js|*.mjs|*.html|*.jsp|*.jspf|*.xml|*.xsd|*.md|*.json|*.template|*.conf|*.txt|*.ps1|*.sql|*.properties|*.env|*.yml|*.yaml)
+        # Same byte-level rule as tools/regenerate-manifest.ps1: drop the
+        # UTF-8 BOM, turn CRLF into LF, keep every other byte (legacy latin-1
+        # JPivot resources included) so no re-encoding is involved.
+        got="$( sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' "$P/$rel" | sha256sum | cut -d' ' -f1 )" ;;
+      *) got="$(sha256sum "$P/$rel" | cut -d' ' -f1)" ;;
+    esac
+    CHECKED=$((CHECKED + 1))
+    [ "$got" = "$want" ] || { warn "checksum tidak cocok: $rel"; BAD=$((BAD + 1)); }
+  done < "$SUMS_TMP"
+  [ "$BAD" -eq 0 ] || die "Checksum tidak cocok ($BAD dari $CHECKED entri)."
+  ok "Semua checksum non-vendor cocok ($CHECKED entri)"
   if [ "$VENDOR_MISSING" -gt 0 ]; then
     warn "$VENDOR_MISSING/$VENDOR_LISTED arsip runtime/vendor belum diunduh (installer: preflight --fetch-runtime)"
   else

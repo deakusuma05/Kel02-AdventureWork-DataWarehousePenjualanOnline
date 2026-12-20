@@ -11,7 +11,13 @@
 # Options for --full:
 #   --authorized                 owner authorization confirmed (REQUIRED)
 #   --db-dump <file>             private base-table dump (never in Git)
-#   --db-root-password-file <f>  optional root MySQL password file (400/600)
+#   --existing-db                the database already exists (e.g. imported via
+#                                phpMyAdmin): no local MySQL instance, no
+#                                re-import; only views, read-only account and
+#                                the 12 baseline validations are applied
+#   --db-host <host>             MySQL host (existing DB; default 127.0.0.1)
+#   --db-port <port>             MySQL port (default 3306)
+#   --db-root-password-file <f>  optional root/admin MySQL password file (400/600)
 #   --olap-password-file <f>     kel02-olap Tomcat password file (400/600)
 #   --db-password-file <f>       kel02_local_olap_ro password file (400/600)
 #   --public-host <name>         Cloudflare/Access hostname (no scheme)
@@ -36,6 +42,9 @@ DB_ROOT_PW_FILE=""
 OLAP_PW_FILE=""
 DB_PW_FILE=""
 PUBLIC_HOST=""
+DB_MODE=""
+DB_HOST=""
+DB_PORT=""
 FETCH_RUNTIME=no
 NON_INTERACTIVE=no
 ASSUME_YES=no
@@ -50,6 +59,9 @@ while [ $# -gt 0 ]; do
     --full) MODE=full ;;
     --authorized) AUTHORIZED=yes ;;
     --db-dump) DB_DUMP="${2:-}"; shift ;;
+    --existing-db) DB_MODE=existing ;;
+    --db-host) DB_HOST="${2:-}"; shift ;;
+    --db-port) DB_PORT="${2:-}"; shift ;;
     --db-root-password-file) DB_ROOT_PW_FILE="${2:-}"; shift ;;
     --olap-password-file) OLAP_PW_FILE="${2:-}"; shift ;;
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
@@ -108,10 +120,45 @@ if [ "$MODE" != full ] || [ "$AUTHORIZED" != yes ]; then
   exec bash "$SCRIPT_DIR/INSTALL-KEL02.sh" --dry-run
 fi
 
-[ -f "$DB_DUMP" ] || die "Dump database privat wajib (--db-dump)."
+# Interactive input for values that are not known yet (never for passwords:
+# those always come from files). Every prompt has a default or is optional.
+ask() { # ask <prompt> <default-or-empty>
+  local a
+  if [ -n "$2" ]; then read -r -p "$1 [$2]: " a; printf '%s\n' "${a:-$2}"
+  else read -r -p "$1: " a; printf '%s\n' "$a"; fi
+}
+if [ "$NON_INTERACTIVE" != yes ]; then
+  if [ -z "$DB_MODE" ]; then
+    DB_MODE=local
+    if [ -z "$DB_DUMP" ] || [ ! -f "$DB_DUMP" ]; then DB_MODE=existing; fi
+    echo
+    log "Target database:"
+    log "  1) existing  - database sudah ada (mis. diimpor via phpMyAdmin); tanpa re-import"
+    log "  2) local     - instance MySQL terisolasi di LXC ini + impor dump privat"
+    a="$(ask 'Pilih 1 atau 2' "$([ "$DB_MODE" = existing ] && echo 1 || echo 2)")"
+    case "$a" in 1) DB_MODE=existing ;; 2) DB_MODE=local ;; *) die "Pilihan tidak valid: $a" ;; esac
+  fi
+  if [ "$DB_MODE" = existing ]; then
+    DB_HOST="$(ask 'Host MySQL (server database existing)' "${DB_HOST:-127.0.0.1}")"
+    DB_PORT="$(ask 'Port MySQL' "${DB_PORT:-3306}")"
+  fi
+  if [ -z "$PUBLIC_HOST" ]; then PUBLIC_HOST="$(ask 'Hostname Cloudflare publik (FQDN, boleh dikosongkan)' '')"; fi
+fi
+DB_MODE="${DB_MODE:-local}"
+case "$DB_MODE" in local|existing) ;; *) die "Mode database tidak dikenal: $DB_MODE" ;; esac
+if [ "$DB_MODE" = existing ]; then
+  DB_HOST="${DB_HOST:-127.0.0.1}"; DB_PORT="${DB_PORT:-3306}"
+  case "$DB_HOST" in *[!A-Za-z0-9.:-]*) die "Host database tidak valid: $DB_HOST" ;; esac
+  case "$DB_PORT" in ''|*[!0-9]*) die "Port database tidak valid: $DB_PORT" ;; esac
+  [ -f "$DB_DUMP" ] && log "CATATAN: --db-dump diabaikan pada mode database existing (tidak ada impor ulang)."
+  log "Mode database existing: $DB_HOST:$DB_PORT (tidak dibuat/diimpor ulang oleh installer)."
+else
+  [ -f "$DB_DUMP" ] || die "Dump database privat wajib untuk mode local (--db-dump) atau pilih --existing-db."
+fi
 [ -f "$OLAP_PW_FILE" ] || die "Password file Tomcat wajib (--olap-password-file)."
 [ -f "$DB_PW_FILE" ] || die "Password file database read-only wajib (--db-password-file)."
-for f in "$DB_DUMP" "$OLAP_PW_FILE" "$DB_PW_FILE" ${DB_ROOT_PW_FILE:+"$DB_ROOT_PW_FILE"}; do
+for f in ${DB_DUMP:+"$DB_DUMP"} "$OLAP_PW_FILE" "$DB_PW_FILE" ${DB_ROOT_PW_FILE:+"$DB_ROOT_PW_FILE"}; do
+  [ -f "$f" ] || continue
   perms="$(stat -c '%a' "$f")"
   case "$perms" in 400|600) ;; *) die "Permission $f harus 400/600 (sekarang $perms)." ;; esac
 done
@@ -119,29 +166,48 @@ done
 if [ "$NON_INTERACTIVE" != yes ] && [ "$ASSUME_YES" != yes ]; then
   log "Host: $(hostname)  OS: $(. /etc/os-release; echo "$PRETTY_NAME")"
   log "Instalasi akan: membuat $APP_ROOT/releases/$RELEASE_ID, menyiapkan runtime terisolasi,"
-  log "mengimpor database, membuat akun sistem non-root, dan mengaktifkan unit kel02-* pada"
-  log "port loopback 8080/8081/3306. Apache:80, PostgreSQL:5432 dan cloudflared TIDAK diubah."
+  if [ "$DB_MODE" = existing ]; then
+    log "menyiapkan database existing di $DB_HOST:$DB_PORT (view + akun read-only, TANPA impor ulang),"
+    log "dan mengaktifkan unit kel02-{php,tomcat,web} pada port loopback 8080/8081."
+  else
+    log "mengimpor database, membuat akun sistem non-root, dan mengaktifkan unit kel02-* pada"
+    log "port loopback 8080/8081/3306."
+  fi
+  log "Apache:80, PostgreSQL:5432 dan cloudflared TIDAK diubah."
   read -r -p "Lanjutkan? [y/N] " answer
   [ "$answer" = y ] || [ "$answer" = Y ] || die "Dibatalkan oleh pengguna."
 fi
 
 PF_OPT=""; [ "$FETCH_RUNTIME" = yes ] && PF_OPT="--fetch-runtime"
+[ "$DB_MODE" = existing ] && PF_OPT="$PF_OPT --existing-db"
 bash "$SCRIPT_DIR/scripts/preflight.sh" $PF_OPT || die "Preflight gagal."
 bash "$SCRIPT_DIR/scripts/verify-package.sh" || die "Verifikasi paket gagal."
 
 FETCH_OPT=""; [ "$FETCH_RUNTIME" = yes ] && FETCH_OPT="--fetch-runtime"
-bash "$SCRIPT_DIR/scripts/install.sh" --release-id "$RELEASE_ID" $FETCH_OPT || die "install.sh gagal."
-bash "$SCRIPT_DIR/scripts/activate-release.sh" --release-id "$RELEASE_ID" || die "activate-release.sh gagal."
+DB_OPT=""; [ "$DB_MODE" = existing ] && DB_OPT="--existing-db"
+bash "$SCRIPT_DIR/scripts/install.sh" --release-id "$RELEASE_ID" $FETCH_OPT $DB_OPT || die "install.sh gagal."
 
 bash "$SCRIPT_DIR/scripts/configure.sh" \
   --olap-password-file "$OLAP_PW_FILE" \
   --db-password-file "$DB_PW_FILE" \
+  --db-mode "$DB_MODE" \
   ${DB_ROOT_PW_FILE:+--root-password-file "$DB_ROOT_PW_FILE"} \
+  ${DB_HOST:+--db-host "$DB_HOST"} ${DB_PORT:+--db-port "$DB_PORT"} \
   ${PUBLIC_HOST:+--public-host "$PUBLIC_HOST"} || die "configure.sh gagal."
 
-bash "$SCRIPT_DIR/scripts/import-database.sh" --dump "$DB_DUMP" --db-password-file "$DB_PW_FILE" \
-  ${DB_ROOT_PW_FILE:+--root-password-file "$DB_ROOT_PW_FILE"} || die "import-database.sh gagal."
-bash "$SCRIPT_DIR/scripts/validate-database.sh" --db-password-file "$DB_PW_FILE" || die "validate-database.sh gagal."
+if [ "$DB_MODE" = existing ]; then
+  bash "$SCRIPT_DIR/scripts/prepare-database.sh" --db-password-file "$DB_PW_FILE" \
+    --host "$DB_HOST" --port "$DB_PORT" \
+    ${DB_ROOT_PW_FILE:+--admin-password-file "$DB_ROOT_PW_FILE"} || die "prepare-database.sh gagal."
+else
+  bash "$SCRIPT_DIR/scripts/import-database.sh" --dump "$DB_DUMP" --db-password-file "$DB_PW_FILE" \
+    ${DB_ROOT_PW_FILE:+--root-password-file "$DB_ROOT_PW_FILE"} || die "import-database.sh gagal."
+  bash "$SCRIPT_DIR/scripts/validate-database.sh" --db-password-file "$DB_PW_FILE" || die "validate-database.sh gagal."
+fi
+
+# Activate only after the database step succeeded, so a later update finds a
+# working installation (UPDATE-KEL02.sh requires current/).
+bash "$SCRIPT_DIR/scripts/activate-release.sh" --release-id "$RELEASE_ID" || die "activate-release.sh gagal."
 
 bash "$SCRIPT_DIR/scripts/start.sh" || die "start.sh gagal."
 bash "$SCRIPT_DIR/scripts/healthcheck.sh" || die "healthcheck.sh gagal."

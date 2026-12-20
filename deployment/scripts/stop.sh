@@ -12,6 +12,8 @@ KEEP_MYSQL=no
 [ "${1:-}" = "--keep-mysql" ] && KEEP_MYSQL=yes
 log() { printf '[STOP] %s\n' "$*"; }
 
+# The MySQL unit only exists in local mode; `systemctl is-active` on a missing
+# unit simply reports inactive, so no special case is needed here.
 for u in kel02-web.service kel02-tomcat.service kel02-php.service kel02-mysql.service; do
   if [ "$KEEP_MYSQL" = yes ] && [ "$u" = kel02-mysql.service ]; then continue; fi
   if systemctl is-active --quiet "$u"; then

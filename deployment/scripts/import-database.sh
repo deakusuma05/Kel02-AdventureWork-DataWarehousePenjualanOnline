@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Kelompok 02 - initialize the dedicated MySQL instance and import the DW.
-# Usage: sudo bash scripts/import-database.sh --dump <file> [--db-password-file <f>]
-#        [--root-password-file <f>] [--schema <name>]
+# Kelompok 02 - initialize the dedicated MySQL instance and import the DW,
+# or prepare an EXISTING database that was imported separately.
+# Usage: sudo bash scripts/import-database.sh [--dump <file>] [--db-password-file <f>]
+#        [--root-password-file <f>] [--schema <name>] [--existing-db]
 #
 # - Uses ONLY the isolated MySQL runtime in /opt/kel02-dwo/runtime/mysql and the
 #   kel02-mysql.service instance (loopback 127.0.0.1:3306). Never touches a
@@ -9,6 +10,10 @@
 # - Imports the private base-table dump, then creates the INVOKER analytical
 #   views and the closed read-only account (explicitly authorized by running
 #   this installer as root).
+# - With --existing-db (or KEL02_DB_MODE=existing) it does NOT start a local
+#   instance and does NOT import anything: the database already exists (e.g.
+#   imported through phpMyAdmin). Only views, read-only grants and the 12
+#   baseline validations are applied via scripts/prepare-database.sh.
 # - The MySQL root password is read from --root-password-file, else from
 #   /opt/kel02-dwo/private/mysql-root.pw, else generated and stored there.
 # - Passwords are never printed.
@@ -26,6 +31,7 @@ DB_PW_FILE=""
 ROOT_PW_FILE=""
 SCHEMA=adventureworks_dw_haura_bersih
 RO_USER=kel02_local_olap_ro
+EXISTING_DB="${KEL02_DB_MODE:-local}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -33,14 +39,25 @@ while [ $# -gt 0 ]; do
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
     --root-password-file) ROOT_PW_FILE="${2:-}"; shift ;;
     --schema) SCHEMA="${2:-}"; shift ;;
+    --existing-db) EXISTING_DB=existing ;;
     *) echo "Opsi tidak dikenal: $1" >&2; exit 2 ;;
   esac
   shift
 done
 [ "$(id -u)" -eq 0 ] || { echo "Jalankan sebagai root (otorisasi pemilik)." >&2; exit 1; }
-[ -f "$DUMP" ] || { echo "--dump wajib dan harus ada." >&2; exit 1; }
 [ "$SCHEMA" = adventureworks_dw_haura_bersih ] || { echo "Schema hanya adventureworks_dw_haura_bersih (canonical)." >&2; exit 1; }
 [ -f "$DB_PW_FILE" ] || { echo "--db-password-file wajib." >&2; exit 1; }
+
+# --- existing database mode: never create/drop/re-import ------------------
+if [ "$EXISTING_DB" = existing ]; then
+  CURRENT="$APP_ROOT/current"
+  [ -d "$CURRENT" ] || CURRENT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  ARGS=(--db-password-file "$DB_PW_FILE" --schema "$SCHEMA")
+  [ -n "$ROOT_PW_FILE" ] && ARGS+=(--admin-password-file "$ROOT_PW_FILE")
+  exec bash "$CURRENT/scripts/prepare-database.sh" "${ARGS[@]}"
+fi
+
+[ -f "$DUMP" ] || { echo "--dump wajib dan harus ada (atau gunakan --existing-db)." >&2; exit 1; }
 [ -x "$MYSQL_BIN/bin/mysqld" ] || { echo "Runtime MySQL tidak ada: $MYSQL_BIN (jalankan install.sh --fetch-runtime)." >&2; exit 1; }
 
 log() { printf '[DB-IMPORT] %s\n' "$*"; }

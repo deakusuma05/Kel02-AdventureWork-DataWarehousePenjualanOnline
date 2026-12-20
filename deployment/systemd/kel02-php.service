@@ -1,9 +1,8 @@
 # Kelompok 02 - PHP-FPM (isolated static PHP 8.4.23, loopback 127.0.0.1:9000).
 [Unit]
 Description=Kelompok 02 PHP-FPM
-After=network.target kel02-mysql.service
+After=network.target
 Before=kel02-web.service
-Requires=kel02-mysql.service
 
 [Service]
 Type=simple

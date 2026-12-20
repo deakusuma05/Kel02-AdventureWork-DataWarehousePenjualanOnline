@@ -12,7 +12,10 @@ String dbPort = System.getenv("KEL02_DB_PORT");
 String dbName = System.getenv("KEL02_DB_NAME");
 String dbPassFile = System.getenv("KEL02_DB_PASSWORD_FILE");
 if (dbUser == null || !dbUser.matches("kel02_local_olap_ro")) throw new javax.servlet.ServletException("Read-only JDBC identity is not configured");
-if (dbHost == null || !(dbHost.equals("127.0.0.1") || dbHost.equals("localhost") || dbHost.equals("::1"))) throw new javax.servlet.ServletException("JDBC host must be loopback");
+// The host is the same MySQL server the PHP API uses: loopback (local
+// instance) or an operator-configured existing server. Only a hostname/IP
+// is accepted - never a URL, path or userinfo fragment.
+if (dbHost == null || !dbHost.matches("[A-Za-z0-9.:-]{1,253}")) throw new javax.servlet.ServletException("JDBC host is not configured");
 if (dbPort == null || !dbPort.matches("[0-9]{1,5}")) throw new javax.servlet.ServletException("JDBC port is not configured");
 if (dbName == null || !dbName.matches("[A-Za-z0-9_]{1,64}")) throw new javax.servlet.ServletException("JDBC database is not configured");
 if (dbPassFile == null || dbPassFile.isEmpty()) throw new javax.servlet.ServletException("JDBC password file is not configured");

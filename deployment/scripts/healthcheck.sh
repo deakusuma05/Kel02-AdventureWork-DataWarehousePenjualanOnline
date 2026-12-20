@@ -10,6 +10,19 @@ APP_ROOT=/opt/kel02-dwo
 JSON_OUT=""
 [ "${1:-}" = "--json" ] && JSON_OUT="${2:-}"
 
+DB_MODE=local
+if [ -f "$APP_ROOT/config/kel02.env" ]; then
+  DB_MODE="$(sed -n 's/^KEL02_DB_MODE=//p' "$APP_ROOT/config/kel02.env" | head -1)"
+  DB_MODE="${DB_MODE:-local}"
+fi
+if [ "$DB_MODE" = existing ]; then
+  UNITS="kel02-php.service kel02-tomcat.service kel02-web.service"
+  PORTS="8080:java 8081:caddy"
+else
+  UNITS="kel02-mysql.service kel02-php.service kel02-tomcat.service kel02-web.service"
+  PORTS="3306:mysqld 8080:java 8081:caddy"
+fi
+
 FAIL=0
 declare -A R
 ok()  { printf '[HEALTH] OK    %s\n' "$*"; }
@@ -25,10 +38,10 @@ wait_port_proc() { # port name - up to 60s (services may still be starting)
   return 1
 }
 
-for u in kel02-mysql.service kel02-php.service kel02-tomcat.service kel02-web.service; do
+for u in $UNITS; do
   if systemctl is-active --quiet "$u"; then ok "$u aktif"; R[$u]=active; else bad "$u tidak aktif"; R[$u]=inactive; fi
 done
-for pair in "3306:mysqld" "8080:java" "8081:caddy"; do
+for pair in $PORTS; do
   p="${pair%%:*}"; n="${pair#*:}"
   if wait_port_proc "$p" "$n"; then ok "port $p milik $n"; else bad "port $p tidak dipegang $n"; fi
 done

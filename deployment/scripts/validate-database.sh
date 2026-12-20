@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
 # Kelompok 02 - validate the imported DW against the canonical baseline.
 # Usage: bash scripts/validate-database.sh [--db-password-file <f>] [--schema <name>]
+#        [--host <h> --port <p>]
 # Read-only: connects as kel02_local_olap_ro and checks every baseline figure.
+# Connection defaults come from config/kel02.env: the isolated local instance
+# (legacy) or an existing MySQL server (KEL02_DB_MODE=existing).
 set -euo pipefail
 IFS=$'\n\t'
 umask 077
 
 APP_ROOT=/opt/kel02-dwo
-MYSQL_BIN="$APP_ROOT/runtime/mysql"
 DB_PW_FILE=""
 SCHEMA=adventureworks_dw_haura_bersih
 RO_USER=kel02_local_olap_ro
-DATA_DIR=/var/lib/kel02-mysql
-SOCK="$DATA_DIR/mysql.sock"
+HOST=""
+PORT=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --db-password-file) DB_PW_FILE="${2:-}"; shift ;;
     --schema) SCHEMA="${2:-}"; shift ;;
+    --host) HOST="${2:-}"; shift ;;
+    --port) PORT="${2:-}"; shift ;;
     *) echo "Opsi tidak dikenal: $1" >&2; exit 2 ;;
   esac
   shift
@@ -28,11 +32,38 @@ if [ -z "$DB_PW_FILE" ]; then
   [ -f "$DB_PW_FILE" ] || DB_PW_FILE="$APP_ROOT/shared/secrets/mysql-ro.pw"
 fi
 [ -f "$DB_PW_FILE" ] || { echo "--db-password-file wajib." >&2; exit 1; }
-[ -x "$MYSQL_BIN/bin/mysql" ] || { echo "Runtime MySQL tidak ada." >&2; exit 1; }
 
-CLIENT="$MYSQL_BIN/bin/mysql"
+.lib_hint="$(dirname "${BASH_SOURCE[0]}")/lib-db-config.sh"
+if [ -z "$HOST" ] || [ -z "$PORT" ]; then
+  if [ -f "$.lib_hint" ]; then
+    # shellcheck source=lib-db-config.sh
+    . "$.lib_hint"
+    if kel02_load_db_config 2>/dev/null; then
+      HOST="${HOST:-$KEL02_DB_HOST}"; PORT="${PORT:-$KEL02_DB_PORT}"
+    fi
+  fi
+fi
+HOST="${HOST:-127.0.0.1}"; PORT="${PORT:-3306}"
+
+# Legacy local instance uses the unix socket; an existing server uses TCP.
+if [ "$HOST" = "127.0.0.1" ] || [ "$HOST" = "localhost" ] || [ "$HOST" = "::1" ]; then
+  if [ -x "$APP_ROOT/runtime/mysql/bin/mysql" ]; then
+    CLIENT="$APP_ROOT/runtime/mysql/bin/mysql"
+  else
+    CLIENT="$(command -v mysql || command -v mariadb || true)"
+  fi
+else
+  CLIENT="$(command -v mysql || command -v mariadb || true)"
+fi
+[ -n "$CLIENT" ] && [ -x "$CLIENT" ] || { echo "Klien mysql tidak ditemukan." >&2; exit 1; }
+
 RO_PW="$(tr -d '\r\n' < "$DB_PW_FILE")"
-q() { "$CLIENT" --protocol=socket --socket="$SOCK" -u "$RO_USER" -p"$RO_PW" -N -B "$SCHEMA" -e "$1" 2>/dev/null; }
+SOCK=/var/lib/kel02-mysql/mysql.sock
+if [ -S "$SOCK" ] && { [ "$HOST" = "127.0.0.1" ] || [ "$HOST" = "localhost" ]; }; then
+  q() { "$CLIENT" --protocol=socket --socket="$SOCK" -u "$RO_USER" -p"$RO_PW" -N -B "$SCHEMA" -e "$1" 2>/dev/null; }
+else
+  q() { "$CLIENT" --protocol=tcp --host="$HOST" --port="$PORT" -u "$RO_USER" -p"$RO_PW" -N -B "$SCHEMA" -e "$1" 2>/dev/null; }
+fi
 
 FAIL=0
 check_eq() { # label expected actual

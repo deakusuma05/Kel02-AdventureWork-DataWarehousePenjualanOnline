@@ -31,7 +31,8 @@ if git -C "$PKG_DIR/.." rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 # Scripts referenced by the tests must ship with the package.
-for s in scripts/deploy-webapp.sh scripts/verify-package.sh; do
+for s in scripts/deploy-webapp.sh scripts/verify-package.sh \
+         scripts/lib-db-config.sh scripts/prepare-database.sh; do
   check "skrip paket ada: $s" test -s "$PKG_DIR/$s"
 done
 
