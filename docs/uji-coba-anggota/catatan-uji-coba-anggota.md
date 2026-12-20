@@ -30,11 +30,11 @@
 
 Screenshot sudah tersedia dan dikelompokkan di folder berikut:
 
-1. **Dashboard:** [1_Dashboard/](./1_Dashboard/) — 10 file PNG.
-2. **Analysis:** [2_Analysis/](./2_Analysis/) — 9 file PNG.
-3. **JPivot / OLAP View:** [3_jpivot/](./3_jpivot/) — 6 file PNG.
+1. **Dashboard:** [1_Dashboard/](./1_Dashboard/) — 13 file PNG.
+2. **Analysis:** [2_Analysis/](./2_Analysis/) — 10 file PNG.
+3. **JPivot / OLAP View:** [3_jpivot/](./3_jpivot/) — 15 file PNG.
 
-Total terdapat 25 screenshot PNG. Screenshot JPivot menjadi bukti tampilan OLAP; hasil pengujian tujuh query dicatat pada bagian evaluasi di bawah.
+Total terdapat 38 screenshot PNG. Bukti tambahan mencakup cross-filter wilayah, ekspor CSV, pencarian pesanan, delapan query JPivot (Ringkasan dan PB-01 s.d. PB-07), serta tab SQL Pembanding.
 
 | Folder | Nama file | Isi tangkapan layar |
 |---|---|---|
@@ -48,6 +48,9 @@ Total terdapat 25 screenshot PNG. Screenshot JPivot menjadi bukti tampilan OLAP;
 | Dashboard | `Screenshot 2026-12-20 133245.png` | Dialog detail SQL untuk metode pengiriman (P7). |
 | Dashboard | `Screenshot 2026-12-20 134725.png` | Bagian atas dokumentasi SQL & API Specification. |
 | Dashboard | `Screenshot 2026-12-20 134732.png` | Lanjutan daftar spesifikasi query SQL/API. |
+| Dashboard | `Screenshot 2026-12-20 2149 Filter aktif Australia.png` | Dashboard setelah filter wilayah Australia aktif; KPI ikut berubah. |
+| Dashboard | `Screenshot 2026-12-20 2149 Cross-filter wilayah.png` | Grafik wilayah setelah klik Australia: wilayah terpilih disorot dan wilayah lain diredupkan. |
+| Dashboard | `Screenshot 2026-12-20 2155 CSV download.png` | Dashboard live dengan tombol `↓ Unduh CSV` aktif. |
 | Analysis | `Screenshot 2026-12-20 135135.png` | Ringkasan Analysis dan temuan utama. |
 | Analysis | `Screenshot 2026-12-20 135150.png` | Analisis tren waktu dan grafik bulanan (PB-01). |
 | Analysis | `Screenshot 2026-12-20 135201.png` | Grafik serta tabel rincian produk (PB-02). |
@@ -57,14 +60,24 @@ Total terdapat 25 screenshot PNG. Screenshot JPivot menjadi bukti tampilan OLAP;
 | Analysis | `Screenshot 2026-12-20 135255.png` | Rincian kualitas kurs dan distribusi metode kirim. |
 | Analysis | `Screenshot 2026-12-20 135306.png` | Catatan kualitas data dan rekomendasi. |
 | Analysis | `Screenshot 2026-12-20 135332.png` | Tabel Penjelajah Pesanan. |
+| Analysis | `Screenshot 2026-12-20 2156 Penjelajah pesanan SO75123.png` | Pencarian `SO75123`: satu pesanan ditemukan beserta tanggal, wilayah, pelanggan, unit, dan nilainya. |
 | JPivot | `Screenshot 2026-12-20 135618.png` | Tampilan live JPivot, toolbar, dan tabel pivot ringkasan. |
 | JPivot | `Screenshot 2026-12-20 135629.png` | Bagian bawah pivot dan panel query Waktu (PB-01). |
 | JPivot | `Screenshot 2026-12-20 135644.png` | Hasil pivot per tahun dan status filter slicer. |
 | JPivot | `Screenshot 2026-12-20 135732.png` | Pivot serta panel MDX OLAP untuk Waktu (PB-01). |
 | JPivot | `Screenshot 2026-12-20 135818.png` | Tampilan tabel pivot live pada level tahun dan produk. |
 | JPivot | `Screenshot 2026-12-20 135828.png` | Tabel pivot dan panel query yang sedang dipilih. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot Ringkasan.png` | Query Ringkasan: tabel pivot live dan menu seluruh query. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot PB-01-Waktu.png` | Hasil query waktu PB-01. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot PB-02-Produk.png` | Hasil query produk PB-02. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot PB-03-Pelanggan.png` | PB-03 terpilih; hasil pivot pelanggan tampil dan tautan PB-03 tersedia di menu. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot PB-04-Wilayah.png` | Hasil query wilayah PB-04. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot PB-05-Promosi.png` | Hasil query promosi PB-05. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot PB-06-Kurs.png` | Hasil query kurs PB-06. |
+| JPivot | `Screenshot 2026-12-20 2150 JPivot PB-07-Pengiriman.png` | Hasil query pengiriman PB-07. |
+| JPivot | `Screenshot 2026-12-20 2157 SQL Pembanding.png` | Tab SQL Pembanding aktif dan menampilkan query SQL. |
 
-> Caption di atas menjelaskan isi gambar yang tersedia, bukan bukti bahwa setiap interaksi atau setiap query PB-01 s.d. PB-07 tertangkap. Khususnya, tidak ada screenshot JPivot yang menunjukkan `aw_pelanggan` sedang dipilih.
+> Screenshot PB-03 menunjukkan `aw_pelanggan` sedang dipilih; hasilnya juga diperiksa langsung di halaman JPivot.
 
 ## 4. Evaluasi & Kendala Selama Mengikuti README
 
@@ -76,10 +89,7 @@ Total terdapat 25 screenshot PNG. Screenshot JPivot menjadi bukti tampilan OLAP;
 
   Analysis berhasil dibuka melalui `http://127.0.0.1:3333/analysis.html` dan data tampil tanpa error.
 
-* Validasi ulang tujuh query JPivot berikut berhasil. Semuanya menghasilkan HTTP 200, HTML lengkap, dan tidak menampilkan error JSP/JDBC:
-  `adventureworks`, `aw_waktu`, `aw_produk`, `aw_wilayah`, `aw_promosi`, `aw_kurs`, dan `aw_kirim`.
-
-* `aw_pelanggan` tersedia sebagai file query di repository, tetapi tidak termasuk dalam tujuh query yang tercatat berhasil di atas. Saat catatan ini diperbarui, endpoint JPivot lokal tidak aktif sehingga query tersebut belum dapat diverifikasi; hasilnya tidak diklaim berhasil.
+* Delapan query JPivot berhasil dibuka dan menampilkan tabel pivot tanpa error JSP/JDBC: `adventureworks`, `aw_waktu`, `aw_produk`, `aw_pelanggan`, `aw_wilayah`, `aw_promosi`, `aw_kurs`, dan `aw_kirim`. Khusus PB-03, menu `3. Pelanggan (PB-03)` dipilih dan hasil pelanggan tampil. File `testpage.jsp` pada deployment Tomcat lokal diperbarui agar tautan PB-03 muncul; tidak ada perubahan kredensial atau konfigurasi lokal yang disimpan ke repository.
 
 * Pemeriksaan sintaks saat pembaruan catatan berhasil:
 
@@ -108,9 +118,9 @@ Total terdapat 25 screenshot PNG. Screenshot JPivot menjadi bukti tampilan OLAP;
 
 * Verifikasi hak baca-saja dilakukan menggunakan `DELETE FROM fact_online_sales WHERE 1=0` (predikat selalu salah, sehingga tidak dapat menghapus baris). MariaDB menolak perintah dengan kode 1142 (`DELETE command denied`); tidak ada data yang berubah.
 
-* Interaksi yang berhasil diperiksa ulang di browser: filter tahun dan kategori menerima pilihan lalu dapat di-reset; navigasi satu klik antar-Dashboard, Analysis, dan OLAP View berfungsi; tab `SQL Pembanding` menampilkan query SQL; pencarian Penjelajah Pesanan untuk `SO75123` mengembalikan satu pesanan.
+* Interaksi yang berhasil diperiksa ulang di browser: filter tahun dan kategori menerima pilihan lalu dapat di-reset; klik batang Australia menerapkan cross-filter dan memperbarui KPI; pencarian Penjelajah Pesanan untuk `SO75123` menampilkan satu pesanan; navigasi satu klik antar-Dashboard, Analysis, dan OLAP View berfungsi; tab `SQL Pembanding` menampilkan query `SELECT`.
 
-* Interaksi yang belum dapat diklaim lulus: cross-filter klik batang wilayah tidak berhasil diverifikasi karena chart wilayah tidak tersedia pada sesi browser pemeriksaan ulang; tombol `↓ Ekspor CSV` pada Snapshot Offline terlihat dan diklik, tetapi browser pemeriksaan tidak melaporkan event unduhan. Ulangi kedua pemeriksaan tersebut secara manual dan simpan screenshot terminal/browser bila dibutuhkan sebagai bukti.
+* Tombol live `↓ Unduh CSV` berhasil diklik. Browser menyimpan `kelompok-2-penjualan-live-semua.csv`; isi CSV terverifikasi memiliki 146 baris teks. Screenshot tombol aktif dan bukti pencarian pesanan tercantum pada tabel di atas.
 
 * Pada percobaan awal, Dashboard yang dibuka melalui `file://` tidak dapat mengambil data API. Menjalankan PHP server lokal dan membuka halaman melalui `127.0.0.1:3333` menyelesaikan masalah tersebut.
 
