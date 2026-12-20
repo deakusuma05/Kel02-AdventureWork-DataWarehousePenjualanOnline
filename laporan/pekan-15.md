@@ -30,7 +30,7 @@ Audit ini memeriksa implementasi deliverable Pekan 14 dan pembaruan Pekan 15 pad
 | 5 | Dari setiap laman, dua laman lain dapat dibuka dengan satu klik | **Selesai** | Navigasi tiga laman tersedia pada Dashboard, Analysis, dan OLAP View. OLAP kini memiliki halaman standalone [`olap-view.html`](../dashboard/olap-view.html), sehingga tidak lagi terasa seperti berpindah ke halaman terpisah tanpa header aplikasi. |
 | 6 | Angka Dashboard/Analysis sama dengan OLAP dan SQL per tahun | **Selesai & terverifikasi** | [`query.mdx`](../olap/query.mdx) berisi MDX dan SQL pembanding PB-01 sampai PB-07. Angka konsisten (`$29.358.677,22`, 27.659 pesanan unik, 60.398 baris/unit, 18.484 pelanggan aktif) pada laptop pengembang, laptop penguji ([catatan-uji-coba-anggota.md](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md)), dan endpoint live `workers.dev`. |
 | 7 | README lengkap dan tag `v1.0` | **Selesai pada branch `main`** | [`README.md`](../README.md) berisi langkah instalasi end-to-end (PHP, MySQL, Tomcat), telah diperbarui dengan daftar query `aw_pelanggan` dan catatan evaluasi uji anggota, serta password literal telah diganti placeholder aman. |
-| 8 | Uji dari nol oleh anggota yang bukan penulis README | **Selesai (dengan catatan pelengkap minor)** | Sudah dilakukan oleh **Siti Annisa Safitri** pada 20 Desember 2026 dengan **25 screenshot PNG** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md). Catatan minor yang masih dapat dilengkapi penguji dirinci pada Bagian 9. |
+| 8 | Uji dari nol oleh anggota yang bukan penulis README | **Selesai & bukti dilengkapi** | Sudah dilakukan oleh **Siti Annisa Safitri** pada 20 Desember 2026 dengan **40 screenshot PNG** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md), termasuk PB-03, interaksi Dashboard, respons API, dan output pemeriksaan teknis. |
 
 ### Kesimpulan checklist
 
@@ -209,20 +209,20 @@ Pengujian dari nol telah dilaksanakan pada laptop terpisah oleh anggota non-penu
 |---|---|
 | Nama penguji | **Siti Annisa Safitri** (non-penulis README) |
 | Tanggal uji | 20 Desember 2026 |
-| Komputer/OS | Windows (path lokal `C:\xampp4\`) *(spesifikasi OS/versi Git belum dicantumkan secara eksplisit)* |
+| Komputer/OS/Git | Windows 11 Home Single Language 10.0.26300 (64-bit) · Git 2.49.0.windows.1 · path lokal `C:\xampp4\` |
 | XAMPP/PHP/Java/Tomcat | XAMPP v3.3.0 · PHP 8.0.30 · MariaDB 10.4.32 · Apache Tomcat 8.5.96 · Temurin JDK 11.0.32.101 (PATH: OpenJDK 25.0.1) |
 | Import database | **Lulus** — 60.398 baris fakta & 27.659 pesanan unik terverifikasi (pada DB `adventureworks_dw_clean` di laptop penguji) |
 | API Dashboard | **Lulus** — endpoint KPI & Analysis merespons HTTP 200 dengan JSON valid |
-| Dashboard aktif | **Lulus** — 10 screenshot di [`docs/uji-coba-anggota/1_Dashboard/`](../docs/uji-coba-anggota/1_Dashboard/) |
-| Analysis | **Lulus** — 9 screenshot di [`docs/uji-coba-anggota/2_Analysis/`](../docs/uji-coba-anggota/2_Analysis/) |
-| OLAP View dan JPivot | **Lulus** — 6 screenshot di [`docs/uji-coba-anggota/3_jpivot/`](../docs/uji-coba-anggota/3_jpivot/) |
-| Query JPivot teruji | **7 query lulus** (`adventureworks`, `aw_waktu`, `aw_produk`, `aw_wilayah`, `aw_promosi`, `aw_kurs`, `aw_kirim`); `aw_pelanggan` (PB-03) baru ditambahkan ke tabel README 16.10 |
-| Screenshot tersimpan | **Ya (25 file PNG)** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/) |
+| Dashboard aktif | **Lulus** — 15 screenshot di [`docs/uji-coba-anggota/1_Dashboard/`](../docs/uji-coba-anggota/1_Dashboard/) |
+| Analysis | **Lulus** — 10 screenshot di [`docs/uji-coba-anggota/2_Analysis/`](../docs/uji-coba-anggota/2_Analysis/) |
+| OLAP View dan JPivot | **Lulus** — 15 screenshot di [`docs/uji-coba-anggota/3_jpivot/`](../docs/uji-coba-anggota/3_jpivot/) |
+| Query JPivot teruji | **8 query lulus** (`adventureworks`, `aw_waktu`, `aw_produk`, `aw_pelanggan` PB-03, `aw_wilayah`, `aw_promosi`, `aw_kurs`, `aw_kirim`) |
+| Screenshot tersimpan | **Ya (40 file PNG)** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/) |
 | Catatan perbaikan README | Path XAMPP bisa berbeda (`C:\xampp4\tomcat`), Tomcat 8.5.96 kompatibel selain Tomcat 9, hindari membuka lewat `file://`, dan pastikan Connector/J + deploy JSP dilakukan sebelum start Tomcat (sudah diakomodasi di `README.md`) |
 
 ### Contoh Tangkapan Layar Bukti Uji Anggota (Siti Annisa Safitri)
 
-Berikut cuplikan representatif dari 25 bukti screenshot pengujian dari nol pada laptop anggota non-penulis README:
+Berikut cuplikan representatif dari 40 bukti screenshot pengujian dari nol pada laptop anggota non-penulis README:
 
 1. **Dashboard Utama — 4 Kartu KPI & Tren Penjualan Bulanan (P1) terhubung MySQL PDO Live:**  
    ![Bukti Uji Anggota — Dashboard KPI dan Tren Bulanan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132857.png)
@@ -242,14 +242,15 @@ Berikut cuplikan representatif dari 25 bukti screenshot pengujian dari nol pada 
 6. **OLAP View — Query PB-01 Waktu beserta Panel Kode MDX OLAP & SQL Pembanding:**  
    ![Bukti Uji Anggota — OLAP View PB-01 dan Panel Query MDX/SQL](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135732.png)
 
-### Catatan pelengkap minor yang dapat ditambahkan penguji (opsional sebelum video final)
+### Pelengkapan verifikasi dokumentasi
 
-1. Mencantumkan **versi Git** (`git --version`) dan **versi Windows/OS** di `catatan-uji-coba-anggota.md`.
-2. Menambahkan hasil uji eksplisit **`aw_pelanggan` (PB-03)** pada laptop penguji (setelah `aw_pelanggan` masuk tabel 16.10 `README.md`).
-3. Menambahkan keterangan/caption singkat untuk 25 file screenshot serta 1 screenshot bukti hasil `php -l` / `node --check` dan uji tombol **Unduh CSV**.
+1. Versi Git (`2.49.0.windows.1`) dan spesifikasi OS (Windows 11 Home Single Language, 64-bit) sudah dicatat.
+2. `aw_pelanggan` (PB-03) sudah diuji pada JPivot bersama tujuh query lainnya; hasilnya ditampilkan di screenshot.
+3. Semua 40 screenshot sudah memiliki caption. Hasil `php -l`, kedua `node --check`, dan `git diff --check` dicatat; interaksi filter, cross-filter, pencarian `SO75123`, navigasi, SQL Pembanding, dan Unduh CSV sudah diuji.
+4. Respons mentah API `q=tahun` disimpan sebagai screenshot; respons `q=kpi` dan penolakan `DELETE` oleh akun baca-saja dicatat pada catatan pengujian.
 
 ## 10. Kesimpulan Pekan 15
 
-Seluruh komponen utama proyek — Backend PHP read-only, Dashboard aktif (beserta fitur ekspor CSV aman & pencarian pelanggan), Analysis, OLAP View dengan Mondrian/JPivot & panel MDX/SQL, deployment online via Cloudflare Workers (`workers.dev`), audit keamanan, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 25 screenshot) — telah selesai dan terverifikasi.
+Seluruh komponen utama proyek — Backend PHP read-only, Dashboard aktif (beserta fitur ekspor CSV aman & pencarian pelanggan), Analysis, OLAP View dengan Mondrian/JPivot & panel MDX/SQL, deployment online via Cloudflare Workers (`workers.dev`), audit keamanan, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 40 screenshot) — telah selesai dan terverifikasi.
 
 Status akhir: **Siap untuk presentasi, demonstrasi live, dan pengumpulan final UAS.**

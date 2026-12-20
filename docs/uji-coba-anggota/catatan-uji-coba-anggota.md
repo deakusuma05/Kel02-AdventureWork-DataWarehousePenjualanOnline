@@ -30,11 +30,11 @@
 
 Screenshot sudah tersedia dan dikelompokkan di folder berikut:
 
-1. **Dashboard:** [1_Dashboard/](./1_Dashboard/) — 13 file PNG.
+1. **Dashboard:** [1_Dashboard/](./1_Dashboard/) — 15 file PNG.
 2. **Analysis:** [2_Analysis/](./2_Analysis/) — 10 file PNG.
 3. **JPivot / OLAP View:** [3_jpivot/](./3_jpivot/) — 15 file PNG.
 
-Total terdapat 38 screenshot PNG. Bukti tambahan mencakup cross-filter wilayah, ekspor CSV, pencarian pesanan, delapan query JPivot (Ringkasan dan PB-01 s.d. PB-07), serta tab SQL Pembanding.
+Total terdapat 40 screenshot PNG. Bukti tambahan mencakup filter Tahun/Wilayah/Kategori, cross-filter wilayah, ekspor CSV, respons JSON API, pencarian pesanan, delapan query JPivot (Ringkasan dan PB-01 s.d. PB-07), serta tab SQL Pembanding.
 
 | Folder | Nama file | Isi tangkapan layar |
 |---|---|---|
@@ -51,6 +51,8 @@ Total terdapat 38 screenshot PNG. Bukti tambahan mencakup cross-filter wilayah, 
 | Dashboard | `Screenshot 2026-12-20 2149 Filter aktif Australia.png` | Dashboard setelah filter wilayah Australia aktif; KPI ikut berubah. |
 | Dashboard | `Screenshot 2026-12-20 2149 Cross-filter wilayah.png` | Grafik wilayah setelah klik Australia: wilayah terpilih disorot dan wilayah lain diredupkan. |
 | Dashboard | `Screenshot 2026-12-20 2155 CSV download.png` | Dashboard live dengan tombol `↓ Unduh CSV` aktif. |
+| Dashboard | `Screenshot 2026-12-20 2220 Filter tahun wilayah kategori.png` | Filter Tahun 2013, Wilayah Australia, dan Kategori Bikes aktif bersamaan; KPI berubah menjadi $3.139.580,42 dan 1.813 pesanan. |
+| Dashboard | `Screenshot 2026-12-20 2221 API q-tahun JSON.png` | Respons mentah `GET /api/api.php?q=tahun`: HTTP 200 dan JSON `[2011,2012,2013,2014]`. |
 | Analysis | `Screenshot 2026-12-20 135135.png` | Ringkasan Analysis dan temuan utama. |
 | Analysis | `Screenshot 2026-12-20 135150.png` | Analisis tren waktu dan grafik bulanan (PB-01). |
 | Analysis | `Screenshot 2026-12-20 135201.png` | Grafik serta tabel rincian produk (PB-02). |
@@ -100,6 +102,19 @@ Total terdapat 38 screenshot PNG. Bukti tambahan mencakup cross-filter wilayah, 
   | `node --check dashboard/assets/dashboard.js` | Lulus (exit code 0; tanpa output) |
   | `git diff --check` | Lulus (exit code 0; tanpa output) |
 
+  Output terminal yang relevan:
+
+  ```text
+  > php -l dashboard/api/api.php
+  No syntax errors detected in dashboard/api/api.php
+  > node --check dashboard/assets/app.js
+  [exit code 0; tanpa output]
+  > node --check dashboard/assets/dashboard.js
+  [exit code 0; tanpa output]
+  > git diff --check
+  [exit code 0; tanpa output]
+  ```
+
 * Bukti API saat pemeriksaan ulang: `q=kpi` dan `q=tahun` masing-masing HTTP 200 dengan `Content-Type: application/json`. Respons ringkas yang diamati:
 
   `GET /api/api.php?q=kpi`
@@ -115,10 +130,11 @@ Total terdapat 38 screenshot PNG. Bukti tambahan mencakup cross-filter wilayah, 
   ```
 
   Endpoint `q=analisis` dan `q=pesanan` juga merespons HTTP 200 saat diperiksa ulang.
+  Screenshot respons mentah `q=tahun` tersedia pada tabel screenshot.
 
 * Verifikasi hak baca-saja dilakukan menggunakan `DELETE FROM fact_online_sales WHERE 1=0` (predikat selalu salah, sehingga tidak dapat menghapus baris). MariaDB menolak perintah dengan kode 1142 (`DELETE command denied`); tidak ada data yang berubah.
 
-* Interaksi yang berhasil diperiksa ulang di browser: filter tahun dan kategori menerima pilihan lalu dapat di-reset; klik batang Australia menerapkan cross-filter dan memperbarui KPI; pencarian Penjelajah Pesanan untuk `SO75123` menampilkan satu pesanan; navigasi satu klik antar-Dashboard, Analysis, dan OLAP View berfungsi; tab `SQL Pembanding` menampilkan query `SELECT`.
+* Interaksi yang berhasil diperiksa ulang di browser: filter Tahun 2013, Wilayah Australia, dan Kategori Bikes aktif bersamaan dan memperbarui KPI menjadi $3.139.580,42 (1.813 pesanan); filter dapat di-reset; klik batang Australia menerapkan cross-filter dan memperbarui KPI; pencarian Penjelajah Pesanan untuk `SO75123` menampilkan satu pesanan; navigasi satu klik antar-Dashboard, Analysis, dan OLAP View berfungsi; tab `SQL Pembanding` menampilkan query `SELECT`.
 
 * Tombol live `↓ Unduh CSV` berhasil diklik. Browser menyimpan `kelompok-2-penjualan-live-semua.csv`; isi CSV terverifikasi memiliki 146 baris teks. Screenshot tombol aktif dan bukti pencarian pesanan tercantum pada tabel di atas.
 
@@ -126,7 +142,7 @@ Total terdapat 38 screenshot PNG. Bukti tambahan mencakup cross-filter wilayah, 
 
 * JPivot pada awalnya menampilkan error karena file query belum di-deploy dan driver JDBC belum tersedia. File OLAP dan Connector/J kemudian dipasang secara lokal, lalu Tomcat dijalankan ulang. JPivot berhasil setelah konfigurasi JDBC diarahkan ke `adventureworks_dw_clean`.
 
-* Petunjuk path Tomcat perlu disesuaikan dari default `C:\xampp\tomcat` menjadi `C:\xampp4\tomcat`. Tomcat lokal yang diuji adalah versi 8.5.96, bukan Tomcat 9; tujuh query tetap berhasil pada instalasi ini.
+* Petunjuk path Tomcat perlu disesuaikan dari default `C:\xampp\tomcat` menjadi `C:\xampp4\tomcat`. Tomcat lokal yang diuji adalah versi 8.5.96, bukan Tomcat 9; delapan query tetap berhasil pada instalasi ini.
 
 * Petunjuk database perlu disesuaikan untuk laptop ini: `adventureworks_dw` kosong, sedangkan data yang digunakan berada di `adventureworks_dw_clean`. Label database dan versi Tomcat pada halaman OLAP bersifat statis dan tidak mencerminkan konfigurasi aktual; periksa konfigurasi JDBC dan versi server bila ingin memastikan lingkungan yang digunakan.
 

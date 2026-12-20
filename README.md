@@ -636,4 +636,4 @@ Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa langkah tambah
 4. Hasil uji API dan pemeriksaan sintaks (`php -l`, `node --check`).
 5. Masalah yang ditemukan serta perubahan README yang diperlukan.
 
-Hasil uji coba anggota non-penulis README (Siti Annisa Safitri, 20 Desember 2026, 25 screenshot) terdokumentasi di [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md) dan direkapitulasi pada [`laporan/pekan-15.md`](laporan/pekan-15.md). Tag `v1.0` dianggap siap dipakai untuk presentasi setelah uji ini lulus.
+Hasil uji coba anggota non-penulis README (Siti Annisa Safitri, 20 Desember 2026, 40 screenshot) terdokumentasi di [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md) dan direkapitulasi pada [`laporan/pekan-15.md`](laporan/pekan-15.md). Tag `v1.0` dianggap siap dipakai untuk presentasi setelah uji ini lulus.

@@ -205,7 +205,7 @@ Pelaksanaan proyek mengikuti alur metodologi Kimball secara iteratif selama Peka
 | **11** | Implementasi RDBMS & Pengujian Constraint | Eksekusi `sql/ddl.sql` membentuk 7 dimensi + 1 fakta beserta uji PK, FK, dan NOT NULL (`bukti/database/12`–`16`). |
 | **12** | Pembangunan & Eksekusi ETL Pentaho | Pembuatan 8 transformasi (`01-dim-date.ktr` s.d. `08-fact-online-sales.ktr`) dan `job_utama.kjb`; muatan sukses 60.398 fakta + SCD Tipe 2 produk (`bukti/etl/`). |
 | **13–14** | OLAP Mondrian, Calculated Members & Rekonsiliasi | `olap/schema.xml` lolos Schema Workbench (0 error), `DimensionUsage` Waktu, `ordinalColumn="bulan"`, 2 calculated members, 7 kueri MDX vs SQL cocok 100% (`bukti/olap/`). |
-| **15** | Dashboard, Analysis, OLAP View, Deployment & Fresh Install | Backend `api.php`, 3 laman terintegrasi (`wireframe-dashboard.html`, `analysis.html`, `olap-view.html`), Unduh CSV aman, panel MDX/SQL, deployment live `workers.dev`, audit keamanan, dan *fresh-install test* 25 screenshot (`docs/uji-coba-anggota/`). |
+| **15** | Dashboard, Analysis, OLAP View, Deployment & Fresh Install | Backend `api.php`, 3 laman terintegrasi (`wireframe-dashboard.html`, `analysis.html`, `olap-view.html`), Unduh CSV aman, panel MDX/SQL, deployment live `workers.dev`, audit keamanan, dan *fresh-install test* 40 screenshot (`docs/uji-coba-anggota/`). |
 
 ### 3.2 Perancangan Data Warehouse
 - **Grain:** Satu baris pada `fact_online_sales` menyatakan satu baris detail item produk dalam satu transaksi penjualan online (`sales_detail_key`).
@@ -339,11 +339,11 @@ Pengujian konsistensi dilakukan dengan membandingkan angka per tahun (2011–201
 
 | Pengujian | Skenario | Hasil | Bukti |
 |---|---|:---:|---|
-| **Dashboard** | Uji 4 KPI, P1–P7, filter Tahun/Wilayah/Kategori, cross-filter, pencarian pelanggan, Unduh CSV aman, offline fallback | **PASS** | `docs/uji-coba-anggota/1_Dashboard/` (10 PNG) & uji live `workers.dev` |
-| **Analysis** | Uji `api.php?q=analisis`, narasi `data-v`, 4 grafik, Catatan Data, Penjelajah Pesanan 27.659 baris | **PASS** | `docs/uji-coba-anggota/2_Analysis/` (9 PNG) & uji live `workers.dev` |
-| **OLAP** | Uji Mondrian/JPivot (Ringkasan + PB-01–PB-07), drill-down, cookie sesi `JSESSIONID`, panel MDX/SQL | **PASS** | `docs/uji-coba-anggota/3_jpivot/` (6 PNG) & `bukti/olap/` (11 PNG) |
+| **Dashboard** | Uji 4 KPI, P1–P7, filter Tahun/Wilayah/Kategori, cross-filter, pencarian pelanggan, Unduh CSV aman, offline fallback | **PASS** | `docs/uji-coba-anggota/1_Dashboard/` (15 PNG) & uji live `workers.dev` |
+| **Analysis** | Uji `api.php?q=analisis`, narasi `data-v`, 4 grafik, Catatan Data, Penjelajah Pesanan 27.659 baris | **PASS** | `docs/uji-coba-anggota/2_Analysis/` (10 PNG) & uji live `workers.dev` |
+| **OLAP** | Uji Mondrian/JPivot (Ringkasan + PB-01–PB-07, termasuk PB-03 `aw_pelanggan`), drill-down, cookie sesi `JSESSIONID`, panel MDX/SQL | **PASS** | `docs/uji-coba-anggota/3_jpivot/` (15 PNG) & `bukti/olap/` (11 PNG) |
 | **Keamanan & Proxy** | Uji blokir `/api/create_readonly_user.sql` (`403`), `/api/config.php` (`403`), `POST` (`405`), fallback `530→502`, zero credentials di Git | **PASS** | `worker.js`, `dashboard/.assetsignore`, audit live `workers.dev` |
-| **Fresh-Install Test** | Instalasi ulang dari nol mengikuti `README.md` oleh anggota non-penulis README (**Siti Annisa Safitri**, 20 Des 2026) | **PASS** | `docs/uji-coba-anggota/catatan-uji-coba-anggota.md` + 25 screenshot PNG |
+| **Fresh-Install Test** | Instalasi ulang dari nol mengikuti `README.md` oleh anggota non-penulis README (**Siti Annisa Safitri**, 20 Des 2026) | **PASS** | `docs/uji-coba-anggota/catatan-uji-coba-anggota.md` + 40 screenshot PNG |
 
 ### 3.11 Tautan Produk dan Repositori
 - **Repositori GitHub:** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline
@@ -408,5 +408,5 @@ Seluruh berkas lampiran teknis tersimpan rapi di repositori tanpa menyertakan pa
 - **Lampiran B — Kamus Data, Bus Matrix & Mapping Sumber–Target:** [`docs/kamus-data.md`](../docs/kamus-data.md), [`docs/bus-matrix.md`](../docs/bus-matrix.md), [`docs/mapping.md`](../docs/mapping.md), [`docs/scd-strategy.md`](../docs/scd-strategy.md).
 - **Lampiran C — DDL, SQL Validasi, Query MDX & Konfigurasi Non-Rahasia:** [`sql/ddl.sql`](../sql/ddl.sql), [`sql/pengujian/`](../sql/pengujian/), [`olap/schema.xml`](../olap/schema.xml), [`olap/query.mdx`](../olap/query.mdx), [`olap/sql/pembanding/`](../olap/sql/pembanding/), [`dashboard/api/config.example.php`](../dashboard/api/config.example.php).
 - **Lampiran D — Bukti Screenshot Tambahan Database, ETL, & OLAP:** [`bukti/database/`](../bukti/database/) (17 PNG), [`bukti/etl/`](../bukti/etl/) (6 PNG), [`bukti/olap/`](../bukti/olap/) (11 PNG), [`bukti/audit-final/`](../bukti/audit-final/) (2 PNG).
-- **Lampiran E — Bukti Fresh-Install Test & Kontribusi Anggota:** [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md) beserta 25 screenshot PNG pada folder `1_Dashboard/`, `2_Analysis/`, dan `3_jpivot/`.
+- **Lampiran E — Bukti Fresh-Install Test & Kontribusi Anggota:** [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md) beserta 40 screenshot PNG pada folder `1_Dashboard/`, `2_Analysis/`, dan `3_jpivot/`.
 - **Lampiran F — Bukti Deployment Cloudflare Workers:** [`worker.js`](../worker.js), [`wrangler.jsonc`](../wrangler.jsonc), [`dashboard/.assetsignore`](../dashboard/.assetsignore), dan [`README.md`](../README.md).
