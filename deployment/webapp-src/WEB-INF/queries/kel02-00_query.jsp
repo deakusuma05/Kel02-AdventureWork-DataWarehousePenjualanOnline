@@ -6,4 +6,4 @@
   catalogUri="/WEB-INF/queries/adventureworks_online_sales.xml" connectionPooling="false">
 SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders], [Measures].[Active Customers], [Measures].[Order Quantity], [Measures].[Estimated Promo Discount], [Measures].[Orders Without CurrencyRate]} ON COLUMNS FROM [OnlineSalesCube]
 </jp:mondrianQuery>
-<% session.setAttribute("title01", "Kelompok 02 - OnlineSalesCube - 00_query"); session.setAttribute("kel02Query", "kel02-00_query"); %>
+<% session.setAttribute("title01", "Kelompok 02 - Q0 baseline (bukan PB)"); session.setAttribute("kel02Query", "kel02-00_query"); %>

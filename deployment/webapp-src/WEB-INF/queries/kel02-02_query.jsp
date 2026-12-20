@@ -6,4 +6,4 @@
   catalogUri="/WEB-INF/queries/adventureworks_online_sales.xml" connectionPooling="false">
 SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity]} ON COLUMNS, NON EMPTY TopCount([Produk.Katalog].[Produk].Members,10,[Measures].[Sales Amount]) ON ROWS FROM [OnlineSalesCube]
 </jp:mondrianQuery>
-<% session.setAttribute("title01", "Kelompok 02 - OnlineSalesCube - 02_query"); session.setAttribute("kel02Query", "kel02-02_query"); %>
+<% session.setAttribute("title01", "Kelompok 02 - PB-02 kontribusi produk (Q2)"); session.setAttribute("kel02Query", "kel02-02_query"); %>

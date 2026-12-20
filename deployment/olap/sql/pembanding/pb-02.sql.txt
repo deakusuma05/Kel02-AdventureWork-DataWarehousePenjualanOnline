@@ -1,0 +1,22 @@
+-- PB-02: Kontribusi nilai per kategori, subkategori dan produk.
+-- READ-ONLY. Aturan seri: nilai DESC, lalu natural ID ASC.
+USE adventureworks_dw_haura_bersih;
+SELECT p.category_name, p.subcategory_name, p.product_id,
+       MIN(p.product_name) AS product_name,
+       ROUND(SUM(f.line_total), 4) AS sales_amount,
+       SUM(f.order_qty) AS units,
+       COUNT(DISTINCT f.sales_order_id) AS distinct_orders
+FROM v_online_sales_cube f
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY p.category_name, p.subcategory_name, p.product_id
+ORDER BY SUM(f.line_total) DESC, p.product_id;
+
+-- Subtotal per kategori (jangan menjumlahkan Distinct Orders antar subkategori).
+SELECT p.category_name,
+       ROUND(SUM(f.line_total), 4) AS sales_amount,
+       SUM(f.order_qty) AS units,
+       COUNT(DISTINCT f.sales_order_id) AS distinct_orders
+FROM v_online_sales_cube f
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY p.category_name
+ORDER BY SUM(f.line_total) DESC;

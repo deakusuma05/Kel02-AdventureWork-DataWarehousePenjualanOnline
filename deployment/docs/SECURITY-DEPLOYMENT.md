@@ -13,10 +13,12 @@
   terpisah, hardening (ProtectSystem, NoNewPrivileges, Resource limits).
 - **Secret**: `/opt/kel02-dwo/private` mode 751 root:root; subdirektori per layanan 750;
   file secret mode 400 milik akun yang memakai. Tidak pernah dicetak atau di-commit.
-- **Database**: akun aplikasi read-only (`kel02_local_olap_ro`) dengan 15 objek yang
-  diizinkan; view INVOKER; data pelanggan dipseudonymisasi di server.
-- **API**: hanya tiga entry point PHP (`/api/dashboard.php`, `/api/orders.php`,
-  `/api/olap/live-status`); sumber PHP tidak pernah disajikan statis; CSRF via
+- **Database**: akun aplikasi read-only (`kel02_local_olap_ro`) dengan objek yang
+  diizinkan; view INVOKER; data pelanggan dipseudonymisasi di server. Level JPivot
+  `Pelanggan` memakai `dim_customer_public.customer_pseudonym`, bukan `customer_name`
+  (lihat `docs/TEMUAN-PRIVASI-PELANGGAN.md`).
+- **API**: hanya empat entry point PHP (`/api/dashboard.php`, `/api/orders.php`,
+  `/api/olap/live-status`, `/api/pb.php`); sumber PHP tidak pernah disajikan statis; CSRF via
   `Sec-Fetch-Site`; parameter divalidasi; tidak ada PII di respons.
 - **Dependensi**: FOP 0.94 PrintServlet (CVE-2017-5661) dihapus; scan OSV terlampir di
   `security/osv-dependency-scan.json`.

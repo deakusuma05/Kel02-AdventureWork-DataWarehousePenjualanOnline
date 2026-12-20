@@ -6,4 +6,4 @@
   catalogUri="/WEB-INF/queries/adventureworks_online_sales.xml" connectionPooling="false">
 SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Kurs.Referensi].[Status Kurs].Members ON ROWS FROM [OnlineSalesCube]
 </jp:mondrianQuery>
-<% session.setAttribute("title01", "Kelompok 02 - OnlineSalesCube - 06_query"); session.setAttribute("kel02Query", "kel02-06_query"); %>
+<% session.setAttribute("title01", "Kelompok 02 - PB-06 mata uang dan kurs (Q7 / Q7b)"); session.setAttribute("kel02Query", "kel02-06_query"); %>

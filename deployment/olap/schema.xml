@@ -30,9 +30,9 @@ OLAP runtime unverified in this environment; run MDX smoke tests on your server.
     </Dimension>
     <Dimension name="Pelanggan" foreignKey="customer_key">
       <Hierarchy name="Profil" hasAll="true" allMemberName="Semua Pelanggan" primaryKey="customer_key">
-        <Table name="dim_customer"/>
+        <Table name="dim_customer_public"/>
         <Level name="Tipe Pelanggan" column="customer_type" type="String" uniqueMembers="false"/>
-        <Level name="Pelanggan" column="customer_id" nameColumn="customer_name" type="Numeric" uniqueMembers="false"/>
+        <Level name="Pelanggan" column="customer_id" nameColumn="customer_pseudonym" type="Numeric" uniqueMembers="false"/>
       </Hierarchy>
     </Dimension>
     <Dimension name="Wilayah" foreignKey="territory_key">

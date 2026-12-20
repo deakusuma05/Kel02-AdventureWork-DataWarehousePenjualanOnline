@@ -40,17 +40,17 @@
   </section>
 
   <section class="kel02-card" id="semua-analisis">
-    <h2>Semua analisis (Q0-Q7)</h2>
-    <p>Kartu query terpisah; pivot awal tetap tersedia di <a href="view.jsp?query=mondrian">OLAP View</a>.</p>
+    <h2>Semua analisis (PB-01–PB-07)</h2>
+    <p>Label PB adalah penomoran bisnis utama; Q adalah alias teknis lama. Pivot awal tetap tersedia di <a href="view.jsp?query=mondrian">OLAP View</a>. Ringkasan tiap pertanyaan ada di <a href="/analysis">Analysis</a>.</p>
     <ul class="kel02-query-cards">
-      <li><a href="view.jsp?query=kel02-00_query"><b>Q0</b> Ringkasan ukuran utama</a></li>
-      <li><a href="view.jsp?query=kel02-01_query"><b>Q1</b> Tren penjualan per waktu</a></li>
-      <li><a href="view.jsp?query=kel02-02_query"><b>Q2</b> Kinerja produk</a></li>
-      <li><a href="view.jsp?query=kel02-03_query"><b>Q3</b> Profil pelanggan</a></li>
-      <li><a href="view.jsp?query=kel02-04_query"><b>Q4</b> Sebaran wilayah</a></li>
-      <li><a href="view.jsp?query=kel02-05_query"><b>Q5</b> Efek promosi</a></li>
-      <li><a href="view.jsp?query=kel02-06_query"><b>Q6</b> Status kurs</a></li>
-      <li><a href="view.jsp?query=kel02-07_query"><b>Q7</b> Metode pengiriman</a></li>
+      <li><a href="view.jsp?query=kel02-00_query"><b>Q0</b> Ringkasan ukuran utama (baseline, bukan PB)</a></li>
+      <li><a href="view.jsp?query=kel02-01_query"><b>PB-01</b> Tren penjualan per waktu <small>(Q1)</small></a> · <a href="/analysis#pb-01">detail</a></li>
+      <li><a href="view.jsp?query=kel02-02_query"><b>PB-02</b> Kinerja produk <small>(Q2)</small></a> · <a href="/analysis#pb-02">detail</a></li>
+      <li><a href="view.jsp?query=kel02-03_query"><b>PB-03</b> Profil pelanggan <small>(Q4)</small></a> · <a href="/analysis#pb-03">detail</a></li>
+      <li><a href="view.jsp?query=kel02-04_query"><b>PB-04</b> Sebaran wilayah <small>(Q3)</small></a> · <a href="/analysis#pb-04">detail</a></li>
+      <li><a href="view.jsp?query=kel02-05_query"><b>PB-05</b> Efek promosi <small>(Q5)</small></a> · <a href="/analysis#pb-05">detail</a></li>
+      <li><a href="view.jsp?query=kel02-06_query"><b>PB-06</b> Status kurs <small>(Q7 · Q7b)</small></a> · <a href="/analysis#pb-06">detail</a></li>
+      <li><a href="view.jsp?query=kel02-07_query"><b>PB-07</b> Metode pengiriman <small>(Q6)</small></a> · <a href="/analysis#pb-07">detail</a></li>
     </ul>
   </section>
 

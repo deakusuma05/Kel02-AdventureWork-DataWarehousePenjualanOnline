@@ -6,3 +6,5 @@ tests/olap-landing.sh
 tests/olap-visual.sh
 tests/run-all.sh
 tests/package-completeness.sh
+tests/packaging-hygiene.sh
+tests/pb-contract.sh

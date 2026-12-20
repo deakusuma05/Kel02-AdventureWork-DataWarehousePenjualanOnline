@@ -6,4 +6,4 @@
   catalogUri="/WEB-INF/queries/adventureworks_online_sales.xml" connectionPooling="false">
 SELECT {[Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Wilayah.Geografi].[Wilayah].Members ON ROWS FROM [OnlineSalesCube]
 </jp:mondrianQuery>
-<% session.setAttribute("title01", "Kelompok 02 - OnlineSalesCube - 04_query"); session.setAttribute("kel02Query", "kel02-04_query"); %>
+<% session.setAttribute("title01", "Kelompok 02 - PB-04 kontribusi wilayah (Q3)"); session.setAttribute("kel02Query", "kel02-04_query"); %>

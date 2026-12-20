@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0789d8">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Analysis Kelompok 02 - tujuh pertanyaan bisnis AdventureWorks Online Sales dengan anchor pb-01 sampai pb-07.">
+  <title>Kelompok 02 | Analysis - Tujuh Pertanyaan Bisnis</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <link rel="stylesheet" href="/assets/kelompok02-referensi-final.css">
+  <link rel="stylesheet" href="/assets/kelompok02-warna-rapi-final.css">
+  <link rel="stylesheet" href="/assets/k02-pb.css">
+</head>
+<body>
+<a class="page-skip" href="#main-content">Langsung ke konten analysis</a>
+<div class="app-shell layout-wide" data-build="K02-PB-20261220">
+  <header class="topbar">
+    <nav aria-label="Navigasi utama" class="top-nav">
+      <a href="/">Dashboard</a>
+      <a aria-current="page" class="active" href="/analysis">Analysis</a>
+      <a href="/eksplorasi">Eksplorasi</a>
+      <a href="/olap/">OLAP View</a>
+    </nav>
+    <span class="status-chip"><i></i><span>7 pertanyaan bisnis</span></span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <section class="hero"><div class="hero-content">
+      <h1>Analysis: tujuh pertanyaan bisnis</h1>
+      <p>Setiap pertanyaan memakai data aktif, periode dan filter yang jelas, nilai beserta satuan, temuan dan rekomendasi. Label PB adalah penomoran bisnis utama; Q adalah alias teknis lama. Semua angka dihitung dari snapshot anonim, bukan angka contoh.</p>
+    </div></section>
+    <nav aria-label="Daftar pertanyaan bisnis" class="pb-toc" id="analysis-toc">
+      <a href="#pb-01">PB-01 Tren bulanan</a>
+      <a href="#pb-02">PB-02 Kontribusi produk</a>
+      <a href="#pb-03">PB-03 Nilai pelanggan</a>
+      <a href="#pb-04">PB-04 Kontribusi wilayah</a>
+      <a href="#pb-05">PB-05 Kontribusi promosi</a>
+      <a href="#pb-06">PB-06 Mata uang dan kurs</a>
+      <a href="#pb-07">PB-07 Metode pengiriman</a>
+    </nav>
+    <p class="small-note">Nilai penjualan dalam satuan sumber tanpa konversi mata uang. Distinct orders tidak dijumlahkan lintas kelompok. Tahun parsial diberi catatan.</p>
+    <div class="pb-grid" data-pb-answers="" id="analysis-answers"></div>
+  </main>
+  <footer class="footer"><span>Kelompok 02 - Data Warehouse Penjualan Online</span><span>Analysis dari snapshot anonim</span></footer>
+</div>
+<script defer src="/assets/k02-pb.js"></script>
+<script defer src="/assets/jawaban-bisnis-pb.js"></script>
+<script defer src="/assets/k02-analysis.js"></script>
+</body>
+</html>

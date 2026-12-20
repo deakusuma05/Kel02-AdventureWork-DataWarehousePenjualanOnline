@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0789d8">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Eksplorasi Kelompok 02 - menelusuri hierarki snapshot penjualan online per dimensi, dengan tautan ke pertanyaan bisnis PB dan JPivot.">
+  <title>Kelompok 02 | Eksplorasi - Hierarki Data Penjualan</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <link rel="stylesheet" href="/assets/kelompok02-referensi-final.css">
+  <link rel="stylesheet" href="/assets/kelompok02-warna-rapi-final.css">
+  <link rel="stylesheet" href="/assets/k02-pb.css">
+</head>
+<body>
+<a class="page-skip" href="#main-content">Langsung ke konten eksplorasi</a>
+<div class="app-shell layout-wide" data-build="K02-EKSPLORASI-20261220">
+  <header class="topbar">
+    <nav aria-label="Navigasi utama" class="top-nav">
+      <a href="/">Dashboard</a>
+      <a href="/analysis">Analysis</a>
+      <a aria-current="page" class="active" href="/eksplorasi">Eksplorasi</a>
+      <a href="/olap/">OLAP View</a>
+    </nav>
+    <span class="status-chip"><i></i><span>Hierarki snapshot</span></span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <section class="hero"><div class="hero-content">
+      <h1>Eksplorasi hierarki penjualan</h1>
+      <p>Pilih dimensi, lalu klik anggota untuk turun level. Setiap angka dihitung dari snapshot aktif dan mengikuti jalur drill yang terlihat. Tautan ke pertanyaan bisnis (PB) dan JPivot disediakan di sisi kanan.</p>
+    </div></section>
+    <div id="explore-root">
+      <section class="filter-deck explore-deck" aria-label="Kontrol eksplorasi">
+        <div class="filter-fields">
+          <label>Hierarki<select id="explore-hierarchy"></select></label>
+          <label>Ukuran<select id="explore-measure">
+            <option value="nilai">Nilai penjualan</option>
+            <option value="pesanan">Pesanan unik</option>
+            <option value="unit">Unit terjual</option>
+          </select></label>
+          <button class="reset-button" id="explore-reset" type="button">Kembali ke akar</button>
+        </div>
+      </section>
+      <section class="explore-panel" aria-label="Hasil eksplorasi">
+        <div class="explore-head">
+          <div>
+            <nav aria-label="Jalur drill" class="explore-crumb" id="explore-crumb"></nav>
+            <h2 id="explore-level">Level</h2>
+          </div>
+          <div class="explore-links">
+            <strong class="pb-badge" id="explore-pb"></strong>
+            <a class="pb-link alt" id="explore-analysis" href="/analysis">Detail di Analysis</a>
+            <a class="pb-link" id="explore-jpivot" href="/olap/">Buka JPivot</a>
+          </div>
+        </div>
+        <div class="explore-summary">
+          <div><span>Total pada jalur ini</span><strong id="explore-total">-</strong></div>
+          <div><span>Pesanan &amp; detail</span><strong id="explore-total-orders">-</strong></div>
+          <div><span>Jumlah anggota</span><strong id="explore-count">-</strong></div>
+        </div>
+        <div class="explore-bars" id="explore-bars"></div>
+        <p class="small-note" id="explore-note">Memuat snapshot…</p>
+      </section>
+    </div>
+  </main>
+  <footer class="footer"><span>Kelompok 02 - Data Warehouse Penjualan Online</span><span>Eksplorasi dari snapshot anonim</span></footer>
+</div>
+<script defer src="/assets/k02-pb.js"></script>
+<script defer src="/assets/k02-eksplorasi.js"></script>
+</body>
+</html>

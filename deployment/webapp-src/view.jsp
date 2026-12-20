@@ -49,7 +49,7 @@
     <a href="/eksplorasi">Eksplorasi</a>
     <a href="/olap/" class="active" aria-current="page">OLAP View</a>
     <a href="/olap/index.jsp">Daftar cube</a>
-    <a href="/olap/index.jsp#semua-analisis">Semua analisis</a>
+    <a href="/olap/index.jsp#semua-analisis">Semua analisis (PB-01–PB-07)</a>
   </nav>
 </header>
 

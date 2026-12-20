@@ -34,6 +34,7 @@ http://:8081 {
 	@api_dashboard path /api/dashboard.php
 	@api_orders    path /api/orders.php
 	@api_live      path /api/olap/live-status
+	@api_pb        path /api/pb.php
 	handle @api_dashboard {
 		root * @APP_ROOT@/current/app
 		rewrite * /dashboard/api/dashboard.php
@@ -42,6 +43,11 @@ http://:8081 {
 	handle @api_orders {
 		root * @APP_ROOT@/current/app
 		rewrite * /dashboard/api/orders.php
+		php_fastcgi 127.0.0.1:9000
+	}
+	handle @api_pb {
+		root * @APP_ROOT@/current/app
+		rewrite * /dashboard/api/pb.php
 		php_fastcgi 127.0.0.1:9000
 	}
 	handle @api_live {
