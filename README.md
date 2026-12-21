@@ -727,10 +727,10 @@ Tag `v1.0` dipakai sebagai penanda commit final pengumpulan proyek ([`laporan/DW
 
 ## 17. Mode Failover: Tomcat Laptop + Non-Cloudflare Tunnel (Saat Server LXC Down)
 
-Apabila server kampus LXC (`kel02-dwo.islab.web.id`) sedang pemeliharaan atau mengalami gangguan koneksi (misalnya HTTP `502`/`530`), seluruh aplikasi 4 laman beserta **Tomcat 9 + Mondrian/JPivot Native (17 kontrol toolbar)** dapat langsung ditayangkan dari laptop menggunakan **tunnel HTTPS non-Cloudflare** (`pinggy.io` port 443 / `localhost.run` OpenSSH / `localtunnel` / `ngrok`) melalui satu perintah:
+Apabila server kampus LXC (`kel02-dwo.islab.web.id`) sedang pemeliharaan atau mengalami gangguan koneksi (misalnya HTTP `502`/`530`), seluruh aplikasi 4 laman beserta **MySQL Live + Tomcat 9 Mondrian/JPivot Native (17 kontrol toolbar)** dapat langsung ditayangkan dari laptop menggunakan **tunnel HTTPS non-Cloudflare** (`localhost.run` OpenSSH) melalui satu perintah (jalankan dari root folder repo, atau gunakan path lengkap berkas `.ps1`):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\START-LAPTOP-FAILOVER-TUNNEL.ps1 -DeployVercel
+powershell -ExecutionPolicy Bypass -File ".\scripts\START-LAPTOP-FAILOVER-TUNNEL.ps1"
 ```
 
 Skrip tersebut secara otomatis:
