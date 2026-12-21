@@ -2,11 +2,10 @@
 
 **Kelompok 2 | Proyek Data Warehouse | Sistem Informasi — UPN "Veteran" Jawa Timur**
 
-> **Tautan Aplikasi Live & Demo EAS (Siap Uji):**
-> - **Jalur Live Demo Utama EAS — Cloudflare Workers (Dashboard, Analysis, MySQL PDO Live & Mondrian JPivot Live + Panel MDX/SQL):** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/
-> - **Jalur Publik 24/7 — Vercel (Dashboard Snapshot Non-PII, Analysis & Eksplorasi Sankey):** https://kel02-online-sales-dashboard.vercel.app/
-> - **Origin LXC Proxmox (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
-> - **OLAP JPivot Native via Proxy LXC (17 Toolbar & 9 Query Resmi):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
+> **Tautan Aplikasi Produksi Live (Siap Uji):**
+> - **Dashboard, Analysis, Eksplorasi Sankey & OLAP View (Vercel):** https://kel02-online-sales-dashboard.vercel.app/
+> - **Origin LXC (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
+> - **OLAP JPivot Native Langsung (17 Toolbar & 9 Query Resmi):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
 
 ## 1. Deskripsi Proyek
 
@@ -191,6 +190,7 @@ adventureworks-online-sales-dw/
 │
 ├── README.md
 ├── .gitignore
+├── koneksi.example.json               # Contoh konfigurasi koneksi DB baca-saja (tanpa password asli)
 │
 ├── docs/
 │   ├── bus-matrix.md
@@ -259,9 +259,8 @@ adventureworks-online-sales-dw/
 │   ├── pekan-14.md
 │   ├── pekan-15.md
 │   ├── laporan-akhir-proyek.md
-│   ├── Laporan-Akhir-Proyek-Kelompok-02-FINAL.pdf   # Versi formal UPN (Times New Roman + logo resmi)
-│   ├── audit-perbandingan-dashboard-eas.md
-│   └── Audit-Perbandingan-Dashboard-EAS.pdf
+│   ├── DW-Kelompok-2-Laporan-Akhir.pdf        # Nama berkas resmi pengumpulan ILMU2 (Kubela Pekan 15)
+│   └── Laporan-Akhir-Proyek-Kelompok-02.pdf
 │
 ├── etl/
 │   ├── t01_ekstrak.ktr
@@ -279,6 +278,7 @@ adventureworks-online-sales-dw/
 │
 ├── olap/                              # Paket Mondrian/JPivot untuk replikasi lokal XAMPP (bagian 16)
 │   ├── schema.xml
+│   ├── queries.json
 │   ├── query.mdx
 │   ├── sql/pembanding/
 │   └── tomcat/
@@ -296,12 +296,10 @@ adventureworks-online-sales-dw/
 │   ├── scripts/
 │   └── tests/
 │
-├── vercel-site/                       # Frontend produksi Vercel + proxy OLAP resilient (api/olap-proxy.js)
-├── worker.js                          # Reverse proxy Cloudflare Workers (/api/api.php & /mondrian/*)
-└── wrangler.jsonc                     # Konfigurasi Cloudflare Workers (static dashboard/ + proxy origin)
+└── vercel-site/                       # Frontend produksi Vercel + proxy OLAP resilient (api/olap-proxy.js)
 ```
 **Peta Jalur Penggunaan:**
-- **Replikasi lokal Windows/XAMPP & Live Demo Cloudflare Workers (Bagian 16):** gunakan folder `sql/adventureworks_dw (2).sql`, `dashboard/`, `olap/`, `worker.js`, dan `wrangler.jsonc`.
+- **Replikasi lokal Windows/XAMPP (Bagian 16):** gunakan folder `sql/adventureworks_dw (2).sql`, `dashboard/`, dan `olap/`.
 - **Produksi & Deployment Linux LXC / Vercel:** gunakan folder `deployment/` (disertai verifikasi checksum `SHA256SUMS` dan 320+ tes otomatis) serta `vercel-site/`.
 
 ## 12. Tim Proyek
@@ -419,9 +417,9 @@ Checklist ini diperbarui berdasarkan bukti yang tersedia dalam repositori.
 
 **AdventureWorks Online Sales Data Warehouse**
 
-Program Studi Sistem Informasi  
-Fakultas Ilmu Komputer  
-Universitas Pembangunan Nasional “Veteran” Jawa Timur  
+Program Studi Sistem Informasi
+Fakultas Ilmu Komputer
+Universitas Pembangunan Nasional “Veteran” Jawa Timur
 2026
 
 ## 16. Panduan Instalasi dari Nol (Windows)
@@ -440,13 +438,23 @@ Ikuti bagian ini dari atas ke bawah pada laptop baru. Semua perintah PowerShell 
 
 ### 16.2 Instal aplikasi yang diperlukan
 
+| Perangkat Lunak | Versi Teruji / Rekomendasi | Kegunaan |
+|---|---|---|
+| **Git** | `2.40+` (`2.49.0.windows.1`) | Mengambil kode sumber & tag `v1.0` |
+| **MySQL / MariaDB (XAMPP / Laragon)** | MariaDB `10.4.32` atau MySQL `8.0+` / `8.4` | DBMS sumber OLTP `adventureworks` & DW `adventureworks_dw` (port `3306`) |
+| **Pentaho Data Integration (PDI)** | `9.4 CE` (Spoon GUI / `Kitchen.bat` CLI) | Eksekusi job ETL dari nol (`etl/job_utama.kjb`) |
+| **PHP** | `8.0.30+` / `8.2` / `8.4` (ekstensi `pdo_mysql` aktif) | Menjalankan API baca-saja `dashboard/api/api.php` (port `3333`) |
+| **Java JDK** | OpenJDK / Temurin `11` (`11.0.32`) | Runtime Apache Tomcat & Pentaho |
+| **Apache Tomcat** | `8.5.96` atau `9.0.x` | Menjalankan web application Mondrian + JPivot (port `8080`) |
+| **MySQL Connector/J** | `8.0.33` (`com.mysql.jdbc.Driver`) | Driver JDBC di `webapps\mondrian\WEB-INF\lib` |
+
 Install atau siapkan:
 
 1. **Git** untuk mengambil repository.
-2. **XAMPP** yang memiliki MySQL/MariaDB, PHP, Apache, dan Tomcat 9.
-3. **Java** yang kompatibel dengan Tomcat 9.
-4. **Mondrian + JPivot web application** pada Tomcat. Runtime Mondrian tidak disertakan sebagai installer di repository ini; folder `olap/tomcat/` berisi file konfigurasi dan query proyek.
-5. **MySQL Connector/J** yang sesuai dengan runtime Mondrian. Deployment yang diuji memakai driver legacy `com.mysql.jdbc.Driver`.
+2. **XAMPP** (atau Laragon) yang memiliki MySQL/MariaDB, PHP, Apache, dan Tomcat 8.5.96 / 9.
+3. **Java JDK 11** yang kompatibel dengan Tomcat & Pentaho PDI.
+4. **Pentaho Data Integration (PDI 9.x)** bila ingin menjalankan pipeline ETL dari database sumber OLTP (`adventureworks`), atau langsung gunakan dump hasil ETL terverifikasi pada Bagian 16.5 Opsi B.
+5. **Mondrian + JPivot web application** pada Tomcat (`webapps\mondrian`) beserta JAR **MySQL Connector/J** di `WEB-INF\lib`. Folder `olap/tomcat/` berisi file konfigurasi dan 8 query proyek.
 
 Pastikan port berikut tidak sedang dipakai aplikasi lain:
 
@@ -480,9 +488,26 @@ Buka **XAMPP Control Panel**, lalu klik **Start** pada:
 
 Untuk dashboard, langkah berikut menggunakan PHP built-in server sehingga Apache tidak wajib dipakai untuk URL port `3333`. Apache tetap boleh dinyalakan jika diperlukan komponen lain.
 
-### 16.5 Impor database Data Warehouse
+### 16.5 Membangun atau mengimpor database Data Warehouse
 
-Gunakan satu dump saja. Dump yang direkomendasikan untuk proyek ini adalah [`sql/adventureworks_dw (2).sql`](sql/adventureworks_dw%20(2).sql). Jangan mengimpor beberapa dump berbeda ke database yang sama.
+Tersedia dua jalur yang menghasilkan skema dan total fakta yang sama (`60.398` baris fakta, `27.659` pesanan unik, `29.358.677,22`):
+
+#### Opsi A — Membangun dari Nol Penuh (Sumber OLTP → DDL → ETL Pentaho)
+
+1. Pastikan database sumber OLTP `adventureworks` sudah terpasang di MySQL/MariaDB lokal (bersifat read-only).
+2. Jalankan DDL pembentukan skema target Data Warehouse (`sql/ddl.sql`, idempoten):
+   ```powershell
+   cmd /c 'mysql -u root -p < "sql\ddl.sql"'
+   ```
+3. Jalankan Master Job ETL Pentaho (`etl/job_utama.kjb`) melalui **Spoon GUI** (*Open* `etl/job_utama.kjb` → sesuaikan parameter koneksi MySQL lokal bila berbeda → klik **Run**), atau melalui **Kitchen CLI**:
+   ```powershell
+   & "C:\data-integration\Kitchen.bat" /file:"$PWD\etl\job_utama.kjb" /level:Basic
+   ```
+   Job ini secara berurutan memuat ketujuh tabel dimensi (`01-dim-date.ktr` s.d. `07-dim-ship-method.ktr`, termasuk SCD Tipe 2 pada `dim_product` dan *unknown member* `-1`) lalu memuat `fact_online_sales` (`08-fact-online-sales.ktr`, idempoten tanpa duplikasi).
+
+#### Opsi B — Impor Cepat DW Siap Pakai (Direkomendasikan bila tanpa Pentaho PDI)
+
+Gunakan satu dump saja. Dump yang direkomendasikan untuk proyek ini adalah [`sql/adventureworks_dw (2).sql`](sql/adventureworks_dw%20%282%29.sql). Jangan mengimpor beberapa dump berbeda ke database yang sama.
 
 **Cara melalui phpMyAdmin:**
 
@@ -689,6 +714,18 @@ Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa langkah tambah
 Bukti pengujian yang telah diselesaikan:
 - **Uji coba dari nol oleh anggota non-penulis README** (Siti Annisa Safitri, 20 Desember 2026, 40 screenshot): [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md) & [`laporan/pekan-15.md`](laporan/pekan-15.md).
 - **Uji otomatis end-to-end OLAP JPivot 17 kontrol, 9 query resmi, & 9 skenario keamanan pada LXC & Vercel** (21 Desember 2026): [`docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md).
-- **Audit perbandingan live Cloudflare Workers (`workers.dev`) vs Vercel/LXC & kesiapan EAS** (21 Desember 2026): [`laporan/audit-perbandingan-dashboard-eas.md`](laporan/audit-perbandingan-dashboard-eas.md).
 
-Tag `v1.0` dianggap siap dipakai untuk pengumpulan akhir setelah commit final terpadu diverifikasi.
+Tag `v1.0` dipakai sebagai penanda commit final pengumpulan proyek ([`laporan/DW-Kelompok-2-Laporan-Akhir.pdf`](laporan/DW-Kelompok-2-Laporan-Akhir.pdf)).
+
+## 17. Mode Failover: Tomcat Laptop + Non-Cloudflare Tunnel (Saat Server LXC Down)
+
+Apabila server kampus LXC (`kel02-dwo.islab.web.id`) sedang pemeliharaan atau mengalami gangguan koneksi (misalnya HTTP `502`/`530`), seluruh aplikasi 4 laman beserta **Tomcat 9 + Mondrian/JPivot Native (17 kontrol toolbar)** dapat langsung ditayangkan dari laptop menggunakan **tunnel HTTPS non-Cloudflare** (`pinggy.io` port 443 / `localhost.run` OpenSSH / `localtunnel` / `ngrok`) melalui satu perintah:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\START-LAPTOP-FAILOVER-TUNNEL.ps1 -DeployVercel
+```
+
+Skrip tersebut secara otomatis:
+1. Menyalakan MySQL (`:3306`), Tomcat 9 (`:8080`), PHP API baca-saja (`:8098`), dan Unified Failover Gateway (`:8099`).
+2. Membuka tunnel HTTPS publik non-Cloudflare dengan auto-fallback antar-provider dan memverifikasi `/olap/view.jsp?query=mondrian` mengembalikan **HTTP 200**.
+3. Memperbarui konfigurasi failover (`vercel-site/olap/failover-origin.json` & `vercel-site/api/olap-proxy.js`) sehingga domain utama `https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian` otomatis beralih (*auto-failover* + *sticky `JSESSIONID`*) ke Tomcat laptop tanpa mengubah URL yang diakses pengguna/penguji.

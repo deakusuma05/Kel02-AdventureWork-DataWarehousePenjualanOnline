@@ -1,7 +1,7 @@
 # Bus Matrix — Data Warehouse Penjualan Online AdventureWorks
 
-**Kelompok 2 · Data Warehouse & OLAP · Sistem Informasi UPN “Veteran” Jawa Timur**  
-**Versi:** 1.2 — pembaruan status implementasi ETL & validasi DW fisik, 3 November 2026  
+**Kelompok 2 · Data Warehouse & OLAP · Sistem Informasi UPN “Veteran” Jawa Timur**
+**Versi:** 1.2 — pembaruan status implementasi ETL & validasi DW fisik, 3 November 2026
 **Status:** **Telah Diimplementasikan & Tervalidasi** (Pipeline ETL PDI dan database target `adventureworks_dw` berhasil dibangun dan tervalidasi).
 
 **Penanggung jawab:** Siti Anisa Safitri (dimensional modeling), Fivediniar Edra Primaulidina (ETL), Alifa Zuriyatul Haq (kualitas data), Haura Taqiya Azza Nabila (OLAP/dashboard), dan Dea Kusuma Ningrum (koordinasi/keputusan bisnis).
@@ -258,9 +258,9 @@ Sebelum menyimpan hasil, catat DBMS/versi, nama database/schema, zona waktu kone
 | DQ-11 | Keamanan sumber | OLTP tetap baca-saja; tabel DW dibuat dalam target terpisah | ✅ **Lolos** (Database `adventureworks_dw`) |
 | DQ-12 | Pemuatan ulang | Re-run ETL terorkestrasi tanpa duplikasi | ✅ **Lolos** (Job `etl/jobs/online-sales-etl.kjb`) |
 
-> **Bukti Verifikasi:**  
-> 1. Eksekusi job orkestrasi Pentaho PDI berhasil tanpa error (`result=[true]`): [`etl/documentation/00-job-orchestration-success.png`](file:///c:/Mata%20Kuliah/DWO/Final%20Project/AdventureWork-DataWarehousePenjualanOnline-main/etl/documentation/00-job-orchestration-success.png).  
-> 2. Query verifikasi rekonsiliasi data pada database target `adventureworks_dw.fact_online_sales`: [`bukti/database/validation-fact-online-sales.png`](file:///c:/Mata%20Kuliah/DWO/Final%20Project/AdventureWork-DataWarehousePenjualanOnline-main/bukti/database/validation-fact-online-sales.png). Seluruh angka kontrol (60.398 baris, 27.659 pesanan, 60.398 unit, dan nominal 29.358.677,22) cocok 100% secara presisi.
+> **Bukti Verifikasi:**
+> 1. Eksekusi job orkestrasi Pentaho PDI berhasil tanpa error (`result=[true]`): [`bukti/etl/03-job-utama-sukses.png`](../bukti/etl/03-job-utama-sukses.png).
+> 2. Query verifikasi rekonsiliasi data pada database target `adventureworks_dw.fact_online_sales`: [`bukti/database/validation-fact-online-sales.png`](../bukti/database/validation-fact-online-sales.png). Seluruh angka kontrol (60.398 baris, 27.659 pesanan, 60.398 unit, dan nominal 29.358.677,22) cocok 100% secara presisi.
 
 ## 9. Conformed dimension dan hierarki
 

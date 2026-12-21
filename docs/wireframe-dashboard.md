@@ -1,9 +1,9 @@
 # Wireframe & Pemetaan Data Dashboard Penjualan Online — AdventureWorks DW
 
-**Kelompok 2 · Data Warehouse & OLAP · Sistem Informasi UPN “Veteran” Jawa Timur**  
-**Versi:** 2.2 — Integrasi Fitur Analitis Adaptif (Top Pelanggan VIP PB-03, Top 10 Produk Dinamis PB-02, & Ekspor CSV)  
-**Tanggal Pembaruan:** 24 November 2026  
-**Acuan Evaluasi:** Prinsip Desain Dosen (Visualisasi Data & Kebutuhan Pekan 14)  
+**Kelompok 2 · Data Warehouse & OLAP · Sistem Informasi UPN “Veteran” Jawa Timur**
+**Versi:** 2.2 — Integrasi Fitur Analitis Adaptif (Top Pelanggan VIP PB-03, Top 10 Produk Dinamis PB-02, & Ekspor CSV)
+**Tanggal Pembaruan:** 24 November 2026
+**Acuan Evaluasi:** Prinsip Desain Dosen (Visualisasi Data & Kebutuhan Pekan 14)
 **Status Implementasi Prototipe:** [`dashboard/wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) (Aktif di `http://localhost:3000/wireframe-dashboard.html`)
 
 ---
@@ -25,7 +25,7 @@ Berikut adalah hasil audit dan penyelarasan rancangan dashboard terhadap setiap 
 
 ## 2. Pemetaan Data Aktual Hasil Load (`sql/adventureworks_dw.sql`) ke Komponen Wireframe
 
-Seluruh angka pada wireframe telah dipetakan langsung dari data hasil ETL di [`sql/adventureworks_dw.sql`](../sql/adventureworks_dw.sql):
+Seluruh angka pada wireframe telah dipetakan langsung dari data hasil ETL di [`sql/adventureworks_dw (2).sql`](../sql/adventureworks_dw%20%282%29.sql):
 
 ### 2.1 Ringkasan Populasi Tabel Data Warehouse (`adventureworks_dw`)
 
@@ -211,7 +211,7 @@ Seluruh angka pada wireframe telah dipetakan langsung dari data hasil ETL di [`s
 
 ### Visual 1 — KPI Ringkasan: `GET /api/kpi/summary`
 ```sql
-SELECT 
+SELECT
     ROUND(SUM(f.line_total), 2) AS total_sales,
     COUNT(DISTINCT f.sales_order_id) AS total_orders,
     COUNT(DISTINCT f.customer_key) AS active_customers,
@@ -225,7 +225,7 @@ JOIN dim_promotion p ON f.promotion_key = p.promotion_key;
 
 ### Visual 2 — Line Chart Tren Bulanan (PB-01): `GET /api/trends/monthly`
 ```sql
-SELECT 
+SELECT
     d.tahun,
     d.bulan,
     d.nama_bulan,
@@ -240,7 +240,7 @@ ORDER BY d.tahun, d.bulan;
 
 ### Visual 3 — Bar Chart Kategori & Top 10 Produk (PB-02): `GET /api/products/ranking`
 ```sql
-SELECT 
+SELECT
     p.category_name,
     p.product_name,
     SUM(f.order_qty) AS units_sold,
@@ -254,7 +254,7 @@ LIMIT 10;
 
 ### Visual 4 — Modal Top 10 Pelanggan VIP (PB-03): `GET /api/customers/top-vip`
 ```sql
-SELECT 
+SELECT
     c.customer_id,
     CONCAT(c.first_name, ' ', COALESCE(c.middle_name, ''), ' ', c.last_name) AS customer_name,
     COUNT(DISTINCT f.sales_order_id) AS total_orders,
@@ -269,7 +269,7 @@ LIMIT 10;
 
 ### Visual 5 — Bar Chart Penjualan per Wilayah (PB-04): `GET /api/regions/sales`
 ```sql
-SELECT 
+SELECT
     t.territory_group,
     t.country_code,
     t.territory_name,
@@ -283,7 +283,7 @@ ORDER BY sales_amount DESC;
 
 ### Visual 6 — Tabel Promosi & Diskon (PB-05): `GET /api/promotions/details`
 ```sql
-SELECT 
+SELECT
     p.special_offer_id,
     p.description AS jenis_penawaran,
     p.discount_pct,
@@ -299,7 +299,7 @@ ORDER BY nilai_penjualan DESC;
 
 ### Visual 7 — Quality Split Mata Uang & Kurs (PB-06): `GET /api/currency/quality`
 ```sql
-SELECT 
+SELECT
     CASE WHEN c.currency_rate_id = -1 THEN 'Tanpa Kurs (Default USD)' ELSE 'Dengan Kurs' END AS status_kurs,
     c.to_currency_code,
     COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
@@ -313,7 +313,7 @@ ORDER BY distinct_orders DESC;
 
 ### Visual 8 — Bar Chart Metode Pengiriman (PB-07): `GET /api/shipping/distribution`
 ```sql
-SELECT 
+SELECT
     s.ship_method_id,
     s.ship_method_name,
     COUNT(DISTINCT f.sales_order_id) AS total_orders,

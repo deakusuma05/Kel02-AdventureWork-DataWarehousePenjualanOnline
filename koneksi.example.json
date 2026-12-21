@@ -1,0 +1,10 @@
+{
+  "_comment": "Salin menjadi koneksi.json (sudah di-ignore di .gitignore) bila menggunakan skrip utilitas lokal. Jangan pernah meng-commit password asli ke GitHub.",
+  "host": "127.0.0.1",
+  "port": 3306,
+  "database": "adventureworks_dw",
+  "user": "dashboard_ro",
+  "password": "ganti-kata-sandi-baca-saja",
+  "charset": "utf8mb4",
+  "readonly": true
+}
