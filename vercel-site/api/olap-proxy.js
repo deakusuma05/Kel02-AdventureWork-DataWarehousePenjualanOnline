@@ -21,9 +21,9 @@ const GITHUB_FAILOVER_URLS = [
   'https://raw.githubusercontent.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline/release/kel02-production/vercel-site/olap/failover-origin.json'
 ];
 
-const PRIMARY_TIMEOUT_MS = 3800;
-const FAILOVER_TIMEOUT_MS = 16000;
-const RETRY_DELAY_MS = 90;
+const PRIMARY_TIMEOUT_MS = 2200;
+const FAILOVER_TIMEOUT_MS = 7500;
+const RETRY_DELAY_MS = 80;
 
 const ALLOWED_PATHS = new Set([
   'view.jsp',
@@ -57,21 +57,22 @@ function sanitizeOrigin(raw) {
   return ALLOWED_ORIGIN_RE.test(trimmed) ? trimmed : null;
 }
 
-function readBundledOrigins() {
+function readBundledEntries() {
   try {
     const p = path.join(__dirname, '..', 'olap', 'failover-origin.json');
     if (!fs.existsSync(p)) return [];
     const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const ts = data && data.updated_at ? Date.parse(data.updated_at) || 0 : 0;
     const list = [];
     if (data && data.origin) list.push(data.origin);
     if (data && Array.isArray(data.origins)) list.push(...data.origins);
-    return list.map(sanitizeOrigin).filter(Boolean);
+    return list.map(sanitizeOrigin).filter(Boolean).map((origin) => ({ origin, ts: ts + 1 }));
   } catch {
     return [];
   }
 }
 
-async function fetchRemoteFailoverOrigins() {
+async function fetchRemoteFailoverEntries() {
   const now = Date.now();
   if (now - cachedRemoteOrigins.ts < 15000) {
     return cachedRemoteOrigins.list;
@@ -79,7 +80,7 @@ async function fetchRemoteFailoverOrigins() {
   const found = [];
   for (const url of GITHUB_FAILOVER_URLS) {
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 1600);
+    const timer = setTimeout(() => ac.abort(), 1200);
     try {
       const r = await fetch(`${url}?t=${Math.floor(now / 15000)}`, {
         method: 'GET',
@@ -89,16 +90,24 @@ async function fetchRemoteFailoverOrigins() {
       clearTimeout(timer);
       if (r.ok) {
         const data = await r.json();
-        if (data && data.origin) found.push(data.origin);
-        if (data && Array.isArray(data.origins)) found.push(...data.origins);
+        const ts = data && data.updated_at ? Date.parse(data.updated_at) || 0 : 0;
+        if (data && data.origin) {
+          const s = sanitizeOrigin(data.origin);
+          if (s) found.push({ origin: s, ts });
+        }
+        if (data && Array.isArray(data.origins)) {
+          for (const item of data.origins) {
+            const s = sanitizeOrigin(item);
+            if (s) found.push({ origin: s, ts });
+          }
+        }
       }
     } catch {
       clearTimeout(timer);
     }
   }
-  const clean = [...new Set(found.map(sanitizeOrigin).filter(Boolean))];
-  cachedRemoteOrigins = { ts: now, list: clean };
-  return clean;
+  cachedRemoteOrigins = { ts: now, list: found };
+  return found;
 }
 
 function parseCookies(cookieHeader) {
@@ -181,8 +190,10 @@ async function buildCandidateOrigins(stickyOrigin) {
     ...(process.env.KEL02_OLAP_FALLBACK_ORIGINS || '').split(','),
     process.env.KEL02_OLAP_FALLBACK_ORIGIN || ''
   ];
-  const remote = await fetchRemoteFailoverOrigins();
-  const bundled = readBundledOrigins();
+  const bundled = readBundledEntries();
+  const remote = await fetchRemoteFailoverEntries();
+  // Sort failover entries strictly by updated_at DESC so newly rotated Vercel-bundled origin wins over older GitHub Raw cache
+  const dynamicSorted = [...bundled, ...remote].sort((a, b) => b.ts - a.ts);
 
   const ordered = [];
   const pushUnique = (o) => {
@@ -192,9 +203,8 @@ async function buildCandidateOrigins(stickyOrigin) {
 
   if (stickyOrigin) pushUnique(stickyOrigin);
   pushUnique(envRaw[0]);
-  for (const r of remote) pushUnique(r);
   for (const e of envRaw.slice(1)) pushUnique(e);
-  for (const b of bundled) pushUnique(b);
+  for (const d of dynamicSorted) pushUnique(d.origin);
 
   return ordered;
 }
@@ -202,7 +212,7 @@ async function buildCandidateOrigins(stickyOrigin) {
 async function tryOrigin(origin, rawPath, qs, method, forwardHeaders, bodyBuf, hasOtherCandidates) {
   const targetUrl = `${origin}/olap/${rawPath}${qs ? '?' + qs : ''}`;
   const isPrimary = origin === PRIMARY_ORIGIN;
-  const maxAttempts = isPrimary && hasOtherCandidates ? 2 : 3;
+  const maxAttempts = hasOtherCandidates ? 1 : 2;
   const timeoutMs = isPrimary && hasOtherCandidates ? PRIMARY_TIMEOUT_MS : FAILOVER_TIMEOUT_MS;
 
   let lastResp = null;
