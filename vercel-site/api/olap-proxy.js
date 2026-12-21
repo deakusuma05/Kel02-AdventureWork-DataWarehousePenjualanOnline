@@ -256,7 +256,10 @@ async function tryOrigin(origin, rawPath, qs, method, forwardHeaders, bodyBuf, h
 
 async function handler(req, res) {
   const parsed = new URL(req.url, 'https://kel02-online-sales-dashboard.vercel.app');
-  const rawPath = (parsed.searchParams.get('__olapPath') || 'view.jsp').replace(/^\/+/, '');
+  const fromPath = parsed.pathname.startsWith('/olap/')
+    ? parsed.pathname.slice('/olap/'.length)
+    : '';
+  const rawPath = (parsed.searchParams.get('__olapPath') || fromPath || 'view.jsp').replace(/^\/+/, '');
   parsed.searchParams.delete('__olapPath');
 
   if (!ALLOWED_PATHS.has(rawPath)) {

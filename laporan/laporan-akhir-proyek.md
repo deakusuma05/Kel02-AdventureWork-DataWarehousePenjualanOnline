@@ -197,12 +197,21 @@ Pelaksanaan proyek mengikuti alur Kimball dari Pekan 9 hingga Pekan 15: (1) Piag
 | Pekan | Fokus Utama | Hasil / Keputusan / Bukti Utama |
 |:---:|---|---|
 | **9** | Perencanaan, Piagam Proyek & Profiling Data | Ruang lingkup `OnlineOrderFlag = 1`, 7 pertanyaan bisnis (PB-01–PB-07), `docs/piagam-proyek.md`, 10 bukti profiling di `bukti/database/`. |
-| **10** | Desain Star Schema, ETL, Cube & Wireframe | `docs/bus-matrix.md`, `docs/Star-Schema-V2.png`, `docs/kamus-data.md`, `docs/mapping.md`, `docs/scd-strategy.md`, dan wireframe awal. |
-| **11** | Implementasi RDBMS & Pengujian Constraint | Eksekusi `sql/ddl.sql` (7 dimensi + 1 fakta), standardisasi `dim_tanggal` 2.192 baris, uji PK/FK/NOT NULL (`bukti/database/11`–`16`). |
-| **12** | Pembangunan & Eksekusi ETL Pentaho | 8 transformasi (`01-dim-date.ktr` s.d. `08-fact-online-sales.ktr`) & `job_utama.kjb`; muat 60.398 fakta, SCD Tipe 2 produk, uji idempoten 2× (`bukti/etl/`). |
-| **13** | OLAP Mondrian, Calculated Members & Rekonsiliasi | `olap/schema.xml` lolos Schema Workbench (0 error), `DimensionUsage` Waktu, `ordinalColumn="bulan"`, calculated members, MDX vs SQL cocok 100% (`bukti/olap/`). |
-| **14** | Backend PHP, 3 Laman Web & Query JPivot | Backend PDO `api.php` (akun baca-saja), Dashboard, Analysis (`data-v`, Catatan Data, Explorer), OLAP View + 8 query `aw_*.jsp`. |
-| **15** | Hardening Produksi LXC/Vercel, Sankey, 17 Kontrol JPivot & Uji Akhir | Server permanen LXC (`kel02-dwo.islab.web.id`) + Vercel (`kel02-online-sales-dashboard.vercel.app`), laman Eksplorasi Sankey 17 subkategori, 17 kontrol JPivot native + inspektor MDX/SQL, 9 uji keamanan, 320+ tes otomatis, dan *fresh-install test* 40 PNG (`docs/uji-coba-anggota/`). |
+| **10** | Desain Star Schema, ETL, Cube & Wireframe | Laporan [`laporan/pekan-10.md`](pekan-10.md): `docs/bus-matrix.md`, `docs/Star-Schema-V2.png`, `docs/kamus-data.md`, `docs/mapping.md`, `docs/scd-strategy.md`, dan wireframe awal di GitHub. |
+| **11** | Implementasi RDBMS & Pengujian Constraint | Laporan [`laporan/pekan-11.md`](pekan-11.md): eksekusi `sql/ddl.sql` (7 dimensi + 1 fakta), standardisasi `dim_tanggal` 2.192 baris, uji PK/FK/NOT NULL (`sql/pengujian/` & `bukti/database/11`–`16`). |
+| **12** | Pembangunan & Eksekusi ETL Pentaho | Laporan [`laporan/pekan-12.md`](pekan-12.md): 8 transformasi (`01-dim-date.ktr` s.d. `08-fact-online-sales.ktr`) & `job_utama.kjb`; muat 60.398 fakta, SCD Tipe 2 produk, uji idempoten 2× (`bukti/etl/`). |
+| **13** | OLAP Mondrian, Calculated Members & Rekonsiliasi | Laporan [`laporan/pekan-13.md`](pekan-13.md): `olap/schema.xml` lolos Schema Workbench (0 error), `DimensionUsage` Waktu, `ordinalColumn="bulan"`, calculated members, MDX vs SQL (`olap/query.mdx`) cocok 100%. |
+| **14** | Backend PHP, 3 Laman Web, Bukti OLAP & Query JPivot | Laporan [`laporan/pekan-14.md`](pekan-14.md): 11 bukti PNG PSW/SQL (`bukti/olap/`), backend PDO `dashboard/api/api.php` (akun baca-saja), Dashboard cross-filter, Analysis (`data-v`, Catatan Data, Explorer), OLAP View + 8 query `aw_*.jsp`. |
+| **15** | Hardening Produksi LXC/Vercel, Auto-Failover, Sankey, 17 Kontrol JPivot & Uji Akhir | Laporan [`laporan/pekan-15.md`](pekan-15.md): server LXC (`kel02-dwo.islab.web.id`) + Vercel (`kel02-online-sales-dashboard.vercel.app`) dengan *auto-failover* MySQL & Tomcat 9 laptop non-Cloudflare, Cloudflare Workers (`workers.dev`), Eksplorasi Sankey 17 subkategori, 17 kontrol JPivot native + inspektor MDX/SQL, 9 uji keamanan, 320+ tes otomatis, dan *fresh-install test* 40 PNG (`docs/uji-coba-anggota/`). |
+
+**Uraian Ringkas Progres Mingguan di GitHub (Pekan 9–15):**
+- **Pekan 9 (Perencanaan & Profiling):** Penyusunan `docs/piagam-proyek.md`, penetapan filter `OnlineOrderFlag = 1`, perumusan PB-01–PB-07, dan 10 kueri profiling OLTP (`sql/profiling/`, `bukti/database/01`–`10`) yang mengidentifikasi `SalesPersonID` 100% `NULL` serta 53,7% pesanan tanpa kurs.
+- **Pekan 10 (`laporan/pekan-10.md`):** Perancangan *Bus Matrix*, *Star Schema V2*, kamus data, pemetaan sumber–target, strategi SCD Tipe 2 `dim_product`, dan rancangan awal kubus & wireframe.
+- **Pekan 11 (`laporan/pekan-11.md`):** Pembentukan fisik 7 tabel dimensi dan 1 tabel fakta melalui `sql/ddl.sql`, standarisasi `dim_tanggal` (2.192 baris), serta pengujian penolakan pelanggaran PK, FK, dan NOT NULL (`bukti/database/11`–`16`).
+- **Pekan 12 (`laporan/pekan-12.md`):** Implementasi 8 transformasi Pentaho & `etl/job_utama.kjb` untuk memuat 60.398 baris fakta dengan 0 orphan FK, riwayat SCD Tipe 2 produk, dan verifikasi idempotensi 2× eksekusi (`bukti/etl/01`–`06`).
+- **Pekan 13 (`laporan/pekan-13.md`):** Penyusunan `olap/schema.xml` (`DimensionUsage` Waktu, `ordinalColumn="bulan"`, *calculated members* AOV & Average Unit Price) serta rekonsiliasi 7 kueri MDX vs SQL pembanding (`olap/query.mdx`).
+- **Pekan 14 (`laporan/pekan-14.md`):** Dokumentasi 11 bukti eksekusi PSW & SQL (`bukti/olap/`, selisih `0,00`), pembangunan backend PHP PDO baca-saja (`dashboard/api/api.php`), integrasi 3 laman web, dan query JPivot Tomcat (`aw_*.jsp`).
+- **Pekan 15 (`laporan/pekan-15.md`):** Penambahan `aw_pelanggan.jsp` (PB-03), Unduh CSV aman & pencarian pelanggan, paket produksi LXC Proxmox (`deployment/`) + Vercel (`vercel-site/`) lengkap dengan Eksplorasi Sankey, 17 kontrol JPivot native, proxy *auto-failover* MySQL & Tomcat laptop non-Cloudflare (`scripts/START-LAPTOP-FAILOVER-TUNNEL.ps1`), deployment Cloudflare Workers (`workers.dev`), pembersihan kredensial/PII, serta *fresh-install test* 40 PNG oleh anggota non-penulis README.
 
 ### 3.2 Perancangan Data Warehouse
 - **Grain:** Satu baris pada `fact_online_sales` merepresentasikan satu baris detail item produk dalam satu pesanan penjualan online (`sales_detail_key`).
@@ -345,12 +354,19 @@ Pengujian konsistensi dilakukan pada 4 jalur (Dashboard, Analysis/Eksplorasi, OL
 ### 3.11 Tautan Produk dan Repositori
 - **Repositori GitHub:** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline
 - **Rilis Resmi (Tag `v1.0`):** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline/releases/tag/v1.0
-- **Dashboard Produksi Live (24/7):** https://kel02-online-sales-dashboard.vercel.app/
-- **Analysis Live (7 PB):** https://kel02-online-sales-dashboard.vercel.app/analysis
-- **Eksplorasi Sankey Live:** https://kel02-online-sales-dashboard.vercel.app/eksplorasi
-- **OLAP View JPivot Native Live (17 Kontrol + Auto-Failover):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
-- **Origin Server LXC Permanen (Caddy + Tomcat 9 + MySQL):** https://kel02-dwo.islab.web.id/
 - **Video Paparan / Demo:** *[Isi tautan YouTube / Google Drive setelah video diunggah]*
+
+**A. Jalur Produksi 24/7 + Auto-Failover Live MySQL & Mondrian JPivot (Vercel + LXC Proxmox + Failover Tomcat Laptop):**
+- **Dashboard Produksi Live (`/`):** https://kel02-online-sales-dashboard.vercel.app/
+- **Analysis 7 PB Live (`/analysis`):** https://kel02-online-sales-dashboard.vercel.app/analysis
+- **Eksplorasi Sankey Live (`/eksplorasi`):** https://kel02-online-sales-dashboard.vercel.app/eksplorasi
+- **OLAP View JPivot Native (17 Kontrol + Auto-Failover):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
+- **Origin Server LXC Proxmox (`ildsrv`):** https://kel02-dwo.islab.web.id/
+
+**B. Jalur Demo Cloudflare Workers (`dashboard/` + MySQL PDO Live + Mondrian JPivot Live):**
+- **Dashboard Wireframe Aktif:** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/wireframe-dashboard.html
+- **Analysis Live:** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/analysis.html
+- **OLAP View Live:** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/olap-view.html
 
 ### 3.12 Kontribusi Anggota
 
@@ -358,8 +374,8 @@ Pengujian konsistensi dilakukan pada 4 jalur (Dashboard, Analysis/Eksplorasi, OL
 
 | Nama | NPM | Peran Utama | Pekerjaan Utama | Bukti Utama di Repositori |
 |---|---|---|---|---|
-| **Dea Kusuma Ningrum** | 23082010048 | Project Manager & Business Analyst | Piagam proyek, perumusan PB-01–PB-07, laporan Pekan 10–15 & laporan akhir, `README.md`, dashboard wireframe & prototipe Cloudflare Worker awal | `docs/piagam-proyek.md`, `laporan/`, `README.md`, `dashboard/` |
-| **Haura Taqiya Azza Nabila** | 23082010165 | OLAP & Dashboard Developer | Kueri MDX PB-01–PB-07, *calculated members*, infrastruktur produksi LXC Proxmox (Caddy + PHP-FPM + Tomcat 9 + Cloudflare Named Tunnel), Vercel Production + proxy OLAP, laman Eksplorasi Sankey, 17 kontrol JPivot native + inspektor MDX/SQL, `dim_customer_public` non-PII, dan 320+ tes otomatis | `olap/query.mdx`, `deployment/`, `vercel-site/`, `docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md` |
+| **Dea Kusuma Ningrum** | 23082010048 | Project Manager & Business Analyst | Piagam proyek & PB-01–PB-07; koordinasi & audit menyeluruh lintas bagian; portabilitas Mondrian & `README.md`; OLAP View standalone (`olap-view.html`) + panel kode MDX & SQL Pembanding, query PB-03 (`aw_pelanggan.jsp`), Unduh CSV aman & pencarian pelanggan; reverse proxy Cloudflare Workers (`worker.js`, `wrangler.jsonc`); finalisasi laporan Pekan 10–15 & Laporan Akhir Proyek | `docs/piagam-proyek.md`, `laporan/`, `README.md`, `dashboard/olap-view.html`, `dashboard/wireframe-dashboard.html`, `worker.js`, `wrangler.jsonc` |
+| **Haura Taqiya Azza Nabila** | 23082010165 | OLAP & Dashboard Developer | Kueri MDX PB-01–PB-07 & *calculated members*; infrastruktur produksi LXC Proxmox (Caddy + PHP-FPM + Tomcat 9 + Cloudflare Named Tunnel), Vercel Production + proxy MySQL & OLAP *auto-failover* non-Cloudflare (`api-proxy.js`, `olap-proxy.js`, `START-LAPTOP-FAILOVER-TUNNEL.ps1`), Eksplorasi Sankey 17 subkategori, 17 kontrol JPivot native + inspektor MDX/SQL, `dim_customer_public` non-PII, dan 320+ tes otomatis | `olap/query.mdx`, `deployment/`, `vercel-site/`, `scripts/`, `docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md` |
 | **Fivediniar Edra Primaulidina** | 23082010046 | Data Engineer & ETL Developer | Implementasi DDL `adventureworks_dw`, 8 transformasi & Master Job ETL Pentaho (SCD Tipe 2 + idempotensi), backend PHP PDO `dashboard/api/api.php`, portabilitas JSP Tomcat & navbar 3 laman lokal | `sql/ddl.sql`, `etl/`, `dashboard/api/api.php`, `bukti/etl/` |
 | **Alifa Zuriyatul Haq** | 23082010050 | Data Quality, Testing & Documentation | Profiling OLTP, pengujian constraint PK/FK/NOT NULL, skrip rekonsiliasi angka SQL vs MDX, validasi AOV, dan dokumentasi bukti pengujian database/ETL/OLAP | `sql/profiling/`, `sql/pengujian/`, `bukti/database/`, `bukti/olap/` |
 | **Siti Annisa Safitri** | 23082010045 | DW & Dimensional Modeler | Perancangan *Bus Matrix*, *Star Schema V2*, skema Mondrian `olap/schema.xml` (`DimensionUsage` & `ordinalColumn`), serta **pelaksana *fresh-install test* dari nol (40 PNG)** | `docs/Star-Schema-V2.png`, `olap/schema.xml`, `docs/uji-coba-anggota/` |
