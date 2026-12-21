@@ -3,7 +3,7 @@
   "version": "2.0.0-rc1-STAGING",
   "platform": "linux-x86_64 (Ubuntu 22.04)",
   "status": "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-  "generated_at": "2026-12-21T03:40:19Z",
+  "generated_at": "2026-12-21T03:45:44Z",
   "file_count": 951,
   "files": [
     {"path": ".gitattributes", "size": 178, "sha256": "6d5a6fcfb82b917b743904dd2c515f5f2d398ec3f28f84b3f5690db3798d1782"},
@@ -920,7 +920,7 @@
     {"path": "webapp-src/index.html", "size": 440, "sha256": "9f141e79f7b886b3956d896f87d77176b3827d9d08f6d9033c4e598060ee3ccd"},
     {"path": "webapp-src/index.jsp", "size": 4376, "sha256": "12bd88316402d0f10756996db4aa9b71648448990f346bbbae107485c27169f1"},
     {"path": "webapp-src/kel02-olap.html", "size": 1092, "sha256": "fbf6031434671d34adaef51e4938f8c7972fd253f9d5cc552f7ad0869f864899"},
-    {"path": "webapp-src/kel02-theme.css", "size": 15064, "sha256": "3d0f0cd9e52804246305c6d0317a1cea5328482db83d4d8117f4e790ff1949fd"},
+    {"path": "webapp-src/kel02-theme.css", "size": 15235, "sha256": "66f03a60428c325a70cbe9efe5f31a001e9150b55f35a2733bd6524f487b5ccc"},
     {"path": "webapp-src/login-error.html", "size": 1391, "sha256": "28e4add641f03ea4dc46484b24932d105372ea0428959e28ec4daf6674e3a579"},
     {"path": "webapp-src/login.html", "size": 3364, "sha256": "6d2df30b9bf69ac6a59ebe41defb1cd071859c70baba9ff761c3d8b69a35684a"},
     {"path": "webapp-src/logout.jsp", "size": 471, "sha256": "6c06cfc4847494e940179034746e2c403bba32168e3f19a7815fe83b3c99deec"},
