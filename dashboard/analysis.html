@@ -16,37 +16,41 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1D4ED8;
+      background: #DBEAFE;
+      border: 1px solid #93C5FD;
+      padding: 5px 12px;
       border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
     }
     .hero-head h1 {
       font-size: clamp(26px, 3.6vw, 36px);
       font-weight: 800;
-      color: var(--ink);
+      color: #0F172A;
       letter-spacing: -0.6px;
       line-height: 1.15;
       margin: 12px 0 8px;
     }
     .hero-head .lede {
       font-size: 15px;
-      color: var(--muted);
+      color: #475569;
       max-width: 78ch;
       margin: 0;
     }
     .toc {
       position: relative;
       z-index: 15;
-      background: #F5F9FF;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      margin: 18px 0 4px;
+      background: #FFFFFF;
+      border: 1.5px solid #93C5FD;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px -10px rgba(37, 99, 235, 0.22);
+      margin: 18px 0 6px;
     }
     .toc-inner {
-      padding: 8px 12px;
+      padding: 7px 10px;
       display: flex;
       gap: 6px;
       overflow-x: auto;
@@ -54,16 +58,25 @@
     .toc a {
       white-space: nowrap;
       text-decoration: none;
-      color: var(--muted);
+      color: #1E3A5F;
       font-weight: 700;
       font-size: 12.5px;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
+    }
+    .toc a:first-child {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
     }
     .toc a:hover {
-      background: #FFFFFF;
-      color: var(--accent);
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+    .toc a:first-child:hover {
+      background: #1E40AF;
+      color: #FFFFFF;
     }
     section {
       padding-top: 28px;
@@ -88,36 +101,42 @@
       align-items: center;
       gap: 6px 10px;
       font-size: 12.5px;
-      color: var(--muted);
+      color: #1E3A5F;
       margin: 0 0 16px;
-      background: var(--panel2);
-      border: 1px solid var(--line);
+      background: linear-gradient(105deg, #EFF6FF, #DBEAFE);
+      border: 1.5px solid #93C5FD;
       border-radius: 14px;
       padding: 10px 14px;
     }
     .schema .tag {
-      font-weight: 700;
-      color: var(--ink);
+      font-weight: 800;
+      color: #1D4ED8;
       background: #FFFFFF;
-      border: 1px solid var(--line);
-      padding: 2px 9px;
+      border: 1px solid #93C5FD;
+      padding: 3px 10px;
       border-radius: 999px;
     }
     .schema a.olap {
       margin-left: auto;
-      font-weight: 700;
+      font-weight: 800;
       text-decoration: none;
-      background: var(--accent);
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
       color: #FFFFFF;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
       white-space: nowrap;
-      transition: background 0.15s ease;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
     .schema a.olap:hover {
-      background: var(--ink);
+      background: #0F172A;
+      transform: translateY(-1px);
     }
-    .tile .lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .tile .lbl { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #334155; }
+    .g4 > .card.tile:nth-child(1) { background: linear-gradient(145deg, #EFF6FF, #DBEAFE) !important; border: 1.5px solid #3B82F6 !important; }
+    .g4 > .card.tile:nth-child(2) { background: linear-gradient(145deg, #ECFDF5, #D1FAE5) !important; border: 1.5px solid #10B981 !important; }
+    .g4 > .card.tile:nth-child(3) { background: linear-gradient(145deg, #F5F3FF, #EDE9FE) !important; border: 1.5px solid #8B5CF6 !important; }
+    .g4 > .card.tile:nth-child(4) { background: linear-gradient(145deg, #FFFBEB, #FEF3C7) !important; border: 1.5px solid #F59E0B !important; }
     .tile .val { font-size: 26px; font-weight: 800; color: var(--ink); margin: 4px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
     .tile .ket { font-size: 12px; color: var(--muted); }
 
@@ -126,8 +145,10 @@
     .temuan li { margin-bottom: 10px; }
     .keyfind {
       margin-top: 16px;
-      border-left: 4px solid var(--accent);
-      background: var(--panel2);
+      border: 1.5px solid #93C5FD;
+      border-left: 5px solid #2563EB;
+      background: linear-gradient(135deg, #EFF6FF 0%, #F8FBFF 100%);
+      box-shadow: 0 8px 22px -12px rgba(37, 99, 235, 0.22);
     }
 
     /* Angka dari API (data-v) + deteksi narasi basi (data-expect) */

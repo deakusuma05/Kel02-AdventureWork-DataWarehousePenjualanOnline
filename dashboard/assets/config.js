@@ -14,6 +14,7 @@
     apiUrl: 'api/api.php',
     dashboardUrl: 'wireframe-dashboard.html',
     analysisUrl: 'analysis.html',
+    eksplorasiUrl: 'eksplorasi.html',
     olapViewUrl: 'olap-view.html',
     olapBaseUrl: defaultOlapUrl,
     olapDefaultQuery: 'aw_waktu',

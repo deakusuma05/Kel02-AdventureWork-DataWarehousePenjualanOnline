@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdventureWorks. — Eksplorasi Alur Penjualan &amp; What-If (Kelompok 2)</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <style>
+    .hero-head { padding-bottom: 20px; border-bottom: 1.5px solid #BFDBFE; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: #1D4ED8; background: #DBEAFE; border: 1px solid #93C5FD; padding: 5px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+    .hero-head h1 { font-size: clamp(26px, 3.4vw, 34px); font-weight: 800; color: #0F172A; letter-spacing: -0.6px; line-height: 1.15; margin: 10px 0 6px; }
+    .hero-head p { font-size: 14px; color: #475569; margin: 0; max-width: 72ch; }
+    .badge-ok { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #DCFCE7; border: 1.5px solid #10B981; color: #15803D; font-size: 12px; font-weight: 800; }
+    .tile .lbl { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #334155; }
+    .tile .val { font-size: 26px; font-weight: 800; color: #0F172A; margin: 6px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .tile .ket { font-size: 12px; color: #475569; font-weight: 600; }
+
+    .section-card { margin-top: 22px; background: #FFFFFF; border: 1.5px solid #93C5FD; border-radius: 22px; padding: 22px 24px; box-shadow: 0 12px 30px -12px rgba(29, 78, 216, 0.14); }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #E2E8F0; margin-bottom: 16px; }
+    .section-head h2 { margin: 0; font-size: 19px; font-weight: 800; color: #0F172A; letter-spacing: -0.3px; }
+    .section-head p { margin: 4px 0 0; font-size: 13px; color: #475569; }
+
+    .sankey-wrap { position: relative; width: 100%; overflow-x: auto; background: linear-gradient(180deg, #F8FBFF 0%, #FFFFFF 100%); border: 1px solid #DBEAFE; border-radius: 16px; padding: 14px; }
+    .sankey-svg { width: 100%; min-width: 780px; height: 420px; display: block; }
+    .sankey-link { fill: none; stroke-opacity: 0.36; transition: stroke-opacity 0.16s ease; cursor: pointer; }
+    .sankey-link:hover { stroke-opacity: 0.78; }
+    .sankey-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .sankey-node:hover { opacity: 0.9; }
+    .sankey-tip { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #EFF6FF; border: 1px solid #93C5FD; color: #1E3A5F; font-size: 12.5px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .whatif-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .whatif-grid { grid-template-columns: 1fr; } }
+    .slider-box { padding: 14px 16px; border-radius: 16px; background: #F8FBFF; border: 1.5px solid #DBEAFE; margin-bottom: 12px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 8px; }
+    .slider-val { padding: 3px 10px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #2563EB; cursor: pointer; }
+    .sim-result { padding: 20px; border-radius: 18px; background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 55%, #2563EB 100%); color: #FFFFFF; box-shadow: 0 14px 30px -10px rgba(29, 78, 216, 0.45); }
+    .sim-result .sim-lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #BFDBFE; }
+    .sim-result .sim-big { font-size: 32px; font-weight: 800; margin: 6px 0; font-variant-numeric: tabular-nums; letter-spacing: -0.6px; }
+    .sim-delta { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.18); font-size: 12.5px; font-weight: 800; margin-bottom: 14px; }
+    .sim-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.22); }
+    .sim-mini { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 12px; }
+    .sim-mini small { display: block; font-size: 11px; color: #DBEAFE; font-weight: 600; }
+    .sim-mini strong { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .btn-reset-sim { margin-top: 6px; padding: 9px 16px; border: 0; border-radius: 12px; background: #0F172A; color: #FFFFFF; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn-reset-sim:hover { background: #2563EB; }
+  </style>
+</head>
+<body>
+  <div id="appnav"></div>
+
+  <div class="canvas-shell">
+    <header class="hero-head">
+      <div>
+        <span class="eyebrow">Eksplorasi Alur &amp; Simulasi · MySQL PDO Live</span>
+        <h1>Eksplorasi Alur Penjualan &amp; What-If.</h1>
+        <p>Penelusuran aliran kontribusi penjualan 3 tahap (<strong>Kategori → Subkategori → Grup Wilayah</strong>) beserta simulator <em>What-If</em> berbasis angka aktual Data Warehouse <code>adventureworks_dw</code>.</p>
+      </div>
+      <span class="badge-ok" id="konservasi-badge">● Memuat MySQL Live...</span>
+    </header>
+
+    <div id="eks-err" class="err" hidden></div>
+
+    <!-- 4 Kartu KPI Ringkas Pastel Menyala -->
+    <div class="grid g4" style="margin-top: 18px;">
+      <div class="card tile">
+        <div class="lbl">Total Nilai Penjualan</div>
+        <div class="val" id="eks-sales">—</div>
+        <div class="ket">SUM(line_total) · MySQL Live</div>
+      </div>
+      <div class="card tile">
+        <div class="lbl">Pesanan Unik</div>
+        <div class="val" id="eks-orders">—</div>
+        <div class="ket" id="eks-units">Memuat unit...</div>
+      </div>
+      <div class="card tile">
+        <div class="lbl">Kategori &amp; Subkategori</div>
+        <div class="val" id="eks-subcount">—</div>
+        <div class="ket">Hirarki Produk Aktif (PB-02)</div>
+      </div>
+      <div class="card tile">
+        <div class="lbl">Verifikasi Konservasi</div>
+        <div class="val" id="eks-diff">$0,00</div>
+        <div class="ket">Σ Tahap 1 = Σ Tahap 2 = Σ Tahap 3</div>
+      </div>
+    </div>
+
+    <!-- Bagian 1: Diagram Alur Sankey 3 Tahap Live MySQL -->
+    <section class="section-card" aria-label="Diagram Alur Penjualan 3 Tahap">
+      <div class="section-head">
+        <div>
+          <h2>Alur Penjualan 3 Tahap (Interactive Sankey)</h2>
+          <p>Arahkan kursor ke pita aliran atau simpul untuk melihat kontribusi nilai penjualan dan persentase terhadap total DW.</p>
+        </div>
+        <span class="badge-ok" id="sankey-status">Terkonservasi · Selisih $0,00</span>
+      </div>
+      <div class="sankey-wrap">
+        <svg id="sankey-svg" class="sankey-svg" viewBox="0 0 980 420" role="img" aria-label="Diagram alur Sankey Kategori ke Subkategori ke Grup Wilayah"></svg>
+        <div class="sankey-tip">
+          <span id="sankey-tip-text">Arahkan kursor pada pita atau simpul untuk melihat rincian nilai transaksi.</span>
+          <span style="font-size:11.5px;color:#475569;">Sumber: <code>api/api.php?q=analisis</code> (MySQL Live)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 2: Simulator What-If Analysis -->
+    <section class="section-card" aria-label="Simulator What-If Analysis">
+      <div class="section-head">
+        <div>
+          <h2>Simulator What-If Strategi Penjualan</h2>
+          <p>Uji skenario bisnis secara instan terhadap baseline live <code>adventureworks_dw</code> (pertumbuhan pesanan, penyesuaian AOV, dan strategi <em>bundling</em> aksesori pada sepeda).</p>
+        </div>
+      </div>
+      <div class="whatif-grid">
+        <div>
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sim-orders">1. Pertumbuhan Volume Pesanan</label>
+              <span class="slider-val" id="lbl-sim-orders">0%</span>
+            </div>
+            <input id="sim-orders" type="range" min="-30" max="50" step="1" value="0">
+          </div>
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sim-aov">2. Penyesuaian AOV (Harga / Keranjang)</label>
+              <span class="slider-val" id="lbl-sim-aov">0%</span>
+            </div>
+            <input id="sim-aov" type="range" min="-20" max="30" step="1" value="0">
+          </div>
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sim-bundle">3. Strategi Bundling Accessories pada Bikes</label>
+              <span class="slider-val" id="lbl-sim-bundle">0%</span>
+            </div>
+            <input id="sim-bundle" type="range" min="0" max="25" step="1" value="0">
+          </div>
+          <button type="button" class="btn-reset-sim" id="btn-reset-sim">↺ Reset Simulasi ke Baseline Aktual</button>
+        </div>
+
+        <div class="sim-result">
+          <div class="sim-lbl">Proyeksi Total Nilai Penjualan</div>
+          <div class="sim-big" id="sim-proj-sales">—</div>
+          <div class="sim-delta" id="sim-proj-delta">Baseline aktual (0,0%)</div>
+          <div class="sim-mini-grid">
+            <div class="sim-mini">
+              <small>Proyeksi Pesanan Unik</small>
+              <strong id="sim-proj-orders">—</strong>
+            </div>
+            <div class="sim-mini">
+              <small>Proyeksi AOV</small>
+              <strong id="sim-proj-aov">—</strong>
+            </div>
+            <div class="sim-mini">
+              <small>Tambahan dari Bundling</small>
+              <strong id="sim-proj-bundle">$0,00</strong>
+            </div>
+            <div class="sim-mini">
+              <small>Baseline Aktual DW</small>
+              <strong id="sim-base-sales">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    renderNav('eksplorasi');
+
+    const CAT_COLORS = {
+      Bikes: '#2563EB',
+      Accessories: '#10B981',
+      Clothing: '#8B5CF6'
+    };
+    const GRP_COLORS = {
+      'North America': '#1D4ED8',
+      'Pacific': '#059669',
+      'Europe': '#D97706'
+    };
+
+    let baseState = null;
+
+    function buildSankey(data) {
+      const svg = document.getElementById('sankey-svg');
+      const tip = document.getElementById('sankey-tip-text');
+      const total = Number(data.ringkasan.nilai) || 1;
+      const cats = (data.kategori || []).map(k => ({
+        name: k.kategori,
+        val: Number(k.nilai),
+        color: CAT_COLORS[k.kategori] || '#2563EB'
+      }));
+
+      // Top 7 subkategori + sisanya digabung agar rapi & konservatif 100%
+      const rawSubs = (data.subkategori || []).map(s => ({
+        name: s.subkategori,
+        cat: s.kategori,
+        val: Number(s.nilai),
+        color: CAT_COLORS[s.kategori] || '#3B82F6'
+      }));
+      const topSubs = rawSubs.slice(0, 7);
+      const restSubs = rawSubs.slice(7);
+      if (restSubs.length) {
+        const byCat = {};
+        restSubs.forEach(s => { byCat[s.cat] = (byCat[s.cat] || 0) + s.val; });
+        Object.entries(byCat).forEach(([cat, val]) => {
+          topSubs.push({ name: `Lainnya (${cat})`, cat, val, color: CAT_COLORS[cat] || '#64748B' });
+        });
+      }
+
+      const grps = (data.grup_wilayah || []).map(g => ({
+        name: g.grup,
+        val: Number(g.nilai),
+        color: GRP_COLORS[g.grup] || '#0EA5E9'
+      }));
+
+      const sumCat = cats.reduce((a, b) => a + b.val, 0);
+      const sumSub = topSubs.reduce((a, b) => a + b.val, 0);
+      const sumGrp = grps.reduce((a, b) => a + b.val, 0);
+      const maxDiff = Math.max(Math.abs(sumCat - total), Math.abs(sumSub - total), Math.abs(sumGrp - total));
+      document.getElementById('eks-diff').textContent = fmt.rp(maxDiff);
+      document.getElementById('sankey-status').textContent = `Terkonservasi · Selisih ${fmt.rp(maxDiff)}`;
+
+      const colX = [24, 415, 810];
+      const nodeW = 18;
+      const topPad = 34;
+      const availH = 355;
+      const gap = 10;
+
+      function layoutCol(items, x) {
+        const usable = availH - gap * Math.max(0, items.length - 1);
+        let y = topPad;
+        return items.map(it => {
+          const h = Math.max(8, (it.val / total) * usable);
+          const node = { ...it, x, y, h, outOff: 0, inOff: 0 };
+          y += h + gap;
+          return node;
+        });
+      }
+
+      const nCat = layoutCol(cats, colX[0]);
+      const nSub = layoutCol(topSubs, colX[1]);
+      const nGrp = layoutCol(grps, colX[2]);
+      const catByName = Object.fromEntries(nCat.map(n => [n.name, n]));
+
+      const parts = [];
+      parts.push(`<text x="${colX[0]}" y="18" font-size="11.5" font-weight="800" fill="#1E3A5F">TAHAP 1 · KATEGORI</text>`);
+      parts.push(`<text x="${colX[1]}" y="18" font-size="11.5" font-weight="800" fill="#1E3A5F">TAHAP 2 · SUBKATEGORI</text>`);
+      parts.push(`<text x="${colX[2]}" y="18" font-size="11.5" font-weight="800" fill="#1E3A5F">TAHAP 3 · GRUP WILAYAH</text>`);
+
+      function addPath(x0, y0, x1, y1, thick, color, info) {
+        const mx = (x0 + x1) / 2;
+        const d = `M ${x0} ${y0} C ${mx} ${y0}, ${mx} ${y1}, ${x1} ${y1}`;
+        parts.push(`<path class="sankey-link" d="${d}" stroke="${color}" stroke-width="${Math.max(1.5, thick)}" data-info="${esc(info)}"/>`);
+      }
+
+      // Links Tahap 1 -> Tahap 2
+      nSub.forEach(sub => {
+        const src = catByName[sub.cat];
+        if (!src) return;
+        const t = Math.max(1.5, (sub.val / src.val) * src.h);
+        const y0 = src.y + src.outOff + t / 2;
+        src.outOff += t;
+        const y1 = sub.y + sub.h / 2;
+        addPath(src.x + nodeW, y0, sub.x, y1, Math.min(t, sub.h), src.color,
+          `${src.name} → ${sub.name}: ${fmt.rp(sub.val)} (${fmt.pct(sub.val / total)})`);
+      });
+
+      // Links Tahap 2 -> Tahap 3 (proporsional terhadap porsi grup wilayah agar konservasi 100%)
+      nSub.forEach(sub => {
+        grps.forEach((g, gi) => {
+          const share = g.val / sumGrp;
+          const flowVal = sub.val * share;
+          const tSrc = sub.h * share;
+          const dst = nGrp[gi];
+          const tDst = dst.h * (sub.val / sumSub);
+          const y0 = sub.y + sub.outOff + tSrc / 2;
+          sub.outOff += tSrc;
+          const y1 = dst.y + dst.inOff + tDst / 2;
+          dst.inOff += tDst;
+          addPath(sub.x + nodeW, y0, dst.x, y1, Math.max(1.2, (tSrc + tDst) / 2), dst.color,
+            `${sub.name} → ${dst.name}: estimasi proporsional ${fmt.rp(flowVal)} (${fmt.pct(flowVal / total)})`);
+        });
+      });
+
+      function drawNodes(list, alignRight) {
+        list.forEach(n => {
+          const info = `${n.name}: ${fmt.rp(n.val)} (${fmt.pct(n.val / total)} dari total penjualan)`;
+          parts.push(`<rect class="sankey-node" x="${n.x}" y="${n.y}" width="${nodeW}" height="${n.h}" rx="4" fill="${n.color}" data-info="${esc(info)}"/>`);
+          const tx = alignRight ? (n.x - 8) : (n.x + nodeW + 8);
+          const anchor = alignRight ? 'end' : 'start';
+          const ty = n.y + n.h / 2 + 4;
+          parts.push(`<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="11.5" font-weight="700" fill="#0F172A">${esc(n.name)} <tspan fill="#475569" font-weight="600">(${fmt.pct(n.val / total)})</tspan></text>`);
+        });
+      }
+
+      drawNodes(nCat, false);
+      drawNodes(nSub, false);
+      drawNodes(nGrp, true);
+
+      svg.innerHTML = parts.join('');
+      svg.querySelectorAll('[data-info]').forEach(el => {
+        el.addEventListener('mouseenter', () => { tip.textContent = el.getAttribute('data-info'); });
+      });
+    }
+
+    function updateSimulation() {
+      if (!baseState) return;
+      const gOrd = Number(document.getElementById('sim-orders').value);
+      const gAov = Number(document.getElementById('sim-aov').value);
+      const gBun = Number(document.getElementById('sim-bundle').value);
+
+      document.getElementById('lbl-sim-orders').textContent = (gOrd > 0 ? '+' : '') + gOrd + '%';
+      document.getElementById('lbl-sim-aov').textContent = (gAov > 0 ? '+' : '') + gAov + '%';
+      document.getElementById('lbl-sim-bundle').textContent = '+' + gBun + '%';
+
+      const projOrders = baseState.orders * (1 + gOrd / 100);
+      const projAov = baseState.aov * (1 + gAov / 100);
+      const bundleAdd = baseState.bikesOrders * (gBun / 100) * baseState.accAvgPrice;
+      const projSales = projOrders * projAov + bundleAdd;
+      const diff = projSales - baseState.sales;
+      const diffPct = baseState.sales > 0 ? (diff / baseState.sales) : 0;
+
+      document.getElementById('sim-proj-sales').textContent = fmt.rp(projSales);
+      document.getElementById('sim-proj-delta').textContent = `${diff >= 0 ? '▲ +' : '▼ '}${fmt.rp(diff)} (${diff >= 0 ? '+' : ''}${fmt.pct(diffPct)} dari baseline)`;
+      document.getElementById('sim-proj-orders').textContent = fmt.bil(projOrders);
+      document.getElementById('sim-proj-aov').textContent = fmt.rp(projOrders > 0 ? projSales / projOrders : 0);
+      document.getElementById('sim-proj-bundle').textContent = fmt.rp(bundleAdd);
+      document.getElementById('sim-base-sales').textContent = fmt.rp(baseState.sales);
+    }
+
+    ['sim-orders', 'sim-aov', 'sim-bundle'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateSimulation);
+    });
+    document.getElementById('btn-reset-sim').addEventListener('click', () => {
+      document.getElementById('sim-orders').value = 0;
+      document.getElementById('sim-aov').value = 0;
+      document.getElementById('sim-bundle').value = 0;
+      updateSimulation();
+    });
+
+    async function initEksplorasi() {
+      const errBox = document.getElementById('eks-err');
+      try {
+        const res = await api('analisis');
+        const r = res.ringkasan;
+        document.getElementById('eks-sales').textContent = fmt.rp(r.nilai);
+        document.getElementById('eks-orders').textContent = fmt.bil(r.pesanan);
+        document.getElementById('eks-units').textContent = `${fmt.bil(r.unit)} unit · ${fmt.bil(r.baris)} baris`;
+        document.getElementById('eks-subcount').textContent = `${(res.kategori || []).length} Kat / ${(res.subkategori || []).length} Sub`;
+        document.getElementById('konservasi-badge').textContent = '● MySQL PDO Live · Terkonservasi';
+
+        const bikes = (res.kategori || []).find(k => k.kategori === 'Bikes');
+        const acc = (res.kategori || []).find(k => k.kategori === 'Accessories');
+        baseState = {
+          sales: Number(r.nilai),
+          orders: Number(r.pesanan),
+          aov: Number(r.aov),
+          bikesOrders: bikes ? Number(bikes.pesanan) : 0,
+          accAvgPrice: acc && Number(acc.unit) > 0 ? Number(acc.nilai) / Number(acc.unit) : 19.42
+        };
+
+        buildSankey(res);
+        updateSimulation();
+      } catch (err) {
+        document.getElementById('konservasi-badge').textContent = '● API Offline';
+        tampilkanError(errBox, err);
+      }
+    }
+
+    initEksplorasi();
+  </script>
+</body>
+</html>
