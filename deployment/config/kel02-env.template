@@ -10,4 +10,5 @@ DW_DATABASE=adventureworks_dw_haura_bersih
 DW_USER=kel02_local_olap_ro
 DW_PASSWORD_FILE=@APP_ROOT@/private/web/mysql-ro.pw
 KEL02_ALLOWED_HOST=@PUBLIC_HOST@
+KEL02_LAN_ADDRESS=@LAN_ADDRESS@
 KEL02_TOMCAT_ORIGIN=http://127.0.0.1:8080

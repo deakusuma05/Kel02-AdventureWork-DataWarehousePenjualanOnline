@@ -47,7 +47,8 @@ prev() { [ -f "$PREV_ENV" ] && sed -n "s/^$1=//p" "$PREV_ENV" | head -1; }
 DB_MODE="${DB_MODE:-$(prev KEL02_DB_MODE)}"; DB_MODE="${DB_MODE:-local}"
 DB_HOST="${DB_HOST:-$(prev DW_HOST)}"; DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_PORT="${DB_PORT:-$(prev DW_PORT)}"; DB_PORT="${DB_PORT:-3306}"
-# Keep the previous LAN address when omitted (update re-renders the Caddyfile).
+# Keep the previous LAN address & public host when omitted (update re-renders config).
+PUBLIC_HOST="${PUBLIC_HOST:-$(prev KEL02_ALLOWED_HOST)}"
 LAN_ADDRESS="${LAN_ADDRESS:-$(prev KEL02_LAN_ADDRESS)}"
 LAN_BIND=""
 if [ -n "$LAN_ADDRESS" ]; then
@@ -138,6 +139,7 @@ render() { # render <template> <output> <group>
       -e "s|@SHARED@|$APP_ROOT|g" \
       -e "s|@PUBLIC_HOST@|${PUBLIC_HOST:-kel02.invalid}|g" \
       -e "s|@LAN_BIND@|$LAN_BIND|g" \
+      -e "s|@LAN_ADDRESS@|$LAN_ADDRESS|g" \
       -e "s|@DB_HOST@|$DB_HOST|g" \
       -e "s|@DB_PORT@|$DB_PORT|g" \
       -e "s|@DB_MODE@|$DB_MODE|g" "$tpl" > "$out"

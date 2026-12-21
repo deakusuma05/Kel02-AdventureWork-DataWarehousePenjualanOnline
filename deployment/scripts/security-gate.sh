@@ -48,19 +48,32 @@ LAN_ADDR=""
 if [ -f "$APP_ROOT/config/kel02.env" ]; then
   LAN_ADDR="$(sed -n 's/^KEL02_LAN_ADDRESS=//p' "$APP_ROOT/config/kel02.env" | head -1)"
 fi
+is_rfc1918_ip() {
+  printf '%s' "$1" | grep -Eq '^(10\.[0-9]{1,3}(\.[0-9]{1,3}){2}|192\.168\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3})$'
+}
 if [ -n "$LAN_ADDR" ]; then
-  addrs_8081="$(listen_addrs 8081)"
-  [ -n "$addrs_8081" ] || fail "port 8081 tidak listen"
-  bad_8081=""
-  for a in $addrs_8081; do
-    if is_loopback_addr "$a"; then continue; fi
-    case "$a" in
-      "$LAN_ADDR:8081"|"[::ffff:$LAN_ADDR]:8081") continue ;;
-      *) bad_8081="$bad_8081 $a" ;;
-    esac
-  done
-  if [ -z "$bad_8081" ]; then pass "port 8081 hanya loopback + LAN privat ($LAN_ADDR)"
-  else fail "port 8081 terbuka di luar loopback/LAN privat:$bad_8081"; fi
+  if ! is_rfc1918_ip "$LAN_ADDR"; then
+    fail "KEL02_LAN_ADDRESS bukan alamat privat RFC1918 yang valid: $LAN_ADDR"
+  else
+    addrs_8081="$(listen_addrs 8081)"
+    if [ -z "$addrs_8081" ]; then
+      fail "port 8081 tidak listen"
+    else
+      bad_8081=""
+      for a in $addrs_8081; do
+        case "$a" in
+          0.0.0.0:8081|\*:8081|\[::\]:8081|:::8081) bad_8081="$bad_8081 $a"; continue ;;
+        esac
+        if is_loopback_addr "$a"; then continue; fi
+        case "$a" in
+          "$LAN_ADDR:8081"|"[::ffff:$LAN_ADDR]:8081") continue ;;
+          *) bad_8081="$bad_8081 $a" ;;
+        esac
+      done
+      if [ -z "$bad_8081" ]; then pass "port 8081 hanya loopback + LAN privat eksplisit ($LAN_ADDR)"
+      else fail "port 8081 terbuka wildcard/non-privat/tidak terkonfigurasi:$bad_8081"; fi
+    fi
+  fi
 else
   loopback_only 8081
 fi

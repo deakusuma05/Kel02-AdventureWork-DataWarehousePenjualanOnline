@@ -8,9 +8,11 @@
 #          [--public-host <h>] [--yes]
 #
 # Steps: backup the current Caddyfile -> render a candidate from the active
-# release template -> `caddy validate` -> reload ONLY kel02-web.service ->
-# health check; on any failure the backup is restored and Caddy reloaded.
-# Apache, PostgreSQL, cloudflared, DNS, firewall and the Tunnel are untouched.
+# release template -> `caddy validate` -> apply & restart ONLY kel02-web.service
+# (Admin API port 2019 stays disabled with `admin off`) -> readiness check with
+# retry up to 30s using Host: <public-host>; on any failure the backup is
+# restored and kel02-web.service restarted with the previous config.
+# Tomcat, MySQL, Apache, PostgreSQL, cloudflared, DNS and firewall are untouched.
 set -euo pipefail
 IFS=$'\n\t'
 umask 077
@@ -76,12 +78,31 @@ install -m 640 -o root -g kel02-web "$CONF" "$BK/Caddyfile"
 [ -f "$APP_ROOT/config/kel02.env" ] && install -m 640 -o root -g kel02-web "$APP_ROOT/config/kel02.env" "$BK/kel02.env"
 ok "Backup: $BK"
 
+apply_service() {
+  # Admin API (port 2019) stays disabled (`admin off`). Use reload only if an
+  # Admin API is explicitly reachable; otherwise restart kel02-web.service.
+  if ! grep -Eq '^[[:space:]]*admin[[:space:]]+off\b' "$CONF" \
+     && "$CADDY" reload --config "$CONF" --adapter caddyfile >/dev/null 2>&1; then
+    return 0
+  fi
+  systemctl restart kel02-web.service
+}
+
 restore() {
-  warn "Rollback: memulihkan Caddyfile sebelumnya."
+  warn "Rollback: memulihkan Caddyfile sebelumnya dan me-restart kel02-web.service."
   install -m 640 -o root -g kel02-web "$BK/Caddyfile" "$CONF"
   [ -f "$BK/kel02.env" ] && install -m 640 -o root -g kel02-web "$BK/kel02.env" "$APP_ROOT/config/kel02.env"
-  "$CADDY" reload --config "$CONF" --adapter caddyfile >/dev/null 2>&1 \
-    || systemctl restart kel02-web.service || warn "Reload/restart rollback juga gagal - periksa journalctl -u kel02-web."
+  systemctl restart kel02-web.service || warn "Restart rollback gagal - periksa journalctl -u kel02-web."
+}
+
+set_env_key() {
+  local key="$1" val="$2" envf="$APP_ROOT/config/kel02.env"
+  [ -f "$envf" ] || return 0
+  if grep -q "^${key}=" "$envf"; then
+    sed -i "s|^${key}=.*|${key}=${val}|" "$envf"
+  else
+    printf '%s=%s\n' "$key" "$val" >> "$envf"
+  fi
 }
 
 # --- candidate configuration ------------------------------------------------
@@ -94,7 +115,9 @@ sed -e "s|@APP_ROOT@|$APP_ROOT|g" \
     -e "s|@DB_PORT@|$(prev DW_PORT)|g" \
     -e "s|@DB_MODE@|$(prev KEL02_DB_MODE)|g" "$TPL" > "$CAND"
 chmod 640 "$CAND"
+grep -Eq '^[[:space:]]*admin[[:space:]]+off\b' "$CAND" || die "Hasil render harus tetap menonaktifkan Admin API (admin off)."
 grep -q "bind 127.0.0.1 $LAN_ADDRESS" "$CAND" || die "Hasil render tidak memuat bind 127.0.0.1 $LAN_ADDRESS."
+grep -q "not remote_ip private_ranges" "$CAND" || die "Hasil render tidak memuat pembatasan jaringan privat."
 grep -q "$PUBLIC_HOST" "$CAND" || die "Hasil render tidak memuat host publik $PUBLIC_HOST."
 
 log "Validasi konfigurasi kandidat ..."
@@ -102,24 +125,41 @@ log "Validasi konfigurasi kandidat ..."
 
 # --- apply ------------------------------------------------------------------
 install -m 640 -o root -g kel02-web "$CAND" "$CONF"
-# Keep KEL02_LAN_ADDRESS in the rendered env for the next update.
-if [ -f "$APP_ROOT/config/kel02.env" ]; then
-  if grep -q '^KEL02_LAN_ADDRESS=' "$APP_ROOT/config/kel02.env"; then
-    sed -i "s|^KEL02_LAN_ADDRESS=.*|KEL02_LAN_ADDRESS=$LAN_ADDRESS|" "$APP_ROOT/config/kel02.env"
-  else
-    printf 'KEL02_LAN_ADDRESS=%s\n' "$LAN_ADDRESS" >> "$APP_ROOT/config/kel02.env"
+# Persist LAN address & allowed public host so future release updates keep them.
+set_env_key KEL02_LAN_ADDRESS "$LAN_ADDRESS"
+set_env_key KEL02_ALLOWED_HOST "$PUBLIC_HOST"
+
+if ! apply_service; then
+  restore; die "Gagal menerapkan konfigurasi kel02-web.service - konfigurasi lama dipulihkan."
+fi
+ok "Konfigurasi diterapkan via kel02-web.service (Admin API port 2019 tetap nonaktif)."
+
+# --- readiness health check (retry up to 30s) -------------------------------
+LOCAL_CODE=000
+LAN_CODE=000
+READY=no
+for attempt in $(seq 1 15); do
+  if systemctl is-active --quiet kel02-web.service; then
+    LOCAL_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 4 -H "Host: $PUBLIC_HOST" "http://127.0.0.1:8081/" || echo 000)"
+    LAN_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 4 -H "Host: $PUBLIC_HOST" "http://$LAN_ADDRESS:8081/" || echo 000)"
+    if [ "$LOCAL_CODE" = 200 ] && [ "$LAN_CODE" = 200 ]; then
+      READY=yes
+      break
+    fi
   fi
-fi
-if ! "$CADDY" reload --config "$CONF" --adapter caddyfile; then
-  restore; die "Reload gagal - konfigurasi lama dipulihkan."
-fi
-ok "Caddy direload (hanya kel02-web.service)."
+  sleep 2
+done
 
-# --- health check -----------------------------------------------------------
-sleep 2
-LOCAL_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:8081/ || echo 000)"
-LAN_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://$LAN_ADDRESS:8081/" || echo 000)"
-[ "$LOCAL_CODE" = 200 ] && ok "loopback 127.0.0.1:8081 -> 200" || { restore; die "Loopback -> $LOCAL_CODE (dipulihkan)."; }
-[ "$LAN_CODE" = 200 ] && ok "$LAN_ADDRESS:8081 -> 200 (dapat dijangkau connector lain)" || { restore; die "$LAN_ADDRESS:8081 -> $LAN_CODE (dipulihkan; periksa firewall host)."; }
+if [ "$READY" != yes ]; then
+  restore; die "Readiness gagal setelah 30 detik (loopback=$LOCAL_CODE, $LAN_ADDRESS=$LAN_CODE; konfigurasi lama dipulihkan)."
+fi
+ok "loopback 127.0.0.1:8081 (Host: $PUBLIC_HOST) -> 200"
+ok "$LAN_ADDRESS:8081 (Host: $PUBLIC_HOST) -> 200 (siap dijangkau connector Cloudflare Tunnel)"
 
-log "Selesai. Service URL Cloudflare Tunnel dapat diubah ke http://$LAN_ADDRESS:8081"
+# Confirm exact sockets (loopback + private LAN only; never wildcard)
+if ss -lnt 2>/dev/null | awk '{print $4}' | grep -Eq '^(0\.0\.0\.0|\*|\[::\]|::):8081$'; then
+  restore; die "Terdeteksi bind wildcard pada port 8081 - konfigurasi lama dipulihkan."
+fi
+ok "Bind socket terverifikasi: 127.0.0.1:8081 dan $LAN_ADDRESS:8081 (tanpa wildcard, tanpa port 2019)"
+
+log "Selesai. Cloudflare Tunnel dapat mengarah ke http://$LAN_ADDRESS:8081 (Host: $PUBLIC_HOST)."
