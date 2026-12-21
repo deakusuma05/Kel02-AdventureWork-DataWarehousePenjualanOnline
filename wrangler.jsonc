@@ -1,6 +1,4 @@
 {
-  // Arsip konfigurasi prototipe Cloudflare Worker (dashboard/).
-  // Deployment produksi utama 24/7 berjalan di Vercel (vercel-site/) + LXC (deployment/) dengan auto-failover Tomcat laptop.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kel02-adventurework-datawarehousepenjualanonline",
   "main": "worker.js",
@@ -14,7 +12,7 @@
     "run_worker_first": ["/api/*", "/mondrian", "/mondrian/*"]
   },
   "vars": {
-    "API_ORIGIN": "https://sunset-seeking-apt-translated.trycloudflare.com",
-    "MONDRIAN_ORIGIN": "https://tons-devon-rider-recognized.trycloudflare.com"
+    "API_ORIGIN": "https://deny-custody-interaction-christopher.trycloudflare.com",
+    "MONDRIAN_ORIGIN": "https://fine-recorder-block-festival.trycloudflare.com"
   }
 }

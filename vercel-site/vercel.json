@@ -94,11 +94,19 @@
     },
     {
       "source": "/api/dashboard.php",
-      "destination": "/assets/data/static-api-status.json"
+      "destination": "/api/api-proxy?__apiPath=dashboard.php"
     },
     {
       "source": "/api/pb.php",
-      "destination": "/assets/data/static-api-status.json"
+      "destination": "/api/api-proxy?__apiPath=pb.php"
+    },
+    {
+      "source": "/api/orders.php",
+      "destination": "/api/api-proxy?__apiPath=orders.php"
+    },
+    {
+      "source": "/api/olap/live-status",
+      "destination": "/api/api-proxy?__apiPath=olap/live-status"
     }
   ],
   "headers": [

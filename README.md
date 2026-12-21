@@ -2,10 +2,11 @@
 
 **Kelompok 2 | Proyek Data Warehouse | Sistem Informasi — UPN "Veteran" Jawa Timur**
 
-> **Tautan Aplikasi Produksi Live (Siap Uji):**
-> - **Dashboard, Analysis, Eksplorasi Sankey & OLAP View (Vercel):** https://kel02-online-sales-dashboard.vercel.app/
-> - **Origin LXC (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
-> - **OLAP JPivot Native Langsung (17 Toolbar & 9 Query Resmi):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
+> **Tautan Aplikasi Produksi Live & Demo EAS (Siap Uji):**
+> - **Produksi 24/7 + Auto-Failover Live MySQL & OLAP JPivot (Vercel):** https://kel02-online-sales-dashboard.vercel.app/
+> - **OLAP JPivot Native Langsung (17 Toolbar & 9 Query Resmi, Auto-Failover LXC / Tomcat Laptop):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
+> - **Origin LXC Proxmox (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
+> - **Jalur Demo Cloudflare Workers (`dashboard/` + MySQL PDO & Mondrian Live):** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/
 
 ## 1. Deskripsi Proyek
 
@@ -259,8 +260,11 @@ adventureworks-online-sales-dw/
 │   ├── pekan-14.md
 │   ├── pekan-15.md
 │   ├── laporan-akhir-proyek.md
-│   ├── DW-Kelompok-2-Laporan-Akhir.pdf        # Nama berkas resmi pengumpulan ILMU2 (Kubela Pekan 15)
-│   └── Laporan-Akhir-Proyek-Kelompok-02.pdf
+│   ├── DW-Kelompok-2-Laporan-Akhir.pdf              # Nama berkas resmi pengumpulan ILMU2 (Kubela Pekan 15, <=20 hlm isi)
+│   ├── Laporan-Akhir-Proyek-Kelompok-02-FINAL.pdf   # Versi formal UPN (Times New Roman + logo resmi)
+│   ├── Laporan-Akhir-Proyek-Kelompok-02.pdf
+│   ├── audit-perbandingan-dashboard-eas.md
+│   └── Audit-Perbandingan-Dashboard-EAS.pdf
 │
 ├── etl/
 │   ├── t01_ekstrak.ktr
@@ -296,11 +300,14 @@ adventureworks-online-sales-dw/
 │   ├── scripts/
 │   └── tests/
 │
-└── vercel-site/                       # Frontend produksi Vercel + proxy OLAP resilient (api/olap-proxy.js)
+├── vercel-site/                       # Frontend produksi Vercel + proxy MySQL & OLAP auto-failover (api/api-proxy.js & api/olap-proxy.js)
+├── scripts/                           # Skrip verifikasi & failover Tomcat laptop non-Cloudflare (START-LAPTOP-FAILOVER-TUNNEL.ps1)
+├── worker.js                          # Reverse proxy Cloudflare Workers (/api/api.php & /mondrian/*)
+└── wrangler.jsonc                     # Konfigurasi Cloudflare Workers (static dashboard/ + proxy origin)
 ```
 **Peta Jalur Penggunaan:**
-- **Replikasi lokal Windows/XAMPP (Bagian 16):** gunakan folder `sql/adventureworks_dw (2).sql`, `dashboard/`, dan `olap/`.
-- **Produksi & Deployment Linux LXC / Vercel:** gunakan folder `deployment/` (disertai verifikasi checksum `SHA256SUMS` dan 320+ tes otomatis) serta `vercel-site/`.
+- **Replikasi lokal Windows/XAMPP & Demo Cloudflare Workers (Bagian 16):** gunakan folder `sql/adventureworks_dw (2).sql`, `dashboard/`, `olap/`, `worker.js`, dan `wrangler.jsonc`.
+- **Produksi 24/7 LXC / Vercel + Auto-Failover Tomcat Laptop (Bagian 17):** gunakan folder `deployment/` (disertai verifikasi checksum `SHA256SUMS` dan 320+ tes otomatis), `vercel-site/`, dan `scripts/START-LAPTOP-FAILOVER-TUNNEL.ps1`.
 
 ## 12. Tim Proyek
 
@@ -714,6 +721,7 @@ Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa langkah tambah
 Bukti pengujian yang telah diselesaikan:
 - **Uji coba dari nol oleh anggota non-penulis README** (Siti Annisa Safitri, 20 Desember 2026, 40 screenshot): [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md) & [`laporan/pekan-15.md`](laporan/pekan-15.md).
 - **Uji otomatis end-to-end OLAP JPivot 17 kontrol, 9 query resmi, & 9 skenario keamanan pada LXC & Vercel** (21 Desember 2026): [`docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md).
+- **Audit perbandingan jalur deployment Cloudflare Workers (`workers.dev`) vs Vercel/LXC & kesiapan EAS** (21 Desember 2026): [`laporan/audit-perbandingan-dashboard-eas.md`](laporan/audit-perbandingan-dashboard-eas.md).
 
 Tag `v1.0` dipakai sebagai penanda commit final pengumpulan proyek ([`laporan/DW-Kelompok-2-Laporan-Akhir.pdf`](laporan/DW-Kelompok-2-Laporan-Akhir.pdf)).
 
