@@ -278,9 +278,9 @@ FROM [OnlineSalesCube]`
       }
     };
     const active = [filters.year, filters.region, filters.category].filter(Boolean);
-    setTitle('trend-chart-title', 'Tren Penjualan Online Bulanan & Unit Terjual (PB-01).', active.length ? [`Filter: ${active.join(' · ')}`] : []);
-    setTitle('subcat-chart-title', 'Top 8 Subkategori Produk.', active.length ? [active.join(' · ')] : []);
-    setTitle('geo-chart-title', 'Distribusi Wilayah Penjualan (PB-04).', filters.region ? [`Terpilih: ${filters.region}`] : []);
+    setTitle('trend-chart-title', 'Tren Penjualan Bulanan & Unit Terjual (PB-01)', active.length ? [`Filter: ${active.join(' · ')}`] : []);
+    setTitle('subcat-chart-title', 'Top 8 Subkategori Produk', active.length ? [active.join(' · ')] : []);
+    setTitle('geo-chart-title', 'Distribusi Wilayah Penjualan (PB-04)', filters.region ? [`Terpilih: ${filters.region}`] : []);
   }
 
   function updateSourceVisuals() {
@@ -687,7 +687,7 @@ FROM [OnlineSalesCube]`
       if (idx === 0) fill.style.background = 'linear-gradient(90deg, #102543, #2563EB)';
       track.append(fill);
       const meta = el('div', undefined, 'bar-meta');
-      meta.append(el('span', `${pct(item.revenue, totalRevenue)} dari total · Rp/satuan ${money(avgUnit)}`), el('span', `${nf.format(item.units)} unit · ${nf.format(item.orders.size)} nota`));
+      meta.append(el('span', `${pct(item.revenue, totalRevenue)} dari total · Rata-rata/unit ${money(avgUnit)}`), el('span', `${nf.format(item.units)} unit · ${nf.format(item.orders.size)} pesanan`));
       wrap.append(top, track, meta);
       const showTip = (evt) => {
         tip()?.showTooltip(evt, `Subkategori: ${item.label}`, [

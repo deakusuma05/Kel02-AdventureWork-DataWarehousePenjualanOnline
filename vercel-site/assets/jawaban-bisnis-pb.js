@@ -526,7 +526,6 @@
     const head = el('div', 'card-head');
     const hl = el('div');
     hl.append(
-      el('span', 'section-index', 'RINGKASAN EKSEKUTIF · NARASI TERIKAT DATA LIVE (PERTEMUAN 14)'),
       el('h3', null, 'Ringkasan Temuan Utama'),
       el('p', null, 'Angka di bawah dihitung langsung dari data warehouse AdventureWorks.')
     );
