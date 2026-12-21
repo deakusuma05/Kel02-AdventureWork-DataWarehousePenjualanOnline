@@ -609,6 +609,36 @@
         <div id="pb-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 rounded-2xl bg-[#F8FBFF] border border-[#BFDBFE] text-[12.5px] text-[#64748B]">Memuat ringkasan 7 pertanyaan bisnis dari MySQL live...</div>
         </div>
+
+        <!-- 3-Card Interactive Insight Strip per PB (INSIGHT UTAMA | TEMUAN DATA | REKOMENDASI OPERASIONAL) -->
+        <div class="mt-6 pt-5 border-t border-[#DBEAFE]">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h4 class="font-extrabold text-[#0F172A] text-[15px] tracking-tight">Insight Utama, Temuan Data &amp; Rekomendasi per PB</h4>
+              <p class="text-[12px] text-[#64748B]">Pilih PB-01 s.d. PB-07 untuk menampilkan analisis otomatis sesuai filter aktif.</p>
+            </div>
+            <div id="pb-insight-tabs" class="flex flex-wrap gap-1.5" role="tablist" aria-label="Pilih PB untuk Insight"></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="pb-insight-cards">
+            <div class="p-5 rounded-2xl bg-[#EFF6FF] border-2 border-dashed border-[#93C5FD]">
+              <div class="text-[11.5px] font-extrabold uppercase tracking-wider text-[#1D4ED8] mb-2">Insight Utama</div>
+              <p id="ins-utama" class="text-[13px] text-[#1E3A5F] leading-relaxed">Memuat insight...</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-[#FFFBEB] border-2 border-dashed border-[#FCD34D]">
+              <div class="text-[11.5px] font-extrabold uppercase tracking-wider text-[#B45309] mb-2">Temuan Data</div>
+              <p id="ins-temuan" class="text-[13px] text-[#78350F] leading-relaxed">Memuat temuan data...</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-[#ECFDF5] border-2 border-dashed border-[#86EFAC]">
+              <div class="text-[11.5px] font-extrabold uppercase tracking-wider text-[#15803D] mb-2">Rekomendasi Operasional</div>
+              <p id="ins-rekom" class="text-[13px] text-[#14532D] leading-relaxed">Memuat rekomendasi...</p>
+            </div>
+          </div>
+          <div class="mt-3 px-4 py-2.5 rounded-2xl bg-[#F8FBFF] border border-[#BFDBFE] flex flex-wrap items-center gap-4 text-[12px] font-bold text-[#1E3A5F]">
+            <button type="button" id="ins-btn-sql" onclick="showQueryModal(currentInsightModalId)" class="hover:text-[#1D4ED8] underline cursor-pointer">SQL Pembanding</button>
+            <a id="ins-link-olap" href="olap-view.html?pb=waktu" class="hover:text-[#1D4ED8] underline">MDX Mondrian</a>
+            <a id="ins-link-api" href="api/api.php?q=tren" target="_blank" rel="noopener" class="hover:text-[#1D4ED8] underline">Verifikasi Live API</a>
+          </div>
+        </div>
       </div>
 
     </main>
@@ -1276,6 +1306,97 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
           </div>
         </article>
       `).join('');
+
+      buildPbInsights(state, { k, topProd, topCat, topCust, topWil, totalWil, taggedSales, totKursOrd, tanpaKursOrd, topShip, bestMonth });
+    }
+
+    let selectedInsightPb = 'PB-04';
+    let currentInsightModalId = 'P4';
+    let pbInsightData = {};
+
+    function buildPbInsights(state, m) {
+      const grpMap = {};
+      (state.wil || []).forEach(w => { grpMap[w.grup] = (grpMap[w.grup] || 0) + Number(w.nilai || 0); });
+      const topGrp = Object.entries(grpMap).sort((a, b) => b[1] - a[1])[0];
+
+      pbInsightData = {
+        'PB-01': {
+          modal: 'P1', olap: 'olap-view.html?pb=waktu', api: 'api/api.php?q=tren',
+          utama: `Total penjualan online mencapai ${fmt.rp(m.k.nilai_penjualan)} dari ${fmt.bil(m.k.jumlah_pesanan)} pesanan unik (AOV ${fmt.rp(m.k.aov)}).${m.bestMonth ? ` Puncak bulanan terjadi pada ${m.bestMonth[0]} (${fmt.rp(m.bestMonth[1])}).` : ''}`,
+          temuan: `Tahun 2011 (Mei–Des) dan 2014 (Jan–Jun) bersifat parsial; perbandingan pertumbuhan wajib memakai rentang bulan sepadan (YTD) agar tren tidak bias.`,
+          rekom: `Selaraskan target bulanan dan kapasitas stok menjelang kuartal puncak, serta gunakan basis YTD pada laporan evaluasi tahun berjalan.`
+        },
+        'PB-02': {
+          modal: 'P2', olap: 'olap-view.html?pb=produk', api: 'api/api.php?q=produk_top',
+          utama: m.topCat
+            ? `Kategori ${m.topCat.kategori} mendominasi dengan ${fmt.rp(m.topCat.nilai)} (${fmt.pct(m.topCat.porsi)}), dengan produk unggulan ${m.topProd ? m.topProd.nama_produk : '—'} (${m.topProd ? fmt.rp(m.topProd.nilai) : '—'}).`
+            : 'Belum ada data produk pada filter aktif.',
+          temuan: `Omzet sangat terkonsentrasi pada kategori bernilai tinggi (Bikes), sementara volume unit tertinggi berasal dari Accessories dengan harga rata-rata jauh lebih rendah.`,
+          rekom: `Terapkan strategi cross-selling dan bundling aksesori/clothing pada setiap transaksi sepeda untuk meningkatkan nilai rata-rata keranjang.`
+        },
+        'PB-03': {
+          modal: 'P3', olap: 'olap-view.html?pb=pelanggan', api: 'api/api.php?q=pelanggan_top',
+          utama: m.topCust
+            ? `${m.topCust.nama_pelanggan} memimpin belanja sebesar ${fmt.rp(m.topCust.nilai)} dari ${fmt.bil(m.topCust.pesanan)} pesanan di antara ${fmt.bil(m.k.pelanggan_aktif)} pelanggan aktif.`
+            : `Tercatat ${fmt.bil(m.k.pelanggan_aktif)} pelanggan aktif pada filter terpilih.`,
+          temuan: `Seluruh identitas pelanggan ditampilkan dalam format pseudonim bebas PII (Pelanggan NNNNN), dihitung berdasarkan customer_id bisnis unik.`,
+          rekom: `Bangun program loyalitas berbasis segmen pelanggan berulang (repeat buyers) untuk mempertahankan frekuensi pembelian dan AOV tinggi.`
+        },
+        'PB-04': {
+          modal: 'P4', olap: 'olap-view.html?pb=wilayah', api: 'api/api.php?q=wilayah',
+          utama: `Pada tingkat grup regional, ${topGrp ? topGrp[0] : 'North America'} memimpin dengan ${topGrp ? fmt.rp(topGrp[1]) : '—'} (${topGrp ? fmt.pct(topGrp[1] / m.totalWil) : '—'}), sedangkan di tingkat wilayah tunggal, ${m.topWil ? m.topWil.wilayah : 'Australia'} tertinggi (${m.topWil ? fmt.rp(m.topWil.nilai) : '—'}).`,
+          temuan: `Grup regional dan wilayah adalah dua level hierarki berbeda (satu grup berisi beberapa wilayah; territory_group bukan negara). Konsentrasi penjualan terpusat di 4 wilayah teratas.`,
+          rekom: `Susun target penjualan terpisah untuk level grup dan wilayah agar strategi pemasaran lokal di pasar unggulan seperti Australia dan Southwest tetap tajam.`
+        },
+        'PB-05': {
+          modal: 'P5', olap: 'olap-view.html?pb=promosi', api: 'api/api.php?q=promosi',
+          utama: `Sebesar ${fmt.rp(m.taggedSales)} (${fmt.pct(m.k.nilai_penjualan > 0 ? m.taggedSales / m.k.nilai_penjualan : 0)}) nilai penjualan tercatat pada penawaran diskon positif dengan estimasi diskon referensi ${fmt.rp(m.k.estimasi_diskon)}.`,
+          temuan: `Tarif referensi promosi pada dimensi (discount_pct) berbeda dengan diskon aktual yang terpotong pada baris fakta; mayoritas omzet tetap terjadi pada status No Discount.`,
+          rekom: `Evaluasi efektivitas kampanye Volume Discount dan Touring Promotion berdasarkan kenaikan volume unit, bukan semata label program promosi.`
+        },
+        'PB-06': {
+          modal: 'P6', olap: 'olap-view.html?pb=kurs', api: 'api/api.php?q=kurs',
+          utama: `Sebanyak ${fmt.bil(m.tanpaKursOrd)} dari ${fmt.bil(m.totKursOrd)} pesanan (${fmt.pct(m.tanpaKursOrd / m.totKursOrd)}) tidak memiliki referensi kurs (currency_rate_id = -1).`,
+          temuan: `Pesanan tanpa referensi kurs dipetakan secara eksplisit ke unknown member -1 dan tidak otomatis diasumsikan berdenominasi USD.`,
+          rekom: `Wajibkan pencatatan kode mata uang dan kurs transaksi pada sistem order hulu agar pelaporan lintas negara akurat tanpa nilai kosong.`
+        },
+        'PB-07': {
+          modal: 'P7', olap: 'olap-view.html?pb=kirim', api: 'api/api.php?q=kirim',
+          utama: m.topShip
+            ? `Seluruh ${fmt.bil(m.topShip.pesanan)} pesanan online (${fmt.bil(m.topShip.baris)} baris detail, nilai ${fmt.rp(m.topShip.nilai)}) menggunakan metode kirim ${m.topShip.metode}.`
+            : 'Belum ada data metode pengiriman pada filter aktif.',
+          temuan: `Ketergantungan 100% pada satu jalur logistik tunggal (XRQ - TRUCK GROUND) tanpa variasi ekspedisi ekspres pada kanal online.`,
+          rekom: `Lakukan diversifikasi mitra pengiriman (mis. opsi ekspres/udara) untuk mengurangi risiko gangguan logistik dan meningkatkan kepuasan pelanggan VIP.`
+        }
+      };
+
+      renderPbInsightStrip();
+    }
+
+    function selectInsightPb(pbCode) {
+      selectedInsightPb = pbCode;
+      renderPbInsightStrip();
+    }
+
+    function renderPbInsightStrip() {
+      const tabsEl = document.getElementById('pb-insight-tabs');
+      if (!tabsEl) return;
+      const keys = ['PB-01', 'PB-02', 'PB-03', 'PB-04', 'PB-05', 'PB-06', 'PB-07'];
+      tabsEl.innerHTML = keys.map(k => {
+        const active = k === selectedInsightPb;
+        return `<button type="button" onclick="selectInsightPb('${k}')" class="px-3 py-1 rounded-full text-[11.5px] font-extrabold transition-all ${active ? 'bg-[#1D4ED8] text-white shadow-sm' : 'bg-[#F8FBFF] border border-[#BFDBFE] text-[#1E3A5F] hover:bg-[#DBEAFE]'}">${k}</button>`;
+      }).join('');
+
+      const item = pbInsightData[selectedInsightPb];
+      if (!item) return;
+      currentInsightModalId = item.modal;
+      document.getElementById('ins-utama').textContent = item.utama;
+      document.getElementById('ins-temuan').textContent = item.temuan;
+      document.getElementById('ins-rekom').textContent = item.rekom;
+      document.getElementById('ins-link-olap').href = item.olap;
+      const apiLink = document.getElementById('ins-link-api');
+      apiLink.href = item.api;
+      apiLink.textContent = `Verifikasi Live API (${item.api.replace('api/api.php?', '')})`;
     }
 
     function renderTopCustomers() {
