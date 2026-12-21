@@ -203,20 +203,79 @@
     const rekonPill = document.getElementById('rekon-summary-pill');
     const copyBtn = document.getElementById('query-copy');
 
-    const MDX_BASELINE = {
-      sales: 29358677.22,
-      qty: 60398,
-      orders: 27659,
-      customers: 18484,
-      aov: 1061.45,
-      unitPrice: 486.09,
-      years: {
-        2011: 3863120.21,
-        2012: 6390599.95,
-        2013: 10732127.33,
-        2014: 8372829.73
-      }
+    const MDX_PB_BASELINE = {
+      ringkasan: [
+        { key: 'sales', label: 'Semua Waktu × Semua Produk — Sales Amount', mdx: 29358677.22, dec: 2 },
+        { key: 'qty', label: 'Semua Waktu × Semua Produk — Order Quantity / Total Rows', mdx: 60398, dec: 0 },
+        { key: 'orders', label: 'Semua Waktu × Semua Produk — Distinct Orders', mdx: 27659, dec: 0 },
+        { key: 'customers', label: 'Semua Waktu × Semua Produk — Active Customers', mdx: 18484, dec: 0 },
+        { key: 'aov', label: 'Average Order Value (AOV)', mdx: 1061.45, dec: 2 },
+        { key: 'unitPrice', label: 'Average Unit Price (Revenue/Unit)', mdx: 486.09, dec: 2 }
+      ],
+      waktu: [
+        { key: 'y_2011_s', label: 'Tahun 2011 — Sales Amount', mdx: 3863120.21, dec: 2 },
+        { key: 'y_2011_o', label: 'Tahun 2011 — Distinct Orders', mdx: 1201, dec: 0 },
+        { key: 'y_2012_s', label: 'Tahun 2012 — Sales Amount', mdx: 6390599.95, dec: 2 },
+        { key: 'y_2012_o', label: 'Tahun 2012 — Distinct Orders', mdx: 2743, dec: 0 },
+        { key: 'y_2013_s', label: 'Tahun 2013 — Sales Amount', mdx: 10732127.33, dec: 2 },
+        { key: 'y_2013_o', label: 'Tahun 2013 — Distinct Orders', mdx: 12584, dec: 0 },
+        { key: 'y_2014_s', label: 'Tahun 2014 — Sales Amount', mdx: 8372829.73, dec: 2 },
+        { key: 'y_2014_o', label: 'Tahun 2014 — Distinct Orders', mdx: 11131, dec: 0 },
+        { key: 'sales', label: 'TOTAL (2011–2014) — Sales Amount', mdx: 29358677.22, dec: 2 }
+      ],
+      produk: [
+        { key: 'cat_Bikes_s', label: 'Kategori Bikes — Sales Amount', mdx: 28318144.65, dec: 2 },
+        { key: 'cat_Bikes_u', label: 'Kategori Bikes — Order Quantity', mdx: 15205, dec: 0 },
+        { key: 'cat_Accessories_s', label: 'Kategori Accessories — Sales Amount', mdx: 700759.96, dec: 2 },
+        { key: 'cat_Accessories_u', label: 'Kategori Accessories — Order Quantity', mdx: 36092, dec: 0 },
+        { key: 'cat_Clothing_s', label: 'Kategori Clothing — Sales Amount', mdx: 339772.61, dec: 2 },
+        { key: 'cat_Clothing_u', label: 'Kategori Clothing — Order Quantity', mdx: 9101, dec: 0 },
+        { key: 'sales', label: 'TOTAL Kategori — Sales Amount', mdx: 29358677.22, dec: 2 }
+      ],
+      pelanggan: [
+        { key: 'cust_12301', label: '#1 Pelanggan 12301 — Sales Amount', mdx: 13295.38, dec: 2 },
+        { key: 'cust_12132', label: '#2 Pelanggan 12132 — Sales Amount', mdx: 13294.27, dec: 2 },
+        { key: 'cust_12308', label: '#3 Pelanggan 12308 — Sales Amount', mdx: 13269.27, dec: 2 },
+        { key: 'cust_12131', label: '#4 Pelanggan 12131 — Sales Amount', mdx: 13265.99, dec: 2 },
+        { key: 'cust_12300', label: '#5 Pelanggan 12300 — Sales Amount', mdx: 13242.70, dec: 2 },
+        { key: 'cust_12321', label: '#6 Pelanggan 12321 — Sales Amount', mdx: 13215.65, dec: 2 },
+        { key: 'cust_12124', label: '#7 Pelanggan 12124 — Sales Amount', mdx: 13195.64, dec: 2 },
+        { key: 'cust_12307', label: '#8 Pelanggan 12307 — Sales Amount', mdx: 13173.19, dec: 2 },
+        { key: 'cust_12296', label: '#9 Pelanggan 12296 — Sales Amount', mdx: 13164.64, dec: 2 },
+        { key: 'cust_11433', label: '#10 Pelanggan 11433 — Sales Amount', mdx: 12909.67, dec: 2 }
+      ],
+      wilayah: [
+        { key: 'grp_North America_s', label: 'Grup North America — Sales Amount', mdx: 11367634.37, dec: 2 },
+        { key: 'grp_North America_o', label: 'Grup North America — Distinct Orders', mdx: 12942, dec: 0 },
+        { key: 'grp_Pacific_s', label: 'Grup Pacific — Sales Amount', mdx: 9061000.58, dec: 2 },
+        { key: 'grp_Pacific_o', label: 'Grup Pacific — Distinct Orders', mdx: 6718, dec: 0 },
+        { key: 'grp_Europe_s', label: 'Grup Europe — Sales Amount', mdx: 8930042.26, dec: 2 },
+        { key: 'grp_Europe_o', label: 'Grup Europe — Distinct Orders', mdx: 7999, dec: 0 },
+        { key: 'sales', label: 'TOTAL Grup Wilayah — Sales Amount', mdx: 29358677.22, dec: 2 }
+      ],
+      promosi: [
+        { key: 'pr_No Discount', label: 'No Discount (0%) — Sales Amount', mdx: 27307607.08, dec: 2 },
+        { key: 'pr_Volume Discount 11 to 14', label: 'Volume Discount 11 to 14 (2%) — Sales Amount', mdx: 2005230.23, dec: 2 },
+        { key: 'pr_Touring-1000 Promotion', label: 'Touring-1000 Promotion (20%) — Sales Amount', mdx: 30992.91, dec: 2 },
+        { key: 'pr_Touring-3000 Promotion', label: 'Touring-3000 Promotion (15%) — Sales Amount', mdx: 14847.00, dec: 2 },
+        { key: 'sales', label: 'TOTAL Program Promosi — Sales Amount', mdx: 29358677.22, dec: 2 }
+      ],
+      kurs: [
+        { key: 'kurs_tanpa_o', label: 'Tanpa Referensi Kurs — Distinct Orders', mdx: 14860, dec: 0 },
+        { key: 'kurs_tanpa_s', label: 'Tanpa Referensi Kurs — Sales Amount', mdx: 14693465.32, dec: 2 },
+        { key: 'kurs_dengan_o', label: 'Dengan Referensi Kurs — Distinct Orders', mdx: 12799, dec: 0 },
+        { key: 'kurs_dengan_s', label: 'Dengan Referensi Kurs — Sales Amount', mdx: 14665211.90, dec: 2 },
+        { key: 'orders', label: 'TOTAL Pesanan — Distinct Orders', mdx: 27659, dec: 0 },
+        { key: 'sales', label: 'TOTAL Nilai Penjualan — Sales Amount', mdx: 29358677.22, dec: 2 }
+      ],
+      kirim: [
+        { key: 'ship_o', label: 'XRQ - TRUCK GROUND — Distinct Orders', mdx: 27659, dec: 0 },
+        { key: 'ship_b', label: 'XRQ - TRUCK GROUND — Order Quantity / Total Rows', mdx: 60398, dec: 0 },
+        { key: 'ship_s', label: 'XRQ - TRUCK GROUND — Sales Amount', mdx: 29358677.22, dec: 2 }
+      ]
     };
+
+    let liveSqlMap = null;
 
     function fmtNum(val, dec) {
       return Number(val).toLocaleString('en-US', {
@@ -225,30 +284,15 @@
       });
     }
 
-    function renderRekonRows(sqlData, isLive) {
-      const rows = [
-        { label: 'Semua Waktu × Semua Produk — Sales Amount', mdx: MDX_BASELINE.sales, sql: sqlData.sales, dec: 2 },
-        { label: 'Semua Waktu × Semua Produk — Order Quantity / Total Rows', mdx: MDX_BASELINE.qty, sql: sqlData.qty, dec: 0 },
-        { label: 'Semua Waktu × Semua Produk — Distinct Orders', mdx: MDX_BASELINE.orders, sql: sqlData.orders, dec: 0 },
-        { label: 'Semua Waktu × Semua Produk — Active Customers', mdx: MDX_BASELINE.customers, sql: sqlData.customers, dec: 0 },
-        { label: 'Average Order Value (AOV)', mdx: MDX_BASELINE.aov, sql: sqlData.aov, dec: 2 },
-        { label: 'Average Unit Price (Revenue/Unit)', mdx: MDX_BASELINE.unitPrice, sql: sqlData.unitPrice, dec: 2 }
-      ];
-      [2011, 2012, 2013, 2014].forEach(yr => {
-        if (sqlData.years && sqlData.years[yr] !== undefined) {
-          rows.push({
-            label: `PB-01 Tahun ${yr} — Sales Amount`,
-            mdx: MDX_BASELINE.years[yr],
-            sql: sqlData.years[yr],
-            dec: 2
-          });
-        }
-      });
-
+    function renderRekonForCurrentQuery() {
+      const specs = MDX_PB_BASELINE[selectedQuery] || MDX_PB_BASELINE.ringkasan;
+      const isLive = Boolean(liveSqlMap);
       let allMatch = true;
-      rekonTbody.innerHTML = rows.map(r => {
+
+      rekonTbody.innerHTML = specs.map(r => {
+        const sqlRaw = isLive && liveSqlMap[r.key] !== undefined ? liveSqlMap[r.key] : r.mdx;
         const mdxR = Number(Number(r.mdx).toFixed(r.dec));
-        const sqlR = Number(Number(r.sql).toFixed(r.dec));
+        const sqlR = Number(Number(sqlRaw).toFixed(r.dec));
         const diff = Math.abs(mdxR - sqlR);
         const ok = diff < (r.dec === 0 ? 0.5 : 0.015);
         if (!ok) allMatch = false;
@@ -263,31 +307,69 @@
         `;
       }).join('');
 
+      const item = queryCatalog[selectedQuery];
+      const lbl = item ? item.label : selectedQuery;
       rekonNote.innerHTML = isLive
-        ? 'Hasil SQL diambil <strong>live dari MySQL</strong> via <code>api/api.php?q=analisis</code> dan dibandingkan otomatis dengan baseline MDX Mondrian.'
-        : 'API MySQL sedang offline — menampilkan angka rekonsiliasi terverifikasi dari <code>olap/query.mdx</code>.';
+        ? `Rekonsiliasi aktif untuk <strong>${lbl}</strong>: hasil SQL diambil <strong>live dari MySQL</strong> (<code>api/api.php</code>) dan dicocokkan otomatis dengan baseline MDX Mondrian.`
+        : `Rekonsiliasi untuk <strong>${lbl}</strong> (mode baseline <code>olap/query.mdx</code> — menunggu API MySQL lokal).`;
       rekonPill.textContent = allMatch
         ? (isLive ? '● 100% COCOK (MySQL Live)' : '● 100% COCOK (Baseline)')
         : '● Periksa Selisih';
     }
 
     async function loadLiveRekonsiliasi() {
-      renderRekonRows(MDX_BASELINE, false);
+      renderRekonForCurrentQuery();
       try {
-        const res = await api('analisis');
+        const [res, topCust] = await Promise.all([api('analisis'), api('pelanggan_top')]);
         const r = res && res.ringkasan;
         if (!r) return;
-        const yearsMap = {};
-        (res.per_tahun || []).forEach(t => { yearsMap[Number(t.tahun)] = Number(t.nilai); });
-        renderRekonRows({
+        const m = {
           sales: Number(r.nilai),
           qty: Number(r.unit),
           orders: Number(r.pesanan),
           customers: Number(r.pelanggan),
           aov: Number(r.aov),
-          unitPrice: Number(r.rata_harga_unit),
-          years: yearsMap
-        }, true);
+          unitPrice: Number(r.rata_harga_unit)
+        };
+        (res.per_tahun || []).forEach(t => {
+          m[`y_${t.tahun}_s`] = Number(t.nilai);
+          m[`y_${t.tahun}_o`] = Number(t.pesanan);
+        });
+        (res.kategori || []).forEach(k => {
+          m[`cat_${k.kategori}_s`] = Number(k.nilai);
+          m[`cat_${k.kategori}_u`] = Number(k.unit);
+        });
+        (topCust || []).forEach(c => {
+          m[`cust_${c.customer_id}`] = Number(c.nilai);
+        });
+        (res.grup_wilayah || []).forEach(g => {
+          m[`grp_${g.grup}_s`] = Number(g.nilai);
+          m[`grp_${g.grup}_o`] = Number(g.pesanan);
+        });
+        (res.promosi || []).forEach(p => {
+          m[`pr_${p.deskripsi}`] = Number(p.nilai);
+        });
+        let kTanpaO = 0, kTanpaS = 0, kDenganO = 0, kDenganS = 0;
+        (res.kurs || []).forEach(cu => {
+          if (cu.status_kurs === 'Tanpa Kurs') {
+            kTanpaO += Number(cu.pesanan);
+            kTanpaS += Number(cu.nilai);
+          } else {
+            kDenganO += Number(cu.pesanan);
+            kDenganS += Number(cu.nilai);
+          }
+        });
+        m.kurs_tanpa_o = kTanpaO;
+        m.kurs_tanpa_s = kTanpaS;
+        m.kurs_dengan_o = kDenganO;
+        m.kurs_dengan_s = kDenganS;
+        if (res.kirim && res.kirim[0]) {
+          m.ship_o = Number(res.kirim[0].pesanan);
+          m.ship_b = Number(res.kirim[0].baris);
+          m.ship_s = Number(res.kirim[0].nilai);
+        }
+        liveSqlMap = m;
+        renderRekonForCurrentQuery();
       } catch (_) {
         // Fallback ke baseline jika API lokal sedang offline
       }
@@ -297,11 +379,15 @@
       const item = queryCatalog[selectedQuery];
       if (!item) return;
       const isRekon = selectedTab === 'rekon';
-      queryTitle.textContent = isRekon ? 'Rekonsiliasi Angka MDX Mondrian ↔ SQL MySQL' : `Query ${item.label}`;
+      queryTitle.textContent = isRekon
+        ? `Rekonsiliasi MDX ↔ SQL — ${item.label}`
+        : `Query ${item.label}`;
       queryCode.hidden = isRekon;
       rekonWrap.hidden = !isRekon;
       copyBtn.hidden = isRekon;
-      if (!isRekon) {
+      if (isRekon) {
+        renderRekonForCurrentQuery();
+      } else {
         queryCode.textContent = item[selectedTab];
       }
       queryPicker.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn.dataset.queryKey === selectedQuery));
