@@ -2,10 +2,11 @@
 
 **Kelompok 2 | Proyek Data Warehouse | Sistem Informasi — UPN "Veteran" Jawa Timur**
 
-> **Tautan Aplikasi Produksi Live (Siap Uji):**
-> - **Dashboard, Analysis, Eksplorasi Sankey & OLAP View (Vercel):** https://kel02-online-sales-dashboard.vercel.app/
-> - **Origin LXC (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
-> - **OLAP JPivot Native Langsung (17 Toolbar & 9 Query Resmi):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
+> **Tautan Aplikasi Live & Demo EAS (Siap Uji):**
+> - **Jalur Live Demo Utama EAS — Cloudflare Workers (Dashboard, Analysis, MySQL PDO Live & Mondrian JPivot Live + Panel MDX/SQL):** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/
+> - **Jalur Publik 24/7 — Vercel (Dashboard Snapshot Non-PII, Analysis & Eksplorasi Sankey):** https://kel02-online-sales-dashboard.vercel.app/
+> - **Origin LXC Proxmox (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
+> - **OLAP JPivot Native via Proxy LXC (17 Toolbar & 9 Query Resmi):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
 
 ## 1. Deskripsi Proyek
 
@@ -258,7 +259,9 @@ adventureworks-online-sales-dw/
 │   ├── pekan-14.md
 │   ├── pekan-15.md
 │   ├── laporan-akhir-proyek.md
-│   └── Laporan-Akhir-Proyek-Kelompok-02.pdf
+│   ├── Laporan-Akhir-Proyek-Kelompok-02-FINAL.pdf   # Versi formal UPN (Times New Roman + logo resmi)
+│   ├── audit-perbandingan-dashboard-eas.md
+│   └── Audit-Perbandingan-Dashboard-EAS.pdf
 │
 ├── etl/
 │   ├── t01_ekstrak.ktr
@@ -293,10 +296,12 @@ adventureworks-online-sales-dw/
 │   ├── scripts/
 │   └── tests/
 │
-└── vercel-site/                       # Frontend produksi Vercel + proxy OLAP resilient (api/olap-proxy.js)
+├── vercel-site/                       # Frontend produksi Vercel + proxy OLAP resilient (api/olap-proxy.js)
+├── worker.js                          # Reverse proxy Cloudflare Workers (/api/api.php & /mondrian/*)
+└── wrangler.jsonc                     # Konfigurasi Cloudflare Workers (static dashboard/ + proxy origin)
 ```
 **Peta Jalur Penggunaan:**
-- **Replikasi lokal Windows/XAMPP (Bagian 16):** gunakan folder `sql/adventureworks_dw (2).sql`, `dashboard/`, dan `olap/`.
+- **Replikasi lokal Windows/XAMPP & Live Demo Cloudflare Workers (Bagian 16):** gunakan folder `sql/adventureworks_dw (2).sql`, `dashboard/`, `olap/`, `worker.js`, dan `wrangler.jsonc`.
 - **Produksi & Deployment Linux LXC / Vercel:** gunakan folder `deployment/` (disertai verifikasi checksum `SHA256SUMS` dan 320+ tes otomatis) serta `vercel-site/`.
 
 ## 12. Tim Proyek
@@ -684,5 +689,6 @@ Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa langkah tambah
 Bukti pengujian yang telah diselesaikan:
 - **Uji coba dari nol oleh anggota non-penulis README** (Siti Annisa Safitri, 20 Desember 2026, 40 screenshot): [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md) & [`laporan/pekan-15.md`](laporan/pekan-15.md).
 - **Uji otomatis end-to-end OLAP JPivot 17 kontrol, 9 query resmi, & 9 skenario keamanan pada LXC & Vercel** (21 Desember 2026): [`docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md).
+- **Audit perbandingan live Cloudflare Workers (`workers.dev`) vs Vercel/LXC & kesiapan EAS** (21 Desember 2026): [`laporan/audit-perbandingan-dashboard-eas.md`](laporan/audit-perbandingan-dashboard-eas.md).
 
 Tag `v1.0` dianggap siap dipakai untuk pengumpulan akhir setelah commit final terpadu diverifikasi.
