@@ -238,6 +238,30 @@
       border-color: var(--accent);
     }
     .pager button:disabled { opacity: 0.4; cursor: default; }
+
+    /* 3-Card Dashed Pastel Insight Strip per PB (INSIGHT UTAMA | TEMUAN DATA | REKOMENDASI OPERASIONAL) */
+    .ins-panel { margin-top: 18px; background: #FFFFFF; border: 1.5px solid #93C5FD; border-radius: 20px; padding: 18px 20px; box-shadow: 0 10px 26px -12px rgba(29, 78, 216, 0.14); }
+    .ins-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .ins-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: #0F172A; }
+    .ins-head p { margin: 2px 0 0; font-size: 12px; color: #64748B; }
+    .ins-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ins-tab { padding: 6px 12px; border-radius: 999px; border: 1.5px solid #BFDBFE; background: #F8FBFF; color: #1E3A5F; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: all .15s ease; }
+    .ins-tab:hover { background: #DBEAFE; }
+    .ins-tab.active { background: linear-gradient(135deg, #2563EB, #1D4ED8); border-color: #1D4ED8; color: #FFFFFF; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); }
+    .ins-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) { .ins-grid { grid-template-columns: 1fr; } }
+    .ins-card { padding: 16px 18px; border-radius: 18px; font-size: 13px; line-height: 1.55; }
+    .ins-card .ins-kicker { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 8px; }
+    .ins-card p { margin: 0; }
+    .ins-card.blue { background: #EFF6FF; border: 2px dashed #93C5FD; color: #1E3A5F; }
+    .ins-card.blue .ins-kicker { color: #1D4ED8; }
+    .ins-card.amber { background: #FFFBEB; border: 2px dashed #FCD34D; color: #78350F; }
+    .ins-card.amber .ins-kicker { color: #B45309; }
+    .ins-card.green { background: #ECFDF5; border: 2px dashed #86EFAC; color: #14532D; }
+    .ins-card.green .ins-kicker { color: #15803D; }
+    .ins-foot { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: #F8FBFF; border: 1px solid #BFDBFE; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 12px; font-weight: 700; color: #1E3A5F; }
+    .ins-foot a { color: #1E3A5F; text-decoration: none; }
+    .ins-foot a:hover { color: #1D4ED8; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -313,6 +337,36 @@
               Sebanyak <b data-v="kurs_ringkas.persen_tanpa_kurs" data-f="pct" data-expect=">0.5"></b> pesanan (<b data-v="kurs_ringkas.tanpa_kurs" data-f="bil"></b> pesanan) tercatat tanpa referensi kurs (<code>currency_rate_id = -1</code>), dan seluruh <b data-v="kirim.0.porsi_pesanan" data-f="pct" data-expect=">0.99"></b> pesanan menggunakan metode tunggal <b data-v="kirim.0.metode" data-f="teks"></b>.
             </li>
           </ol>
+        </div>
+
+        <!-- Panel 3 Kartu Insight Utama, Temuan Data & Rekomendasi Operasional per PB -->
+        <div class="ins-panel" aria-label="Insight Utama, Temuan Data, dan Rekomendasi per PB">
+          <div class="ins-head">
+            <div>
+              <h3>Insight Utama, Temuan Data &amp; Rekomendasi Operasional per PB</h3>
+              <p>Pilih PB-01 s.d. PB-07 untuk menampilkan ringkasan insight, temuan data, dan rekomendasi berbasis data live MySQL.</p>
+            </div>
+            <div id="ana-ins-tabs" class="ins-tabs" role="tablist"></div>
+          </div>
+          <div class="ins-grid">
+            <div class="ins-card blue">
+              <div class="ins-kicker">Insight Utama</div>
+              <p id="ana-ins-utama">Memuat insight...</p>
+            </div>
+            <div class="ins-card amber">
+              <div class="ins-kicker">Temuan Data</div>
+              <p id="ana-ins-temuan">Memuat temuan data...</p>
+            </div>
+            <div class="ins-card green">
+              <div class="ins-kicker">Rekomendasi Operasional</div>
+              <p id="ana-ins-rekom">Memuat rekomendasi...</p>
+            </div>
+          </div>
+          <div class="ins-foot">
+            <a id="ana-ins-sql" href="olap-view.html?pb=wilayah">SQL Pembanding</a>
+            <a id="ana-ins-olap" href="olap-view.html?pb=wilayah">MDX Mondrian</a>
+            <a id="ana-ins-api" href="api/api.php?q=wilayah" target="_blank" rel="noopener">Verifikasi Live API (q=wilayah)</a>
+          </div>
         </div>
       </section>
 
@@ -777,12 +831,99 @@
       A.per_tahun.forEach(t => fT.add(new Option(t.tahun, t.tahun)));
       A.kategori.forEach(k => fK.add(new Option(k.kategori, k.kategori)));
       A.wilayah.forEach(w => fW.add(new Option(`${w.wilayah} (${w.grup})`, w.wilayah)));
+      initAnalysisPbInsights(A);
       setAnalysisLoading(false);
       } catch (err) {
         setAnalysisLoading(true, 'API offline — klik Muat ulang atau hidupkan server PHP.');
         analysisRetry.hidden = false;
         throw err;
       }
+    }
+
+    let anaSelectedPb = 'PB-04';
+    let anaInsightMap = {};
+
+    function initAnalysisPbInsights(A) {
+      const r = A.ringkasan || {};
+      const topGrp = (A.grup_wilayah && A.grup_wilayah[0]) || null;
+      const topWil = (A.wilayah && A.wilayah[0]) || null;
+      const topCat = (A.kategori && A.kategori[0]) || null;
+      const topSub = (A.subkategori && A.subkategori[0]) || null;
+      const taggedSales = (A.promosi || []).filter(p => Number(p.tarif_ref || 0) > 0).reduce((s, p) => s + Number(p.nilai || 0), 0);
+      const estDiskon = (A.promosi || []).reduce((s, p) => s + Number(p.est_diskon || 0), 0);
+      const kr = A.kurs_ringkas || {};
+      const topKirim = (A.kirim && A.kirim[0]) || null;
+
+      anaInsightMap = {
+        'PB-01': {
+          olap: 'olap-view.html?pb=waktu', api: 'api/api.php?q=tren',
+          utama: `Total penjualan online mencapai ${fmt.rp(r.nilai)} dari ${fmt.bil(r.pesanan)} pesanan unik (AOV ${fmt.rp(r.aov)}). Pertumbuhan tahun penuh ${A.banding ? A.banding.tahun : 2013} naik ${A.banding ? fmt.pct(A.banding.naik) : '—'} dibanding tahun sebelumnya.`,
+          temuan: `Tahun 2011 (Mei–Des) dan 2014 (Jan–Jun) bersifat parsial; perbandingan pertumbuhan wajib memakai periode sepadan (YTD) agar tren tidak bias.`,
+          rekom: `Selaraskan target bulanan dan kapasitas stok menjelang kuartal puncak, serta gunakan basis perbandingan YTD pada pelaporan tahun berjalan.`
+        },
+        'PB-02': {
+          olap: 'olap-view.html?pb=produk', api: 'api/api.php?q=produk_top',
+          utama: topCat
+            ? `Kategori ${topCat.kategori} mendominasi omzet sebesar ${fmt.rp(topCat.nilai)} (${fmt.pct(topCat.porsi)}), dipimpin subkategori ${topSub ? topSub.subkategori : 'Road Bikes'} (${topSub ? fmt.rp(topSub.nilai) : '—'}).`
+            : 'Data produk belum tersedia.',
+          temuan: `Omzet sangat terkonsentrasi pada Bikes, sementara volume unit terbesar berasal dari Accessories dengan harga rata-rata per unit jauh lebih rendah.`,
+          rekom: `Terapkan strategi bundling dan cross-selling aksesori serta clothing pada setiap transaksi sepeda untuk meningkatkan AOV.`
+        },
+        'PB-03': {
+          olap: 'olap-view.html?pb=pelanggan', api: 'api/api.php?q=pelanggan_top',
+          utama: `Tercatat ${fmt.bil(r.pelanggan)} pelanggan aktif unik yang menghasilkan ${fmt.bil(r.pesanan)} pesanan (${(Number(r.pesanan) / (Number(r.pelanggan) || 1)).toFixed(2)} pesanan per pelanggan).`,
+          temuan: `Seluruh identitas pelanggan ditampilkan dalam format pseudonim bebas PII (Pelanggan NNNNN) berdasarkan customer_id bisnis unik.`,
+          rekom: `Susun program retensi dan loyalitas khusus segmen repeat buyers untuk menjaga frekuensi pembelian dan AOV tinggi.`
+        },
+        'PB-04': {
+          olap: 'olap-view.html?pb=wilayah', api: 'api/api.php?q=wilayah',
+          utama: `Pada tingkat grup regional, ${topGrp ? topGrp.grup : 'North America'} memimpin dengan ${topGrp ? fmt.rp(topGrp.nilai) : '—'} (${topGrp ? fmt.pct(topGrp.porsi) : '—'}), sedangkan di tingkat wilayah tunggal, ${topWil ? topWil.wilayah : 'Australia'} tertinggi (${topWil ? fmt.rp(topWil.nilai) : '—'}).`,
+          temuan: `Grup regional dan wilayah adalah dua level hierarki berbeda (satu grup berisi beberapa wilayah; territory_group bukan negara). Perbandingan antarwilayah menunjukkan konsentrasi kuat di 4 wilayah teratas.`,
+          rekom: `Susun target penjualan terpisah untuk level grup dan wilayah agar strategi pemasaran lokal di pasar unggulan seperti Australia dan Southwest tetap tajam.`
+        },
+        'PB-05': {
+          olap: 'olap-view.html?pb=promosi', api: 'api/api.php?q=promosi',
+          utama: `Sebesar ${fmt.rp(taggedSales)} (${fmt.pct(Number(r.nilai) > 0 ? taggedSales / Number(r.nilai) : 0)}) nilai penjualan tercatat pada penawaran diskon positif dengan estimasi diskon referensi ${fmt.rp(estDiskon)}.`,
+          temuan: `Tarif referensi promosi (discount_pct) berbeda dengan diskon aktual pada baris fakta; mayoritas nilai transaksi tetap berada pada status No Discount.`,
+          rekom: `Evaluasi efektivitas kampanye Volume Discount dan Touring Promotion berdasarkan kenaikan unit terjual, bukan semata label promosi.`
+        },
+        'PB-06': {
+          olap: 'olap-view.html?pb=kurs', api: 'api/api.php?q=kurs',
+          utama: `Sebanyak ${fmt.bil(kr.tanpa_kurs)} dari ${fmt.bil(r.pesanan)} pesanan (${fmt.pct(kr.persen_tanpa_kurs)}) tercatat tanpa referensi kurs (currency_rate_id = -1).`,
+          temuan: `Pesanan tanpa referensi kurs dipetakan secara eksplisit ke unknown member -1 dan tidak otomatis diasumsikan berdenominasi USD.`,
+          rekom: `Wajibkan pencatatan kode mata uang dan kurs transaksi pada sistem order hulu agar pelaporan keuangan lintas negara akurat.`
+        },
+        'PB-07': {
+          olap: 'olap-view.html?pb=kirim', api: 'api/api.php?q=kirim',
+          utama: topKirim
+            ? `Seluruh ${fmt.bil(topKirim.pesanan)} pesanan (${fmt.pct(topKirim.porsi_pesanan)}) dikirim menggunakan metode tunggal ${topKirim.metode}.`
+            : 'Data metode pengiriman belum tersedia.',
+          temuan: `Ketergantungan 100% pada satu jalur logistik darat tanpa pilihan pengiriman ekspres untuk kanal penjualan online.`,
+          rekom: `Tambahkan opsi ekspedisi alternatif (ekspres/udara) guna menekan risiko gangguan operasional dan meningkatkan kepuasan pelanggan.`
+        }
+      };
+
+      renderAnalysisPbInsight();
+    }
+
+    function renderAnalysisPbInsight() {
+      const tabsEl = document.getElementById('ana-ins-tabs');
+      if (!tabsEl) return;
+      const keys = ['PB-01', 'PB-02', 'PB-03', 'PB-04', 'PB-05', 'PB-06', 'PB-07'];
+      tabsEl.innerHTML = keys.map(k => `<button type="button" class="ins-tab ${k === anaSelectedPb ? 'active' : ''}" data-pb="${k}">${k}</button>`).join('');
+      tabsEl.querySelectorAll('.ins-tab').forEach(btn => {
+        btn.onclick = () => { anaSelectedPb = btn.dataset.pb; renderAnalysisPbInsight(); };
+      });
+      const item = anaInsightMap[anaSelectedPb];
+      if (!item) return;
+      document.getElementById('ana-ins-utama').textContent = item.utama;
+      document.getElementById('ana-ins-temuan').textContent = item.temuan;
+      document.getElementById('ana-ins-rekom').textContent = item.rekom;
+      document.getElementById('ana-ins-sql').href = item.olap;
+      document.getElementById('ana-ins-olap').href = item.olap;
+      const apiEl = document.getElementById('ana-ins-api');
+      apiEl.href = item.api;
+      apiEl.textContent = `Verifikasi Live API (${item.api.replace('api/api.php?', '')})`;
     }
 
     // ---------- Penjelajah Pesanan (server-side pagination) ----------
