@@ -597,6 +597,20 @@
         </div>
       </div>
 
+      <!-- Ringkasan 7 Pertanyaan Bisnis (PB-01 – PB-07) — Diadopsi dari tampilan editorial -->
+      <div class="bento-white p-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <div>
+            <h3 class="font-extrabold text-[#0F172A] text-[18px] tracking-tight">Ringkasan 7 Pertanyaan Bisnis (PB-01 – PB-07)</h3>
+            <p class="text-[12px] text-[#64748B]">Setiap angka mengikuti filter aktif MySQL PDO live dan terhubung satu klik ke Analysis serta OLAP View (JPivot).</p>
+          </div>
+          <a href="eksplorasi.html" class="px-3.5 py-1.5 rounded-full bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] text-[12px] font-bold hover:bg-[#DBEAFE] transition-colors">Buka Eksplorasi Sankey &amp; What-If →</a>
+        </div>
+        <div id="pb-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-[#F8FBFF] border border-[#BFDBFE] text-[12.5px] text-[#64748B]">Memuat ringkasan 7 pertanyaan bisnis dari MySQL live...</div>
+        </div>
+      </div>
+
     </main>
 
     <!-- ========================================================================= -->
@@ -1177,6 +1191,93 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
       if (span) span.textContent = label;
     }
 
+    function renderPbSummaryCards(state) {
+      const host = document.getElementById('pb-summary-grid');
+      if (!host || !state) return;
+      const k = (state.kpi && state.kpi.sekarang) || {};
+      const topProd = (state.top && state.top[0]) || null;
+      const topCat = (state.kat && state.kat[0]) || null;
+      const topCust = (state.cust && state.cust[0]) || null;
+      const topWil = (state.wil && state.wil[0]) || null;
+      const totalWil = (state.wil || []).reduce((s, x) => s + Number(x.nilai || 0), 0) || 1;
+      const taggedPromo = (state.promo || []).filter(p => Number(p.tarif_ref || 0) > 0);
+      const taggedSales = taggedPromo.reduce((s, p) => s + Number(p.nilai || 0), 0);
+      const totKursOrd = (state.kurs || []).reduce((s, x) => s + Number(x.pesanan || 0), 0) || 1;
+      const tanpaKursOrd = (state.kurs || []).filter(x => x.status_kurs === 'Tanpa Kurs').reduce((s, x) => s + Number(x.pesanan || 0), 0);
+      const topShip = (state.kirim && state.kirim[0]) || null;
+
+      // Bulan tertinggi dari data tren
+      const byMonth = {};
+      (state.tren || []).forEach(r => {
+        const key = `${r.tahun}-${String(r.bulan).padStart(2, '0')}`;
+        byMonth[key] = (byMonth[key] || 0) + Number(r.nilai || 0);
+      });
+      const bestMonth = Object.entries(byMonth).sort((a, b) => b[1] - a[1])[0];
+
+      const cards = [
+        {
+          code: 'PB-01', alias: 'alias Q1', title: 'Tren penjualan',
+          desc: `Total ${fmt.rp(k.nilai_penjualan)} dari ${fmt.bil(k.jumlah_pesanan)} pesanan.${bestMonth ? ` Bulan tertinggi ${bestMonth[0]} (${fmt.rp(bestMonth[1])}).` : ''}`,
+          ana: 'analysis.html#waktu', olap: 'olap-view.html?pb=waktu'
+        },
+        {
+          code: 'PB-02', alias: 'alias Q2', title: 'Produk unggulan',
+          desc: topProd
+            ? `${esc(topProd.nama_produk)} memimpin dengan nilai ${fmt.rp(topProd.nilai)}.${topCat ? ` Kategori ${esc(topCat.kategori)} menyumbang ${fmt.pct(topCat.porsi)}.` : ''}`
+            : 'Belum ada data produk pada filter aktif.',
+          ana: 'analysis.html#produk', olap: 'olap-view.html?pb=produk'
+        },
+        {
+          code: 'PB-03', alias: 'alias Q4', title: 'Pelanggan teratas',
+          desc: topCust
+            ? `${esc(topCust.nama_pelanggan)} menyumbang ${fmt.rp(topCust.nilai)} dari ${fmt.bil(topCust.pesanan)} pesanan; total ${fmt.bil(k.pelanggan_aktif)} pelanggan aktif.`
+            : `Total ${fmt.bil(k.pelanggan_aktif)} pelanggan aktif pada filter terpilih.`,
+          ana: 'analysis.html#jelajah', olap: 'olap-view.html?pb=pelanggan'
+        },
+        {
+          code: 'PB-04', alias: 'alias Q3', title: 'Wilayah utama',
+          desc: topWil
+            ? `${esc(topWil.wilayah)} memiliki nilai terbesar: ${fmt.rp(topWil.nilai)} (${fmt.pct(Number(topWil.nilai) / totalWil)}).`
+            : 'Belum ada data wilayah pada filter aktif.',
+          ana: 'analysis.html#wilayah', olap: 'olap-view.html?pb=wilayah'
+        },
+        {
+          code: 'PB-05', alias: 'alias Q5', title: 'Promosi',
+          desc: `${fmt.rp(taggedSales)} nilai penjualan terkait penawaran bertingkat diskon positif (${fmt.pct(k.nilai_penjualan > 0 ? taggedSales / k.nilai_penjualan : 0)}). Estimasi diskon: ${fmt.rp(k.estimasi_diskon)}; bukan diskon aktual.`,
+          ana: 'analysis.html#promosi', olap: 'olap-view.html?pb=promosi'
+        },
+        {
+          code: 'PB-06', alias: 'alias Q7 / Q7b', title: 'Referensi kurs',
+          desc: `${fmt.bil(tanpaKursOrd)} dari ${fmt.bil(totKursOrd)} pesanan (${fmt.pct(tanpaKursOrd / totKursOrd)}) tanpa referensi kurs. Bukan asumsi otomatis USD.`,
+          ana: 'analysis.html#kurs', olap: 'olap-view.html?pb=kurs'
+        },
+        {
+          code: 'PB-07', alias: 'alias Q6', title: 'Metode pengiriman',
+          desc: topShip
+            ? `${esc(topShip.metode)} digunakan pada ${fmt.bil(topShip.pesanan)} pesanan (${fmt.bil(topShip.baris)} baris detail, nilai ${fmt.rp(topShip.nilai)}).`
+            : 'Belum ada data pengiriman pada filter aktif.',
+          ana: 'analysis.html#kirim', olap: 'olap-view.html?pb=kirim'
+        }
+      ];
+
+      host.innerHTML = cards.map(c => `
+        <article class="p-5 rounded-2xl bg-[#F8FBFF] border border-[#BFDBFE] hover:border-[#3B82F6] transition-colors flex flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center flex-wrap gap-2 mb-2">
+              <span class="px-3 py-0.5 rounded-full bg-[#1D4ED8] text-white text-[11px] font-extrabold tracking-wide">${c.code}</span>
+              <strong class="text-[15px] font-extrabold text-[#0F172A]">${c.title}</strong>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-bold">${c.alias}</span>
+            </div>
+            <p class="text-[13px] text-[#334155] leading-relaxed">${c.desc}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a href="${c.ana}" class="px-4 py-1.5 rounded-full bg-white border border-[#93C5FD] text-[#1D4ED8] text-[12px] font-extrabold hover:bg-[#EFF6FF] transition-colors">Detail di Analysis</a>
+            <a href="${c.olap}" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white text-[12px] font-extrabold shadow-sm hover:opacity-95 transition-opacity">Buka di OLAP (JPivot)</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
     function renderTopCustomers() {
       const cBody = document.getElementById('cust-tbody-live');
       const countEl = document.getElementById('cust-search-count');
@@ -1343,6 +1444,7 @@ GROUP BY s.ship_method_name ORDER BY total_orders DESC;</pre>
 
         liveExportState = { filter: f, kpi, tren, top, wil, kat, promo, cust, kurs, kirim };
         if (exportBtn) exportBtn.disabled = false;
+        renderPbSummaryCards(liveExportState);
         errBanner.classList.add('hidden');
         setChartLoading(false);
         if (statusPill) statusPill.textContent = '● MySQL PDO Live';

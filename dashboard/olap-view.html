@@ -162,9 +162,10 @@
     const statusText = document.getElementById('olap-status-text');
     const livePill = document.getElementById('olap-live-pill');
     const offlineLink = document.getElementById('olap-offline');
-    const queryUrl = olapLink('ringkasan');
     const queryCatalog = window.OLAP_QUERY_CATALOG || {};
-    let selectedQuery = 'ringkasan';
+    const urlPb = new URLSearchParams(window.location.search).get('pb');
+    let selectedQuery = (urlPb && queryCatalog[urlPb]) ? urlPb : 'ringkasan';
+    const queryUrl = olapLink(selectedQuery);
     let selectedTab = 'mdx';
     let loadTimer;
 
