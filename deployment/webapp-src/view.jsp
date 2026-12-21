@@ -220,6 +220,9 @@
       <a href="/olap/">Halaman OLAP</a>
       <c:if test="${not empty pageContext.request.remoteUser}"><a href="logout.jsp">Keluar</a></c:if>
     </p>
+
+    <!-- Panel Uji MDX, SQL Pembanding, Rekonsiliasi & Checklist Uji Operasi OLAP -->
+    <section id="kel02-mdx-panel" class="kel02-inspector-root" data-active-query="${kel02AllowedQuery}" aria-label="Uji MDX, SQL Pembanding, dan Rekonsiliasi"></section>
   </main>
 
   <footer class="footer">
@@ -228,5 +231,6 @@
     <span>SQL & MDX aktual · 2011–2014</span>
   </footer>
 
+  <script defer src="olap-inspector.js"></script>
 </body>
 </html>

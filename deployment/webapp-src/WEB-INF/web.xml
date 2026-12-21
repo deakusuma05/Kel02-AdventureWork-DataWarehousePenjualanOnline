@@ -117,6 +117,7 @@
       <url-pattern>/wcf/*</url-pattern>
       <url-pattern>/css/*</url-pattern>
       <url-pattern>/kel02-theme.css</url-pattern>
+      <url-pattern>/olap-inspector.js</url-pattern>
     </web-resource-collection>
     <user-data-constraint>
       <transport-guarantee>NONE</transport-guarantee>

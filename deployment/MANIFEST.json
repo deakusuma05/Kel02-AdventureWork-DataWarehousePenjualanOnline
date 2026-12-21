@@ -3,8 +3,8 @@
   "version": "2.0.0-rc1-STAGING",
   "platform": "linux-x86_64 (Ubuntu 22.04)",
   "status": "STAGING ONLY - DEPLOYMENT BLOCKED - DO NOT PUBLISH",
-  "generated_at": "2026-12-21T00:28:08Z",
-  "file_count": 950,
+  "generated_at": "2026-12-21T03:40:19Z",
+  "file_count": 951,
   "files": [
     {"path": ".gitattributes", "size": 178, "sha256": "6d5a6fcfb82b917b743904dd2c515f5f2d398ec3f28f84b3f5690db3798d1782"},
     {"path": "CONNECT-KEL02-LXC.ps1", "size": 4283, "sha256": "27ecd85eb41506addf2748a1b065d0b795a487809404761f4e22a43935c92c81"},
@@ -913,19 +913,19 @@
     {"path": "webapp-src/WEB-INF/queries/kel02-07_query.jsp", "size": 766, "sha256": "f45d90b234dd5633d1788a683d9d474072fead5021297d2fbd775ee6c5fab901"},
     {"path": "webapp-src/WEB-INF/queries/mondrian.jsp", "size": 1623, "sha256": "b0a14c61380661508710aa07364a5582320c6391495fb7e0f88023ac68590684"},
     {"path": "webapp-src/WEB-INF/queries/source_contract.json", "size": 1171, "sha256": "979ec94e29e0856df7cce2e43bc6050fc13895c641875e70d44514f07e3b9d87"},
-    {"path": "webapp-src/WEB-INF/web.xml", "size": 5879, "sha256": "faee5d61c8a50ab9aa232156a5e5e490c69841ca40110e886214f6de78be5cb4"},
+    {"path": "webapp-src/WEB-INF/web.xml", "size": 5931, "sha256": "ba603373fa779628a41f81c984224775c926b694de986779893a0b9ff29a834b"},
     {"path": "webapp-src/busy.jsp", "size": 545, "sha256": "5a1f8a5e94970d904350371524548a2ac75d8b39e4a2e4046a0c3124ebbc5477"},
     {"path": "webapp-src/error.jsp", "size": 664, "sha256": "c829b8f5aaf698fc2a143705606e1829d8d3ed92ee509e59873e8ffd0e4a94a9"},
     {"path": "webapp-src/export.jsp", "size": 3049, "sha256": "957ae2921e8f216ceffaa5182e4c9cf6e94e4d29ac38ea66b44257a4c528dc5d"},
     {"path": "webapp-src/index.html", "size": 440, "sha256": "9f141e79f7b886b3956d896f87d77176b3827d9d08f6d9033c4e598060ee3ccd"},
     {"path": "webapp-src/index.jsp", "size": 4376, "sha256": "12bd88316402d0f10756996db4aa9b71648448990f346bbbae107485c27169f1"},
     {"path": "webapp-src/kel02-olap.html", "size": 1092, "sha256": "fbf6031434671d34adaef51e4938f8c7972fd253f9d5cc552f7ad0869f864899"},
-    {"path": "webapp-src/kel02-theme.css", "size": 8713, "sha256": "e7e50f9864ad99a17ce8ef802669e82d5c30f38bd81d13bca71cbe3df8d4e44a"},
+    {"path": "webapp-src/kel02-theme.css", "size": 15064, "sha256": "3d0f0cd9e52804246305c6d0317a1cea5328482db83d4d8117f4e790ff1949fd"},
     {"path": "webapp-src/login-error.html", "size": 1391, "sha256": "28e4add641f03ea4dc46484b24932d105372ea0428959e28ec4daf6674e3a579"},
     {"path": "webapp-src/login.html", "size": 3364, "sha256": "6d2df30b9bf69ac6a59ebe41defb1cd071859c70baba9ff761c3d8b69a35684a"},
     {"path": "webapp-src/logout.jsp", "size": 471, "sha256": "6c06cfc4847494e940179034746e2c403bba32168e3f19a7815fe83b3c99deec"},
     {"path": "webapp-src/testpage.jsp", "size": 5462, "sha256": "6cb7b6bafc3d5daaa68af730eb1de62466ec2ae3aea5036c7c42971f6b910d46"},
-    {"path": "webapp-src/view.jsp", "size": 15444, "sha256": "779c7b31855cce5674abc72ed4ccb56a94169ece39d1b7e905dc144fd8e82dbe"},
+    {"path": "webapp-src/view.jsp", "size": 15751, "sha256": "e57fdf1c648a507b290ccede664965ccdcd7c5a34ebd828152e52b117fe64828"},
     {"path": "app/assets/k02-design-system.css", "size": 26845, "sha256": "0b74f4266f8aea67842e3b74f4bbfaa99a59e9677a28dec04abb8ae8ee92d672"},
     {"path": "runtime/vendor/apache-tomcat-9.0.125.tar.gz", "size": 13569408, "sha256": "cdde875a3114caf1138dd24c83cc97e7c4a45d23e6954d71b538fb4607f211e0"},
     {"path": "runtime/vendor/apache-tomcat-9.0.125.tar.gz.sha512", "size": 158, "sha256": "cfda9f1f8196bdda3226ecf60b6f8939d57ab1245109e0808d44da38348f2b7f"},
@@ -955,6 +955,7 @@
     {"path": "tests/olap-proxy-config.sh", "size": 2698, "sha256": "de9ab5a6d5f38ddc17cdaeb7c2bd80417254277ea9ae3a16c418725ea4a5e8ec"},
     {"path": "tests/validate-database-runtime.sh", "size": 5242, "sha256": "1947a69599245dc91ad4f449d06c9879d11d8a9337b97b9d0bf23210c739e72b"},
     {"path": "tests/caddy-lan-bind.sh", "size": 3078, "sha256": "a969a8b8ec4579bbc61ab90f44c2dca972bbd0713e56b2ebfe669b9cd9c13308"},
-    {"path": "UPDATE-CADDY.sh", "size": 6180, "sha256": "c4236fd2155c58cf3fa8a37caa0431f81ed4b39cbaeeb2031b0f83de03705ae3"}
+    {"path": "UPDATE-CADDY.sh", "size": 6180, "sha256": "c4236fd2155c58cf3fa8a37caa0431f81ed4b39cbaeeb2031b0f83de03705ae3"},
+    {"path": "webapp-src/olap-inspector.js", "size": 31999, "sha256": "59533436d22f8023cf6e277ce3a2a3647a198a50e801f845f754de26898ed888"}
   ]
 }
