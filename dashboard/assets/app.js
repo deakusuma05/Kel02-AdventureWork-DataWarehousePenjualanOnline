@@ -129,8 +129,8 @@ function renderNav(aktif) {
     <nav class="app-topnav" aria-label="Navigasi tiga laman utama">
       <div class="app-topnav-inner">
         <a href="${dashHref}" class="app-brand">
-          <strong>AdventureWorks.</strong>
-          <span>Online Sales DW · Kelompok 2</span>
+          <strong>AdventureWorks<span class="brand-dot">.</span></strong>
+          <span class="brand-sub">Online Sales DW · Kelompok 02</span>
         </a>
         <div class="app-nav-links">
           <a href="${dashHref}" class="app-nav-link ${aktif === 'dashboard' ? 'active' : ''}">Dashboard</a>
@@ -139,7 +139,7 @@ function renderNav(aktif) {
         </div>
         <div class="app-nav-badges">
           <span class="app-pill-dark" id="api-status-pill">● MySQL PDO Live</span>
-          <span class="app-pill-blue">Star Schema V2</span>
+          <span class="app-pill-blue">2011–2014</span>
         </div>
       </div>
     </nav>

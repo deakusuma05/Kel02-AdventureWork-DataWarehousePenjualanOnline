@@ -137,17 +137,17 @@
       left: 0;
       right: 0;
       z-index: 100;
-      background: linear-gradient(105deg, rgba(255,255,255,.92), rgba(232,242,255,.88), rgba(255,255,255,.94));
-      border-bottom: 1px solid rgba(35,121,245,.28);
-      box-shadow: 0 8px 28px rgba(35,121,245,.12), inset 0 -1px 0 rgba(255,255,255,.8);
-      backdrop-filter: blur(16px) saturate(145%);
-      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid #DDE8FA;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
     }
-    #appnav { min-height: 59px; }
+    #appnav { min-height: 64px; }
     .app-topnav-inner {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -156,31 +156,41 @@
     }
     .app-brand {
       display: inline-flex;
-      align-items: baseline;
-      gap: 10px;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
-      color: #111318;
+      color: #0F172A;
       white-space: nowrap;
     }
-    .app-brand strong { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
-    .app-brand span { font-size: 12px; font-weight: 600; color: #64748B; border-left: 1px solid #DCEBFE; padding-left: 10px; }
-    .app-nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .app-brand strong { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+    .app-brand .brand-dot { color: #2563EB; }
+    .app-brand span.brand-sub { font-size: 12px; font-weight: 600; color: #64748B; border-left: 1px solid #CBD5E1; padding-left: 12px; }
+    .app-nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      background: #F4F8FF;
+      border: 1px solid #D4E4FC;
+      border-radius: 999px;
+      flex-wrap: wrap;
+    }
     .app-nav-link {
       text-decoration: none;
       font-size: 13px;
       font-weight: 700;
-      color: #64748B;
-      padding: 7px 16px;
+      color: #334155;
+      padding: 7px 18px;
       border-radius: 999px;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
-    .app-nav-link:hover { color: #111318; background: #F5F9FF; }
-    .app-nav-link.active { background: #2379F5; color: #FFFFFF; box-shadow: 0 5px 16px rgba(35,121,245,.28); }
-    .app-nav-badges { display: flex; align-items: center; gap: 6px; }
-    .app-pill-dark, .app-pill-blue { font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
-    .app-pill-dark { background: #111318; color: #FFFFFF; }
-    .app-pill-blue { background: #E8F2FF; color: #2379F5; }
+    .app-nav-link:hover { color: #0F172A; background: rgba(255, 255, 255, 0.85); }
+    .app-nav-link.active { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFFFFF; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32); }
+    .app-nav-badges { display: flex; align-items: center; gap: 8px; }
+    .app-pill-dark, .app-pill-blue { font-size: 11.5px; font-weight: 700; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+    .app-pill-dark { background: #0F172A; color: #FFFFFF; }
+    .app-pill-blue { background: #FFFBEB; color: #92400E; border: 1px solid #F59E0B; }
 
     /* Sub-menu Dashboard dibuat jelas sebagai kontrol yang bisa diklik. */
     #nav-page-1, #nav-page-2, #nav-page-spec {
