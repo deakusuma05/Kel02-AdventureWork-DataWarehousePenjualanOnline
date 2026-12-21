@@ -14,7 +14,7 @@
     "run_worker_first": ["/api/*", "/mondrian", "/mondrian/*"]
   },
   "vars": {
-    "API_ORIGIN": "https://kel02-dwo.islab.web.id",
-    "MONDRIAN_ORIGIN": "https://kel02-dwo.islab.web.id"
+    "API_ORIGIN": "https://sunset-seeking-apt-translated.trycloudflare.com",
+    "MONDRIAN_ORIGIN": "https://tons-devon-rider-recognized.trycloudflare.com"
   }
 }
