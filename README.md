@@ -1,6 +1,11 @@
 # AdventureWorks Data Warehouse — Online Sales Analytics
 
-**Kelompok 2 | Proyek Data Warehouse | Sistem Informasi — UPN “Veteran” Jawa Timur**
+**Kelompok 2 | Proyek Data Warehouse | Sistem Informasi — UPN "Veteran" Jawa Timur**
+
+> **Tautan Aplikasi Produksi Live (Siap Uji):**
+> - **Dashboard, Analysis, Eksplorasi Sankey & OLAP View (Vercel):** https://kel02-online-sales-dashboard.vercel.app/
+> - **Origin LXC (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
+> - **OLAP JPivot Native Langsung (17 Toolbar & 9 Query Resmi):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
 
 ## 1. Deskripsi Proyek
 
@@ -204,7 +209,8 @@ adventureworks-online-sales-dw/
 │
 ├── sql/
 │   ├── ddl.sql
-│   ├── dump_adventureworks_dw.sql
+│   ├── adventureworks_dw (2).sql      # Dump acuan utama (direkomendasikan untuk impor lokal)
+│   ├── dump_adventureworks_dw.sql     # Arsip dump historis Pekan 11
 │   ├── profiling/
 │   │   ├── 07-penjualan-online-per-bulan.sql
 │   │   ├── 08-profiling-null-online-sales.sql
@@ -248,7 +254,11 @@ adventureworks-online-sales-dw/
 │   ├── pekan-10.md
 │   ├── pekan-11.md
 │   ├── pekan-12.md
-│   └── pekan-13.md
+│   ├── pekan-13.md
+│   ├── pekan-14.md
+│   ├── pekan-15.md
+│   ├── laporan-akhir-proyek.md
+│   └── Laporan-Akhir-Proyek-Kelompok-02.pdf
 │
 ├── etl/
 │   ├── t01_ekstrak.ktr
@@ -264,15 +274,30 @@ adventureworks-online-sales-dw/
 │   ├── online-sales-etl.kjb
 │   └── transformation (backup)/
 │
-├── olap/
-│   └── .gitkeep
+├── olap/                              # Paket Mondrian/JPivot untuk replikasi lokal XAMPP (bagian 16)
+│   ├── schema.xml
+│   ├── query.mdx
+│   ├── sql/pembanding/
+│   └── tomcat/
 │
-└── dashboard/
-    ├── wireframe-dashboard.html
-    ├── wireframe dashboard.png
-    └── wireframe dashboard 2.png
+├── dashboard/                         # Dashboard & PHP API untuk replikasi lokal XAMPP (bagian 16)
+│   ├── wireframe-dashboard.html
+│   ├── analysis.html
+│   └── api/
+│
+├── deployment/                        # Paket produksi Linux LXC ter-hardening (Caddy + PHP-FPM + Tomcat 9 + 320+ tes)
+│   ├── app/
+│   ├── olap/schema.xml                # Skema produksi (v_online_sales_cube + dim_customer_public bebas PII)
+│   ├── webapp-src/
+│   ├── config/
+│   ├── scripts/
+│   └── tests/
+│
+└── vercel-site/                       # Frontend produksi Vercel + proxy OLAP resilient (api/olap-proxy.js)
 ```
-Struktur dapat disesuaikan dengan ketentuan resmi proyek.
+**Peta Jalur Penggunaan:**
+- **Replikasi lokal Windows/XAMPP (Bagian 16):** gunakan folder `sql/adventureworks_dw (2).sql`, `dashboard/`, dan `olap/`.
+- **Produksi & Deployment Linux LXC / Vercel:** gunakan folder `deployment/` (disertai verifikasi checksum `SHA256SUMS` dan 320+ tes otomatis) serta `vercel-site/`.
 
 ## 12. Tim Proyek
 
@@ -355,7 +380,7 @@ Setiap anggota wajib mendokumentasikan hasil pekerjaannya dan berkoordinasi apab
 
 ## 14. Status Proyek
 
-**Tahap saat ini: Pekan 14 — Implementasi OLAP Mondrian/JPivot, Dashboard, Analysis, dan validasi rekonsiliasi**
+**Tahap saat ini: Pekan 15 — Finalisasi Produk, Pengujian End-to-End (Lokal + Produksi LXC/Vercel), dan Pengumpulan Laporan Akhir**
 
 ### Progres Tahapan Pengembangan:
 - [x] **Pekan 9–10:** Perencanaan, Desain Awal, Piagam Proyek, Profiling, Bus Matrix, Star Schema V1 & V2, dan Laporan Pekan 10
@@ -372,6 +397,7 @@ Setiap anggota wajib mendokumentasikan hasil pekerjaannya dan berkoordinasi apab
   - [x] Uji rekonsiliasi data dan audit kualitas finansial ([`pengujian-rekonsiliasi.sql`](sql/pengujian/pengujian-rekonsiliasi.sql))
   - [x] Penyusunan Laporan Progres Steering Review Pekan 13 ([`laporan/pekan-13.md`](laporan/pekan-13.md))
 - [x] **Pekan 14:** Implementasi Kubus OLAP Mondrian (`olap/`), Integrasi Visual Dashboard Web (`dashboard/`), Analysis, query JPivot per bagian, dan panduan deployment
+- [x] **Pekan 15:** Hardening Produksi LXC & Vercel (`deployment/` + `vercel-site/`), Eksplorasi Sankey 17 Subkategori, 17 Kontrol JPivot + Panel Inspektor MDX/SQL, Uji Coba Anggota Non-Penulis README ([`catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md)), Pengujian Live OLAP/Keamanan ([`hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md)), dan Laporan Akhir ([`Laporan-Akhir-Proyek-Kelompok-02.pdf`](laporan/Laporan-Akhir-Proyek-Kelompok-02.pdf))
 
 Checklist ini diperbarui berdasarkan bukti yang tersedia dalam repositori.
 
@@ -437,7 +463,7 @@ Jika repository sudah pernah di-clone:
 git pull --rebase origin main
 ```
 
-Jangan membuat atau meng-commit `dashboard/api/config.php`; file tersebut berisi kredensial lokal dan sudah masuk `.gitignore`.
+Jangan meng-commit `dashboard/api/config.php` maupun `koneksi.json`; keduanya menyimpan kredensial lokal dan sudah masuk `.gitignore`.
 
 ### 16.4 Nyalakan XAMPP
 
@@ -472,9 +498,27 @@ Verifikasi di phpMyAdmin atau MySQL:
 ```sql
 USE adventureworks_dw;
 SHOW TABLES;
-SELECT COUNT(*) AS detail_rows FROM fact_online_sales;
+SELECT
+  COUNT(*)                       AS detail_rows,
+  COUNT(DISTINCT sales_order_id) AS distinct_orders,
+  SUM(order_qty)                 AS total_units,
+  ROUND(SUM(line_total), 2)      AS total_sales
+FROM fact_online_sales;
 SELECT COUNT(*) AS date_rows FROM dim_date;
 ```
+
+**Angka Pemeriksaan Baku (wajib sama persis di SQL, Dashboard, Analysis, Eksplorasi, dan OLAP JPivot):**
+
+| Metrik Pemeriksaan | Nilai Baku |
+|---|---|
+| Dimensi Tanggal (`dim_date` / `dim_tanggal`, 2010–2015) | `2.192` baris |
+| Jumlah Baris Detail Fakta (`fact_online_sales`) | `60.398` baris |
+| Total Unit Terjual (`SUM(order_qty)`) | `60.398` unit |
+| Jumlah Pesanan Unik (`COUNT(DISTINCT sales_order_id)`) | `27.659` pesanan |
+| Pelanggan Aktif Unik (`COUNT(DISTINCT customer_id)`) | `18.484` pelanggan |
+| Total Nilai Penjualan (`SUM(line_total)`, satuan sumber netral) | `29.358.677,22` |
+| Rincian Penjualan Tahunan (2011 / 2012 / 2013 / 2014) | `3.881.710,66` / `6.391.633,40` / `10.761.913,88` / `8.323.419,28` |
+| Pesanan Tanpa Referensi Kurs (`currency_key = -1`) | `14.860` pesanan (`53,7%`, 33.400 baris detail) |
 
 Tabel minimal yang harus ada adalah `fact_online_sales`, `dim_date`, `dim_product`, `dim_customer`, `dim_territory`, `dim_promotion`, `dim_currency`, dan `dim_ship_method`.
 
@@ -486,7 +530,7 @@ File tersebut membuat user:
 
 ```text
 username : dashboard_ro
-password : dw_kel2_readonly_2026
+password : ganti-kata-sandi-baca-saja (sesuaikan dengan password lokal Anda)
 hak akses: SELECT saja pada adventureworks_dw
 ```
 
@@ -507,7 +551,7 @@ Isi file tersebut dengan koneksi database lokal. Contoh default:
 return [
     'dsn'  => 'mysql:host=127.0.0.1;port=3306;dbname=adventureworks_dw;charset=utf8mb4',
     'user' => 'dashboard_ro',
-    'pass' => 'dw_kel2_readonly_2026',
+    'pass' => 'ganti-kata-sandi-baca-saja',
 ];
 ```
 
@@ -552,7 +596,7 @@ Periksa driver JDBC. File Connector/J harus berada di:
 C:\xampp\tomcat\webapps\mondrian\WEB-INF\lib
 ```
 
-Lalu deploy file proyek dengan PowerShell berikut. Ubah `$tomcat` jika lokasi Tomcat berbeda:
+Lalu deploy file proyek dengan PowerShell berikut. Ubah `$tomcat` jika lokasi XAMPP/Tomcat berbeda (misalnya `C:\xampp4\tomcat`). Runtime JPivot telah teruji berjalan baik pada **Apache Tomcat 8.5.96** maupun **Tomcat 9**:
 
 ```powershell
 $tomcat = 'C:\xampp\tomcat'
@@ -566,15 +610,16 @@ Copy-Item 'olap/tomcat/WEB-INF/queries/*.jsp' $queries -Force
 Copy-Item 'olap/schema.xml' $queries -Force
 ```
 
-Konfigurasi pada setiap JSP harus tetap seperti berikut; jangan mengganti dengan path folder laptop tertentu:
+Konfigurasi pada setiap JSP menggunakan akun baca-saja (`dashboard_ro` secara bawaan, bukan `root`) dan membaca kredensial dari environment Tomcat (`KEL02_DB_USER` / `KEL02_DB_PASSWORD` atau property `-Dkel02.db.user` / `-Dkel02.db.password` di `bin/setenv.bat`) tanpa menuliskan password di file JSP:
 
 ```text
 jdbcDriver="com.mysql.jdbc.Driver"
 jdbcUrl="jdbc:mysql://127.0.0.1:3306/adventureworks_dw?useSSL=false&serverTimezone=UTC"
 catalogUri="/WEB-INF/queries/schema.xml"
+jdbcUser="<%= kel02DbUser %>"  # default: dashboard_ro
 ```
 
-Setelah menyalin file, **Stop lalu Start Tomcat** agar JSP dan schema dimuat ulang.
+Setelah menyalin file dan mengatur `KEL02_DB_PASSWORD` pada environment Tomcat, **Stop lalu Start Tomcat** agar JSP dan schema dimuat ulang.
 
 ### 16.10 Uji semua query JPivot
 
@@ -583,12 +628,13 @@ Buka URL berikut satu per satu:
 | Bagian | URL |
 |---|---|
 | Ringkasan | `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks` |
-| Waktu | `http://localhost:8080/mondrian/testpage.jsp?query=aw_waktu` |
-| Produk | `http://localhost:8080/mondrian/testpage.jsp?query=aw_produk` |
-| Wilayah | `http://localhost:8080/mondrian/testpage.jsp?query=aw_wilayah` |
-| Promosi | `http://localhost:8080/mondrian/testpage.jsp?query=aw_promosi` |
-| Kurs | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kurs` |
-| Pengiriman | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kirim` |
+| Waktu (PB-01) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_waktu` |
+| Produk (PB-02) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_produk` |
+| Pelanggan (PB-03) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_pelanggan` |
+| Wilayah (PB-04) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_wilayah` |
+| Promosi (PB-05) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_promosi` |
+| Kurs (PB-06) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kurs` |
+| Pengiriman (PB-07) | `http://localhost:8080/mondrian/testpage.jsp?query=aw_kirim` |
 
 Setiap URL harus menampilkan tabel JPivot dan tidak boleh menampilkan `JPivot had an error`, `JasperException`, atau `Could not load Jdbc Driver`.
 
@@ -630,9 +676,13 @@ Kemudian lakukan pemeriksaan manual:
 Anggota yang tidak menulis README harus mengikuti bagian 16 tanpa langkah tambahan. Simpan:
 
 1. Nama penguji dan tanggal pengujian.
-2. Versi Git, XAMPP, PHP, Java, MySQL/MariaDB, dan Tomcat.
-3. Screenshot Dashboard, Analysis, dan ketujuh URL JPivot.
-4. Hasil uji API dan pemeriksaan sintaks.
+2. Versi Git, OS, XAMPP, PHP, Java, MySQL/MariaDB, dan Tomcat.
+3. Screenshot Dashboard, Analysis, dan seluruh URL JPivot (Ringkasan + PB-01 s.d. PB-07).
+4. Hasil uji API dan pemeriksaan sintaks (`php -l`, `node --check`).
 5. Masalah yang ditemukan serta perubahan README yang diperlukan.
 
-Tag `v1.0` dianggap siap dipakai untuk presentasi setelah uji ini lulus.
+Bukti pengujian yang telah diselesaikan:
+- **Uji coba dari nol oleh anggota non-penulis README** (Siti Annisa Safitri, 20 Desember 2026, 40 screenshot): [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md) & [`laporan/pekan-15.md`](laporan/pekan-15.md).
+- **Uji otomatis end-to-end OLAP JPivot 17 kontrol, 9 query resmi, & 9 skenario keamanan pada LXC & Vercel** (21 Desember 2026): [`docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md).
+
+Tag `v1.0` dianggap siap dipakai untuk pengumpulan akhir setelah commit final terpadu diverifikasi.

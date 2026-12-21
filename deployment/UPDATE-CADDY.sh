@@ -156,6 +156,13 @@ fi
 ok "loopback 127.0.0.1:8081 (Host: $PUBLIC_HOST) -> 200"
 ok "$LAN_ADDRESS:8081 (Host: $PUBLIC_HOST) -> 200 (siap dijangkau connector Cloudflare Tunnel)"
 
+API_LAN_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 6 -H "Host: $PUBLIC_HOST" "http://$LAN_ADDRESS:8081/api/dashboard.php?health=1" || echo 000)"
+if [ "$API_LAN_CODE" = 200 ]; then
+  ok "PHP API via LAN $LAN_ADDRESS:8081/api/dashboard.php?health=1 (Host: $PUBLIC_HOST) -> 200"
+else
+  warn "PHP API via LAN mengembalikan HTTP $API_LAN_CODE (pastikan kel02-php aktif dan DB terjangkau)"
+fi
+
 # Confirm exact sockets (loopback + private LAN only; never wildcard)
 if ss -lnt 2>/dev/null | awk '{print $4}' | grep -Eq '^(0\.0\.0\.0|\*|\[::\]|::):8081$'; then
   restore; die "Terdeteksi bind wildcard pada port 8081 - konfigurasi lama dipulihkan."

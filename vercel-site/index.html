@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; font-src 'self' data:; base-uri 'self'; object-src 'none'; form-action 'self'">
   <link rel="icon" href="data:,">
-  <meta name="description" content="AdventureWorks Online Sales — Dashboard penjualan online Kelompok 02. Data warehouse, 7 Pertanyaan Bisnis, Sankey interaktif, dan OLAP snapshot anonim.">
+  <meta name="description" content="AdventureWorks Online Sales — Dashboard penjualan online Kelompok 02. Data warehouse, 7 Pertanyaan Bisnis, Sankey interaktif, dan OLAP Mondrian/JPivot asli.">
   <title>Kelompok 02 | AdventureWorks Online Sales BI Dashboard</title>
   <link rel="stylesheet" href="assets/k02-enterprise.css">
   <link rel="stylesheet" href="assets/components/k02-transitions.css">
@@ -69,24 +69,16 @@
         <button aria-label="Buka menu navigasi" class="icon-btn mobile-menu" id="menu-toggle" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <span class="brand-pixel-badge" aria-hidden="true">
-          <svg viewBox="0 0 20 20" width="18" height="18" shape-rendering="crispEdges">
-            <rect x="3" y="10" width="3" height="7" fill="#1D5CE0"/>
-            <rect x="8" y="6" width="3" height="11" fill="#3B82F6"/>
-            <rect x="13" y="3" width="4" height="14" fill="#102543"/>
-            <rect x="2" y="17" width="16" height="1" fill="#102543"/>
-          </svg>
-        </span>
         <a class="editorial-brand" href="/">AdventureWorks<span class="dot">.</span></a>
         <span class="brand-divider" aria-hidden="true"></span>
         <span class="brand-meta">Online Sales DW · Kelompok 02</span>
       </div>
 
       <nav aria-label="Navigasi utama" class="top-primary-nav">
-        <a class="top-nav-link active" href="/" aria-current="page"><span class="nav-step-num">1</span>Dashboard</a>
-        <a class="top-nav-link" href="/analysis"><span class="nav-step-num">2</span>Analysis</a>
-        <a class="top-nav-link" href="/eksplorasi"><span class="nav-step-num">3</span>Eksplorasi</a>
-        <a class="top-nav-link" href="/olap/view.jsp?query=mondrian"><span class="nav-step-num">4</span>OLAP View</a>
+        <a class="top-nav-link active" href="/" aria-current="page">Dashboard</a>
+        <a class="top-nav-link" href="/analysis">Analysis</a>
+        <a class="top-nav-link" href="/eksplorasi">Eksplorasi</a>
+        <a class="top-nav-link" href="/olap/view.jsp?query=mondrian">OLAP View</a>
       </nav>
 
       <div class="topbar-right">
@@ -114,19 +106,19 @@
           </nav>
         </div>
         <div class="sheet-subnav-right">
-          Narasi 7 PB? <a href="/analysis">Buka Analysis &rarr;</a>
+          <a href="/analysis">Analisis 7 PB &rarr;</a>
         </div>
       </div>
 
       <!-- Editorial Split Hero + Compact Integrated Filter Island -->
       <section class="hero-split" aria-label="Ringkasan dan filter global">
         <div class="hero-copy">
-          <h1 id="page-heading"><span id="kel02-hero-first">Online Sales Overview</span><span id="kel02-hero-accent"></span><span class="dot">.</span></h1>
-          <p id="page-subtitle">Jelajahi 27.659 pesanan dengan 60.398 detail transaksi selama Mei 2011–Juni 2014. Pilih tahun, wilayah, atau kategori untuk melihat penjualan secara lebih rinci.</p>
+          <h1 id="page-heading"><span id="kel02-hero-first">Online Sales Overview</span><span id="kel02-hero-accent"></span></h1>
+          <p id="page-subtitle">Ringkasan penjualan online AdventureWorks (Mei 2011–Juni 2014). Filter tahun, wilayah, atau kategori berlaku ke seluruh grafik.</p>
           <div class="scope-chip-row">
             <span class="live-filter-chip" id="active-filter-count">Semua data · tanpa filter</span>
             <span class="period-meta-chip" id="date-range">2011-05-30 — 2014-06-29</span>
-            <button class="guide-toggle-pill" id="open-welcome-guide" type="button" title="Buka atau sembunyikan panduan cara membaca dashboard">&#9733; Panduan Baca</button>
+            <button class="guide-toggle-pill" id="open-welcome-guide" type="button">Panduan</button>
           </div>
           <div class="sr-only">
             <span id="hero-months">Periode data</span>
@@ -178,91 +170,56 @@
         <!-- ===== VIEW 1: EXECUTIVE OVERVIEW ===== -->
         <section class="view" id="view-overview">
 
-          <!-- Cozy Pastel-Sky Opening Welcome Guide & 4-Step Flow (Plain Language for General Public) -->
-          <section class="welcome-guide-card" id="welcome-guide-card" aria-label="Panduan pembuka dan alur membaca dashboard">
+          <!-- Optional Collapsible Guide (Hidden by default for clean minimal landing) -->
+          <section class="welcome-guide-card" id="welcome-guide-card" hidden aria-label="Panduan singkat dashboard">
             <div class="welcome-guide-top">
               <div class="welcome-guide-intro">
-                <span class="welcome-mascot-badge" aria-hidden="true">
-                  <svg viewBox="0 0 32 32" width="38" height="38" shape-rendering="crispEdges">
-                    <rect x="4" y="6" width="24" height="20" fill="#1D5CE0"/>
-                    <rect x="6" y="8" width="20" height="16" fill="#FFFFFF"/>
-                    <rect x="6" y="8" width="20" height="4" fill="#DBEAFE"/>
-                    <rect x="9" y="17" width="3" height="5" fill="#60A5FA"/>
-                    <rect x="14" y="14" width="3" height="8" fill="#10B981"/>
-                    <rect x="19" y="11" width="3" height="11" fill="#F59E0B"/>
-                    <rect x="9" y="9" width="2" height="2" fill="#102543"/>
-                    <rect x="15" y="9" width="2" height="2" fill="#102543"/>
-                    <rect x="12" y="10" width="2" height="1" fill="#2563EB"/>
-                    <rect x="26" y="2" width="2" height="6" fill="#FBBF24"/>
-                    <rect x="24" y="4" width="6" height="2" fill="#FBBF24"/>
-                    <rect x="2" y="10" width="2" height="2" fill="#93C5FD"/>
-                    <rect x="2" y="15" width="2" height="2" fill="#93C5FD"/>
-                    <rect x="2" y="20" width="2" height="2" fill="#93C5FD"/>
-                  </svg>
-                </span>
                 <div class="welcome-guide-copy">
-                  <span class="welcome-kicker">Panduan Penggunaan</span>
-                  <h2>Mengenal Dashboard AdventureWorks</h2>
-                  <p>Ringkasan penjualan sepeda dan perlengkapan olahraga AdventureWorks (Mei 2011 – Juni 2014). Lihat total penjualan, produk terlaris, wilayah pelanggan, dampak promo, dan bedah data Anda sendiri secara transparan.</p>
+                  <h2>Alur Penggunaan Aplikasi</h2>
+                  <p>Data berasal dari Data Warehouse AdventureWorks (Mei 2011–Juni 2014). Seluruh halaman memakai angka yang sama.</p>
                 </div>
               </div>
-              <button class="btn btn-outline btn-sm" id="hide-welcome-guide" type="button">Sembunyikan Panduan</button>
+              <button class="btn btn-outline btn-sm" id="hide-welcome-guide" type="button">Tutup</button>
             </div>
 
-            <div class="guide-flow-grid" aria-label="Alur 4 langkah membaca aplikasi">
+            <div class="guide-flow-grid" aria-label="Alur halaman aplikasi">
               <button class="guide-step-card" id="guide-step-1" type="button">
                 <div>
-                  <div class="guide-step-head"><span class="guide-step-badge">1</span><strong>Baca Ringkasan Cepat</strong></div>
-                  <p>Lihat 4 angka utama &amp; grafik bulanan di bawah. Klik kartu angka, batang tahun, kategori, atau wilayah untuk langsung menyaring semua grafik.</p>
+                  <div class="guide-step-head"><strong>1. Dashboard</strong></div>
+                  <p>Pantau KPI utama, tren bulanan, dan klik batang tahun, kategori, atau wilayah untuk cross-filter.</p>
                 </div>
-                <span class="guide-step-cta">Mulai dari KPI &amp; Grafik &darr;</span>
               </button>
               <a class="guide-step-card" href="/analysis">
                 <div>
-                  <div class="guide-step-head"><span class="guide-step-badge">2</span><strong>7 Pertanyaan Bisnis</strong></div>
-                  <p>Pelajari alasan bisnis di balik naik-turunnya penjualan, produk unggulan, pelanggan, wilayah, promo, kurs, dan pengiriman lengkap dengan bukti data.</p>
+                  <div class="guide-step-head"><strong>2. Analysis (7 PB)</strong></div>
+                  <p>Temuan, rekomendasi, catatan kualitas data, dan penjelajah pesanan untuk PB-01 s.d. PB-07.</p>
                 </div>
-                <span class="guide-step-cta">Buka Halaman Analysis &rarr;</span>
               </a>
               <a class="guide-step-card" href="/eksplorasi">
                 <div>
-                  <div class="guide-step-head"><span class="guide-step-badge">3</span><strong>Peta Aliran (Sankey)</strong></div>
-                  <p>Lihat kontribusi penjualan dari kategori dan subkategori produk hingga wilayah pelanggan.</p>
+                  <div class="guide-step-head"><strong>3. Eksplorasi Sankey</strong></div>
+                  <p>Aliran penjualan dari kategori dan subkategori produk ke wilayah pembeli.</p>
                 </div>
-                <span class="guide-step-cta">Buka Eksplorasi Sankey &rarr;</span>
               </a>
               <a class="guide-step-card" href="/olap/view.jsp?query=mondrian">
                 <div>
-                  <div class="guide-step-head"><span class="guide-step-badge">4</span><strong>Analisis Data dengan OLAP</strong></div>
-                  <p>Susun tabel analisis sesuai kebutuhan, tampilkan rincian data, buat grafik, dan unduh hasilnya tanpa perlu login.</p>
+                  <div class="guide-step-head"><strong>4. OLAP View</strong></div>
+                  <p>Tabel pivot Mondrian/JPivot untuk drill-down, slice, dice, MDX, grafik, dan ekspor Excel.</p>
                 </div>
-                <span class="guide-step-cta">Buka OLAP View Langsung &rarr;</span>
               </a>
             </div>
 
             <div class="guide-tips-row">
-              <span><strong>Cara Membaca Angka:</strong></span>
-              <span>&bull; <strong>Satuan sumber asli:</strong> tidak langsung disebut USD karena 53,7% pesanan tidak mencatat kode kurs.</span>
-              <span>&bull; <strong>Tahun parsial:</strong> data 2011 (8 bln) &amp; 2014 (6 bln) belum penuh setahun.</span>
-              <span>&bull; <strong>Privasi terjaga:</strong> nama &amp; akun pembeli disamarkan (#Anonim).</span>
+              <span><strong>Catatan:</strong> Satuan sumber asli (53,7% pesanan tanpa kode kurs) · Tahun 2011 (8 bln) &amp; 2014 (6 bln) parsial · Identitas pelanggan disamarkan.</span>
             </div>
           </section>
 
-          <!-- 4 Cozy Pastel Tactile KPI Cards (Clickable + Plain-Indonesian Meaning) -->
+          <!-- 4 Clean KPI Cards -->
           <div class="kpi-grid">
-            <article class="kpi kpi-tone-1 kpi-clickable" id="kpi-card-revenue" data-kpi-action="trend" role="button" tabindex="0" title="Klik untuk menyorot grafik tren penjualan bulanan">
+            <article class="kpi kpi-tone-1 kpi-clickable" id="kpi-card-revenue" data-kpi-action="trend" role="button" tabindex="0">
               <div class="kpi-top">
                 <span class="kpi-label">Nilai Penjualan Online</span>
-                <span class="kpi-pixel-icon" aria-hidden="true">
-                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-                    <rect x="4" y="2" width="8" height="12" fill="#FBBF24"/>
-                    <rect x="2" y="4" width="12" height="8" fill="#FBBF24"/>
-                    <rect x="5" y="4" width="6" height="8" fill="#FEF08A"/>
-                    <rect x="7" y="5" width="2" height="6" fill="#D97706"/>
-                  </svg>
-                </span>
               </div>
-              <span class="kpi-plain-desc">Total omzet seluruh transaksi belanja online</span>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-revenue">—</strong>
                 <span class="kpi-delta" id="kpi-rev-growth-pill" hidden>—</span>
@@ -273,62 +230,37 @@
               </p>
             </article>
 
-            <article class="kpi kpi-tone-2 kpi-clickable" id="kpi-card-orders" data-kpi-action="orders" role="button" tabindex="0" title="Klik untuk membuka daftar 27.659 pesanan online">
+            <article class="kpi kpi-tone-2 kpi-clickable" id="kpi-card-orders" data-kpi-action="orders" role="button" tabindex="0">
               <div class="kpi-top">
                 <span class="kpi-label">Jumlah Pesanan Unik</span>
-                <span class="kpi-pixel-icon" aria-hidden="true">
-                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-                    <rect x="3" y="2" width="10" height="12" fill="#10B981"/>
-                    <rect x="5" y="4" width="6" height="2" fill="#FFFFFF"/>
-                    <rect x="5" y="7" width="6" height="2" fill="#FFFFFF"/>
-                    <rect x="5" y="10" width="4" height="2" fill="#FFFFFF"/>
-                  </svg>
-                </span>
               </div>
-              <span class="kpi-plain-desc">Banyaknya nota pembelian (bukan jumlah item)</span>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-orders">—</strong>
                 <span class="kpi-delta" id="kpi-ord-growth-pill" hidden>—</span>
               </div>
               <p class="kpi-foot">
-                <span class="kpi-foot-left">Rata-rata/Nota: <span id="kpi-aov">—</span></span>
+                <span class="kpi-foot-left">AOV: <span id="kpi-aov">—</span></span>
                 <span class="kpi-action-hint">Daftar pesanan &rarr;</span>
               </p>
             </article>
 
-            <article class="kpi kpi-tone-3 kpi-clickable" id="kpi-card-customers" data-kpi-action="customers" role="button" tabindex="0" title="Klik untuk melihat profil &amp; peringkat pelanggan anonim">
+            <article class="kpi kpi-tone-3 kpi-clickable" id="kpi-card-customers" data-kpi-action="customers" role="button" tabindex="0">
               <div class="kpi-top">
                 <span class="kpi-label">Pelanggan Aktif</span>
-                <span class="kpi-pixel-icon" aria-hidden="true">
-                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-                    <rect x="6" y="2" width="4" height="4" fill="#6366F1"/>
-                    <rect x="3" y="8" width="10" height="6" fill="#818CF8"/>
-                    <rect x="5" y="9" width="6" height="5" fill="#6366F1"/>
-                  </svg>
-                </span>
               </div>
-              <span class="kpi-plain-desc">Pembeli berbeda yang bertransaksi (disamarkan)</span>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-customers">—</strong>
               </div>
               <p class="kpi-foot">
-                <span class="kpi-foot-left"><span id="kpi-orders-per-customer">—</span> Nota/Pembeli</span>
+                <span class="kpi-foot-left"><span id="kpi-orders-per-customer">—</span> Pesanan/Pelanggan</span>
                 <span class="kpi-action-hint">Lihat pelanggan &rarr;</span>
               </p>
             </article>
 
-            <article class="kpi kpi-tone-4 kpi-clickable" id="kpi-card-units" data-kpi-action="products" role="button" tabindex="0" title="Klik untuk melihat rincian produk &amp; kategori terlaris">
+            <article class="kpi kpi-tone-4 kpi-clickable" id="kpi-card-units" data-kpi-action="products" role="button" tabindex="0">
               <div class="kpi-top">
                 <span class="kpi-label">Unit Terjual</span>
-                <span class="kpi-pixel-icon" aria-hidden="true">
-                  <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-                    <rect x="3" y="4" width="10" height="9" fill="#93C5FD"/>
-                    <rect x="5" y="2" width="6" height="3" fill="#FFFFFF"/>
-                    <rect x="7" y="6" width="2" height="5" fill="#FFFFFF"/>
-                  </svg>
-                </span>
               </div>
-              <span class="kpi-plain-desc">Total jumlah barang yang berhasil terjual</span>
               <div class="kpi-value-row">
                 <strong class="kpi-value" id="kpi-units-main">—</strong>
               </div>
@@ -340,25 +272,12 @@
             </article>
           </div>
 
-          <!-- Warm Buttercream Business Focus Callout Banner (Live-Bound to Active Filter) -->
-          <div class="goal-callout" id="business-goal-banner" aria-label="Fokus bisnis utama filter aktif">
+          <!-- Quiet 1-Line Active Scope Summary -->
+          <div class="goal-callout" id="business-goal-banner" aria-label="Ringkasan filter aktif">
             <div class="goal-callout-left">
-              <span class="goal-star-badge" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges">
-                  <rect x="7" y="1" width="2" height="14" fill="#F59E0B"/>
-                  <rect x="1" y="6" width="14" height="3" fill="#F59E0B"/>
-                  <rect x="4" y="4" width="8" height="8" fill="#FBBF24"/>
-                  <rect x="6" y="6" width="4" height="4" fill="#FEF08A"/>
-                </svg>
-              </span>
               <div class="goal-callout-copy">
-                <span class="goal-callout-kicker">FOKUS BISNIS &amp; INTI TEMUAN FILTER AKTIF</span>
-                <p id="business-goal-text">Menghitung ringkasan performa dan titik perubahan katalog dari data warehouse…</p>
+                <p id="business-goal-text">Memuat ringkasan data…</p>
               </div>
-            </div>
-            <div class="goal-callout-actions">
-              <a class="btn btn-soft btn-sm" href="/analysis">7 Pertanyaan Bisnis &rarr;</a>
-              <a class="btn btn-primary btn-sm" href="/olap/view.jsp?query=mondrian">Buka OLAP View</a>
             </div>
           </div>
 
@@ -384,10 +303,10 @@
           <article class="card full chart-card chart-feature anim-enter">
             <div class="card-head">
               <div>
-                <h3 id="trend-chart-title">Tren Penjualan Online Bulanan &amp; Unit Terjual (PB-01).</h3>
-                <p id="trend-dynamic-subtitle">Perkembangan nilai penjualan bulanan dan volume unit dari <code>adventureworks_dw</code>. Arahkan kursor pada grafik untuk detail per bulan dan pertumbuhan bulanan (MoM).</p>
+                <h3 id="trend-chart-title">Tren Penjualan Bulanan &amp; Unit Terjual (PB-01)</h3>
+                <p id="trend-dynamic-subtitle">Nilai penjualan dan jumlah unit terjual setiap bulan.</p>
               </div>
-              <a class="btn btn-soft btn-sm" href="/analysis#pb-01">Penjelasan Lengkap di Analysis &rarr;</a>
+              <a class="btn btn-soft btn-sm" href="/analysis#pb-01">Detail PB-01 &rarr;</a>
             </div>
             <div aria-label="Legenda dua metrik" class="dual-legend">
               <span><i class="legend-line sales"></i> Nilai Penjualan (sumbu kiri, satuan sumber)</span>
@@ -406,8 +325,8 @@
             <article class="card col-4">
               <div class="card-head">
                 <div>
-                  <h3>Penjualan per Tahun (PB-01).</h3>
-                  <p>Klik batang untuk memfilter tahun. Tahun 2011 (8 bln) &amp; 2014 (6 bln) parsial.</p>
+                  <h3>Penjualan per Tahun (PB-01)</h3>
+                  <p>2011 (8 bln) &amp; 2014 (6 bln) parsial.</p>
                 </div>
               </div>
               <div class="line-wrap"><svg aria-label="Grafik penjualan tahunan 2011 sampai 2014" id="yearly-bar-chart" role="img" viewBox="0 0 420 295"></svg></div>
@@ -417,8 +336,8 @@
             <article class="card col-4">
               <div class="card-head">
                 <div>
-                  <h3>Komposisi Kategori Produk (PB-02).</h3>
-                  <p>Klik kategori untuk cross-filter; kategori lain tetap terlihat untuk perpindahan cepat.</p>
+                  <h3>Komposisi Kategori Produk (PB-02)</h3>
+                  <p>Klik kategori untuk menyaring grafik.</p>
                 </div>
               </div>
               <div class="donut-panel">
@@ -437,8 +356,8 @@
             <article class="card col-4">
               <div class="card-head">
                 <div>
-                  <h3 id="geo-chart-title">Distribusi Wilayah Penjualan (PB-04).</h3>
-                  <p>Klik wilayah untuk cross-filter seluruh dashboard; klik ulang untuk membatalkan.</p>
+                  <h3 id="geo-chart-title">Distribusi Wilayah Penjualan (PB-04)</h3>
+                  <p>Klik wilayah untuk cross-filter.</p>
                 </div>
               </div>
               <div class="region-pills-grid" id="overview-region-pills"></div>
@@ -455,8 +374,8 @@
             <article class="card col-7 compare-chart-card" id="upgrade-category-section">
               <div class="card-head">
                 <div>
-                  <h3>Perbandingan Tren Bulanan per Kategori.</h3>
-                  <p>Centang atau sembunyikan kategori untuk melihat dampak ekspansi katalog Mei 2013.</p>
+                  <h3>Tren Bulanan per Kategori</h3>
+                  <p>Perbandingan penjualan bulanan tiap kategori.</p>
                 </div>
                 <button class="sql-link-btn" data-sql-key="PB-02" type="button">SQL PB-02</button>
               </div>
@@ -471,8 +390,8 @@
             <article class="card col-5">
               <div class="card-head">
                 <div>
-                  <h3 id="subcat-chart-title">Top 8 Subkategori Produk.</h3>
-                  <p>Klik subkategori untuk menyaring kategorinya dan melihat harga rata-rata per barang.</p>
+                  <h3 id="subcat-chart-title">Top 8 Subkategori Produk</h3>
+                  <p>Subkategori dengan nilai penjualan tertinggi.</p>
                 </div>
               </div>
               <div class="metric-bars" id="overview-subcategories"></div>
@@ -484,8 +403,8 @@
             <article class="card">
               <div class="card-head">
                 <div>
-                  <h3>Top 10 Produk Terlaris (PB-02).</h3>
-                  <p>Klik baris produk untuk melihat rincian penjualan &amp; filter cepat, atau klik judul kolom untuk mengurutkan.</p>
+                  <h3>Top 10 Produk Terlaris (PB-02)</h3>
+                  <p>Klik judul kolom untuk mengurutkan.</p>
                 </div>
                 <button class="sql-link-btn" data-sql-key="PB-02" type="button">SQL</button>
               </div>
@@ -500,8 +419,8 @@
             <article class="card">
               <div class="card-head">
                 <div>
-                  <h3>Top 10 Pelanggan Aktif — Anonim (PB-03).</h3>
-                  <p>Identitas pembeli disamarkan demi privasi. Klik baris pelanggan untuk melihat daftar pesanannya.</p>
+                  <h3>Top 10 Pelanggan Aktif (PB-03)</h3>
+                  <p>Identitas pelanggan disamarkan (non-PII).</p>
                 </div>
                 <button class="sql-link-btn" data-sql-key="PB-03" type="button">SQL</button>
               </div>
@@ -519,8 +438,8 @@
             <article class="card">
               <div class="card-head">
                 <div>
-                  <h3>Program Promosi (PB-05).</h3>
-                  <p>Bandingkan belanja berlabel promo vs harga normal. Klik batang untuk penjelasan rincinya.</p>
+                  <h3>Program Promosi (PB-05)</h3>
+                  <p>Penjualan berlabel promo vs tanpa diskon.</p>
                 </div>
                 <button class="sql-link-btn" data-sql-key="PB-05" type="button">SQL</button>
               </div>
@@ -530,8 +449,8 @@
             <article class="card">
               <div class="card-head">
                 <div>
-                  <h3>Kelengkapan Kode Kurs (PB-06).</h3>
-                  <p>Separuh lebih pesanan tidak punya kode kurs — dipisah agar tidak salah dianggap USD. Klik untuk detail.</p>
+                  <h3>Referensi Kurs (PB-06)</h3>
+                  <p>Proporsi pesanan dengan dan tanpa kode kurs.</p>
                 </div>
                 <button class="sql-link-btn" data-sql-key="PB-06" type="button">SQL</button>
               </div>
@@ -541,8 +460,8 @@
             <article class="card">
               <div class="card-head">
                 <div>
-                  <h3>Metode Pengiriman (PB-07).</h3>
-                  <p>Seluruh pesanan online memakai satu ekspedisi (XRQ Truck Ground). Klik untuk penjelasan lengkap.</p>
+                  <h3>Metode Pengiriman (PB-07)</h3>
+                  <p>Distribusi pesanan per metode kirim.</p>
                 </div>
                 <button class="sql-link-btn" data-sql-key="PB-07" type="button">SQL</button>
               </div>
@@ -551,12 +470,12 @@
             </article>
           </div>
 
-          <!-- ROW 6: Automated Data Insights + 7 Business Questions -->
+          <!-- ROW 6: Summary Findings + 7 Business Questions -->
           <article class="card full upgrade-insights">
             <div class="card-head">
               <div>
-                <h3>Temuan Bisnis Otomatis dari Filter Aktif.</h3>
-                <p>Dihitung langsung dari baris fakta terpilih.</p>
+                <h3>Ringkasan Temuan</h3>
+                <p>Mengikuti filter aktif.</p>
               </div>
             </div>
             <ul aria-live="polite" class="upgrade-insights-list" id="upgrade-insights-list"></ul>
@@ -728,8 +647,8 @@
           <div class="section-top"><div><span class="section-index">08 / MONDRIAN + JPIVOT NATIVE</span><h2>OLAP Multidimensional Cube</h2></div><span class="section-note">Tomcat 9 · Same-Origin Reverse Proxy</span></div>
           <div class="olap-launch-banner">
             <div>
-              <h3>AdventureWorks Online Sales — OLAP Snapshot Anonim</h3>
-              <p>Workbench OLAP berbasis snapshot anonim dengan 17 kontrol bergaya toolbar JPivot (Cube Navigator, MDX Editor, Drill-down, Roll-up, Swap Axes, Drill-Through, Chart, dan Export Excel). Pivot dan agregasi dihitung di browser, bukan oleh Mondrian/JPivot native di server.</p>
+              <h3>AdventureWorks Online Sales — Native Mondrian JPivot</h3>
+              <p>Akses tabel pivot OLAP multidimensional asli lengkap dengan 17 kontrol toolbar native JPivot (Cube Navigator, MDX Editor, Drill-down, Roll-up, Swap Axes, Drill-Through, Chart, dan Export Excel).</p>
             </div>
             <a class="btn btn-primary" href="/olap/view.jsp?query=mondrian">Buka OLAP View Native</a>
           </div>
@@ -740,7 +659,7 @@
                 <a class="btn btn-primary btn-sm" href="/olap/view.jsp?query=mondrian">Buka OLAP View &rarr;</a>
               </div>
             </div>
-            <p class="small-note">Semua analisis terbuka di laman OLAP yang sama, dengan 17 kontrol bergaya toolbar JPivot. Gunakan tautan di bawah untuk langsung memilih query.</p>
+            <p class="small-note">Semua analisis terbuka di laman OLAP yang sama, lengkap dengan toolbar native JPivot. Gunakan tautan di bawah untuk langsung memilih query.</p>
             <div class="olap-quick-grid">
               <a class="olap-quick-card" href="/olap/view.jsp?query=mondrian"><strong>Pivot Umum</strong><span>Kalender &times; Kategori (7 Measures)</span></a>
               <a class="olap-quick-card" href="/olap/view.jsp?query=kel02-00_query"><strong>Q0 · Baseline</strong><span>Ringkasan seluruh measure cube</span></a>
@@ -757,7 +676,7 @@
             <div class="card-head"><div><span class="section-index">MONDRIAN XMLA OPSIONAL</span><h3>Uji Query XMLA (dinonaktifkan di paket rilis default-deny)</h3></div><strong class="olap-connection-tag" id="olap-live-state">BELUM TERVERIFIKASI</strong></div>
             <div class="olap-live-controls"><label>Query cube<select id="olap-live-query"><option value="summary">Q0 — Ringkasan</option><option value="year">Q1 — Tahun</option></select></label><label>Token akses<input autocomplete="off" id="olap-live-token" maxlength="128" type="password"/></label></div>
             <div class="olap-live-buttons"><button class="btn btn-outline btn-sm" id="olap-live-check" type="button">Cek konektor</button><button class="btn btn-primary btn-sm" disabled id="olap-live-run" type="button">Jalankan MDX</button></div>
-            <p class="small-note" id="olap-live-message" role="status">XMLA tidak diaktifkan pada web.xml demi keamanan default-deny; gunakan workbench OLAP snapshot di atas.</p>
+            <p class="small-note" id="olap-live-message" role="status">XMLA tidak diaktifkan pada web.xml demi keamanan default-deny; gunakan JPivot native di atas.</p>
             <div class="table-scroller" hidden id="olap-live-results"><table><thead id="olap-live-head"></thead><tbody id="olap-live-body"></tbody></table></div>
           </article></details>
           <details class="olap-secondary"><summary>Drill-down cepat di browser (agregasi JS, bukan MDX)</summary><article class="card full"><div class="card-head"><div><span class="section-index">PRATINJAU HIERARKI</span><h3>Drill-down cepat berbasis filter aktif</h3></div><div class="olap-controls"><label>Hierarki<select id="olap-hierarchy"><option value="time">Waktu</option><option value="product">Produk</option><option value="geo">Wilayah</option><option value="customer">Tipe pelanggan</option><option value="promo">Tipe promosi</option><option value="currency">Kurs / mata uang</option><option value="ship">Metode kirim</option></select></label><label>Ukuran<select id="olap-measure"><option value="revenue">Nilai Penjualan</option><option value="orders">Pesanan Unik</option><option value="units">Unit Terjual</option></select></label></div></div><div class="drill-toolbar"><div class="drill-steps" id="drill-steps"></div><div class="drill-actions"><button id="drill-back" type="button">Naik level</button><button id="drill-next" type="button">Turun level</button></div></div><div class="olap-member-tools"><label for="olap-search">Cari anggota</label><input autocomplete="off" id="olap-search" maxlength="100" placeholder="Cari anggota…" type="search"/><span id="olap-result-count" role="status">—</span></div><div class="olap-bars" id="olap-bars"></div><div class="olap-pagination"><span id="olap-page-info">—</span><div class="pagination-btns"><button id="olap-prev" type="button">Sebelumnya</button><button id="olap-next" type="button">Berikutnya</button></div></div><p class="small-note" id="olap-note">—</p></article></details>
@@ -865,7 +784,7 @@
     <footer class="footer">
       <span><strong>AdventureWorks Online Sales</strong> · Data Warehouse Kelompok 02</span>
       <span id="footer-source">Memuat sumber data…</span>
-      <span>SQL PDO &middot; Snapshot Anonim &middot; 2011–2014</span>
+      <span>SQL PDO &middot; Mondrian/JPivot Native &middot; 2011–2014</span>
     </footer>
   </div>
 </div>

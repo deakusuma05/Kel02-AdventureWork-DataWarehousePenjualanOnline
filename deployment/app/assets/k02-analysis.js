@@ -23,7 +23,7 @@
     if (!btn) return;
     btn.classList.toggle('btn-primary', state.simulasiTurun);
     btn.classList.toggle('btn-outline', !state.simulasiTurun);
-    btn.textContent = state.simulasiTurun ? 'Simulasi Turun: AKTIF' : 'Uji Konsistensi Narasi';
+    btn.textContent = state.simulasiTurun ? 'Simulasi Turun: Aktif' : 'Simulasi Data Turun';
     btn.setAttribute('aria-pressed', String(state.simulasiTurun));
   }
 

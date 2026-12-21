@@ -527,10 +527,10 @@
     const hl = el('div');
     hl.append(
       el('span', 'section-index', 'RINGKASAN EKSEKUTIF · NARASI TERIKAT DATA LIVE (PERTEMUAN 14)'),
-      el('h3', null, 'Temuan Utama & Validasi Narasi Otomatis'),
-      el('p', null, 'Setiap angka bergaris bawah putus-putus terikat langsung ke hasil query DW (arahkan kursor untuk melihat sumber field). Klaim arah tren diverifikasi otomatis dengan atribut data-expect.')
+      el('h3', null, 'Ringkasan Temuan Utama'),
+      el('p', null, 'Angka di bawah dihitung langsung dari data warehouse AdventureWorks.')
     );
-    const badge = el('span', 'schema-tag', sim ? 'VALIDASI: 1 NARASI BASI TERDETEKSI' : 'VALIDASI: SEMUA KLAIM SESUAI DATA');
+    const badge = el('span', 'schema-tag', sim ? 'Narasi tidak cocok dengan data' : 'Sesuai data');
     if (sim) { badge.style.background = '#FEF2F2'; badge.style.color = '#B91C1C'; badge.style.borderColor = '#FECACA'; }
     head.append(hl, badge);
     host.append(head);
@@ -644,11 +644,10 @@
     const head = el('div', 'card-head');
     const hl = el('div');
     hl.append(
-      el('span', 'section-index', 'CATATAN KUALITAS DATA & AUDIT KEY -1 · RUBRIK PERTEMUAN 14'),
-      el('h3', null, 'Audit Integritas Dimensi, SCD Type 2, Tahun Parsial & Rekonsiliasi'),
-      el('p', null, 'Transparansi batasan dataset AdventureWorks Online Sales (60.398 detail fakta · 27.659 pesanan unik) agar tidak terjadi salah interpretasi analisis.')
+      el('h3', null, 'Catatan Data & Batasan Analisis'),
+      el('p', null, 'Ringkasan baris tanpa referensi (key -1), versi SCD Type 2, dan cakupan periode parsial.')
     );
-    head.append(hl, el('span', 'check-badge', '0 ORPHAN ROW · 100% REFERENSI VALID'));
+    head.append(hl, el('span', 'check-badge', 'Referensi valid'));
     host.append(head);
 
     const scroller = el('div', 'table-scroller');

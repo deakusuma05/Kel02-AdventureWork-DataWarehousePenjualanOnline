@@ -2,10 +2,16 @@
 <%@ taglib uri="http://www.tonbeller.com/jpivot" prefix="jp" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core" %>
 
+<%
+  String kel02DbUser = System.getProperty("kel02.db.user",
+      System.getenv("KEL02_DB_USER") != null ? System.getenv("KEL02_DB_USER") : "dashboard_ro");
+  String kel02DbPass = System.getProperty("kel02.db.password",
+      System.getenv("KEL02_DB_PASSWORD") != null ? System.getenv("KEL02_DB_PASSWORD") : "");
+%>
 <jp:mondrianQuery id="query01" jdbcDriver="com.mysql.jdbc.Driver"
    jdbcUrl="jdbc:mysql://127.0.0.1:3306/adventureworks_dw?useSSL=false&serverTimezone=UTC"
    catalogUri="/WEB-INF/queries/schema.xml"
-   jdbcUser="root" jdbcPassword="" connectionPooling="false">
+   jdbcUser="<%= kel02DbUser %>" jdbcPassword="<%= kel02DbPass %>" connectionPooling="false">
  select
    {
      [Measures].[Sales Amount],

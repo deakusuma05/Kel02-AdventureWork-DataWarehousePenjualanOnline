@@ -17,6 +17,8 @@ grep -Eq '^[[:space:]]*admin[[:space:]]+off\b' "$TPL" && pass "template: Admin A
 grep -q 'not remote_ip private_ranges' "$TPL" && pass "template: sumber non-privat ditolak (not remote_ip private_ranges)" || fail "template salah/tidak membatasi sumber non-privat"
 grep -q 'not host 127.0.0.1 localhost @PUBLIC_HOST@' "$TPL" && pass "template: allowlist host publik dipertahankan" || fail "allowlist host hilang"
 grep -q 'bind 0.0.0.0' "$TPL" && fail "template bind ke seluruh interface" || pass "template tidak bind 0.0.0.0"
+ENV_RA_COUNT="$(grep -c 'env REMOTE_ADDR 127.0.0.1' "$TPL" || true)"
+[ "$ENV_RA_COUNT" -eq 4 ] && pass "template: semua 4 handler php_fastcgi menormalkan REMOTE_ADDR=127.0.0.1 (LAN tunnel safe)" || fail "template: env REMOTE_ADDR 127.0.0.1 diharapkan 4, ditemukan $ENV_RA_COUNT"
 
 ENVTPL="$D/config/kel02-env.template"
 grep -q '^KEL02_LAN_ADDRESS=@LAN_ADDRESS@' "$ENVTPL" && pass "kel02-env.template mempertahankan KEL02_LAN_ADDRESS" || fail "kel02-env.template belum menyimpan KEL02_LAN_ADDRESS"

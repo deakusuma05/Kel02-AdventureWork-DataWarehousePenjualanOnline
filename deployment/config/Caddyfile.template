@@ -34,9 +34,12 @@ http://:8081 {
 	}
 
 	# --- Live PHP API (PDO, read-only account) -------------------------------
-	# Only these three entry points ever reach PHP-FPM; every other .php path
+	# Only these four entry points ever reach PHP-FPM; every other .php path
 	# is refused. The PHP sources live in app/dashboard/api/ but the dashboard
-	# calls /api/<name>.php.
+	# calls /api/<name>.php. Because @notPrivate (RFC1918/loopback only) and
+	# @badHost (exact public host or localhost) have already been enforced
+	# above, normalize FastCGI REMOTE_ADDR to 127.0.0.1 so requests arriving
+	# from a remote Cloudflare Tunnel LAN connector pass PHP's loopback check.
 	@api_dashboard path /api/dashboard.php
 	@api_orders    path /api/orders.php
 	@api_live      path /api/olap/live-status
@@ -44,22 +47,30 @@ http://:8081 {
 	handle @api_dashboard {
 		root * @APP_ROOT@/current/app
 		rewrite * /dashboard/api/dashboard.php
-		php_fastcgi 127.0.0.1:9000
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
 	}
 	handle @api_orders {
 		root * @APP_ROOT@/current/app
 		rewrite * /dashboard/api/orders.php
-		php_fastcgi 127.0.0.1:9000
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
 	}
 	handle @api_pb {
 		root * @APP_ROOT@/current/app
 		rewrite * /dashboard/api/pb.php
-		php_fastcgi 127.0.0.1:9000
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
 	}
 	handle @api_live {
 		root * @APP_ROOT@/current/app
 		rewrite * /dashboard/api/olap-status.php
-		php_fastcgi 127.0.0.1:9000
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
 	}
 
 	# --- Native Mondrian/JPivot (context /olap) ----------------------------

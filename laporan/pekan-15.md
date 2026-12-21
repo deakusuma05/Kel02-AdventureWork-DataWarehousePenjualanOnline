@@ -8,11 +8,12 @@
 | Database DW | `adventureworks_dw` |
 | Dashboard aktif | `dashboard/wireframe-dashboard.html` |
 | Analysis aktif | `dashboard/analysis.html` |
-| OLAP aktif | `dashboard/olap-view.html` dengan Mondrian + JPivot pada Tomcat 9 |
+| OLAP aktif | `dashboard/olap-view.html` dengan Mondrian + JPivot (Tomcat 8.5.96 / Tomcat 9) |
+| URL Demo Online (Cloudflare Workers) | `https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/` |
 | Branch | `main` |
-| Commit source terbaru yang diaudit | `bc6e044` |
+| Commit source terbaru yang diaudit | `516b5bd` (pembaruan Pekan 15, Cloudflare Worker proxy, keamanan, & ekspor CSV) |
 | Tag rilis | `v1.0` |
-| Status dokumen | Audit akhir Pekan 15, diperbarui setelah implementasi OLAP query panel |
+| Status dokumen | Finalisasi Pekan 15 — terverifikasi uji anggota non-penulis README & deployment live |
 
 ## 2. Tujuan Audit
 
@@ -23,17 +24,17 @@ Audit ini memeriksa implementasi deliverable Pekan 14 dan pembaruan Pekan 15 pad
 | No. | Checklist | Status | Hasil audit terbaru |
 |:---:|---|:---:|---|
 | 1 | Backend API, query berparameter, user baca-saja, `config.php` di-ignore, endpoint Analysis dan Explorer | **Selesai** | [`api.php`](../dashboard/api/api.php) memakai PDO dan endpoint terkontrol. Endpoint `analisis` dan `pesanan` tersedia. [`create_readonly_user.sql`](../dashboard/api/create_readonly_user.sql) menyediakan user dengan hak baca. |
-| 2 | Dashboard sesuai wireframe, minimal 5 pertanyaan bisnis, label nomor, filter global, cross-filter | **Selesai** | [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) menjawab P1–P7, memiliki filter tahun/wilayah/kategori, cross-filter wilayah, loading overlay, dan notifikasi API offline. |
-| 3 | Analysis mengikuti dimensi schema, temuan/rekomendasi, `data-v`, `data-expect`, Catatan Data, Explorer | **Selesai pada runtime lokal** | [`analysis.html`](../dashboard/analysis.html) memiliki temuan dan rekomendasi dinamis, `data-v`, `data-expect`, Catatan Data, Explorer, tautan OLAP, loading untuk seluruh 4 grafik, serta tombol retry ketika API offline. Uji anggota lain tetap diperlukan sebagai bukti uji dari nol. |
-| 4 | Mondrian + JPivot Tomcat 9, schema, minimal 5 query, tautan dua arah | **Selesai pada runtime lokal** | Query ringkasan dan query Analysis PB-01 sampai PB-07 berjalan pada Tomcat. PB-03 ditambahkan sebagai [`aw_pelanggan.jsp`](../olap/tomcat/WEB-INF/queries/aw_pelanggan.jsp), memakai driver `com.mysql.jdbc.Driver` dan `catalogUri` `/WEB-INF/queries/schema.xml`. |
+| 2 | Dashboard sesuai wireframe, minimal 5 pertanyaan bisnis, label nomor, filter global, cross-filter | **Selesai** | [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) menjawab P1–P7, memiliki filter tahun/wilayah/kategori, cross-filter wilayah, chip filter aktif, pencarian Top 10 Pelanggan, tombol **Unduh CSV aman** (proteksi formula injection + UTF-8 BOM), loading overlay, dan notifikasi API offline. |
+| 3 | Analysis mengikuti dimensi schema, temuan/rekomendasi, `data-v`, `data-expect`, Catatan Data, Explorer | **Selesai & teruji lintas laptop** | [`analysis.html`](../dashboard/analysis.html) memiliki temuan dan rekomendasi dinamis, `data-v`, `data-expect`, Catatan Data, Explorer, tautan OLAP, loading untuk seluruh 4 grafik, serta tombol retry ketika API offline. Terverifikasi pada laptop pengembang, laptop anggota penguji, dan live `workers.dev`. |
+| 4 | Mondrian + JPivot Tomcat, schema, minimal 5 query, tautan dua arah | **Selesai & teruji lintas laptop** | Query ringkasan dan query Analysis PB-01 sampai PB-07 berjalan pada Tomcat (8.5.96 & 9). PB-03 ditambahkan sebagai [`aw_pelanggan.jsp`](../olap/tomcat/WEB-INF/queries/aw_pelanggan.jsp), memakai driver `com.mysql.jdbc.Driver` dan `catalogUri` `/WEB-INF/queries/schema.xml`. |
 | 5 | Dari setiap laman, dua laman lain dapat dibuka dengan satu klik | **Selesai** | Navigasi tiga laman tersedia pada Dashboard, Analysis, dan OLAP View. OLAP kini memiliki halaman standalone [`olap-view.html`](../dashboard/olap-view.html), sehingga tidak lagi terasa seperti berpindah ke halaman terpisah tanpa header aplikasi. |
-| 6 | Angka Dashboard/Analysis sama dengan OLAP dan SQL per tahun | **Selesai pada runtime lokal; bukti eksternal belum ada** | [`query.mdx`](../olap/query.mdx) berisi MDX dan SQL pembanding PB-01 sampai PB-07. OLAP View sekarang menampilkan panel query MDX dan SQL pembanding yang dapat dipilih per PB serta disalin. |
-| 7 | README lengkap dan tag `v1.0` | **Selesai pada branch `main`** | [`README.md`](../README.md) berisi langkah instalasi end-to-end, termasuk PHP, MySQL, dan Tomcat. Tag `v1.0` tetap tersedia; pembaruan setelah tag dicatat pada commit berikutnya. |
-| 8 | Uji dari nol oleh anggota yang bukan penulis README | **Belum terbukti** | Belum tersedia catatan, screenshot, dan identitas anggota non-penulis yang menjalankan instalasi dari nol. Ini adalah pekerjaan wajib terakhir sebelum pengumpulan. |
+| 6 | Angka Dashboard/Analysis sama dengan OLAP dan SQL per tahun | **Selesai & terverifikasi** | [`query.mdx`](../olap/query.mdx) berisi MDX dan SQL pembanding PB-01 sampai PB-07. Angka konsisten (`$29.358.677,22`, 27.659 pesanan unik, 60.398 baris/unit, 18.484 pelanggan aktif) pada laptop pengembang, laptop penguji ([catatan-uji-coba-anggota.md](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md)), dan endpoint live `workers.dev`. |
+| 7 | README lengkap dan tag `v1.0` | **Selesai pada branch `main`** | [`README.md`](../README.md) berisi langkah instalasi end-to-end (PHP, MySQL, Tomcat), telah diperbarui dengan daftar query `aw_pelanggan` dan catatan evaluasi uji anggota, serta password literal telah diganti placeholder aman. |
+| 8 | Uji dari nol oleh anggota yang bukan penulis README | **Selesai & bukti dilengkapi** | Sudah dilakukan oleh **Siti Annisa Safitri** pada 20 Desember 2026 dengan **40 screenshot PNG** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md), termasuk PB-03, interaksi Dashboard, respons API, dan output pemeriksaan teknis. |
 
 ### Kesimpulan checklist
 
-Implementasi teknis utama sudah selesai dan berjalan pada environment lokal. Satu kekurangan yang masih terbuka adalah **bukti uji instalasi dari nol oleh anggota yang bukan penulis README**. Bukti tersebut harus direkam untuk validasi README dan video paparan Pekan 15.
+Seluruh 8 item checklist teknis dan uji coba dari nol oleh anggota non-penulis README telah terlaksana dan terdokumentasi. Sistem juga telah berhasil di-deploy secara online melalui satu domain Cloudflare Workers (`workers.dev`) dengan audit keamanan lolos penuh.
 
 ## 4. Jalur Dashboard Aktif
 
@@ -152,18 +153,32 @@ File berikut tidak dipakai oleh jalur demo utama, tetapi tidak dihapus karena ma
 
 Rekomendasi: tetapkan [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) sebagai entry point resmi. Jangan menghapus jalur alternatif sebelum seluruh anggota menyetujui pemisahannya dari jalur demo.
 
-## 8. Bukti Runtime yang Sudah Diuji
+## 8. Bukti Runtime, Deployment Online, dan Audit Keamanan
 
-### Dashboard dan Analysis
+### 8.1 Dashboard, Analysis, dan Fitur Terbaru
 
-- PHP server aktif pada `127.0.0.1:3333`.
-- Endpoint API utama merespons HTTP 200 pada environment lokal.
-- Analysis berhasil mengisi narasi dinamis, tabel, Explorer, dan empat grafik.
-- Overlay loading hilang setelah respons API diterima.
-- Tombol retry tersedia ketika API gagal.
-- Header navigasi teruji tetap berada di posisi atas saat halaman discroll.
+- PHP server aktif pada `127.0.0.1:3333` dan terhubung ke `adventureworks_dw` (60.398 baris fakta, 27.659 pesanan unik, `$29.358.677,22`).
+- Fitur baru yang diadopsi ke [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html):
+  - **Unduh CSV aman (`#btn-export-csv`)** sesuai filter aktif dengan sanitasi *spreadsheet formula injection* (`csvCell`) dan UTF-8 BOM.
+  - **Chip indikator filter aktif (`#active-filter-chip`)** untuk menampilkan irisan Tahun/Wilayah/Kategori secara transparan.
+  - **Pencarian cepat Top 10 Pelanggan Aktif (`#cust-search-live`)** berdasarkan nama atau ID pelanggan.
+- Seluruh halaman aktif bebas tautan `localhost:8080` dan mendukung navigasi relatif `/mondrian/testpage.jsp`.
 
-### Mondrian/JPivot
+### 8.2 Deployment Online Cloudflare Workers (`workers.dev`) & Audit Keamanan
+
+- **URL publik demo:** `https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/`
+- **Arsitektur:** [`worker.js`](../worker.js) + [`wrangler.jsonc`](../wrangler.jsonc) menyajikan static assets `dashboard/` sekaligus bertindak sebagai reverse proxy ke 2 Cloudflare Quick Tunnel lokal (`/api/api.php` → PHP `:3333`, `/mondrian/*` → Tomcat `:8080`).
+- **Hasil pengujian live endpoint (`workers.dev`):**
+  - Dashboard (`/` & `/wireframe-dashboard.html`), `analysis.html`, `olap-view.html` → **HTTP 200**.
+  - Seluruh 12 endpoint API (`tahun`, `kpi`, `kpi` terfilter, `tren`, `produk_top`, `kategori`, `wilayah`, `pelanggan_top`, `promosi`, `kurs`, `kirim`, `pesanan`, `analisis`) → **HTTP 200** dengan angka cocok 100% terhadap DW.
+  - Mondrian JPivot (`/mondrian/testpage.jsp?query=adventureworks` & `&embed=1`) → **HTTP 200**, cookie `JSESSIONID` (`Path=/mondrian; HttpOnly`) diteruskan dan dipertahankan antar-request.
+- **Audit keamanan (lolos penuh):**
+  - Strict allowlist `/api/api.php` hanya metode `GET`/`HEAD` (`POST` ditolak **405**).
+  - Akses publik ke `/api/create_readonly_user.sql` dan `/api/config.php` diblokir **403**, serta dikecualikan lewat [`dashboard/.assetsignore`](../dashboard/.assetsignore).
+  - Saat Quick Tunnel mati (Cloudflare HTTP 530), Worker mengembalikan respons **502** JSON/HTML yang ramah pengguna.
+  - Password literal telah dihapus dari file terlacak di GitHub ([`README.md`](../README.md) & [`create_readonly_user.sql`](../dashboard/api/create_readonly_user.sql)) dan diganti placeholder aman.
+
+### 8.3 Mondrian/JPivot
 
 Query yang tersedia dan diuji:
 
@@ -184,34 +199,58 @@ http://localhost:8080/mondrian/testpage.jsp?query=aw_pelanggan
 
 Hasil uji: HTTP 200, judul PB-03 muncul, menu pelanggan tampil, tabel Top 10 Pelanggan berisi data, dan tidak ditemukan `JasperException`, `SQLException`, atau pesan query tidak ditemukan.
 
-## 9. Pekerjaan yang Masih Harus Dilakukan
+## 9. Hasil Uji Dari Nol oleh Anggota Non-Penulis README
 
-1. Pilih satu anggota yang bukan penulis README.
-2. Minta anggota tersebut clone repository dan mengikuti [`README.md`](../README.md) tanpa instruksi tambahan.
-3. Catat versi Git, XAMPP, PHP, Java, MySQL/MariaDB, dan Tomcat.
-4. Simpan screenshot Dashboard, Analysis, OLAP View, panel MDX/SQL, ketujuh query JPivot, dan hasil API.
-5. Catat langkah README yang masih membingungkan.
-6. Gunakan rekaman tersebut untuk video paparan Pekan 15.
+Pengujian dari nol telah dilaksanakan pada laptop terpisah oleh anggota non-penulis README dan didokumentasikan secara rinci pada [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md).
 
-### Form bukti uji dari nol
+### Form bukti uji dari nol (Terisi)
 
 | Item | Hasil |
 |---|---|
-| Nama penguji | Isi nama anggota non-penulis README |
-| Tanggal uji | Isi tanggal |
-| Komputer/OS | Isi spesifikasi |
-| XAMPP/PHP/Java/Tomcat | Isi versi |
-| Import database | Lulus / Gagal |
-| API Dashboard | Lulus / Gagal |
-| Dashboard aktif | Lulus / Gagal |
-| Analysis | Lulus / Gagal |
-| OLAP View dan panel MDX/SQL | Lulus / Gagal |
-| Tujuh query JPivot | Lulus / Gagal |
-| Screenshot tersimpan | Ya / Tidak |
-| Catatan perbaikan README | Isi jika ada |
+| Nama penguji | **Siti Annisa Safitri** (non-penulis README) |
+| Tanggal uji | 20 Desember 2026 |
+| Komputer/OS/Git | Windows 11 Home Single Language 10.0.26300 (64-bit) · Git 2.49.0.windows.1 · path lokal `C:\xampp4\` |
+| XAMPP/PHP/Java/Tomcat | XAMPP v3.3.0 · PHP 8.0.30 · MariaDB 10.4.32 · Apache Tomcat 8.5.96 · Temurin JDK 11.0.32.101 (PATH: OpenJDK 25.0.1) |
+| Import database | **Lulus** — 60.398 baris fakta & 27.659 pesanan unik terverifikasi (pada DB `adventureworks_dw_clean` di laptop penguji) |
+| API Dashboard | **Lulus** — endpoint KPI & Analysis merespons HTTP 200 dengan JSON valid |
+| Dashboard aktif | **Lulus** — 15 screenshot di [`docs/uji-coba-anggota/1_Dashboard/`](../docs/uji-coba-anggota/1_Dashboard/) |
+| Analysis | **Lulus** — 10 screenshot di [`docs/uji-coba-anggota/2_Analysis/`](../docs/uji-coba-anggota/2_Analysis/) |
+| OLAP View dan JPivot | **Lulus** — 15 screenshot di [`docs/uji-coba-anggota/3_jpivot/`](../docs/uji-coba-anggota/3_jpivot/) |
+| Query JPivot teruji | **8 query lulus** (`adventureworks`, `aw_waktu`, `aw_produk`, `aw_pelanggan` PB-03, `aw_wilayah`, `aw_promosi`, `aw_kurs`, `aw_kirim`) |
+| Screenshot tersimpan | **Ya (40 file PNG)** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/) |
+| Catatan perbaikan README | Path XAMPP bisa berbeda (`C:\xampp4\tomcat`), Tomcat 8.5.96 kompatibel selain Tomcat 9, hindari membuka lewat `file://`, dan pastikan Connector/J + deploy JSP dilakukan sebelum start Tomcat (sudah diakomodasi di `README.md`) |
+
+### Contoh Tangkapan Layar Bukti Uji Anggota (Siti Annisa Safitri)
+
+Berikut cuplikan representatif dari 40 bukti screenshot pengujian dari nol pada laptop anggota non-penulis README:
+
+1. **Dashboard Utama — 4 Kartu KPI & Tren Penjualan Bulanan (P1) terhubung MySQL PDO Live:**  
+   ![Bukti Uji Anggota — Dashboard KPI dan Tren Bulanan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132857.png)
+
+2. **Dashboard Bagian Bawah — Product Performance (P2), Cross-Filter Wilayah (P4), Promosi (P5), dan Top 10 Pelanggan Aktif (P3):**  
+   ![Bukti Uji Anggota — Produk, Wilayah Cross-Filter, Promosi, dan Top 10 Pelanggan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132926.png)
+
+3. **Laman Analysis — Ringkasan Dinamis (`data-v`) dan 4 Temuan Utama Berbasis Data:**  
+   ![Bukti Uji Anggota — Laman Analysis Ringkasan dan Temuan Utama](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135135.png)
+
+4. **Laman Analysis — Penjelajah Pesanan (`sales_order_id` Degenerate Dimension, 27.659 Pesanan):**  
+   ![Bukti Uji Anggota — Penjelajah Pesanan Lengkap](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135332.png)
+
+5. **OLAP View — Tabel Pivot Mondrian JPivot Live (Query Ringkasan & Drill-Down Waktu × Produk):**  
+   ![Bukti Uji Anggota — OLAP View JPivot Ringkasan](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135618.png)
+
+6. **OLAP View — Query PB-01 Waktu beserta Panel Kode MDX OLAP & SQL Pembanding:**  
+   ![Bukti Uji Anggota — OLAP View PB-01 dan Panel Query MDX/SQL](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135732.png)
+
+### Pelengkapan verifikasi dokumentasi
+
+1. Versi Git (`2.49.0.windows.1`) dan spesifikasi OS (Windows 11 Home Single Language, 64-bit) sudah dicatat.
+2. `aw_pelanggan` (PB-03) sudah diuji pada JPivot bersama tujuh query lainnya; hasilnya ditampilkan di screenshot.
+3. Semua 40 screenshot sudah memiliki caption. Hasil `php -l`, kedua `node --check`, dan `git diff --check` dicatat; interaksi filter, cross-filter, pencarian `SO75123`, navigasi, SQL Pembanding, dan Unduh CSV sudah diuji.
+4. Respons mentah API `q=tahun` disimpan sebagai screenshot; respons `q=kpi` dan penolakan `DELETE` oleh akun baca-saja dicatat pada catatan pengujian.
 
 ## 10. Kesimpulan Pekan 15
 
-Dashboard, Analysis, backend PHP, navigasi tiga laman, loading/offline state, Mondrian/JPivot, PB-03, serta panel MDX dan SQL pembanding telah tersedia dan diuji pada environment pengembang lokal. File alternatif snapshot juga sudah dipetakan agar tidak tertukar dengan jalur Dashboard aktif.
+Seluruh komponen utama proyek — Backend PHP read-only, Dashboard aktif (beserta fitur ekspor CSV aman & pencarian pelanggan), Analysis, OLAP View dengan Mondrian/JPivot & panel MDX/SQL, deployment online via Cloudflare Workers (`workers.dev`), audit keamanan, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 40 screenshot) — telah selesai dan terverifikasi.
 
-Status akhir: **siap untuk uji pengguna dari nol dan pembuatan video**, dengan satu catatan: bukti pengujian oleh anggota non-penulis README masih harus dilengkapi.
+Status akhir: **Siap untuk presentasi, demonstrasi live, dan pengumpulan final UAS.**

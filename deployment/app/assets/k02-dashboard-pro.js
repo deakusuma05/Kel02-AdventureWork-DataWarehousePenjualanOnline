@@ -139,11 +139,9 @@
       if (!guide) return;
       guide.hidden = !show;
       try { localStorage.setItem(LS_KEY, show ? '0' : '1'); } catch (_) {}
-      if (openBtn) openBtn.textContent = show ? 'Sembunyikan Panduan' : 'Panduan Baca';
+      if (openBtn) openBtn.textContent = show ? 'Tutup Panduan' : 'Panduan';
     };
-    try {
-      if (localStorage.getItem(LS_KEY) === '1') setGuideVisible(false);
-    } catch (_) {}
+    setGuideVisible(false);
     hideBtn?.addEventListener('click', () => setGuideVisible(false));
     openBtn?.addEventListener('click', () => {
       const show = guide ? guide.hidden : true;

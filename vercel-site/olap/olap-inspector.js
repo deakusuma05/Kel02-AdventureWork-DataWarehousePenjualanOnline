@@ -601,7 +601,6 @@
         '<div class="kel02-card kel02-insp-card">' +
           '<div class="kel02-insp-head">' +
             '<div>' +
-              '<span class="kel02-insp-eyebrow">VERIFIKASI OLAP &middot; UJI MDX &amp; SQL PEMBANDING</span>' +
               '<h2 class="kel02-insp-title">' + esc(q.title) + '</h2>' +
               '<p class="kel02-insp-sub">' + esc(q.note) + '</p>' +
             '</div>' +
@@ -623,8 +622,8 @@
           '<div class="kel02-insp-tabs" role="tablist" aria-label="Mode tampilan verifikasi">' +
             '<button type="button" class="kel02-insp-tab' + (state.tab === 'mdx' ? ' active' : '') + '" data-tab="mdx">MDX OLAP</button>' +
             '<button type="button" class="kel02-insp-tab' + (state.tab === 'sql' ? ' active' : '') + '" data-tab="sql">SQL Pembanding</button>' +
-            '<button type="button" class="kel02-insp-tab' + (state.tab === 'recon' ? ' active' : '') + '" data-tab="recon">Rekonsiliasi MDX &harr; SQL (0 Selisih)</button>' +
-            '<button type="button" class="kel02-insp-tab' + (state.tab === 'examples' ? ' active' : '') + '" data-tab="examples">Contoh Uji MDX (6 Skenario Siap Tempel)</button>' +
+            '<button type="button" class="kel02-insp-tab' + (state.tab === 'recon' ? ' active' : '') + '" data-tab="recon">Rekonsiliasi MDX &harr; SQL</button>' +
+            '<button type="button" class="kel02-insp-tab' + (state.tab === 'examples' ? ' active' : '') + '" data-tab="examples">Contoh Uji MDX (6)</button>' +
           '</div>' +
 
           bodyHtml +
@@ -633,9 +632,8 @@
         '<div class="kel02-card kel02-ops-card">' +
           '<div class="kel02-insp-head">' +
             '<div>' +
-              '<span class="kel02-insp-eyebrow">PANDUAN PENGUJIAN OLAP &middot; PERTEMUAN 13&ndash;14</span>' +
-              '<h2 class="kel02-insp-title">Checklist Uji Operasi OLAP &amp; Spesifikasi OnlineSalesCube</h2>' +
-              '<p class="kel02-insp-sub">Gunakan 6 skenario di bawah untuk membuktikan langsung operasi Drill-Down, Roll-Up, Slice, Dice, Swap Axes, dan Drill-Through pada tabel JPivot di atas.</p>' +
+              '<h2 class="kel02-insp-title">Uji Operasi OLAP &amp; Spesifikasi Cube</h2>' +
+              '<p class="kel02-insp-sub">Enam skenario uji Drill-Down, Roll-Up, Slice, Dice, Swap Axes, dan Drill-Through pada tabel JPivot di atas.</p>' +
             '</div>' +
           '</div>' +
           '<div class="kel02-ops-grid">' + opsHtml + '</div>' +

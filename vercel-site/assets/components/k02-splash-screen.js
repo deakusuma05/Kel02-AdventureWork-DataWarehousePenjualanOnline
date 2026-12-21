@@ -25,26 +25,19 @@
   function buildLogoSvg() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 32 32');
-    svg.setAttribute('width', '46');
-    svg.setAttribute('height', '46');
-    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('viewBox', '0 0 28 28');
+    svg.setAttribute('width', '36');
+    svg.setAttribute('height', '36');
     const rects = [
-      [4, 6, 24, 20, '#1D5CE0'],
-      [6, 8, 20, 16, '#FFFFFF'],
-      [6, 8, 20, 4, '#DBEAFE'],
-      [9, 17, 3, 5, '#60A5FA'],
-      [14, 14, 3, 8, '#10B981'],
-      [19, 11, 3, 11, '#F59E0B'],
-      [9, 9, 2, 2, '#102543'],
-      [15, 9, 2, 2, '#102543'],
-      [26, 2, 2, 6, '#FBBF24'],
-      [24, 4, 6, 2, '#FBBF24']
+      [3, 15, 5, 10, '#60A5FA'],
+      [11, 10, 5, 15, '#2563EB'],
+      [19, 4, 6, 21, '#102543']
     ];
     for (const [x, y, w, h, fill] of rects) {
       const r = document.createElementNS(ns, 'rect');
       r.setAttribute('x', x); r.setAttribute('y', y);
       r.setAttribute('width', w); r.setAttribute('height', h);
+      r.setAttribute('rx', '1.5');
       r.setAttribute('fill', fill);
       svg.appendChild(r);
     }
@@ -87,7 +80,7 @@
 
     const meta = document.createElement('div');
     meta.className = 'k02-splash-meta';
-    meta.textContent = 'Menyiapkan dashboard, analisis 7 PB, Sankey & OLAP…';
+    meta.textContent = 'Memuat data penjualan online…';
 
     card.append(logoWrap, brand, sub, track, meta);
     root.appendChild(card);

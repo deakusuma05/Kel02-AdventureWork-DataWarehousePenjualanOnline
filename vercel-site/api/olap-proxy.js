@@ -154,10 +154,10 @@ async function handler(req, res) {
       '    <span class="brand-meta">Online Sales DW · Kelompok 02</span>' +
       '  </div>' +
       '  <nav aria-label="Navigasi utama" class="top-primary-nav">' +
-      '    <a class="top-nav-link" href="/"><span class="nav-step-num">1</span>Dashboard</a>' +
-      '    <a class="top-nav-link" href="/analysis"><span class="nav-step-num">2</span>Analysis</a>' +
-      '    <a class="top-nav-link" href="/eksplorasi"><span class="nav-step-num">3</span>Eksplorasi</a>' +
-      '    <a class="top-nav-link active" href="/olap/view.jsp?query=mondrian" aria-current="page"><span class="nav-step-num">4</span>OLAP View</a>' +
+      '    <a class="top-nav-link" href="/">Dashboard</a>' +
+      '    <a class="top-nav-link" href="/analysis">Analysis</a>' +
+      '    <a class="top-nav-link" href="/eksplorasi">Eksplorasi</a>' +
+      '    <a class="top-nav-link active" href="/olap/view.jsp?query=mondrian" aria-current="page">OLAP View</a>' +
       '  </nav>' +
       '  <div class="topbar-right">' +
       '    <span class="status-chip"><i></i><span>MENUNGGU ORIGIN LXC</span></span>' +

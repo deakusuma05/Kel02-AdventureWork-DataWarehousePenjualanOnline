@@ -51,24 +51,16 @@
   <!-- Shared header: sama dengan Dashboard (latar putih/pastel, brand AdventureWorks, 4 langkah). -->
   <header class="topbar">
     <div class="topbar-brand-group">
-      <span class="brand-pixel-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="18" height="18" shape-rendering="crispEdges">
-          <rect x="3" y="10" width="3" height="7" fill="#1D5CE0"/>
-          <rect x="8" y="6" width="3" height="11" fill="#3B82F6"/>
-          <rect x="13" y="3" width="4" height="14" fill="#102543"/>
-          <rect x="2" y="17" width="16" height="1" fill="#102543"/>
-        </svg>
-      </span>
       <a class="editorial-brand" href="/">AdventureWorks<span class="dot">.</span></a>
       <span class="brand-divider" aria-hidden="true"></span>
       <span class="brand-meta">Online Sales DW · Kelompok 02</span>
     </div>
 
     <nav aria-label="Navigasi utama" class="top-primary-nav">
-      <a class="top-nav-link" href="/"><span class="nav-step-num">1</span>Dashboard</a>
-      <a class="top-nav-link" href="/analysis"><span class="nav-step-num">2</span>Analysis</a>
-      <a class="top-nav-link" href="/eksplorasi"><span class="nav-step-num">3</span>Eksplorasi</a>
-      <a class="top-nav-link active" href="/olap/view.jsp?query=mondrian" aria-current="page"><span class="nav-step-num">4</span>OLAP View</a>
+      <a class="top-nav-link" href="/">Dashboard</a>
+      <a class="top-nav-link" href="/analysis">Analysis</a>
+      <a class="top-nav-link" href="/eksplorasi">Eksplorasi</a>
+      <a class="top-nav-link active" href="/olap/view.jsp?query=mondrian" aria-current="page">OLAP View</a>
     </nav>
 
     <div class="topbar-right">
@@ -99,25 +91,19 @@
       <jp:print id="print01"/>
       <wcf:form id="printform01" xmlUri="/WEB-INF/jpivot/print/printpropertiesform.xml" model="#{print01}" visible="false"/>
 
-      <!-- Page head: judul, deskripsi singkat, dan lencana selaras dengan Dashboard. -->
+      <!-- Page head: judul dan deskripsi ringkas. -->
       <div class="kel02-page-head">
         <div class="kel02-page-head-row">
           <div>
-            <h1 class="kel02-h1"><c:out value="${title01}"/><span class="kel02-dot" aria-hidden="true">.</span></h1>
-            <p class="kel02-desc">Telusuri penjualan berdasarkan waktu, produk, pelanggan, wilayah, promosi, mata uang, dan metode pengiriman. Gunakan tabel pivot untuk melihat data dari berbagai sudut pandang.</p>
-            <p class="kel02-lede">Klik <strong>+</strong> / <strong>&minus;</strong> pada judul baris atau kolom untuk membuka rincian lebih dalam. Arahkan kursor ke ikon toolbar untuk membaca fungsinya masing-masing.</p>
-            <div class="kel02-hero-chips" aria-label="Ringkasan status OLAP">
-              <span class="kel02-chip kel02-chip-blue"><i></i>OnlineSalesCube · 2011–2014</span>
-              <span class="kel02-chip kel02-chip-mint">17 Kontrol JPivot Native</span>
-              <span class="kel02-chip kel02-chip-butter">Akses Terbuka · Read-Only</span>
-            </div>
+            <h1 class="kel02-h1"><c:out value="${title01}"/></h1>
+            <p class="kel02-desc">Tabel pivot Mondrian/JPivot untuk OnlineSalesCube (2011–2014). Klik <strong>+</strong> atau <strong>&minus;</strong> pada baris/kolom untuk drill-down.</p>
           </div>
         </div>
       </div>
 
-      <!-- Panduan penggunaan (bisa dibuka/ditutup) dengan penjelasan 17 kontrol dalam bahasa Indonesia. -->
-      <details class="kel02-guide-details" open>
-        <summary>Panduan Penggunaan: Apa fungsi 17 kontrol toolbar OLAP di bawah?</summary>
+      <!-- Keterangan 17 kontrol toolbar (tertutup secara default agar tabel langsung tampil). -->
+      <details class="kel02-guide-details">
+        <summary>Keterangan tombol toolbar OLAP</summary>
         <div class="kel02-guide-grid">
           <div><strong>1&ndash;3 · Atur Data &amp; Urutan:</strong> <em>Cube Navigator</em> (pilih dimensi dan ukuran yang ditampilkan), <em>MDX Editor</em> (lihat atau ubah kueri analisis), <em>Sort Configuration</em> (urutkan nilai terbesar/terkecil).</div>
           <div><strong>4&ndash;8 · Tata Letak Tabel:</strong> <em>Level Style</em> (gaya menjorok), <em>Hide Spans</em> (ulang atau gabung judul), <em>Show Properties</em> (info tambahan), <em>Non Empty</em> (sembunyikan baris dan kolom tanpa data), <em>Swap Axes</em> (tukar posisi baris dan kolom).</div>

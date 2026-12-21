@@ -413,11 +413,12 @@ function pesanan(PDO $db, ?int $tahun, ?string $kategori, ?string $wilayah): arr
 
     $cari = isset($_GET['cari']) ? trim($_GET['cari']) : '';
     if ($cari !== '') {
-        // Mendukung pencarian dengan awalan SO (mis. SO51131) maupun angka ID murni (51131)
+        // Mendukung pencarian dengan awalan SO (mis. SO51131), angka ID pesanan, atau ID/pseudonim pelanggan (bebas PII)
         $cariClean = preg_replace('/^SO/i', '', $cari);
-        $w .= ' AND (CAST(f.sales_order_id AS CHAR) LIKE :cari OR c.customer_name LIKE :cari_nama)';
+        $w .= " AND (CAST(f.sales_order_id AS CHAR) LIKE :cari OR CONCAT('Pelanggan ', LPAD(c.customer_id, 5, '0')) LIKE :cari_nama OR CAST(c.customer_id AS CHAR) LIKE :cari_id)";
         $p[':cari']      = '%' . $cariClean . '%';
         $p[':cari_nama'] = '%' . $cari . '%';
+        $p[':cari_id']   = '%' . $cariClean . '%';
     }
 
     $dari = DARI . "
@@ -434,7 +435,7 @@ function pesanan(PDO $db, ?int $tahun, ?string $kategori, ?string $wilayah): arr
         MIN(t.tanggal) AS tanggal,
         MAX(tr.territory_name) AS wilayah,
         MAX(tr.territory_group) AS grup,
-        MAX(c.customer_name) AS pelanggan,
+        CONCAT('Pelanggan ', LPAD(MAX(c.customer_id), 5, '0')) AS pelanggan,
         COUNT(*) AS baris,
         SUM(f.order_qty) AS unit,
         SUM(f.line_total) AS nilai
@@ -539,14 +540,14 @@ switch ($q) {
         [$w, $p] = filterClause($tahun, $kategori, $wilayah);
         $out = angka(ambil($db, "SELECT
             c.customer_id,
-            c.customer_name AS nama_pelanggan,
+            CONCAT('Pelanggan ', LPAD(c.customer_id, 5, '0')) AS nama_pelanggan,
             COUNT(DISTINCT f.sales_order_id) AS pesanan,
             SUM(f.order_qty) AS unit,
             SUM(f.line_total) AS nilai
           " . DARI . "
           JOIN dim_customer c ON c.customer_key = f.customer_key
           $w AND f.customer_key <> -1
-          GROUP BY c.customer_id, c.customer_name
+          GROUP BY c.customer_id
           ORDER BY nilai DESC
           LIMIT 10", $p), ['pesanan', 'unit', 'nilai']);
         foreach ($out as &$row) {
