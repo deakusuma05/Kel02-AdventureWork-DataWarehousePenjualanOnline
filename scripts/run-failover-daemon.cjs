@@ -185,6 +185,44 @@ function writeFailoverFiles(origin, provider) {
   fs.writeFileSync(path.join(REPO_ROOT, 'vercel-site', 'olap', 'failover-origin.json'), payload, 'utf8');
 }
 
+let syncingVercel = false;
+let pendingOriginSync = false;
+
+function syncVercelProd(origin) {
+  if (process.argv.includes('--no-vercel-sync')) return;
+  if (syncingVercel) {
+    pendingOriginSync = true;
+    return;
+  }
+  syncingVercel = true;
+  const vercelDir = path.join(REPO_ROOT, 'vercel-site');
+  const cmd = process.platform === 'win32' ? 'cmd.exe' : 'vercel';
+  const cmdArgs = process.platform === 'win32'
+    ? ['/c', 'vercel', 'deploy', '--prod', '--yes']
+    : ['deploy', '--prod', '--yes'];
+
+  console.log(`[supervisor] Auto-syncing new failover origin (${origin}) to Vercel Production...`);
+  const vp = spawn(cmd, cmdArgs, { cwd: vercelDir, stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '';
+  vp.stdout.on('data', (c) => { out += c.toString('utf8'); });
+  vp.stderr.on('data', (c) => { out += c.toString('utf8'); });
+  vp.on('exit', (code) => {
+    syncingVercel = false;
+    if (code === 0) {
+      console.log(`[supervisor] VERCEL_AUTO_SYNC_OK -> https://kel02-online-sales-dashboard.vercel.app (origin=${origin})`);
+    } else {
+      console.error(`[supervisor] Vercel sync exited with code ${code}: ${out.slice(-300)}`);
+    }
+    if (pendingOriginSync && !shuttingDown) {
+      pendingOriginSync = false;
+      try {
+        const cur = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'vercel-site', 'olap', 'failover-origin.json'), 'utf8'));
+        if (cur && cur.origin) syncVercelProd(cur.origin);
+      } catch {}
+    }
+  });
+}
+
 async function startTunnelSupervisor() {
   try { fs.unlinkSync(STATE_FILE); } catch {}
   const p = spawn(
@@ -206,9 +244,13 @@ async function startTunnelSupervisor() {
       await sleep(1500);
       try {
         const probe = await httpGet(`${origin}/olap/view.jsp?query=mondrian`, 20000);
+        const ok = probe.status === 200 && /29[.,]358[.,]677/.test(probe.body);
         console.log(
-          `[supervisor] PUBLIC_HTTPS_VERIFIED origin=${origin} status=${probe.status} len=${probe.body.length} hasTotal=${/29[.,]358[.,]677/.test(probe.body)}`
+          `[supervisor] PUBLIC_HTTPS_VERIFIED origin=${origin} status=${probe.status} len=${probe.body.length} hasTotal=${ok}`
         );
+        if (ok) {
+          syncVercelProd(origin);
+        }
       } catch (e) {
         console.error(`[supervisor] Public probe warning: ${e.message}`);
       }
