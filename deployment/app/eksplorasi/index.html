@@ -126,11 +126,19 @@
               </div>
               <label class="filter-select-wrap">Alur
                 <select id="sk-preset">
-                  <option value="cat_sub_terr">Kategori → Subkategori → Wilayah</option>
-                  <option value="cat_sub_grp">Kategori → Subkategori → Grup Wilayah</option>
-                  <option value="grp_cat_ship">Grup Wilayah → Kategori → Metode Kirim</option>
-                  <option value="year_cat_grp">Tahun → Kategori → Grup Wilayah</option>
-                  <option value="cat_promo_curr">Kategori → Promosi → Status Kurs</option>
+                  <option value="cat_sub_terr">Kategori &rarr; Subkategori &rarr; Wilayah</option>
+                  <option value="year_cat_terr">Tahun &rarr; Kategori &rarr; Wilayah Penjualan</option>
+                  <option value="grp_country_cat">Grup Wilayah &rarr; Negara &rarr; Kategori</option>
+                  <option value="cat_sub_grp">Kategori &rarr; Subkategori &rarr; Grup Wilayah</option>
+                  <option value="grp_cat_ship">Grup Wilayah &rarr; Kategori &rarr; Metode Kirim</option>
+                  <option value="year_cat_grp">Tahun &rarr; Kategori &rarr; Grup Wilayah</option>
+                  <option value="cat_promo_curr">Kategori &rarr; Promosi &rarr; Status Kurs</option>
+                </select>
+              </label>
+              <label class="filter-select-wrap">Detail
+                <select id="sk-detail-mode" aria-label="Tingkat kerincian node tengah">
+                  <option value="compact">Ringkas (Top 9 + Lainnya)</option>
+                  <option value="full">Detail Penuh (Semua Anggota)</option>
                 </select>
               </label>
               <label class="filter-select-wrap">Kategori
@@ -185,6 +193,16 @@
             <div class="sankey-canvas-wrap">
               <svg id="sk-svg" role="img" aria-label="Diagram Sankey interaktif alur penjualan" viewBox="0 0 1320 620"></svg>
             </div>
+
+            <!-- Live Plain-Indonesian Flow Insight & Top Paths Panel -->
+            <div class="sankey-detail-panel" id="sk-detail-panel" aria-live="polite">
+              <div class="sankey-detail-head">
+                <strong id="sk-detail-title">Ringkasan Alur Dominan &amp; Penjelasan untuk Pembaca</strong>
+                <span class="check-badge" id="sk-detail-badge">Semua Jalur Aktif</span>
+              </div>
+              <p class="small-note" id="sk-detail-summary" style="margin:4px 0 10px">Klik node atau pita aliran mana pun pada diagram di atas untuk membedah rincian omzet, rata-rata belanja per nota (AOV), harga rata-rata per unit, dan jalur terbesar.</p>
+              <div class="sankey-top-grid" id="sk-top-paths"></div>
+            </div>
           </article>
 
           <!-- Companion Sortable / Searchable Table -->
@@ -215,6 +233,7 @@
                     <th class="right" data-key="revenue" data-type="number">Nilai Penjualan</th>
                     <th class="right" data-key="share" data-type="number">Kontribusi</th>
                     <th class="right" data-key="orders" data-type="number">Pesanan Unik</th>
+                    <th class="right" data-key="aov" data-type="number">Rata-rata/Nota</th>
                     <th class="right" data-key="units" data-type="number">Unit</th>
                     <th class="right" data-key="details" data-type="number">Detail</th>
                   </tr>

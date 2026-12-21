@@ -15,9 +15,9 @@
 # instead of the whole interface, so a remote connector can reach it.
 http://:8081 {
 	bind 127.0.0.1@LAN_BIND@
-	# Private-network sources only (the tunnel connectors), never the world.
-	@notPrivate remote_ip private_ranges
-	respond @notPrivate "Akses jaringan privat tidak diizinkan." 403
+	# Private-network sources only (the tunnel connectors & localhost), never the public internet.
+	@notPrivate not remote_ip private_ranges
+	respond @notPrivate "Akses jaringan non-privat tidak diizinkan." 403
 	# Public hostname allowed through the tunnel; localhost for local testing.
 	# (The `host` matcher ignores the port and compares case-insensitively.)
 	@badHost not host 127.0.0.1 localhost @PUBLIC_HOST@
@@ -67,6 +67,8 @@ http://:8081 {
 	# sets its own session cookie. The /olap prefix is kept intact.
 	redir /olap /olap/view.jsp?query=mondrian 302
 	handle /olap/* {
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		header Cache-Control "no-store"
 		reverse_proxy 127.0.0.1:8080 {
 			header_up Host 127.0.0.1:8080
 			header_up X-Forwarded-Proto http

@@ -47,6 +47,30 @@
         D.dim_territory[String(r[ix.dim_territory])]?.territory_name || 'Tidak diketahui'
       ]
     },
+    year_cat_terr: {
+      title: 'Tahun → Kategori Produk → Wilayah Penjualan',
+      stages: ['Tahun', 'Kategori Produk', 'Wilayah Penjualan'],
+      colors: ['#1D4ED8', '#0D9488', '#D97706'],
+      olapQuery: 'kel02-01_query',
+      maxMidNodes: 10,
+      extract: (r, D, ix) => [
+        String(D.dim_tanggal[String(r[ix.dim_tanggal])]?.tahun || 'Tidak diketahui'),
+        D.dim_product[String(r[ix.dim_product])]?.category_name || 'Tidak diketahui',
+        D.dim_territory[String(r[ix.dim_territory])]?.territory_name || 'Tidak diketahui'
+      ]
+    },
+    grp_country_cat: {
+      title: 'Grup Wilayah → Negara → Kategori Produk',
+      stages: ['Grup Wilayah', 'Negara', 'Kategori Produk'],
+      colors: ['#1D4ED8', '#0D9488', '#D97706'],
+      olapQuery: 'kel02-04_query',
+      maxMidNodes: 12,
+      extract: (r, D, ix) => [
+        D.dim_territory[String(r[ix.dim_territory])]?.territory_group || 'Tidak diketahui',
+        D.dim_territory[String(r[ix.dim_territory])]?.country_code || 'Tidak diketahui',
+        D.dim_product[String(r[ix.dim_product])]?.category_name || 'Tidak diketahui'
+      ]
+    },
     cat_sub_grp: {
       title: 'Kategori Produk → Subkategori → Grup Wilayah',
       stages: ['Kategori Produk', 'Subkategori', 'Grup Wilayah'],
@@ -138,7 +162,9 @@
     year: '',
     category: '',
     measure: 'revenue',
+    detailMode: 'compact', // 'compact' | 'full'
     selectedNode: null, // { stage: 0|1|2, name: string }
+    selectedLink: null, // { stage: 0|1, source: string, target: string }
     search: '',
     page: 1,
     pageSize: 15,
@@ -204,10 +230,11 @@
       midTotals.set(tuple[1], (midTotals.get(tuple[1]) || 0) + val);
     }
 
-    // Group tiny tail subcategories into "Lainnya" ONLY when stage 2 has > maxMidNodes for visual legibility
+    // Group tiny tail subcategories into "Lainnya" ONLY in compact mode when stage 2 > maxMidNodes
     const sortedMid = [...midTotals.entries()].sort((a, b) => b[1] - a[1]);
-    const keepMid = new Set(sortedMid.slice(0, preset.maxMidNodes).map(([k]) => k));
-    const hasOtherMid = sortedMid.length > preset.maxMidNodes;
+    const midCap = state.detailMode === 'full' ? 100 : preset.maxMidNodes;
+    const keepMid = new Set(sortedMid.slice(0, midCap).map(([k]) => k));
+    const hasOtherMid = sortedMid.length > midCap;
 
     for (const { r, tuple } of filtered) {
       const s0 = tuple[0];
@@ -231,12 +258,16 @@
     }
 
     const totalMetric = state.measure === 'units' ? totalUnits : state.measure === 'details' ? totalDetails : totalRevenue;
-    const flows = [...rawFlows.values()].map((f) => ({
-      s0: f.s0, s1: f.s1, s2: f.s2, path: f.path,
-      revenue: f.revenue, units: f.units, details: f.details,
-      orders: f.orderSet.size, orderSet: f.orderSet,
-      share: totalMetric ? (measureOf(f) / totalMetric) * 100 : 0
-    })).sort((a, b) => measureOf(b) - measureOf(a));
+    const flows = [...rawFlows.values()].map((f) => {
+      const ordCount = f.orderSet.size;
+      return {
+        s0: f.s0, s1: f.s1, s2: f.s2, path: f.path,
+        revenue: f.revenue, units: f.units, details: f.details,
+        orders: ordCount, orderSet: f.orderSet,
+        aov: ordCount ? f.revenue / ordCount : 0,
+        share: totalMetric ? (measureOf(f) / totalMetric) * 100 : 0
+      };
+    }).sort((a, b) => measureOf(b) - measureOf(a));
 
     return { preset, flows, totalRevenue, totalUnits, totalDetails, totalOrders: orderSet.size, totalMetric, hasOtherMid };
   }
@@ -259,33 +290,43 @@
     if ($('ek-olap-cta')) $('ek-olap-cta').href = olapHref;
     if ($('ek-top-olap')) $('ek-top-olap').href = olapHref;
 
-    // Validate selectedNode still exists
+    // Validate selectedNode / selectedLink still exist
     if (state.selectedNode) {
       const stillExists = flows.some((f) => f.path[state.selectedNode.stage] === state.selectedNode.name);
       if (!stillExists) state.selectedNode = null;
+    }
+    if (state.selectedLink) {
+      const sl = state.selectedLink;
+      const stillExists = flows.some((f) => f.path[sl.stage] === sl.source && f.path[sl.stage + 1] === sl.target);
+      if (!stillExists) state.selectedLink = null;
     }
 
     // Active selection pill
     const selBox = $('sk-active-selection');
     selBox.replaceChildren();
-    if (state.selectedNode) {
+    if (state.selectedNode || state.selectedLink) {
       selBox.hidden = false;
       const chip = el('span', 'sankey-active-chip');
-      chip.append(document.createTextNode(`Sorotan: ${state.selectedNode.name}`));
+      const label = state.selectedNode
+        ? `Sorotan: ${state.selectedNode.name}`
+        : `Pita: ${state.selectedLink.source} → ${state.selectedLink.target}`;
+      chip.append(document.createTextNode(label));
       const xBtn = el('button', null, '×');
       xBtn.type = 'button';
-      xBtn.title = 'Hapus sorotan node';
-      xBtn.addEventListener('click', () => { state.selectedNode = null; state.page = 1; renderSankey(); });
+      xBtn.title = 'Hapus sorotan aktif';
+      xBtn.addEventListener('click', () => { state.selectedNode = null; state.selectedLink = null; state.page = 1; renderSankey(); });
       chip.append(xBtn);
       selBox.append(chip);
     } else {
       selBox.hidden = true;
     }
 
-    // KPI strip (reflects selectedNode if active!)
+    // KPI strip (reflects selectedNode or selectedLink if active!)
     const activeFlows = state.selectedNode
       ? flows.filter((f) => f.path[state.selectedNode.stage] === state.selectedNode.name)
-      : flows;
+      : state.selectedLink
+        ? flows.filter((f) => f.path[state.selectedLink.stage] === state.selectedLink.source && f.path[state.selectedLink.stage + 1] === state.selectedLink.target)
+        : flows;
     const activeRev = activeFlows.reduce((s, f) => s + f.revenue, 0);
     const activeUnits = activeFlows.reduce((s, f) => s + f.units, 0);
     const activeOrderSet = new Set();
@@ -355,7 +396,7 @@
     // Layout geometry
     const W = 1320;
     const maxNodes = Math.max(stageMaps[0].size, stageMaps[1].size, stageMaps[2].size);
-    const H = Math.max(520, Math.min(760, 120 + maxNodes * 48));
+    const H = Math.max(520, Math.min(920, 120 + maxNodes * 44));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
     const topPad = 48, botPad = 24;
@@ -384,10 +425,12 @@
       return list;
     });
 
-    // Determine highlighted nodes & links if a node is clicked
+    // Determine highlighted nodes & links if a node or link is clicked
     const sel = state.selectedNode;
+    const selLnk = state.selectedLink;
+    const hasFocus = Boolean(sel || selLnk);
     const connectedByStage = [new Set(), new Set(), new Set()];
-    if (sel) {
+    if (hasFocus) {
       for (const f of activeFlows) {
         connectedByStage[0].add(f.s0);
         connectedByStage[1].add(f.s1);
@@ -449,24 +492,35 @@
         let isHit = true;
         if (sel) {
           isHit = lnk.paths.some((p) => p[sel.stage] === sel.name);
+        } else if (selLnk) {
+          isHit = lnk.paths.some((p) => p[selLnk.stage] === selLnk.source && p[selLnk.stage + 1] === selLnk.target);
         }
         const pathEl = svgEl('path', {
           d,
           fill: `url(#${gradId})`,
-          class: `sankey-link${sel ? (isHit ? ' hl' : ' dim') : ''}`
+          class: `sankey-link${hasFocus ? (isHit ? ' hl' : ' dim') : ''}`
         });
+        const avgOrderVal = lnk.orderSet.size ? lnk.revenue / lnk.orderSet.size : 0;
         const show = (evt) => {
           tip()?.showTooltip(evt, `${lnk.sourceName} → ${lnk.targetName}`, [
             ['Penjualan', money(lnk.revenue)],
             ['Kontribusi', pct(lnk.value, totalMetric)],
             ['Pesanan Unik', nf.format(lnk.orderSet.size)],
+            ['Rata-rata/Nota (AOV)', money(avgOrderVal)],
             ['Unit Terjual', nf.format(lnk.units)],
             ['Baris Detail', nf.format(lnk.details)]
-          ], 'Klik node di ujung pita untuk mengunci jalur ini');
+          ], 'Klik pita ini untuk mengunci dan membedah jalur aliran');
         };
         pathEl.addEventListener('pointerenter', show);
         pathEl.addEventListener('pointermove', show);
         pathEl.addEventListener('pointerleave', () => tip()?.hideTooltip());
+        pathEl.addEventListener('click', () => {
+          const same = selLnk && selLnk.stage === stageIdx && selLnk.source === lnk.sourceName && selLnk.target === lnk.targetName;
+          state.selectedNode = null;
+          state.selectedLink = same ? null : { stage: stageIdx, source: lnk.sourceName, target: lnk.targetName };
+          state.page = 1;
+          renderSankey();
+        });
         svg.append(pathEl);
       }
     };
@@ -478,7 +532,7 @@
       const color = preset.colors[st];
       for (const n of list) {
         const isSelected = sel && sel.stage === st && sel.name === n.name;
-        const isConnected = !sel || connectedByStage[st].has(n.name);
+        const isConnected = !hasFocus || connectedByStage[st].has(n.name);
         const gNode = svgEl('g', {
           class: `sankey-node${isSelected ? ' selected' : ''}${!isConnected ? ' dim' : ''}`,
           tabindex: '0',
@@ -529,6 +583,7 @@
           ], isSelected ? 'Klik lagi untuk melepas sorotan' : 'Klik node untuk sorot alur terhubung');
         };
         const toggleSelect = () => {
+          state.selectedLink = null;
           state.selectedNode = isSelected ? null : { stage: st, name: n.name };
           state.page = 1;
           renderSankey();
@@ -544,7 +599,53 @@
       }
     });
 
+    renderSankeyDetailPanel(activeFlows, activeRev, activeUnits, activeOrderSet.size, totalRevenue, preset);
     renderSankeyTable(activeFlows);
+  }
+
+  function renderSankeyDetailPanel(activeFlows, activeRev, activeUnits, activeOrders, totalRevenue, preset) {
+    const titleEl = $('sk-detail-title');
+    const badgeEl = $('sk-detail-badge');
+    const sumEl = $('sk-detail-summary');
+    const gridEl = $('sk-top-paths');
+    if (!gridEl) return;
+    gridEl.replaceChildren();
+    const sorted = [...activeFlows].sort((a, b) => measureOf(b) - measureOf(a));
+    const top1 = sorted[0];
+    const aov = activeOrders ? activeRev / activeOrders : 0;
+    const rpu = activeUnits ? activeRev / activeUnits : 0;
+
+    if (state.selectedNode) {
+      if (titleEl) titleEl.textContent = `Rincian Aliran: ${preset.stages[state.selectedNode.stage]} — ${state.selectedNode.name}`;
+      if (badgeEl) badgeEl.textContent = `${pct(activeRev, totalRevenue)} dari total`;
+    } else if (state.selectedLink) {
+      if (titleEl) titleEl.textContent = `Rincian Pita: ${state.selectedLink.source} → ${state.selectedLink.target}`;
+      if (badgeEl) badgeEl.textContent = `${pct(activeRev, totalRevenue)} dari total`;
+    } else {
+      if (titleEl) titleEl.textContent = `Ringkasan Alur Dominan (${preset.title})`;
+      if (badgeEl) badgeEl.textContent = `${nf.format(sorted.length)} jalur aktif`;
+    }
+
+    if (sumEl && top1) {
+      sumEl.textContent = `Jalur terbesar pada tampilan ini adalah ${top1.s0} → ${top1.s1} → ${top1.s2} dengan penjualan ${money(top1.revenue)} (${pct(top1.revenue, totalRevenue)} dari total). Rata-rata belanja per nota pada cakupan aktif adalah ${money(aov)} dan harga rata-rata per barang ${money(rpu)}. Klik kartu jalur di bawah untuk langsung menyorotnya pada diagram.`;
+    }
+
+    sorted.slice(0, 3).forEach((f, idx) => {
+      const card = el('button', 'sankey-top-card');
+      card.type = 'button';
+      card.append(
+        el('span', null, `Jalur Terkuat #${idx + 1} · ${pct(f.revenue, totalRevenue)}`),
+        el('b', null, `${f.s0} → ${f.s1} → ${f.s2}`),
+        el('small', null, `${money(f.revenue)} · ${nf.format(f.orders)} nota · ${nf.format(f.units)} unit · AOV ${money(f.aov)}`)
+      );
+      card.addEventListener('click', () => {
+        state.selectedLink = null;
+        state.selectedNode = { stage: 1, name: f.s1 };
+        state.page = 1;
+        renderSankey();
+      });
+      gridEl.append(card);
+    });
   }
 
   function renderSankeyTable(baseFlows) {
@@ -552,7 +653,7 @@
     let rows = baseFlows.filter((f) => !q || f.path.join(' ').toLowerCase().includes(q));
     rows = [...rows].sort((a, b) => {
       const k = state.sortKey;
-      const isNum = ['revenue', 'share', 'orders', 'units', 'details'].includes(k);
+      const isNum = ['revenue', 'share', 'orders', 'aov', 'units', 'details'].includes(k);
       const cmp = isNum ? (a[k] - b[k]) : String(a[k]).localeCompare(String(b[k]), 'id');
       return state.sortDir === 'asc' ? cmp : -cmp;
     });
@@ -565,11 +666,12 @@
     const tbody = $('sk-table-body');
     tbody.replaceChildren();
     if (!slice.length) {
-      const tr = el('tr'); const td = el('td', null, 'Tidak ada baris aliran yang cocok.'); td.colSpan = 8; tr.append(td); tbody.append(tr);
+      const tr = el('tr'); const td = el('td', null, 'Tidak ada baris aliran yang cocok.'); td.colSpan = 9; tr.append(td); tbody.append(tr);
     } else {
       const frag = document.createDocumentFragment();
       for (const f of slice) {
-        const tr = el('tr');
+        const tr = el('tr', 'order-clickable');
+        tr.title = `Klik untuk menyorot ${f.s1} pada diagram Sankey`;
         tr.append(
           el('td', null, f.s0),
           el('td', null, f.s1),
@@ -577,9 +679,17 @@
           el('td', 'numeric', money(f.revenue)),
           el('td', 'numeric', `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(f.share)}%`),
           el('td', 'numeric', nf.format(f.orders)),
+          el('td', 'numeric', money(f.aov)),
           el('td', 'numeric', nf.format(f.units)),
           el('td', 'numeric', nf.format(f.details))
         );
+        tr.addEventListener('click', () => {
+          state.selectedLink = null;
+          state.selectedNode = { stage: 1, name: f.s1 };
+          state.page = 1;
+          renderSankey();
+          $('sk-svg')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
         frag.append(tr);
       }
       tbody.append(frag);
@@ -727,8 +837,9 @@
         renderSankey();
       });
     });
-    $('sk-preset').addEventListener('change', (e) => { state.preset = e.target.value; state.selectedNode = null; state.page = 1; renderSankey(); });
-    $('sk-category').addEventListener('change', (e) => { state.category = e.target.value; state.selectedNode = null; state.page = 1; renderSankey(); });
+    $('sk-preset').addEventListener('change', (e) => { state.preset = e.target.value; state.selectedNode = null; state.selectedLink = null; state.page = 1; renderSankey(); });
+    $('sk-detail-mode')?.addEventListener('change', (e) => { state.detailMode = e.target.value; state.selectedNode = null; state.selectedLink = null; state.page = 1; renderSankey(); });
+    $('sk-category').addEventListener('change', (e) => { state.category = e.target.value; state.selectedNode = null; state.selectedLink = null; state.page = 1; renderSankey(); });
     $('sk-measure').addEventListener('change', (e) => { state.measure = e.target.value; renderSankey(); });
     $('sk-search').addEventListener('input', (e) => { state.search = e.target.value; state.page = 1; renderSankey(); });
     $('sk-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; renderSankey(); } });
@@ -750,9 +861,10 @@
     });
 
     const resetSankey = () => {
-      state.year = ''; state.category = ''; state.measure = 'revenue'; state.preset = 'cat_sub_terr';
-      state.selectedNode = null; state.search = ''; state.page = 1;
+      state.year = ''; state.category = ''; state.measure = 'revenue'; state.preset = 'cat_sub_terr'; state.detailMode = 'compact';
+      state.selectedNode = null; state.selectedLink = null; state.search = ''; state.page = 1;
       $('sk-preset').value = 'cat_sub_terr';
+      if ($('sk-detail-mode')) $('sk-detail-mode').value = 'compact';
       $('sk-category').value = '';
       $('sk-measure').value = 'revenue';
       $('sk-search').value = '';

@@ -2,12 +2,18 @@
 <!--
   Kelompok 02 sanitized Mondrian/JPivot web application descriptor.
 
-  Default-deny: every URL is protected by role kel02-olap through FORM
-  authentication. The arbitrary-MDX servlet (/mdxquery) and XMLA servlet
-  (/xmla) are intentionally NOT declared, so those alternate entry points do
-  not exist. Only the allowlisted testpage.jsp queries Q0..Q7 are shipped.
-  The FORM login/error pages are the only anonymous-accessible resources
-  (Servlet spec special case for declared form-login-page / form-error-page).
+  - Arbitrary-MDX servlet (/mdxquery), XMLA servlet (/xmla), and vulnerable
+    Apache FOP PrintServlet are intentionally NOT declared.
+  - Default-deny (/*) protects testpage.jsp and any non-public path behind
+    role kel02-olap (FORM authentication).
+  - Public interactive OLAP View (/view.jsp + static JPivot/WCF assets +
+    allowlisted export.jsp / print.jsp / DisplayChart / GetChart / index)
+    has NO <auth-constraint> element so visitors can inspect and interact
+    with all 17 native JPivot controls on the 9 allowlisted preset queries
+    WITHOUT a login wall during testing/evaluation, while MySQL stays
+    read-only and customer identities stay pseudonymized (non-PII).
+    (Note: in Servlet 3.1 an empty <auth-constraint/> means DENY ALL / 403;
+    omitting <auth-constraint> is required to allow unauthenticated access.)
 -->
 <web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -75,20 +81,12 @@
   </servlet-mapping>
 
   <!-- ================================================================= -->
-  <!-- Default-deny: every URL and HTTP method needs the kel02-olap role. -->
+  <!-- Default-deny: testpage.jsp and unlisted paths need kel02-olap.    -->
   <!-- ================================================================= -->
   <security-constraint>
     <web-resource-collection>
-      <web-resource-name>Kelompok 02 OLAP surface</web-resource-name>
+      <web-resource-name>Kelompok 02 OLAP protected surface</web-resource-name>
       <url-pattern>/*</url-pattern>
-      <http-method>GET</http-method>
-      <http-method>POST</http-method>
-      <http-method>HEAD</http-method>
-      <http-method>PUT</http-method>
-      <http-method>DELETE</http-method>
-      <http-method>OPTIONS</http-method>
-      <http-method>TRACE</http-method>
-      <http-method>PATCH</http-method>
     </web-resource-collection>
     <auth-constraint>
       <role-name>kel02-olap</role-name>
@@ -99,20 +97,30 @@
     </user-data-constraint>
   </security-constraint>
 
-  <!-- Public read-only view: like the local JPivot, visitors see the pivot
-       for the nine allowlisted preset queries WITHOUT logging in. The
-       constraint above still protects everything else: the MDX editor
-       (free MDX), chart, XLS export, testpage.jsp and every other path.
-       view.jsp itself checks that the query is a preset (no free MDX) and
-       the database account stays read-only. -->
+  <!-- ================================================================= -->
+  <!-- Public interactive OLAP View (NO <auth-constraint> = allow all).  -->
+  <!-- Covers GET & POST on view.jsp so drill, toolbar, charts, Excel &  -->
+  <!-- PDF print work without a login wall during evaluation.            -->
+  <!-- ================================================================= -->
   <security-constraint>
     <web-resource-collection>
-      <web-resource-name>Public preset pivot view</web-resource-name>
+      <web-resource-name>Public interactive OLAP View</web-resource-name>
       <url-pattern>/view.jsp</url-pattern>
-      <http-method>GET</http-method>
-      <http-method>HEAD</http-method>
+      <url-pattern>/index.jsp</url-pattern>
+      <url-pattern>/index.html</url-pattern>
+      <url-pattern>/kel02-olap.html</url-pattern>
+      <url-pattern>/export.jsp</url-pattern>
+      <url-pattern>/print.jsp</url-pattern>
+      <url-pattern>/DisplayChart</url-pattern>
+      <url-pattern>/GetChart</url-pattern>
+      <url-pattern>/jpivot/*</url-pattern>
+      <url-pattern>/wcf/*</url-pattern>
+      <url-pattern>/css/*</url-pattern>
+      <url-pattern>/kel02-theme.css</url-pattern>
     </web-resource-collection>
-    <auth-constraint/>
+    <user-data-constraint>
+      <transport-guarantee>NONE</transport-guarantee>
+    </user-data-constraint>
   </security-constraint>
 
   <login-config>
@@ -132,7 +140,6 @@
     <session-timeout>30</session-timeout>
     <cookie-config>
       <http-only>true</http-only>
-      <secure>true</secure>
     </cookie-config>
     <tracking-mode>COOKIE</tracking-mode>
   </session-config>
@@ -140,6 +147,5 @@
   <welcome-file-list>
     <welcome-file>index.html</welcome-file>
   </welcome-file-list>
-
 
 </web-app>

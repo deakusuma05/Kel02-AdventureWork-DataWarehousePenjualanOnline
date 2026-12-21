@@ -137,14 +137,14 @@ body.kel02-olap {
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
 }
-.kel02-table-scroller table { border-collapse: collapse; min-width: 100%; font-size: 12.5px; }
+.kel02-table-scroller table { border-collapse: collapse; min-width: 100%; font-size: 12px; }
 .kel02-table-scroller th, .kel02-table-scroller thead td {
   position: sticky; top: 0; z-index: 2;
   background: #F4F7FA; color: var(--k02-olap-navy);
-  font-weight: 750; font-size: 12px;
+  font-weight: 750; font-size: 11.5px; line-height: 1.25;
 }
 .kel02-table-scroller td, .kel02-table-scroller th {
-  border: 1px solid #E4ECF5; padding: 8px 12px;
+  border: 1px solid #E4ECF5; padding: 7px 9px;
 }
 .kel02-table-scroller td.cell, .kel02-table-scroller td[class*="num"] {
   text-align: right; font-variant-numeric: tabular-nums;

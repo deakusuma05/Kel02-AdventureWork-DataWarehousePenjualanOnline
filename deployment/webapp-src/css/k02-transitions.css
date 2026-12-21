@@ -296,3 +296,14 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   4. ANALYSIS TAB PANELS (single active content, lightweight fade)
+   -------------------------------------------------------------------------- */
+.analysis-tab-panel { animation: k02FadeUp 0.28s var(--ease-out, cubic-bezier(0.16,1,0.3,1)) both; }
+.analysis-tab-panel[hidden] { display: none !important; }
+@media (max-width: 900px) {
+  .pb-toc { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .pb-toc a { flex: 0 0 auto; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .analysis-tab-panel { animation: none; } }

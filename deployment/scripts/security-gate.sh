@@ -44,7 +44,26 @@ else
   loopback_only 3306
 fi
 loopback_only 8080
-loopback_only 8081
+LAN_ADDR=""
+if [ -f "$APP_ROOT/config/kel02.env" ]; then
+  LAN_ADDR="$(sed -n 's/^KEL02_LAN_ADDRESS=//p' "$APP_ROOT/config/kel02.env" | head -1)"
+fi
+if [ -n "$LAN_ADDR" ]; then
+  addrs_8081="$(listen_addrs 8081)"
+  [ -n "$addrs_8081" ] || fail "port 8081 tidak listen"
+  bad_8081=""
+  for a in $addrs_8081; do
+    if is_loopback_addr "$a"; then continue; fi
+    case "$a" in
+      "$LAN_ADDR:8081"|"[::ffff:$LAN_ADDR]:8081") continue ;;
+      *) bad_8081="$bad_8081 $a" ;;
+    esac
+  done
+  if [ -z "$bad_8081" ]; then pass "port 8081 hanya loopback + LAN privat ($LAN_ADDR)"
+  else fail "port 8081 terbuka di luar loopback/LAN privat:$bad_8081"; fi
+else
+  loopback_only 8081
+fi
 
 # A path is "not exposed" when it 404/403s OR returns the FORM login page
 # (never the actual protected content).

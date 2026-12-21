@@ -80,6 +80,12 @@
   <main class="kel02-olap-body" id="main-content" tabindex="-1">
     <form action="view.jsp" method="post" class="kel02-pivot-form">
       <wcf:include id="include01" httpParam="query" prefix="/WEB-INF/queries/" suffix=".jsp"/>
+      <%-- Fallback aman bila /olap/view.jsp diakses tanpa ?query=... atau sesi baru saat POST:
+           pastikan query01 selalu terinisialisasi dari allowlist agar jp:table tidak pernah
+           lempar JspException: query "#{query01}" not found. --%>
+      <c:if test="${query01 == null}">
+        <jsp:include page="/WEB-INF/queries/${kel02AllowedQuery}.jsp"/>
+      </c:if>
       <c:if test="${query01 == null}"><p class="kel02-error">Query tidak tersedia.</p></c:if>
 
       <jp:table id="table01" query="#{query01}"/>
