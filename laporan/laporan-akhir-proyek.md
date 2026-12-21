@@ -161,12 +161,20 @@ Seluruh tangkapan layar di bawah diambil langsung dari sistem berjalan dan menam
 ### 4.1 Kesimpulan
 Data Warehouse `adventureworks_dw` (60.398 baris fakta, 7 dimensi, 27.659 pesanan unik, `$29.358.677,22`), alur ETL Pentaho (SCD Tipe 2 + idempoten), kubus OLAP Mondrian/JPivot (8 query + *calculated members* + panel MDX/SQL), serta aplikasi web tiga laman (Dashboard, Analysis, OLAP View) telah selesai, teruji aman, terrekonsiliasi **100% (selisih `$0,00`)**, dan lolos *fresh-install test* oleh anggota non-penulis README.
 
-### 4.2 Refleksi Tim (Kendala Terbesar, Solusi, dan Perbaikan Jika Diulang)
-- **Kendala terbesar & cara mengatasinya:**
-  1. *Urutan bulan alfabetis di Mondrian:* diselesaikan dengan atribut `ordinalColumn="bulan"` pada level Bulan di `olap/schema.xml`.
-  2. *Perbedaan lingkungan antar-laptop saat fresh-install test* (lokasi `C:\xampp4\tomcat`, versi Tomcat 8.5.96 vs 9, driver Connector/J, serta akses lewat `file://`): diselesaikan dengan menstandarkan variabel `$tomcat`, Connector/J `8.0.33`, dan memperbarui panduan & troubleshooting di `README.md`.
-  3. *Keamanan kredensial & akses online lintas port (PHP `:3333` + Tomcat `:8080`):* diselesaikan dengan reverse proxy Cloudflare Workers (`worker.js`, allowlist `GET`/`HEAD` `/api/api.php`, blokir `403`/`405`, forwarding cookie `JSESSIONID`), penghapusan password literal di GitHub, dan pseudonimisasi PII pelanggan.
-- **Yang akan diubah jika proyek diulang:** Sejak Pekan 9 tim akan langsung menyatukan seluruh layanan (MariaDB, PHP, Tomcat Mondrian) ke dalam **Docker Compose / server VPS permanen** sejak awal agar lingkungan 100% seragam di semua laptop anggota dan layanan online 24/7 tanpa bergantung pada tunnel lokal.
+### 4.2 Refleksi Tim: Kendala Terbesar dan Cara Mengatasinya
+
+| No. | Kendala Terbesar | Dampak | Cara Mengatasi |
+|:---:|---|---|---|
+| 1 | **Urutan bulan alfabetis di Mondrian OLAP** | Level Bulan semula tampil urut abjad (*Agustus, April, Desember, ...*). | Menambahkan atribut `ordinalColumn="bulan"` pada level Bulan di `olap/schema.xml` agar urut kalender Januari–Desember. |
+| 2 | **Perbedaan lingkungan antar-laptop saat *fresh-install test*** | Path XAMPP berbeda (`C:\xampp4\tomcat`), versi Tomcat beragam (`8.5.96` vs `9`), driver Connector/J belum terpasang, serta Dashboard sempat dibuka lewat `file://`. | Menstandarkan variabel `$tomcat` dan MySQL Connector/J `8.0.33`, melengkapi troubleshooting di `README.md`, lalu memvalidasi ulang hingga 40 screenshot lulus. |
+| 3 | **Integrasi lintas port (PHP `:3333` + MySQL `:3306` + Tomcat `:8080`) secara online & sesi `JSESSIONID`** | Static hosting biasa tidak menjalankan PHP/Tomcat dan rawan error CORS/sesi. | Membangun reverse proxy **Cloudflare Workers** (`worker.js` + `wrangler.jsonc` + 2 Quick Tunnel HTTP/2) dengan forwarding cookie `JSESSIONID` + fallback `530→502`, disertai jalur cadangan permanen LXC/Vercel. |
+| 4 | **Keamanan kredensial & privasi data (PII) di GitHub publik** | Password contoh sempat tertulis literal di file SQL/README dan nama asli pelanggan sempat tampil di API. | Mengganti seluruh password literal menjadi placeholder, memblokir `/api/config.php` & `.sql` (`403`) serta metode selain `GET`/`HEAD` (`405`), sanitasi *formula injection* CSV (`csvCell`), dan pseudonimisasi pelanggan (`Pelanggan NNNNN`). |
+| 5 | **Periode parsial (2011 & 2014) & kurs kosong (`53,7%`)** | Berisiko menimbulkan salah tafsir tren pertumbuhan maupun asumsi USD. | Menerapkan perbandingan periode sepadan (*Year-to-Date*) pada Dashboard/Analysis serta memetakan kurs kosong ke *unknown member* `-1` (*Tanpa Referensi Kurs*). |
+
+### 4.3 Yang Akan Dilakukan Jika Proyek Bisa Diulang
+1. **Kontainerisasi sejak Pekan 9:** Menyatukan MariaDB, PHP, dan Tomcat/Mondrian ke dalam satu paket `docker-compose.yml` atau server VPS permanen sejak awal agar lingkungan 100% seragam di seluruh laptop anggota dan layanan online 24/7 tanpa bergantung pada konfigurasi XAMPP lokal maupun tunnel sementara.
+2. **Satu kontrak skema tanggal baku sejak awal:** Menetapkan satu nama tabel waktu (`dim_date`/`dim_tanggal`) dan rentang kalender standar yang dipakai bersama antara lingkungan lokal dan produksi agar tidak terjadi pergeseran batas tanggal antar-dump.
+3. **Otomatisasi uji regresi & *secret scan* (CI) sejak tahap ETL:** Menjalankan pengecekan sintaks (`php -l`, `node --check`), pemindaian kredensial (*secret scan*), dan validasi rekonsiliasi angka otomatis di setiap *push* GitHub agar perubahan lintas anggota tetap sinkron dan tidak saling menimpa.
 
 ### Daftar Pustaka
 1. Kimball, R., & Ross, M. (2013). *The Data Warehouse Toolkit* (3rd ed.). John Wiley & Sons.
