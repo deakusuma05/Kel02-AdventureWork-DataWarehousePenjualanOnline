@@ -344,11 +344,11 @@ Pengujian konsistensi dilakukan pada 4 jalur (Dashboard, Analysis/Eksplorasi, OL
 
 ### 3.11 Tautan Produk dan Repositori
 - **Repositori GitHub:** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline
-- **Branch & Tag:** `main` & `release/kel02-production` (tag `v1.0` siap dipindahkan ke commit final)
+- **Rilis Resmi (Tag `v1.0`):** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline/releases/tag/v1.0
 - **Dashboard Produksi Live (24/7):** https://kel02-online-sales-dashboard.vercel.app/
 - **Analysis Live (7 PB):** https://kel02-online-sales-dashboard.vercel.app/analysis
 - **Eksplorasi Sankey Live:** https://kel02-online-sales-dashboard.vercel.app/eksplorasi
-- **OLAP View JPivot Native Live (17 Kontrol):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
+- **OLAP View JPivot Native Live (17 Kontrol + Auto-Failover):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
 - **Origin Server LXC Permanen (Caddy + Tomcat 9 + MySQL):** https://kel02-dwo.islab.web.id/
 - **Video Paparan / Demo:** *[Isi tautan YouTube / Google Drive setelah video diunggah]*
 
@@ -376,7 +376,7 @@ Pengujian konsistensi dilakukan pada 4 jalur (Dashboard, Analysis/Eksplorasi, OL
 
 ### 4.2 Keterbatasan
 - **Cakupan data sumber:** Tahun 2011 (`8` bulan) dan 2014 (`6` bulan) bersifat parsial; `53,7%` pesanan (`14.860` pesanan) tidak memiliki referensi kurs; metode pengiriman tunggal (`XRQ - TRUCK GROUND`); dan tidak tersedia biaya pengiriman per item untuk menghitung margin bersih (*net profit*).
-- **Penyelarasan origin LXC `/api/*`:** Pembaruan `deployment/config/Caddyfile.template` (`env REMOTE_ADDR 127.0.0.1` agar endpoint `/api/*` di origin publik menerima trafik dari konektor Tunnel LAN) sudah lolos uji otomatis di repositori dan tinggal dijalankan ulang melalui `UPDATE-CADDY.sh` pada server LXC; sementara itu, seluruh akses pengguna melalui Vercel Production sudah berjalan penuh di keempat laman.
+- **Ketersediaan origin LXC & skema failover:** Apabila server kampus LXC (`kel02-dwo.islab.web.id`) mengalami pemeliharaan jaringan atau status tunnel `502`/`530`, `vercel-site/api/olap-proxy.js` secara otomatis melakukan *failover* ke Tomcat 9 laptop melalui tunnel HTTPS non-Cloudflare (`scripts/START-LAPTOP-FAILOVER-TUNNEL.ps1`) tanpa mengubah URL Vercel utama; selain itu pembaruan `deployment/config/Caddyfile.template` (`env REMOTE_ADDR 127.0.0.1` untuk `/api/*` di origin LXC) juga sudah siap diterapkan melalui `UPDATE-CADDY.sh`.
 - **Variasi lingkungan lokal:** Pada pengujian *fresh-install* Windows/XAMPP, lokasi folder XAMPP (`C:\xampp4\tomcat`) dan versi Tomcat (`8.5.96` vs `9`) dapat berbeda antar-perangkat sehingga pengguna tetap perlu menyesuaikan variabel path lokal.
 
 ### 4.3 Saran Pengembangan
@@ -410,4 +410,4 @@ Seluruh berkas lampiran teknis tersimpan rapi di repositori tanpa menyertakan ka
 - **Lampiran C — DDL, SQL Validasi, Query MDX & Konfigurasi Non-Rahasia:** [`sql/ddl.sql`](../sql/ddl.sql), [`sql/pengujian/`](../sql/pengujian/), [`olap/schema.xml`](../olap/schema.xml), [`deployment/olap/schema.xml`](../deployment/olap/schema.xml), [`olap/query.mdx`](../olap/query.mdx), [`olap/sql/pembanding/`](../olap/sql/pembanding/), [`dashboard/api/config.example.php`](../dashboard/api/config.example.php).
 - **Lampiran D — Bukti Screenshot Database, ETL, & OLAP:** [`bukti/database/`](../bukti/database/) (17 PNG), [`bukti/etl/`](../bukti/etl/) (6 PNG), [`bukti/olap/`](../bukti/olap/) (11 PNG), [`bukti/audit-final/`](../bukti/audit-final/) (2 PNG).
 - **Lampiran E — Bukti Fresh-Install Test & Pengujian Live Produksi:** [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md) (40 PNG pada `1_Dashboard/`, `2_Analysis/`, `3_jpivot/`) serta [`docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md`](../docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md) beserta 5 PNG produksi live di [`docs/uji-coba-anggota/4_produksi_live/`](../docs/uji-coba-anggota/4_produksi_live/).
-- **Lampiran F — Paket Deployment Produksi LXC & Vercel:** [`deployment/`](../deployment/) (`Caddyfile.template`, `UPDATE-KEL02.sh`, `UPDATE-CADDY.sh`, `tests/run-all.sh`, `SHA256SUMS`), [`vercel-site/`](../vercel-site/) (`api/olap-proxy.js`, `vercel.json`), serta [`README.md`](../README.md).
+- **Lampiran F — Paket Deployment Produksi LXC, Vercel & Failover Tunnel:** [`deployment/`](../deployment/) (`Caddyfile.template`, `UPDATE-KEL02.sh`, `UPDATE-CADDY.sh`, `tests/run-all.sh`, `SHA256SUMS`), [`vercel-site/`](../vercel-site/) (`api/olap-proxy.js` multi-origin auto-failover, `vercel.json`), [`scripts/START-LAPTOP-FAILOVER-TUNNEL.ps1`](../scripts/START-LAPTOP-FAILOVER-TUNNEL.ps1), [`koneksi.example.json`](../koneksi.example.json), [`olap/queries.json`](../olap/queries.json), serta [`README.md`](../README.md).

@@ -22,7 +22,7 @@ Audit ini memeriksa keseluruhan deliverable Pekan 14 dan pembaruan Pekan 15 pada
 
 | No. | Checklist | Status | Hasil audit terbaru |
 |:---:|---|:---:|---|
-| 1 | Backend API berparameter, user baca-saja, `config.php` & `koneksi.json` di-ignore, endpoint Analysis dan Explorer | **Selesai** | [`dashboard/api/api.php`](../dashboard/api/api.php) dan backend produksi [`deployment/app/api/`](../deployment/app/api/) memakai PDO *prepared statement* dan akun read-only (`SELECT` saja; uji `DELETE` ditolak `ERROR 1142`). File `config.php` dan `koneksi.json` sudah masuk [`.gitignore`](../.gitignore). |
+| 1 | Backend API berparameter, user baca-saja, `config.php` & `koneksi.json` di-ignore, endpoint Analysis dan Explorer | **Selesai** | [`dashboard/api/api.php`](../dashboard/api/api.php) dan backend produksi [`deployment/app/dashboard/api/`](../deployment/app/dashboard/api/) memakai PDO *prepared statement* dan akun read-only (`SELECT` saja; uji `DELETE` ditolak `ERROR 1142`). File `config.php` dan `koneksi.json` sudah masuk [`.gitignore`](../.gitignore) beserta contoh [`koneksi.example.json`](../koneksi.example.json). |
 | 2 | Dashboard sesuai rancangan, minimal 5 pertanyaan bisnis, filter global, cross-filter, dan ekspor data | **Selesai** | Tersedia pada Dashboard produksi (`vercel-site/` & `deployment/app/`) maupun jalur lokal [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html): menjawab PB-01 s.d. PB-07, filter Tahun/Wilayah/Kategori, cross-filter, pencarian pelanggan (teranonimisasi), Unduh CSV aman (proteksi *formula injection* + UTF-8 BOM), dan laman **Eksplorasi Sankey** 17 subkategori. |
 | 3 | Analysis mengikuti dimensi schema, temuan/rekomendasi, `data-v`, `data-expect`, Catatan Data, Explorer | **Selesai & teruji lintas perangkat** | Laman Analysis memuat narasi terikat `data-v`, pemeriksaan `data-expect`, perbandingan adil periode sepadan (YTD), Catatan Data (key `-1`, 53,7% tanpa kurs, tahun parsial, SCD Tipe 2), tautan OLAP per PB, dan Penjelajah Pesanan 27.659 nota. |
 | 4 | Mondrian + JPivot Tomcat, schema valid, minimal 5 query, tautan dua arah | **Selesai & teruji lintas lingkungan** | Skema produksi [`deployment/olap/schema.xml`](../deployment/olap/schema.xml) (9 query: `mondrian`, `kel02-00_query`–`kel02-07_query`, 6 *calculated members*, `dim_customer_public` bebas PII) dan paket lokal [`olap/schema.xml`](../olap/schema.xml) (8 query `aw_*.jsp`, bebas `jdbcUser="root"`) sama-sama berjalan tanpa error pada Tomcat 9 / 8.5.96. Seluruh **17 kontrol toolbar JPivot native** lolos uji fungsional live. |
@@ -144,6 +144,10 @@ Total keseluruhan pada kedua lingkungan identik **`29.358.677,22`** (`27.659` pe
 
 Pada masing-masing lingkungan, perbandingan 4 arah (Dashboard, Analysis/API, OLAP MDX, dan SQL Pembanding) sama persis dengan selisih **`0,00`**.
 
+### 8.4 Mekanisme Auto-Failover Tomcat Laptop + Non-Cloudflare Tunnel
+
+Untuk mengantisipasi gangguan jaringan atau pemeliharaan pada server kampus LXC (`kel02-dwo.islab.web.id`, misalnya status HTTP `502`/`530`), proxy produksi [`vercel-site/api/olap-proxy.js`](../vercel-site/api/olap-proxy.js) telah dilengkapi **multi-origin auto-failover** dengan *sticky session* (`JSESSIONID` + `KEL02_OLAP_UPSTREAM`). Apabila origin LXC tidak merespons, proxy otomatis mengalihkan trafik OLAP ke runtime **Tomcat 9 lokal pada laptop** yang dibuka melalui tunnel HTTPS non-Cloudflare ([`scripts/START-LAPTOP-FAILOVER-TUNNEL.ps1`](../scripts/START-LAPTOP-FAILOVER-TUNNEL.ps1) — mendukung `localtunnel`, `localhost.run` OpenSSH, `pinggy.io`, dan `ngrok`), sehingga URL utama `https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian` tetap melayani 17 kontrol JPivot native tanpa perubahan alamat bagi penguji.
+
 ## 9. Bukti Uji Dari Nol oleh Anggota Non-Penulis README & Pengujian Live Produksi
 
 ### 9.1 Hasil Uji Dari Nol (Siti Annisa Safitri — 20 Desember 2026)
@@ -165,16 +169,32 @@ Pengujian dari nol telah dilaksanakan pada laptop terpisah oleh anggota non-penu
 | Screenshot tersimpan | **Ya (40 file PNG)** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/) |
 | Catatan perbaikan README | Path XAMPP bisa berbeda (`C:\xampp4\tomcat`), Tomcat 8.5.96 kompatibel selain Tomcat 9, hindari membuka lewat `file://`, dan pastikan Connector/J + deploy JSP dilakukan sebelum start Tomcat (sudah diakomodasi di `README.md`) |
 
-Cuplikan bukti uji lokal anggota non-penulis README:
+Cuplikan representatif dari 40 bukti screenshot pengujian dari nol pada laptop anggota non-penulis README:
 
 1. **Dashboard Lokal — 4 Kartu KPI & Tren Penjualan Bulanan (P1) terhubung MySQL PDO Live:**
    ![Bukti Uji Anggota — Dashboard KPI dan Tren Bulanan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132857.png)
 
-2. **Laman Analysis Lokal — Penjelajah Pesanan (`sales_order_id`, 27.659 Pesanan):**
+2. **Dashboard Bagian Bawah — Product Performance (P2), Cross-Filter Wilayah (P4), Promosi (P5), dan Top 10 Pelanggan Aktif (P3):**
+   ![Bukti Uji Anggota — Produk, Wilayah Cross-Filter, Promosi, dan Top 10 Pelanggan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132926.png)
+
+3. **Laman Analysis Lokal — Ringkasan Dinamis (`data-v`) dan 4 Temuan Utama Berbasis Data:**
+   ![Bukti Uji Anggota — Laman Analysis Ringkasan dan Temuan Utama](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135135.png)
+
+4. **Laman Analysis Lokal — Penjelajah Pesanan (`sales_order_id`, 27.659 Pesanan):**
    ![Bukti Uji Anggota — Penjelajah Pesanan Lengkap](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135332.png)
 
-3. **OLAP View Lokal — Query PB-01 Waktu beserta Panel Kode MDX OLAP & SQL Pembanding:**
+5. **OLAP View Lokal — Tabel Pivot Mondrian JPivot Live (Query Ringkasan & Drill-Down Waktu × Produk):**
+   ![Bukti Uji Anggota — OLAP View JPivot Ringkasan](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135618.png)
+
+6. **OLAP View Lokal — Query PB-01 Waktu beserta Panel Kode MDX OLAP & SQL Pembanding:**
    ![Bukti Uji Anggota — OLAP View PB-01 dan Panel Query MDX/SQL](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135732.png)
+
+#### Pelengkapan verifikasi dokumentasi (uji non-penulis README)
+
+1. Versi Git (`2.49.0.windows.1`) dan spesifikasi OS (Windows 11 Home Single Language, 64-bit) sudah dicatat pada `catatan-uji-coba-anggota.md`.
+2. `aw_pelanggan` (PB-03) sudah diuji pada JPivot bersama tujuh query lainnya; hasilnya ditampilkan di screenshot.
+3. Semua 40 screenshot sudah memiliki caption. Hasil `php -l`, kedua `node --check`, dan `git diff --check` dicatat; interaksi filter Tahun/Wilayah/Kategori, cross-filter Australia, pencarian `SO75123`, navigasi satu klik, SQL Pembanding, dan Unduh CSV sudah diuji.
+4. Respons mentah API `q=tahun` disimpan sebagai screenshot; respons `q=kpi` dan penolakan `DELETE` oleh akun baca-saja (`ERROR 1142`) dicatat pada catatan pengujian.
 
 ### 9.2 Bukti Pengujian Produksi Live LXC & Vercel (21 Desember 2026)
 

@@ -13,7 +13,7 @@ Buka `http://127.0.0.1:3333/` untuk masuk ke Dashboard wireframe aktif. Tampilan
 
 ## Sumber dan definisi metrik
 
-[`assets/data/snapshot.json`](assets/data/snapshot.json) dibangun dari [`sql/adventureworks_dw (2).sql`](../sql/adventureworks_dw%20(2).sql). Generator memilih dump tersebut karena memakai `tanggal_key` serta atribut kalender Indonesia; dump lama masih memiliki kontrak tanggal berbeda. Nama tabel historis `dim_date` dipetakan menjadi nama resmi `dim_tanggal` dalam kontrak aplikasi. Dump asli tetap dipertahankan.
+[`vercel-site/assets/data/snapshot-anonymized.json`](../vercel-site/assets/data/snapshot-anonymized.json) dibangun dari basis data MySQL live dan selaras dengan dump [`sql/adventureworks_dw (2).sql`](../sql/adventureworks_dw%20%282%29.sql). Generator memilih struktur `tanggal_key` serta atribut kalender Indonesia; dump lama masih memiliki kontrak tanggal berbeda. Nama tabel historis `dim_date` dipetakan menjadi nama resmi `dim_tanggal` dalam kontrak aplikasi. Dump asli tetap dipertahankan.
 
 Snapshot menyertakan seluruh 60.398 detail fakta. Dimensi hanya membawa anggota yang dirujuk fakta dan anggota -1 jika tersedia; statistik kualitas tetap dihitung terhadap seluruh dump. SHA-256 sumber disertakan dalam metadata dan halaman Pemeriksaan Data.
 
@@ -48,14 +48,14 @@ CSV berisi seluruh detail yang memenuhi filter global. Sel teks di-quote, tanda 
 
 ## Mode MySQL lokal
 
-Endpoint: [`api/dashboard.php`](api/dashboard.php). Jalankan PHP dengan ekstensi `pdo_mysql` dan variabel lingkungan `DW_HOST`, `DW_PORT`, `DW_DATABASE`, `DW_USER`, `DW_PASSWORD`. Gunakan akun yang hanya mempunyai hak SELECT. Jangan menyimpan kredensial dalam Git.
+Endpoint: [`api/api.php`](api/api.php) (serta endpoint produksi `deployment/app/dashboard/api/dashboard.php`). Jalankan PHP dengan ekstensi `pdo_mysql` dan konfigurasi `api/config.php` (salin dari `api/config.example.php`). Gunakan akun yang hanya mempunyai hak SELECT. Jangan menyimpan kredensial dalam Git.
 
-API memerlukan tabel `dim_tanggal` sesuai [`olap/source_contract.json`](../olap/source_contract.json). Untuk server lama, audit salinan database dan ikuti [catatan migrasi](../docs/pembaruan-dim-tanggal-20261124.md). Python HTTP server hanya melayani file statis; gunakan Apache atau server PHP untuk mode MySQL.
+API memerlukan tabel dimensi dan fakta sesuai [`olap/source_contract.json`](../olap/source_contract.json). Untuk rincian standarisasi `dim_tanggal`, lihat [`laporan/pekan-11.md`](../laporan/pekan-11.md). Python HTTP server hanya melayani file statis; gunakan Apache atau server PHP untuk mode MySQL.
 
 Kontrol MySQL mula-mula nonaktif. Browser mengaktifkannya hanya jika endpoint `?health=1` menyatakan tersedia. Respons data tetap divalidasi sebelum ditampilkan. Kegagalan koneksi menyembunyikan nilai lama, menampilkan pesan aman, dan menyediakan tombol coba lagi. API tidak mengubah database sumber.
 
 ## Pengujian dan batas bukti
 
-Jalankan `node --check dashboard/assets/dashboard.js` dan `python -m py_compile scripts/build_dashboard_snapshot.py` untuk pemeriksaan sintaks. Bukti browser, rekonsiliasi SQL/API, viewport, dan status gerbang akhir tersedia dalam [audit final](../docs/audit-final-dashboard-pertemuan-12.md). Pemeriksaan sintaks tidak menggantikan uji browser atau runtime ETL/Mondrian.
+Jalankan `node --check dashboard/assets/dashboard.js` dan `node --check dashboard/assets/app.js` untuk pemeriksaan sintaks. Bukti browser, rekonsiliasi SQL/API, viewport, dan status gerbang akhir tersedia dalam [`laporan/pekan-15.md`](../laporan/pekan-15.md). Pemeriksaan sintaks tidak menggantikan uji browser atau runtime ETL/Mondrian.
 
 Gambar dashboard lama dan `index.html` dipertahankan sebagai bukti/jalur alternatif. Aplikasi aktif adalah `wireframe-dashboard.html` dengan API PHP, Analysis, dan OLAP View; menu utama tidak lagi membuka `index.html`.

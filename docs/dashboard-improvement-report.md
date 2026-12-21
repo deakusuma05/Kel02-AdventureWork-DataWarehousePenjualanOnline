@@ -1,8 +1,8 @@
 # Laporan Audit Teknis & Prioritas Pengembangan Dashboard (Tahap D — Improvement Report)
 
-**Proyek:** AdventureWorks Online Sales Data Warehouse (`adventureworks_dw`)  
-**Berkas yang Diaudit:** [`dashboard/wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html)  
-**Desain Visual:** *AdventureWorks — Sky Blue Analytics*  
+**Proyek:** AdventureWorks Online Sales Data Warehouse (`adventureworks_dw`)
+**Berkas yang Diaudit:** [`dashboard/wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html)
+**Desain Visual:** *AdventureWorks — Sky Blue Analytics*
 **Tanggal:** 10 November 2026
 
 ---
@@ -29,7 +29,7 @@
 
 ## 3. Kebutuhan Backend API (Persiapan Implementasi Pekan 14)
 
-- **Kondisi Saat Ini:** Dashboard berjalan sebagai aplikasi *client-side* mandiri dengan **DW Data Snapshot** yang diekstrak dari [`sql/adventureworks_dw.sql`](../sql/adventureworks_dw.sql). Belum ada layanan backend HTTP aktif yang terhubung langsung ke MySQL/MariaDB.
+- **Kondisi Saat Ini:** Dashboard berjalan sebagai aplikasi *client-side* mandiri dengan **DW Data Snapshot** yang diekstrak dari [`sql/adventureworks_dw (2).sql`](../sql/adventureworks_dw%20%282%29.sql). Belum ada layanan backend HTTP aktif yang terhubung langsung ke MySQL/MariaDB.
 - **Arsitektur Backend yang Direkomendasikan (Pekan 14):**
   - **Layanan Ringan (Node.js/Express, PHP, atau Python FastAPI/Flask):** Menyediakan REST API *read-only* yang menerima parameter query `?year=2013&region=NA&category=Bikes`.
   - **Daftar Endpoint Inti:**

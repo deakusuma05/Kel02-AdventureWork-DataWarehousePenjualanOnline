@@ -3,7 +3,7 @@
   =============================================================================
   SKEMA MONDRIAN OLAP: ADVENTUREWORKS ONLINE SALES CUBE
   Kelompok 2 · Data Warehouse & OLAP · UPN "Veteran" Jawa Timur
-  File: olap/schema.xml
+  File: olap/tomcat/WEB-INF/queries/adventureworks_schema.xml (diselaraskan dengan olap/schema.xml)
   Target DBMS: MySQL/MariaDB (adventureworks_dw)
   Standar: Pentaho Schema Workbench 3.x / Mondrian 3.x & 4.x
   
@@ -12,6 +12,11 @@
   2. Bulan urut dengan benar: Menggunakan ordinalColumn="bulan" (1..12) pada level Bulan.
   3. Minimal satu Calculated Member: Disediakan [Measures].[Average Order Value] dan [Measures].[Average Unit Price].
   4. 7 Dimensi Lengkap sesuai Star Schema V2 dan Bus Matrix Proyek.
+  5. Privasi & Satuan Netral: Level Pelanggan memakai ID numerik (bebas PII nama asli) dan format angka netral #,##0.00 (tidak memaksa simbol "$").
+
+  Catatan Arsitektur:
+  - File ini diselaraskan penuh dengan olap/schema.xml untuk replikasi lokal XAMPP pada database adventureworks_dw.
+  - Skema produksi ter-hardening yang aktif di LXC & Vercel (v_online_sales_cube + dim_customer_public) berada di deployment/olap/schema.xml.
   =============================================================================
 -->
 <Schema name="AdventureWorksOnlineSales">
@@ -51,12 +56,12 @@
       </Hierarchy>
     </Dimension>
 
-    <!-- 2.2 Dimensi Pelanggan -->
+    <!-- 2.2 Dimensi Pelanggan (anonim via customer_id — bebas PII nama asli) -->
     <Dimension name="Pelanggan" foreignKey="customer_key">
       <Hierarchy hasAll="true" allMemberName="Semua Pelanggan" primaryKey="customer_key">
         <Table name="dim_customer"/>
         <Level name="Tipe Pelanggan" column="customer_type" type="String" uniqueMembers="false"/>
-        <Level name="Pelanggan" column="customer_id" nameColumn="customer_name" type="Numeric" uniqueMembers="false"/>
+        <Level name="Pelanggan" column="customer_id" type="Numeric" uniqueMembers="true"/>
       </Hierarchy>
     </Dimension>
 
@@ -99,9 +104,9 @@
     </Dimension>
 
     <!-- =================================================================== -->
-    <!-- 3. MEASURES DASAR (BASE MEASURES)                                   -->
+    <!-- 3. MEASURES DASAR (BASE MEASURES) — satuan sumber netral (#,##0.00) -->
     <!-- =================================================================== -->
-    <Measure name="Sales Amount" column="line_total" aggregator="sum" formatString="$#,##0.00"/>
+    <Measure name="Sales Amount" column="line_total" aggregator="sum" formatString="#,##0.00"/>
     <Measure name="Order Quantity" column="order_qty" aggregator="sum" formatString="#,##0"/>
     <Measure name="Distinct Orders" column="sales_order_id" aggregator="distinct-count" formatString="#,##0"/>
     <Measure name="Active Customers" column="customer_key" aggregator="distinct-count" formatString="#,##0"/>
@@ -113,13 +118,13 @@
     <!-- 4.1 Average Order Value (AOV): Rata-rata Nilai per Transaksi Unik -->
     <CalculatedMember name="Average Order Value" dimension="Measures"
       formula="IIf([Measures].[Distinct Orders] = 0, NULL, [Measures].[Sales Amount] / [Measures].[Distinct Orders])">
-      <CalculatedMemberProperty name="FORMAT_STRING" value="$#,##0.00"/>
+      <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0.00"/>
     </CalculatedMember>
 
     <!-- 4.2 Average Unit Price: Rata-rata Nilai per Satuan Unit Terjual -->
     <CalculatedMember name="Average Unit Price" dimension="Measures"
       formula="IIf([Measures].[Order Quantity] = 0, NULL, [Measures].[Sales Amount] / [Measures].[Order Quantity])">
-      <CalculatedMemberProperty name="FORMAT_STRING" value="$#,##0.00"/>
+      <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0.00"/>
     </CalculatedMember>
 
   </Cube>

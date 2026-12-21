@@ -1,9 +1,9 @@
 # Panduan Roadmap & Persiapan Menuju Presentasi Akhir (Final Project) Data Warehouse
 
-**Proyek:** Data Warehouse Penjualan Online (*AdventureWorks Online Sales*)  
-**Kelompok:** 2 · Data Warehouse & OLAP · Sistem Informasi UPN "Veteran" Jawa Timur  
-**Berkas:** `docs/roadmap-persiapan-final-project.md`  
-**Target:** Penyelesaian Tuntas dari Steering Review Pekan 14 hingga Presentasi Final (Pekan 16)  
+**Proyek:** Data Warehouse Penjualan Online (*AdventureWorks Online Sales*)
+**Kelompok:** 2 · Data Warehouse & OLAP · Sistem Informasi UPN "Veteran" Jawa Timur
+**Berkas:** `docs/roadmap-persiapan-final-project.md`
+**Target:** Penyelesaian Tuntas dari Steering Review Pekan 14 hingga Presentasi Final (Pekan 16)
 
 ---
 
@@ -78,7 +78,7 @@ Bagian ini adalah panduan langkah demi langkah teknis untuk mengeksekusi, memval
 
 ### Langkah 3: Membuka dan Memvalidasi `olap/schema.xml`
 1. Di Schema Workbench, klik **File** &rarr; **Open...**.
-2. Navigasikan ke file repositori proyek kita:  
+2. Navigasikan ke file repositori proyek kita:
    `d:\SEMESTER 7\DWO\FINAL PROJECT\adventureworks-online-sales-dw\olap\schema.xml`
 3. Periksa pohon struktur (*Tree View*) di sebelah kiri:
    - Pastikan terdapat elemen `<Schema name="AdventureWorksOnlineSales">`.
@@ -100,7 +100,7 @@ Bagian ini adalah panduan langkah demi langkah teknis untuk mengeksekusi, memval
 Untuk menguji kueri MDX langsung di dalam Schema Workbench:
 1. Klik menu **Tools** &rarr; **MDX Query...** (atau klik ikon kueri MDX di toolbar atas).
 2. Jendela pop-up editor MDX akan muncul.
-3. Buka file kueri kita: [`olap/query.mdx`](file:///d:/SEMESTER%207/DWO/FINAL%20PROJECT/adventureworks-online-sales-dw/olap/query.mdx).
+3. Buka file kueri kita: [`olap/query.mdx`](../olap/query.mdx).
 4. Salin salah satu kueri MDX, misalnya **Kueri PB-01**:
    ```mdx
    SELECT
@@ -117,14 +117,14 @@ Untuk menguji kueri MDX langsung di dalam Schema Workbench:
 Untuk memenuhi **Kriteria 6 Checklist Pekan 14 (Bukti MDX sama dengan SQL)**:
 1. **Untuk Setiap Kueri (PB-01 s.d. PB-05):**
    - **Screenshot Kueri MDX:** Ambil tangkapan layar jendela eksekusi MDX di Schema Workbench yang menampilkan teks kueri dan hasil tabelnya.
-   - **Screenshot Kueri SQL:** Buka phpMyAdmin atau MySQL Workbench, jalankan kueri SQL pembanding yang ada di [`sql/pengujian/pengujian-olap-mdx-vs-sql.sql`](file:///d:/SEMESTER%207/DWO/FINAL%20PROJECT/adventureworks-online-sales-dw/sql/pengujian/pengujian-olap-mdx-vs-sql.sql), dan ambil tangkapan layar hasilnya.
+   - **Screenshot Kueri SQL:** Buka phpMyAdmin atau MySQL Workbench, jalankan kueri SQL pembanding yang ada di [`sql/pengujian/pengujian-rekonsiliasi.sql`](../sql/pengujian/pengujian-rekonsiliasi.sql) atau [`olap/sql/pembanding/`](../olap/sql/pembanding/), dan ambil tangkapan layar hasilnya.
 2. Simpan tangkapan layar ke folder `bukti/olap/` dengan penamaan terstruktur:
    - `bukti/olap/mdx-pb01-tren-penjualan.png` & `bukti/olap/sql-pb01-tren-penjualan.png`
    - `bukti/olap/mdx-pb02-kategori-produk.png` & `bukti/olap/sql-pb02-kategori-produk.png`
    - `bukti/olap/mdx-pb03-top10-pelanggan-vip.png` & `bukti/olap/sql-pb03-top10-pelanggan-vip.png`
    - `bukti/olap/mdx-pb04-penjualan-wilayah.png` & `bukti/olap/sql-pb04-penjualan-wilayah.png`
    - `bukti/olap/mdx-pb05-distribusi-promosi.png` & `bukti/olap/sql-pb05-distribusi-promosi.png`
-3. Setelah gambar disimpan, tautkan di [`laporan/pekan-14.md`](file:///d:/SEMESTER%207/DWO/FINAL%20PROJECT/adventureworks-online-sales-dw/laporan/pekan-14.md).
+3. Setelah gambar disimpan, tautkan di [`laporan/pekan-14.md`](../laporan/pekan-14.md).
 
 ---
 
@@ -148,7 +148,7 @@ Setelah Pekan 14 disetujui sponsor, fokus Pekan 15 adalah membuat dashboard kita
 Gunakan Node.js (Express) atau Python (Flask):
 
 ```
-[Browser: wireframe-dashboard.html] 
+[Browser: wireframe-dashboard.html]
         │
         │ HTTP GET /api/kpi/summary
         ▼
@@ -161,7 +161,7 @@ Gunakan Node.js (Express) atau Python (Flask):
 
 ### Langkah Kerja Pekan 15:
 1. **Membuat File Backend (`server/app.py` atau `server/server.js`):**
-   - Buat 5 endpoint REST API utama sesuai spesifikasi yang sudah kita dokumentasikan di [`docs/wireframe-dashboard.md`](file:///d:/SEMESTER%207/DWO/FINAL%20PROJECT/adventureworks-online-sales-dw/docs/wireframe-dashboard.md):
+   - Buat 5 endpoint REST API utama sesuai spesifikasi yang sudah kita dokumentasikan di [`docs/wireframe-dashboard.md`](./wireframe-dashboard.md):
      - `GET /api/kpi/summary?year=...&region=...&cat=...`
      - `GET /api/trends/monthly?year=...`
      - `GET /api/products/ranking`
@@ -250,5 +250,5 @@ Gunakan daftar periksa ini untuk memantau tugas anggota kelompok:
 
 ---
 
-**Disusun oleh:** Kelompok 2 — Tim Data Warehouse Penjualan Online  
+**Disusun oleh:** Kelompok 2 — Tim Data Warehouse Penjualan Online
 **Dokumen Pendukung:** [`docs/wireframe-dashboard.md`](wireframe-dashboard.md) · [`laporan/pekan-14.md`](../laporan/pekan-14.md) · [`olap/query.mdx`](../olap/query.mdx)

@@ -1,0 +1,81 @@
+{
+  "cube": "OnlineSalesCube",
+  "schema_local": "olap/schema.xml",
+  "schema_production": "deployment/olap/schema.xml",
+  "mdx_bundle": "olap/query.mdx",
+  "queries": [
+    {
+      "id": "Q0",
+      "pb": "Ringkasan",
+      "title": "Ringkasan Eksekutif Penjualan Online (Waktu x Produk)",
+      "production_query": "mondrian",
+      "production_alias": "kel02-00_query",
+      "local_tomcat_query": "adventureworks",
+      "mdx_file": "olap/mdx/Q0.mdx",
+      "sql_file": "olap/sql/pembanding/Q0.sql"
+    },
+    {
+      "id": "PB-01",
+      "pb": "PB-01",
+      "title": "Analisis Tren Waktu Penjualan Online",
+      "production_query": "kel02-01_query",
+      "local_tomcat_query": "aw_waktu",
+      "mdx_file": "olap/mdx/Q1.mdx",
+      "sql_file": "olap/sql/pembanding/Q1.sql"
+    },
+    {
+      "id": "PB-02",
+      "pb": "PB-02",
+      "title": "Analisis Kinerja Kategori, Subkategori, dan Produk",
+      "production_query": "kel02-02_query",
+      "local_tomcat_query": "aw_produk",
+      "mdx_file": "olap/mdx/Q2.mdx",
+      "sql_file": "olap/sql/pembanding/Q2.sql"
+    },
+    {
+      "id": "PB-03",
+      "pb": "PB-03",
+      "title": "Analisis Top 10 Pelanggan Aktif (Anonim / Bebas PII)",
+      "production_query": "kel02-03_query",
+      "local_tomcat_query": "aw_pelanggan",
+      "mdx_file": "olap/mdx/Q3.mdx",
+      "sql_file": "olap/sql/pembanding/Q3.sql"
+    },
+    {
+      "id": "PB-04",
+      "pb": "PB-04",
+      "title": "Analisis Distribusi Wilayah dan Grup Regional",
+      "production_query": "kel02-04_query",
+      "local_tomcat_query": "aw_wilayah",
+      "mdx_file": "olap/mdx/Q4.mdx",
+      "sql_file": "olap/sql/pembanding/Q4.sql"
+    },
+    {
+      "id": "PB-05",
+      "pb": "PB-05",
+      "title": "Analisis Program Promosi dan Estimasi Diskon",
+      "production_query": "kel02-05_query",
+      "local_tomcat_query": "aw_promosi",
+      "mdx_file": "olap/mdx/Q5.mdx",
+      "sql_file": "olap/sql/pembanding/Q5.sql"
+    },
+    {
+      "id": "PB-06",
+      "pb": "PB-06",
+      "title": "Analisis Kelengkapan Referensi Kurs Mata Uang",
+      "production_query": "kel02-06_query",
+      "local_tomcat_query": "aw_kurs",
+      "mdx_file": "olap/mdx/Q6.mdx",
+      "sql_file": "olap/sql/pembanding/Q6.sql"
+    },
+    {
+      "id": "PB-07",
+      "pb": "PB-07",
+      "title": "Analisis Distribusi Metode Pengiriman",
+      "production_query": "kel02-07_query",
+      "local_tomcat_query": "aw_kirim",
+      "mdx_file": "olap/mdx/Q7.mdx",
+      "sql_file": "olap/sql/pembanding/Q7.sql"
+    }
+  ]
+}
