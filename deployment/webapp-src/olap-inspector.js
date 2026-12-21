@@ -386,6 +386,83 @@
     }
   ];
 
+  var MDX_EXAMPLES = [
+    {
+      id: 'ex-slice-2013',
+      tag: 'CONTOH 1 · SLICE',
+      title: 'Slice Tahun 2013 per Kategori Produk',
+      desc: 'Salin MDX ini lalu tempel di MDX Editor (ikon ke-2 toolbar di atas) dan klik OK untuk memotong data khusus tahun 2013.',
+      expect: 'Total 2013 = 10,761,913.88 (Bikes 10,237,993.14 · Accessories 354,557.53 · Clothing 169,363.21).',
+      mdx:
+        'SELECT\n' +
+        '  {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Distinct Orders], [Measures].[Average Order Value]} ON COLUMNS,\n' +
+        '  NON EMPTY Union({[Produk.Katalog].[Semua Produk]}, [Produk.Katalog].[Kategori].Members) ON ROWS\n' +
+        'FROM [OnlineSalesCube]\n' +
+        'WHERE ([Tanggal.Kalender].[2013])'
+    },
+    {
+      id: 'ex-dice-bikes-region',
+      tag: 'CONTOH 2 · DICE',
+      title: 'Dice Kategori Bikes di Seluruh Wilayah Penjualan',
+      desc: 'Melihat kontribusi sepeda (Bikes) pada setiap wilayah penjualan untuk membuktikan dominasi Australia.',
+      expect: 'Australia = 8,852,050.00 (4,472 pesanan unik) dari total Bikes 28,318,144.65.',
+      mdx:
+        'SELECT\n' +
+        '  {[Measures].[Sales Amount], [Measures].[Distinct Orders], [Measures].[Order Quantity]} ON COLUMNS,\n' +
+        '  NON EMPTY Order([Wilayah.Geografi].[Wilayah].Members, [Measures].[Sales Amount], BDESC) ON ROWS\n' +
+        'FROM [OnlineSalesCube]\n' +
+        'WHERE ([Produk.Katalog].[Bikes])'
+    },
+    {
+      id: 'ex-drill-q-2013',
+      tag: 'CONTOH 3 · DRILL-DOWN',
+      title: 'Drill-Down Kuartal 1–4 Tahun 2013',
+      desc: 'Membedah performa tiap kuartal di tahun penuh terbaik (2013) saat katalog aksesoris & pakaian mulai masuk.',
+      expect: 'Menampilkan 4 kuartal 2013 beserta lonjakan Distinct Orders mulai Kuartal 2 (Mei 2013).',
+      mdx:
+        'SELECT\n' +
+        '  {[Measures].[Sales Amount], [Measures].[Distinct Orders], [Measures].[Average Order Value]} ON COLUMNS,\n' +
+        '  NON EMPTY [Tanggal.Kalender].[2013].Children ON ROWS\n' +
+        'FROM [OnlineSalesCube]'
+    },
+    {
+      id: 'ex-top5-subcat',
+      tag: 'CONTOH 4 · TOPCOUNT',
+      title: 'Top 5 Subkategori Produk Terlaris',
+      desc: 'Menyaring 5 subkategori dengan omset tertinggi menggunakan fungsi MDX TopCount lintas 17 subkategori.',
+      expect: 'Road Bikes (14,520,584.04), Mountain Bikes (9,952,759.56), Touring Bikes (3,844,801.05), Tires and Tubes, Helmets.',
+      mdx:
+        'SELECT\n' +
+        '  {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Average Unit Price]} ON COLUMNS,\n' +
+        '  NON EMPTY TopCount([Produk.Katalog].[Subkategori].Members, 5, [Measures].[Sales Amount]) ON ROWS\n' +
+        'FROM [OnlineSalesCube]'
+    },
+    {
+      id: 'ex-crossjoin-group-year',
+      tag: 'CONTOH 5 · CROSSJOIN',
+      title: 'Matriks Grup Wilayah × Tahun (2011–2014)',
+      desc: 'Membandingkan pertumbuhan 3 grup regional (North America, Pacific, Europe) dari tahun ke tahun dalam satu tabel pivot.',
+      expect: 'North America = 11,367,634.37 · Pacific = 9,061,000.58 · Europe = 8,930,042.26.',
+      mdx:
+        'SELECT\n' +
+        '  {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,\n' +
+        '  NON EMPTY CrossJoin([Wilayah.Geografi].[Grup].Members, [Tanggal.Kalender].[Tahun].Members) ON ROWS\n' +
+        'FROM [OnlineSalesCube]'
+    },
+    {
+      id: 'ex-audit-kurs-promo',
+      tag: 'CONTOH 6 · AUDIT DATA',
+      title: 'Audit Status Referensi Kurs × Kategori Promosi',
+      desc: 'Menggabungkan dimensi Kurs dan Promosi untuk memeriksa pesanan tanpa kurs (key -1) serta estimasi diskon katalog.',
+      expect: 'Tanpa referensi kurs = 14,860 pesanan (14,693,465.32) · Memiliki referensi kurs = 12,799 pesanan.',
+      mdx:
+        'SELECT\n' +
+        '  {[Measures].[Distinct Orders], [Measures].[Sales Amount], [Measures].[Estimated Promo Discount]} ON COLUMNS,\n' +
+        '  NON EMPTY CrossJoin([Kurs.Referensi].[Status Kurs].Members, [Promosi.Penawaran].[Kategori Promosi].Members) ON ROWS\n' +
+        'FROM [OnlineSalesCube]'
+    }
+  ];
+
   function esc(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -460,7 +537,25 @@
       }).join('');
 
       var bodyHtml = '';
-      if (state.tab === 'recon') {
+      if (state.tab === 'examples') {
+        bodyHtml =
+          '<div class="kel02-ex-grid">' +
+          MDX_EXAMPLES.map(function (ex, idx) {
+            return (
+              '<article class="kel02-ex-card">' +
+                '<div class="kel02-ex-head">' +
+                  '<span class="kel02-op-badge">' + esc(ex.tag) + '</span>' +
+                  '<button type="button" class="kel02-ex-copy" data-ex-idx="' + idx + '">Salin MDX</button>' +
+                '</div>' +
+                '<h4>' + esc(ex.title) + '</h4>' +
+                '<p class="kel02-op-step">' + esc(ex.desc) + '</p>' +
+                '<pre class="kel02-ex-pre"><code>' + esc(ex.mdx) + '</code></pre>' +
+                '<p class="kel02-op-expect"><strong>Hasil terverifikasi:</strong> ' + esc(ex.expect) + '</p>' +
+              '</article>'
+            );
+          }).join('') +
+          '</div>';
+      } else if (state.tab === 'recon') {
         var rowsHtml = q.recon.map(function (r) {
           return (
             '<tr>' +
@@ -529,6 +624,7 @@
             '<button type="button" class="kel02-insp-tab' + (state.tab === 'mdx' ? ' active' : '') + '" data-tab="mdx">MDX OLAP</button>' +
             '<button type="button" class="kel02-insp-tab' + (state.tab === 'sql' ? ' active' : '') + '" data-tab="sql">SQL Pembanding</button>' +
             '<button type="button" class="kel02-insp-tab' + (state.tab === 'recon' ? ' active' : '') + '" data-tab="recon">Rekonsiliasi MDX &harr; SQL (0 Selisih)</button>' +
+            '<button type="button" class="kel02-insp-tab' + (state.tab === 'examples' ? ' active' : '') + '" data-tab="examples">Contoh Uji MDX (6 Skenario Siap Tempel)</button>' +
           '</div>' +
 
           bodyHtml +
@@ -564,6 +660,22 @@
         tabBtns[j].addEventListener('click', function () {
           state.tab = this.getAttribute('data-tab');
           render();
+        });
+      }
+      // Bind example copy buttons
+      var exBtns = root.querySelectorAll('.kel02-ex-copy');
+      for (var k = 0; k < exBtns.length; k++) {
+        exBtns[k].addEventListener('click', function () {
+          var btn = this;
+          var idx = parseInt(btn.getAttribute('data-ex-idx'), 10);
+          var ex = MDX_EXAMPLES[idx];
+          if (!ex) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ex.mdx).then(function () {
+              btn.textContent = 'Tersalin!';
+              setTimeout(function () { btn.textContent = 'Salin MDX'; }, 1600);
+            }).catch(function () {});
+          }
         });
       }
       // Bind copy button

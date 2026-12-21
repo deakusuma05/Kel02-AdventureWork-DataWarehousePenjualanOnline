@@ -299,8 +299,29 @@ body.kel02-olap {
 .kel02-ops-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
 }
+.kel02-ex-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+.kel02-ex-card {
+  display: flex; flex-direction: column; gap: 8px;
+  background: #FBFDFF; border: 1.5px solid #DCEBFE; border-radius: 14px; padding: 14px 16px;
+}
+.kel02-ex-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.kel02-ex-card h4 { margin: 0; font-size: 14px; font-weight: 800; color: var(--k02-olap-navy); }
+.kel02-ex-copy {
+  padding: 4px 11px; border-radius: 999px; border: 1.5px solid #C5DCFB; background: #FFFFFF;
+  color: var(--k02-olap-cobalt); font-size: 11.5px; font-weight: 750; cursor: pointer; font-family: inherit;
+}
+.kel02-ex-copy:hover { background: var(--k02-olap-cobalt); border-color: var(--k02-olap-cobalt); color: #FFFFFF; }
+.kel02-ex-pre {
+  margin: 0; padding: 11px 12px; border-radius: 10px; overflow-x: auto;
+  background: #0E1B33; color: #E8F1FF;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.6px; line-height: 1.55;
+}
 @media (max-width: 980px) {
   .kel02-ops-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kel02-ex-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .kel02-ops-grid { grid-template-columns: 1fr; }
