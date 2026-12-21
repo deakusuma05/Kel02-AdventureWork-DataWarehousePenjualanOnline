@@ -101,9 +101,14 @@ async function handler(req, res) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), ATTEMPT_TIMEOUT_MS);
     try {
+      const attemptHeaders = Object.assign({}, forwardHeaders);
+      if (attempt > 1) {
+        attemptHeaders['Connection'] = 'close';
+        attemptHeaders['Cache-Control'] = 'no-cache';
+      }
       const upstream = await fetch(targetUrl, {
         method,
-        headers: forwardHeaders,
+        headers: attemptHeaders,
         body: bodyBuf && bodyBuf.length > 0 ? bodyBuf : undefined,
         redirect: 'manual',
         signal: ac.signal
@@ -129,17 +134,55 @@ async function handler(req, res) {
     }
   }
 
-  if (!lastResp) {
+  if (!lastResp || (rawPath === 'view.jsp' && (lastResp.status === 502 || lastResp.status === 503 || lastResp.status === 504))) {
+    const qVal = (parsed.searchParams.get('query') || 'mondrian').replace(/[^a-zA-Z0-9_-]/g, '');
     res.statusCode = 502;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Security-Policy', OLAP_CSP);
+    res.setHeader('X-Kel02-Proxy-Attempts', String(usedAttempts));
     res.end(
-      '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>OLAP Sedang Menghubungkan</title></head>' +
-      '<body style="font-family:system-ui,sans-serif;padding:40px;background:#EFF7FF;color:#102543">' +
-      '<h2>Origin OLAP (LXC Tomcat) sementara tidak terjangkau</h2>' +
-      '<p>Proxy sudah mencoba ' + usedAttempts + ' kali (' + String(lastErr && lastErr.message || 'timeout') + ').</p>' +
-      '<p><a href="/olap/view.jsp?query=mondrian">Coba muat ulang</a> &middot; <a href="/">Kembali ke Dashboard</a></p>' +
-      '</body></html>'
+      '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>Analisis Data dengan OLAP — AdventureWorks Online Sales</title>' +
+      '<link rel="stylesheet" href="/olap/css/k02-enterprise.css">' +
+      '<link rel="stylesheet" href="/olap/kel02-theme.css"></head>' +
+      '<body class="kel02-olap">' +
+      '<header class="topbar">' +
+      '  <div class="topbar-brand-group">' +
+      '    <a class="editorial-brand" href="/">AdventureWorks<span class="dot">.</span></a>' +
+      '    <span class="brand-divider" aria-hidden="true"></span>' +
+      '    <span class="brand-meta">Online Sales DW · Kelompok 02</span>' +
+      '  </div>' +
+      '  <nav aria-label="Navigasi utama" class="top-primary-nav">' +
+      '    <a class="top-nav-link" href="/"><span class="nav-step-num">1</span>Dashboard</a>' +
+      '    <a class="top-nav-link" href="/analysis"><span class="nav-step-num">2</span>Analysis</a>' +
+      '    <a class="top-nav-link" href="/eksplorasi"><span class="nav-step-num">3</span>Eksplorasi</a>' +
+      '    <a class="top-nav-link active" href="/olap/view.jsp?query=mondrian" aria-current="page"><span class="nav-step-num">4</span>OLAP View</a>' +
+      '  </nav>' +
+      '  <div class="topbar-right">' +
+      '    <span class="status-chip"><i></i><span>MENUNGGU ORIGIN LXC</span></span>' +
+      '    <span class="schema-pill">Star Schema · 2011–2014</span>' +
+      '  </div>' +
+      '</header>' +
+      '<main class="kel02-olap-body">' +
+      '  <div class="kel02-page-head"><div class="kel02-page-head-row"><div>' +
+      '    <h1 class="kel02-h1">AdventureWorks Online Sales - Kelompok 2<span class="kel02-dot">.</span></h1>' +
+      '    <p class="kel02-desc">Tabel pivot Mondrian/JPivot live terhubung ke server LXC (<code>kel02-dwo.islab.web.id</code>).</p>' +
+      '  </div></div></div>' +
+      '  <div class="kel02-card" style="border-color:#F5DFA6;background:#FFFDF5">' +
+      '    <h2>Origin Tomcat/Caddy LXC sedang tidak terjangkau (HTTP ' + (lastResp ? lastResp.status : 'TIMEOUT') + ' setelah ' + usedAttempts + ' percobaan)</h2>' +
+      '    <p class="kel02-insp-sub">Pastikan layanan <code>kel02-web</code> &amp; <code>kel02-tomcat</code> aktif di LXC <code>ildsrv</code> dan Cloudflare Tunnel menunjuk ke alamat yang di-bind Caddy (<code>http://10.2.4.1:8081</code> setelah <code>UPDATE-CADDY.sh</code>). Panel Uji MDX, SQL Pembanding, Rekonsiliasi &amp; 6 Contoh Uji MDX tetap dapat digunakan di bawah.</p>' +
+      '    <p class="kel02-actions" style="margin-top:12px">' +
+      '      <a href="/olap/view.jsp?query=' + qVal + '">Coba Muat Ulang Tabel JPivot</a>' +
+      '      <a href="/">Kembali ke Dashboard</a>' +
+      '      <a href="/analysis">Buka Analysis 7 PB</a>' +
+      '      <a href="/eksplorasi">Buka Eksplorasi Sankey</a>' +
+      '    </p>' +
+      '  </div>' +
+      '  <section id="kel02-mdx-panel" class="kel02-inspector-root" data-active-query="' + qVal + '" aria-label="Uji MDX, SQL Pembanding, dan Rekonsiliasi"></section>' +
+      '</main>' +
+      '<footer class="footer"><span><strong>AdventureWorks Online Sales</strong> · OLAP Kelompok 02</span><span>Mondrian/JPivot native · read-only</span><span>SQL &amp; MDX aktual · 2011–2014</span></footer>' +
+      '<script defer src="/olap/olap-inspector.js"></script></body></html>'
     );
     return;
   }
