@@ -40,7 +40,7 @@
 Basis data operasional AdventureWorks dirancang untuk pencatatan transaksi harian (OLTP), bukan untuk agregasi analitik lintas waktu, produk, pelanggan, dan wilayah. Penggabungan langsung tabel `sales_salesorderheader` dan `sales_salesorderdetail` berisiko menggandakan hitungan jumlah pesanan (*double-counting*) serta memperlambat analisis. Oleh sebab itu, dibangun Data Warehouse terpisah (`adventureworks_dw`) untuk menjawab **PB-01 hingga PB-07** secara akurat, cepat, dan terverifikasi.
 
 ### 1.2 Tujuan dan Batasan Proyek
-- **Tujuan:** (1) Merancang model *Star Schema* yang mematuhi grain detail pesanan online; (2) Mengotomatisasi ETL dengan Pentaho Data Integration lengkap dengan SCD Tipe 2; (3) Menyediakan kubus OLAP Mondrian/JPivot dengan *shared dimension* Waktu dan *calculated members*; (4) Membangun aplikasi web 3 laman (**Dashboard**, **Analysis**, **OLAP View**) yang terhubung aman ke MySQL via API PHP read-only dan dapat diakses online; serta (5) Membuktikan rekonsiliasi angka 100% dan uji instalasi dari nol (*fresh-install test*).
+- **Tujuan:** (1) Merancang model *Star Schema* yang mematuhi grain detail pesanan online; (2) Mengotomatisasi ETL dengan Pentaho Data Integration lengkap dengan SCD Tipe 2; (3) Menyediakan kubus OLAP Mondrian/JPivot dengan *shared dimension* Waktu dan *calculated members*; (4) Membangun aplikasi web 4 laman terintegrasi (**Dashboard**, **Analysis**, **Eksplorasi Sankey & What-If**, dan **OLAP View**) yang terhubung aman ke MySQL via API PHP read-only dan dapat diakses online; serta (5) Membuktikan rekonsiliasi angka 100% dan uji instalasi dari nol (*fresh-install test*).
 - **Batasan:** Hanya mencakup pesanan online (`OnlineOrderFlag = 1`) periode 31 Mei 2011 – 30 Juni 2014. Pajak (`TaxAmt`) dan ongkos kirim (`Freight`) tingkat header tidak dijadikan measure aditif pada fakta detail; `SalesPersonID` bernilai `NULL` pada 100% pesanan online sehingga dimensi tenaga penjual tidak dibuat; dan nilai uang mengikuti satuan sumber tanpa asumsi konversi kurs menyeluruh.
 
 ---
@@ -92,32 +92,29 @@ Tim membangun `olap/schema.xml` (0 error di Schema Workbench) dengan *shared dim
 #### 3.1.6 Pekan 14 — Dashboard, Analysis, Backend PHP, dan JPivot (`laporan/pekan-14.md`)
 Tim membangun backend PHP baca-saja (`dashboard/api/api.php`, PDO *prepared statements*, whitelist `?q=...`, user `dashboard_ro`), 3 laman web terintegrasi (`wireframe-dashboard.html`, `analysis.html`, `olap-view.html`), serta query JPivot Tomcat (`olap/tomcat/WEB-INF/queries/aw_*.jsp`), disertai 11 bukti eksekusi Schema Workbench & SQL (`bukti/olap/`) dengan selisih `$0,00`.
 
-#### 3.1.7 Pekan 15 — Audit Akhir, Keamanan, Dual Deployment, dan Fresh-Install Test (`laporan/pekan-15.md`)
-Tim melakukan finalisasi: menambahkan query PB-03 (`aw_pelanggan.jsp`), panel kode **MDX OLAP & SQL Pembanding** di `olap-view.html`, fitur **Unduh CSV aman** (sanitasi *formula injection* + UTF-8 BOM), chip filter aktif, dan pencarian pelanggan di Dashboard; pseudonimisasi bebas PII pada `api.php` (`Pelanggan NNNNN`); pembersihan password literal di GitHub; deployment live **Cloudflare Workers** (`worker.js`, `wrangler.jsonc`, blokir `403`/`405`, fallback `530→502`) serta paket publik 24/7 Vercel/LXC (`vercel-site/`, `deployment/`); dan **fresh-install test dari nol** oleh anggota non-penulis README (**Siti Annisa Safitri**, 40 screenshot di `docs/uji-coba-anggota/`).
+#### 3.1.7 Pekan 15 — Audit Akhir, Pembaruan UI 4 Laman, Keamanan, Dual Deployment, dan Fresh-Install Test (`laporan/pekan-15.md`)
+Tim melakukan finalisasi menyeluruh: menambahkan query PB-03 (`aw_pelanggan.jsp`), panel **MDX OLAP, SQL Pembanding, dan Rekonsiliasi MDX ↔ SQL dinamis per PB** di `olap-view.html`, fitur **Unduh CSV aman** (sanitasi *formula injection* + UTF-8 BOM), chip filter aktif, pencarian pelanggan, dan **Ringkasan 7 Pertanyaan Bisnis (PB-01–PB-07)** di Dashboard; **3 kartu Insight Utama · Temuan Data · Rekomendasi Operasional per PB** di Analysis dan OLAP Tomcat (`testpage.jsp`); laman **Eksplorasi (`eksplorasi.html`)** berisi Interactive Sankey 3 Tahap & Simulator What-If live MySQL; pseudonimisasi bebas PII (`Pelanggan NNNNN`); pembersihan password literal di GitHub; deployment live **Cloudflare Workers** (`worker.js`, `wrangler.jsonc`, blokir `403`/`405`, fallback `530→502`) serta paket publik 24/7 Vercel/LXC; dan **fresh-install test dari nol** oleh anggota non-penulis README (**Siti Annisa Safitri**, 40 screenshot di `docs/uji-coba-anggota/`).
 
 ---
 
-### 3.2 Bukti Screenshot Hasil (Dashboard, Analysis, dan OLAP View Mondrian–JPivot)
+### 3.2 Bukti Screenshot Hasil Terbaru (Dashboard, Analysis, Eksplorasi, dan OLAP View Mondrian–JPivot)
 
-Seluruh tangkapan layar di bawah diambil langsung dari sistem berjalan dan menampilkan angka yang **100% cocok** dengan tabel rekonsiliasi serta video paparan (`$29.358.677,22` | `27.659` pesanan | `18.484` pelanggan | `60.398` unit).
+Seluruh tangkapan layar di bawah diambil langsung dari sistem live terbaru (`workers.dev`) dan menampilkan angka yang **100% cocok** dengan tabel rekonsiliasi serta video paparan (`$29.358.677,22` | `27.659` pesanan | `18.484` pelanggan | `60.398` unit | AOV `$1.061,45`).
 
-![Gambar 3.3 — Dashboard Utama: 4 Kartu KPI, Filter Global, Status MySQL PDO Live, dan Tren Bulanan (PB-01)](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132857.png)
-*Gambar 3.3 — Laman Dashboard bagian atas (`wireframe-dashboard.html`): 4 kartu KPI (`$29.358.677,22`, `27.659` pesanan, `18.484` pelanggan, `$48.530,24` est. diskon), filter global Tahun/Wilayah/Kategori, status `MySQL PDO Live`, dan grafik tren bulanan per kategori (PB-01).*
+![Gambar 3.3 — Dashboard Utama Terbaru: 4 Kartu KPI Menyala, Filter Global, Unduh CSV Aman, dan Tren Bulanan (PB-01)](../bukti/audit-final/live-20261222/01-dashboard-live.png)
+*Gambar 3.3 — Laman Dashboard terbaru (`wireframe-dashboard.html`): navbar 4 laman editorial, 4 kartu KPI (`$29.358.677,22`, `27.659` pesanan, `18.484` pelanggan, `$48.530,24` est. diskon), filter global + tombol `↓ Unduh CSV`, status `MySQL PDO Live`, tren bulanan (PB-01), serta panel P2, P4 Cross-Filter, P5, P3, dan Ringkasan 7 PB.*
 
-![Gambar 3.4 — Dashboard Bagian Bawah: Produk (PB-02), Cross-Filter Wilayah (PB-04), Promosi (PB-05), dan Top 10 Pelanggan (PB-03)](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132926.png)
-*Gambar 3.4 — Laman Dashboard bagian bawah: kontribusi kategori & Top 10 Produk (PB-02), chart wilayah interaktif dengan Cross-Filter (PB-04), ringkasan promosi (PB-05), dan tabel Top 10 Pelanggan Aktif (PB-03).*
+![Gambar 3.4 — Laman Analysis Terbaru: 4 Kartu Ringkasan Pastel, Temuan Utama (data-v), dan 3 Kartu Insight per PB](../bukti/audit-final/live-20261222/02-analysis-live.png)
+*Gambar 3.4 — Laman Analysis terbaru (`analysis.html`): 4 kartu ringkasan pastel, narasi temuan dinamis (`data-v`), serta panel interaktif 3 kartu **Insight Utama · Temuan Data · Rekomendasi Operasional per PB** (PB-01–PB-07) dilengkapi Penjelajah Pesanan 27.659 transaksi di bagian bawah.*
 
-![Gambar 3.5 — Laman Analysis: Ringkasan Dinamis (data-v) dan 4 Temuan Utama Berbasis Angka](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135135.png)
-*Gambar 3.5 — Laman Analysis (`analysis.html`): 4 kartu ringkasan dan 4 temuan utama berbasis angka dinamis (`data-v`) langsung dari `api/api.php?q=analisis`, meliputi pertumbuhan 2013 (`+67,9%`), YTD 2014 (`+139,9%`), dominasi *Bikes* (`96,5%`), Australia (`30,9%`), kurs kosong (`53,7%`), dan metode kirim tunggal (`100%`).*
+![Gambar 3.5 — Laman Eksplorasi Live MySQL: Diagram Interactive Sankey 3 Tahap dan Simulator What-If](../bukti/audit-final/live-20261222/03-eksplorasi-sankey.png)
+*Gambar 3.5 — Laman Eksplorasi live (`eksplorasi.html`): diagram **Interactive Sankey 3 Tahap** (*Kategori → Subkategori → Grup Wilayah*) dengan verifikasi konservasi `Selisih $0,00` (`$29.358.677,22`) beserta **Simulator What-If** interaktif di bagian bawah.*
 
-![Gambar 3.6 — Laman Analysis: Penjelajah Pesanan (Degenerate Dimension sales_order_id, 27.659 Pesanan)](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135332.png)
-*Gambar 3.6 — Fitur Penjelajah Pesanan pada `analysis.html` yang menampilkan rincian 27.659 pesanan unik dengan filter Tahun, Kategori, Wilayah, dan pencarian nomor pesanan `SO...`.*
+![Gambar 3.6 — OLAP View Mondrian–JPivot Terbaru (Query Awal PB-01 Waktu & 3 Kartu Insight Bisnis)](../bukti/audit-final/live-20261222/04-olap-jpivot-insight.png)
+*Gambar 3.6 — **OLAP View (Query Awal)** PB-01 (`aw_waktu`) pada Tomcat/Mondrian live: menampilkan 4 KPI kubus, kontribusi kategori, **3 kartu Insight Utama · Temuan Data · Rekomendasi**, serta tabel pivot JPivot tahun `2011` (`$3.863.120,21`), `2012` (`$6.390.599,95`), `2013` (`$10.732.127,33`), dan total `$29.358.677,22`.*
 
-![Gambar 3.7 — OLAP View Mondrian–JPivot (Tampilan Awal Query PB-01 Waktu & Panel Kode MDX/SQL)](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135732.png)
-*Gambar 3.7 — **OLAP View (Query Awal)** PB-01 (`aw_waktu`): menampilkan level tahunan `2011` (`$3.863.120,21`), `2012` (`$6.390.599,95`), `2013` (`$10.732.127,33`), `2014` (`$8.372.829,73`), dan total `$29.358.677,22` beserta panel interaktif kode MDX OLAP dan SQL Pembanding di bawahnya.*
-
-![Gambar 3.8 — OLAP View Mondrian–JPivot (Setelah Drill-Down Hierarki Waktu x Produk)](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135618.png)
-*Gambar 3.8 — **OLAP View (Setelah Drill-Down)** pada Query Ringkasan (`adventureworks`): tombol `+` pada `Semua Waktu × Semua Produk` (`$29.358.677,22`) dibuka hingga mengurai level Tahun (`2011`–`2014`) dan Kategori Produk (`Bikes` `$28.318.144,65`, `Accessories` `$700.759,96`, `Clothing` `$339.772,61`) dengan konsistensi angka 100%.*
+![Gambar 3.7 — OLAP View Mondrian–JPivot (Setelah Drill-Down Hierarki Waktu x Produk)](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135618.png)
+*Gambar 3.7 — **OLAP View (Setelah Drill-Down)** pada Query Ringkasan (`adventureworks`): tombol `+` pada `Semua Waktu × Semua Produk` (`$29.358.677,22`) dibuka hingga mengurai level Tahun (`2011`–`2014`) dan Kategori Produk (`Bikes` `$28.318.144,65`, `Accessories` `$700.759,96`, `Clothing` `$339.772,61`), disertai panel MDX, SQL Pembanding, dan tab **Rekonsiliasi MDX ↔ SQL** dinamis per PB.*
 
 ---
 
@@ -137,9 +134,10 @@ Seluruh tangkapan layar di bawah diambil langsung dari sistem berjalan dan menam
 - **Repositori GitHub:** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline
 - **Tag Rilis (`v1.0`):** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline/releases/tag/v1.0
 - **Tautan Video Paparan (5–10 menit):** *[Isi tautan YouTube Unlisted / Google Drive "Siapa saja yang memiliki link" setelah diunggah]*
-- **Jalur Live Demo Utama EAS — Cloudflare Workers (MySQL PDO Live + Mondrian JPivot Live + Panel MDX/SQL):**
+- **Jalur Live Demo Utama EAS — Cloudflare Workers (4 Laman MySQL PDO Live + Mondrian JPivot Live + Panel MDX/SQL & Rekonsiliasi):**
   - Dashboard: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/wireframe-dashboard.html
   - Analysis: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/analysis.html
+  - Eksplorasi (Sankey & What-If): https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/eksplorasi.html
   - OLAP View: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/olap-view.html
 - **Jalur Publik 24/7 (Vercel Snapshot Non-PII + Eksplorasi Sankey) & Paket Produksi LXC:**
   - Dashboard & Eksplorasi 24/7: https://kel02-online-sales-dashboard.vercel.app/ (`/analysis`, `/eksplorasi`, `/olap/view.jsp?query=mondrian`) · Origin LXC: https://kel02-dwo.islab.web.id/
@@ -159,7 +157,7 @@ Seluruh tangkapan layar di bawah diambil langsung dari sistem berjalan dan menam
 ## BAB IV. PENUTUP DAN REFLEKSI
 
 ### 4.1 Kesimpulan
-Data Warehouse `adventureworks_dw` (60.398 baris fakta, 7 dimensi, 27.659 pesanan unik, `$29.358.677,22`), alur ETL Pentaho (SCD Tipe 2 + idempoten), kubus OLAP Mondrian/JPivot (8 query + *calculated members* + panel MDX/SQL), serta aplikasi web tiga laman (Dashboard, Analysis, OLAP View) telah selesai, teruji aman, terrekonsiliasi **100% (selisih `$0,00`)**, dan lolos *fresh-install test* oleh anggota non-penulis README.
+Data Warehouse `adventureworks_dw` (60.398 baris fakta, 7 dimensi, 27.659 pesanan unik, `$29.358.677,22`), alur ETL Pentaho (SCD Tipe 2 + idempoten), kubus OLAP Mondrian/JPivot (8 query + *calculated members* + panel MDX/SQL & Rekonsiliasi per PB), serta aplikasi web empat laman (**Dashboard**, **Analysis**, **Eksplorasi Sankey & What-If**, dan **OLAP View**) telah selesai, teruji aman, terrekonsiliasi **100% (selisih `$0,00`)**, dan lolos *fresh-install test* oleh anggota non-penulis README.
 
 ### 4.2 Refleksi Tim: Kendala Terbesar dan Cara Mengatasinya
 
