@@ -215,7 +215,25 @@ Seluruh tangkapan layar berikut diambil langsung dari deployment publik `https:/
 5. **OLAP View JPivot Native — Setelah Drill-Down Tahun `2013`:** Penelusuran level `-2013` (`10.761.913,88`) terbuka menjadi Kuartal `1` (`1.508.560,02`), `2` (`1.978.972,74`), `3` (`2.963.547,58`), dan `4` (`4.310.833,55`) untuk setiap kategori produk.
    ![Produksi Live — OLAP JPivot Drill-Down 2013](../docs/uji-coba-anggota/4_produksi_live/05-olap-jpivot-drilldown-2013.png)
 
-## 10. Kesimpulan Pekan 15
+## 10. Kendala Terbesar dan Refleksi Tim
+
+### 10.1 Kendala Terbesar dan Cara Mengatasinya
+
+| No. | Kendala yang Dihadapi | Dampak | Cara Mengatasi |
+|:---:|---|---|---|
+| 1 | **Urutan bulan alfabetis pada Mondrian OLAP** | Level Bulan semula tampil urut abjad (*Agustus, April, Desember, ...*) bukan urutan kalender. | Menambahkan atribut `ordinalColumn="bulan"` pada level Bulan di `olap/schema.xml` sehingga agregasi otomatis urut Januari–Desember. |
+| 2 | **Perbedaan lingkungan antar-laptop saat *fresh-install test*** | Path XAMPP berbeda (`C:\xampp4\tomcat`), versi Tomcat beragam (`8.5.96` vs `9`), driver Connector/J belum terpasang, serta Dashboard sempat dibuka lewat `file://`. | Menstandarkan variabel `$tomcat` dan MySQL Connector/J `8.0.33`, memperbarui panduan & tabel troubleshooting di `README.md`, lalu memvalidasi ulang hingga 40 screenshot lulus penuh. |
+| 3 | **Menyatukan PHP (`:3333`) + MySQL (`:3306`) + Tomcat (`:8080`) dalam satu domain HTTPS online & menjaga sesi `JSESSIONID`** | Static hosting biasa tidak bisa menjalankan PHP/Tomcat dan rawan error CORS/sesi atau putus saat jaringan kedip. | Membangun reverse proxy **Cloudflare Workers** (`worker.js` + `wrangler.jsonc` + 2 Quick Tunnel HTTP/2) yang meneruskan `/api/api.php` dan `/mondrian/*` dengan cookie `JSESSIONID` terjaga, disertai jalur cadangan permanen LXC Proxmox + Vercel Production. |
+| 4 | **Keamanan kredensial & privasi data (PII) di repositori publik** | Password contoh sempat tertulis literal di file SQL/README dan nama asli pelanggan sempat tampil di endpoint API. | Mengganti seluruh password literal menjadi placeholder, memblokir akses `/api/config.php` & `.sql` (`403`) serta metode selain `GET`/`HEAD` (`405`), menambahkan sanitasi *formula injection* pada ekspor CSV (`csvCell`), dan mengganti tampilan nama pelanggan dengan pseudonim bebas PII (`Pelanggan NNNNN`). |
+| 5 | **Data tahun parsial (2011 & 2014) serta kurs kosong (`53,7%`)** | Berisiko menimbulkan salah tafsir tren pertumbuhan maupun asumsi mata uang USD. | Menerapkan perbandingan periode sepadan (*Year-to-Date*) pada Dashboard & Analysis serta memetakan kurs kosong secara eksplisit ke *unknown member* `-1` (*Tanpa Referensi Kurs*). |
+
+### 10.2 Yang Akan Diubah Jika Proyek Diulang
+
+1. **Kontainerisasi sejak Pekan 9:** Menyatukan MariaDB, PHP, dan Tomcat/Mondrian ke dalam satu paket `docker-compose.yml` atau server VPS permanen sejak awal proyek agar lingkungan 100% seragam di semua laptop anggota dan tidak bergantung pada konfigurasi XAMPP lokal maupun tunnel sementara.
+2. **Satu kontrak skema tanggal sejak awal:** Menetapkan satu nama tabel waktu dan rentang kalender baku yang dipakai bersama oleh lingkungan lokal maupun server produksi agar tidak ada perbedaan kecil antar-dump.
+3. **Otomatisasi uji regresi & CI sejak tahap ETL:** Menjalankan pengujian sintaks (`php -l`, `node --check`), uji keamanan kredensial (*secret scan*), dan validasi rekonsiliasi angka otomatis pada setiap *push* GitHub agar perubahan antar-anggota tidak saling menimpa.
+
+## 11. Kesimpulan Pekan 15
 
 Seluruh komponen proyek — Data Warehouse `adventureworks_dw` / `adventureworks_dw_haura_bersih`, ETL Pentaho, Backend PHP read-only, aplikasi 4 laman (Dashboard, Analysis, Eksplorasi Sankey, dan OLAP View dengan 17 kontrol JPivot native + panel MDX/SQL), deployment online permanen LXC Proxmox + Vercel, audit keamanan & 320+ tes otomatis, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 40 screenshot) — telah selesai dan terverifikasi.
 
