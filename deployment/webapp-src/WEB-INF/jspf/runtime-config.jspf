@@ -1,0 +1,32 @@
+<%--
+  Shared runtime configuration for the eight allowlisted Kelompok 02 JPivot
+  query pages. Credentials come only from a private password file whose path
+  is supplied by the service environment (KEL02_DB_PASSWORD_FILE). The file
+  must be an absolute regular file readable only by its owner (no group/other
+  permission bits). No password, username, host, port or database name is
+  hardcoded here.
+--%><%@ page import="java.nio.file.Files,java.nio.file.Path,java.nio.file.Paths,java.nio.file.LinkOption,java.nio.file.attribute.PosixFilePermission,java.util.Set,java.util.regex.Pattern" %><%
+String dbUser = System.getenv("KEL02_DB_USER");
+String dbHost = System.getenv("KEL02_DB_HOST");
+String dbPort = System.getenv("KEL02_DB_PORT");
+String dbName = System.getenv("KEL02_DB_NAME");
+String dbPassFile = System.getenv("KEL02_DB_PASSWORD_FILE");
+if (dbUser == null || !dbUser.matches("kel02_local_olap_ro")) throw new javax.servlet.ServletException("Read-only JDBC identity is not configured");
+// The host is the same MySQL server the PHP API uses: loopback (local
+// instance) or an operator-configured existing server. Only a hostname/IP
+// is accepted - never a URL, path or userinfo fragment.
+if (dbHost == null || !dbHost.matches("[A-Za-z0-9.:-]{1,253}")) throw new javax.servlet.ServletException("JDBC host is not configured");
+if (dbPort == null || !dbPort.matches("[0-9]{1,5}")) throw new javax.servlet.ServletException("JDBC port is not configured");
+if (dbName == null || !dbName.matches("[A-Za-z0-9_]{1,64}")) throw new javax.servlet.ServletException("JDBC database is not configured");
+if (dbPassFile == null || dbPassFile.isEmpty()) throw new javax.servlet.ServletException("JDBC password file is not configured");
+Path passPath = Paths.get(dbPassFile).toAbsolutePath().normalize();
+if (!passPath.isAbsolute() || !Files.isRegularFile(passPath, LinkOption.NOFOLLOW_LINKS) || !Files.isReadable(passPath)) throw new javax.servlet.ServletException("JDBC password file unavailable");
+Set<PosixFilePermission> perms = Files.getPosixFilePermissions(passPath, LinkOption.NOFOLLOW_LINKS);
+if (perms.contains(PosixFilePermission.GROUP_READ) || perms.contains(PosixFilePermission.GROUP_WRITE) || perms.contains(PosixFilePermission.GROUP_EXECUTE)
+    || perms.contains(PosixFilePermission.OTHERS_READ) || perms.contains(PosixFilePermission.OTHERS_WRITE) || perms.contains(PosixFilePermission.OTHERS_EXECUTE)) throw new javax.servlet.ServletException("JDBC password file permissions are too broad");
+String dbPassword = new String(Files.readAllBytes(passPath), java.nio.charset.StandardCharsets.UTF_8).replaceAll("[\\r\\n]+$", "");
+if (dbPassword.isEmpty()) throw new javax.servlet.ServletException("JDBC password file is empty");
+String jdbcUrl = "jdbc:mysql://" + dbHost + ":" + dbPort + "/" + dbName + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8";
+String remote = request.getRemoteAddr();
+if (!("127.0.0.1".equals(remote) || "::1".equals(remote) || "0:0:0:0:0:0:0:1".equals(remote))) throw new javax.servlet.ServletException("Local JPivot only");
+%>

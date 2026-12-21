@@ -5,205 +5,150 @@
 | Komponen | Keterangan |
 |---|---|
 | Proyek | AdventureWorks Online Sales Data Warehouse |
-| Database DW | `adventureworks_dw` |
-| Dashboard aktif | `dashboard/wireframe-dashboard.html` |
-| Analysis aktif | `dashboard/analysis.html` |
-| OLAP aktif | `dashboard/olap-view.html` dengan Mondrian + JPivot (Tomcat 8.5.96 / Tomcat 9) |
-| URL Demo Online (Cloudflare Workers) | `https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/` |
-| Branch | `main` |
-| Commit source terbaru yang diaudit | `516b5bd` (pembaruan Pekan 15, Cloudflare Worker proxy, keamanan, & ekspor CSV) |
-| Tag rilis | `v1.0` |
-| Status dokumen | Finalisasi Pekan 15 — terverifikasi uji anggota non-penulis README & deployment live |
+| Database DW | `adventureworks_dw` (replikasi lokal XAMPP) · `adventureworks_dw_haura_bersih` (produksi LXC, `dim_tanggal` 2.192 baris) |
+| URL Produksi Live (Vercel — 24/7) | `https://kel02-online-sales-dashboard.vercel.app/` |
+| Laman Produksi Aktif | Dashboard (`/`), Analysis (`/analysis`), Eksplorasi Sankey (`/eksplorasi`), OLAP View JPivot Native (`/olap/view.jsp?query=mondrian`) |
+| Origin Server Permanen (LXC Proxmox) | `https://kel02-dwo.islab.web.id/` (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot + MySQL via Cloudflare Named Tunnel) |
+| Jalur Replikasi Lokal (Windows/XAMPP) | `dashboard/wireframe-dashboard.html`, `dashboard/analysis.html`, `dashboard/olap-view.html`, Tomcat `olap/tomcat/` (`README.md` Bagian 16) |
+| Branch | `main` & `release/kel02-production` |
+| Tag rilis | `v1.0` (diperbarui ke commit final setelah verifikasi tim) |
+| Status dokumen | Finalisasi Pekan 15 — terverifikasi uji lokal anggota non-penulis README & pengujian live produksi LXC/Vercel |
 
 ## 2. Tujuan Audit
 
-Audit ini memeriksa implementasi deliverable Pekan 14 dan pembaruan Pekan 15 pada source code serta runtime lokal. Pemeriksaan meliputi backend, Dashboard, Analysis, Mondrian/JPivot, bukti angka, README, tag rilis, uji dari nol, navigasi, loading state, dan pemetaan file yang digunakan.
+Audit ini memeriksa keseluruhan deliverable Pekan 14 dan pembaruan Pekan 15 pada kode sumber, runtime lokal Windows/XAMPP, serta deployment produksi permanen (LXC Proxmox + Vercel). Pemeriksaan mencakup backend PHP baca-saja, Dashboard, Analysis, Eksplorasi Sankey, Mondrian/JPivot (17 kontrol toolbar), rekonsiliasi angka 4 arah, keamanan kredensial/PII, `README.md`, dan hasil uji coba dari nol oleh anggota non-penulis README.
 
-## 3. Status Checklist Pekan 14
+## 3. Status Checklist Pekan 14–15
 
 | No. | Checklist | Status | Hasil audit terbaru |
 |:---:|---|:---:|---|
-| 1 | Backend API, query berparameter, user baca-saja, `config.php` di-ignore, endpoint Analysis dan Explorer | **Selesai** | [`api.php`](../dashboard/api/api.php) memakai PDO dan endpoint terkontrol. Endpoint `analisis` dan `pesanan` tersedia. [`create_readonly_user.sql`](../dashboard/api/create_readonly_user.sql) menyediakan user dengan hak baca. |
-| 2 | Dashboard sesuai wireframe, minimal 5 pertanyaan bisnis, label nomor, filter global, cross-filter | **Selesai** | [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) menjawab P1–P7, memiliki filter tahun/wilayah/kategori, cross-filter wilayah, chip filter aktif, pencarian Top 10 Pelanggan, tombol **Unduh CSV aman** (proteksi formula injection + UTF-8 BOM), loading overlay, dan notifikasi API offline. |
-| 3 | Analysis mengikuti dimensi schema, temuan/rekomendasi, `data-v`, `data-expect`, Catatan Data, Explorer | **Selesai & teruji lintas laptop** | [`analysis.html`](../dashboard/analysis.html) memiliki temuan dan rekomendasi dinamis, `data-v`, `data-expect`, Catatan Data, Explorer, tautan OLAP, loading untuk seluruh 4 grafik, serta tombol retry ketika API offline. Terverifikasi pada laptop pengembang, laptop anggota penguji, dan live `workers.dev`. |
-| 4 | Mondrian + JPivot Tomcat, schema, minimal 5 query, tautan dua arah | **Selesai & teruji lintas laptop** | Query ringkasan dan query Analysis PB-01 sampai PB-07 berjalan pada Tomcat (8.5.96 & 9). PB-03 ditambahkan sebagai [`aw_pelanggan.jsp`](../olap/tomcat/WEB-INF/queries/aw_pelanggan.jsp), memakai driver `com.mysql.jdbc.Driver` dan `catalogUri` `/WEB-INF/queries/schema.xml`. |
-| 5 | Dari setiap laman, dua laman lain dapat dibuka dengan satu klik | **Selesai** | Navigasi tiga laman tersedia pada Dashboard, Analysis, dan OLAP View. OLAP kini memiliki halaman standalone [`olap-view.html`](../dashboard/olap-view.html), sehingga tidak lagi terasa seperti berpindah ke halaman terpisah tanpa header aplikasi. |
-| 6 | Angka Dashboard/Analysis sama dengan OLAP dan SQL per tahun | **Selesai & terverifikasi** | [`query.mdx`](../olap/query.mdx) berisi MDX dan SQL pembanding PB-01 sampai PB-07. Angka konsisten (`$29.358.677,22`, 27.659 pesanan unik, 60.398 baris/unit, 18.484 pelanggan aktif) pada laptop pengembang, laptop penguji ([catatan-uji-coba-anggota.md](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md)), dan endpoint live `workers.dev`. |
-| 7 | README lengkap dan tag `v1.0` | **Selesai pada branch `main`** | [`README.md`](../README.md) berisi langkah instalasi end-to-end (PHP, MySQL, Tomcat), telah diperbarui dengan daftar query `aw_pelanggan` dan catatan evaluasi uji anggota, serta password literal telah diganti placeholder aman. |
-| 8 | Uji dari nol oleh anggota yang bukan penulis README | **Selesai & bukti dilengkapi** | Sudah dilakukan oleh **Siti Annisa Safitri** pada 20 Desember 2026 dengan **40 screenshot PNG** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md), termasuk PB-03, interaksi Dashboard, respons API, dan output pemeriksaan teknis. |
+| 1 | Backend API berparameter, user baca-saja, `config.php` & `koneksi.json` di-ignore, endpoint Analysis dan Explorer | **Selesai** | [`dashboard/api/api.php`](../dashboard/api/api.php) dan backend produksi [`deployment/app/api/`](../deployment/app/api/) memakai PDO *prepared statement* dan akun read-only (`SELECT` saja; uji `DELETE` ditolak `ERROR 1142`). File `config.php` dan `koneksi.json` sudah masuk [`.gitignore`](../.gitignore). |
+| 2 | Dashboard sesuai rancangan, minimal 5 pertanyaan bisnis, filter global, cross-filter, dan ekspor data | **Selesai** | Tersedia pada Dashboard produksi (`vercel-site/` & `deployment/app/`) maupun jalur lokal [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html): menjawab PB-01 s.d. PB-07, filter Tahun/Wilayah/Kategori, cross-filter, pencarian pelanggan (teranonimisasi), Unduh CSV aman (proteksi *formula injection* + UTF-8 BOM), dan laman **Eksplorasi Sankey** 17 subkategori. |
+| 3 | Analysis mengikuti dimensi schema, temuan/rekomendasi, `data-v`, `data-expect`, Catatan Data, Explorer | **Selesai & teruji lintas perangkat** | Laman Analysis memuat narasi terikat `data-v`, pemeriksaan `data-expect`, perbandingan adil periode sepadan (YTD), Catatan Data (key `-1`, 53,7% tanpa kurs, tahun parsial, SCD Tipe 2), tautan OLAP per PB, dan Penjelajah Pesanan 27.659 nota. |
+| 4 | Mondrian + JPivot Tomcat, schema valid, minimal 5 query, tautan dua arah | **Selesai & teruji lintas lingkungan** | Skema produksi [`deployment/olap/schema.xml`](../deployment/olap/schema.xml) (9 query: `mondrian`, `kel02-00_query`–`kel02-07_query`, 6 *calculated members*, `dim_customer_public` bebas PII) dan paket lokal [`olap/schema.xml`](../olap/schema.xml) (8 query `aw_*.jsp`, bebas `jdbcUser="root"`) sama-sama berjalan tanpa error pada Tomcat 9 / 8.5.96. Seluruh **17 kontrol toolbar JPivot native** lolos uji fungsional live. |
+| 5 | Dari setiap laman, laman lain dapat dibuka dengan satu klik | **Selesai** | Navigasi konsisten satu klik tersedia di header utama **Dashboard**, **Analysis**, **Eksplorasi**, dan **OLAP View**, baik pada aplikasi produksi Vercel/LXC maupun pada jalur lokal `dashboard/`. |
+| 6 | Angka Dashboard/Analysis/Eksplorasi sama dengan OLAP dan SQL per tahun | **Selesai & terverifikasi** | Total keseluruhan identik **`29.358.677,22`** (satuan sumber netral tanpa simbol `$`), `27.659` pesanan unik, `60.398` baris/unit, `18.484` pelanggan aktif (**selisih `0,00`**). Rincian tahunan DW produksi (`adventureworks_dw_haura_bersih`) cocok 100% di seluruh laman, OLAP MDX, dan SQL pembanding. |
+| 7 | README lengkap, bebas kata sandi, dan siap tag `v1.0` | **Selesai** | [`README.md`](../README.md) telah memuat tautan live produksi, angka pemeriksaan baku, panduan instalasi lokal Windows/XAMPP (Bagian 16), dan bebas kata sandi literal. File dump duplikat tidak terpakai (`adventureworks_dw (1).sql`, 20,1 MB) telah dibersihkan. |
+| 8 | Uji dari nol oleh anggota non-penulis README & pengujian live produksi | **Selesai & bukti lengkap** | Uji lokal dari nol oleh **Siti Annisa Safitri** (20 Desember 2026, **40 screenshot PNG** di [`catatan-uji-coba-anggota.md`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md)) ditambah pengujian live otomatis terhadap produksi LXC & Vercel (21 Desember 2026, [`hasil-pengujian-olap-jpivot-live.md`](../docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md), 320+ tes otomatis). |
 
 ### Kesimpulan checklist
 
-Seluruh 8 item checklist teknis dan uji coba dari nol oleh anggota non-penulis README telah terlaksana dan terdokumentasi. Sistem juga telah berhasil di-deploy secara online melalui satu domain Cloudflare Workers (`workers.dev`) dengan audit keamanan lolos penuh.
+Seluruh 8 item checklist teknis, audit keamanan, uji instalasi dari nol oleh anggota non-penulis README, serta deployment online permanen 24/7 (LXC Proxmox + Vercel) telah selesai dan terdokumentasi.
 
-## 4. Jalur Dashboard Aktif
+## 4. Arsitektur Runtime: Produksi Online dan Replikasi Lokal
 
-Jalankan dari root repository:
+Proyek mempertahankan dua jalur yang saling melengkapi agar dapat diakses penguji kapan saja secara online sekaligus tetap mudah direplikasi di laptop lokal mengikuti `README.md`:
+
+### 4.1 Jalur Produksi Permanen (Always-Online 24/7)
+
+```text
+Browser Pengguna
+  ├── https://kel02-online-sales-dashboard.vercel.app/
+  │     ├── /            → Dashboard (PB-01 s.d. PB-07, KPI, cross-filter, CSV)
+  │     ├── /analysis    → Analysis (7 PB, data-v, Catatan Data, Penjelajah Pesanan)
+  │     ├── /eksplorasi  → Eksplorasi Sankey (Kategori → Subkategori → Wilayah, 17 subkategori)
+  │     └── /olap/*      → Serverless Proxy (vercel-site/api/olap-proxy.js, JSESSIONID)
+  │                            │
+  │                            ▼  Cloudflare Named Tunnel (HTTPS)
+  └── https://kel02-dwo.islab.web.id/  (Server LXC Proxmox `ildsrv`, Ubuntu 22.04)
+        └── Caddy Reverse Proxy (:8081, allowlist host, tanpa Admin API 2019)
+              ├── /api/*  → PHP-FPM (:9000) → MySQL DW (`adventureworks_dw_haura_bersih`, RO)
+              └── /olap/* → Apache Tomcat 9 (:8080) → Mondrian ROLAP + JPivot Native (17 toolbar)
+```
+
+Komponen kunci paket produksi:
+
+| Folder / File | Fungsi |
+|---|---|
+| `deployment/app/` | Frontend & PHP API PDO read-only untuk server LXC |
+| `deployment/olap/schema.xml` | Skema Mondrian produksi (`v_online_sales_cube` + `dim_customer_public` bebas PII, 6 *calculated members*) |
+| `deployment/webapp-src/` | Aplikasi JSP JPivot native (`view.jsp`, `export.jsp`, `print.jsp` aman tanpa Apache FOP 0.94 rentan, `olap-inspector.js`) |
+| `deployment/config/Caddyfile.template` | Konfigurasi reverse proxy Caddy (allowlist host `kel02-dwo.islab.web.id`, LAN bind privat) |
+| `deployment/scripts/` & `deployment/tests/` | Skrip deploy (`UPDATE-KEL02.sh`, `UPDATE-CADDY.sh`), verifikasi `SHA256SUMS` (942 berkas), dan 320+ tes otomatis |
+| `vercel-site/` | Deployment statis Vercel + `api/olap-proxy.js` yang meneruskan sesi JPivot ke origin LXC |
+
+### 4.2 Jalur Replikasi Lokal Windows/XAMPP (`README.md` Bagian 16)
+
+Untuk pengujian ulang di laptop lokal tanpa server Linux:
 
 ```powershell
 php -S 127.0.0.1:3333 -t dashboard
 ```
 
-Buka:
-
-```text
-http://127.0.0.1:3333/wireframe-dashboard.html
-```
-
-Komponen runtime utama:
+Buka `http://127.0.0.1:3333/wireframe-dashboard.html` dengan MySQL/MariaDB (`:3306`) dan Tomcat 8.5.96 / 9 (`:8080`) aktif.
 
 | File | Fungsi |
 |---|---|
-| `dashboard/wireframe-dashboard.html` | Dashboard utama P1–P7, filter global, chart, cross-filter, loading, dan notifikasi offline API |
-| `dashboard/analysis.html` | Temuan, rekomendasi, Catatan Data, 4 grafik, dan Explorer pesanan |
-| `dashboard/olap-view.html` | Halaman OLAP standalone dengan header fixed, iframe JPivot, status Tomcat, fallback offline, dan panel query |
-| `dashboard/assets/app.css` | CSS bersama, header hologram fixed, layout, dan loading overlay Analysis |
-| `dashboard/assets/app.js` | API helper, format angka, navigasi, dan generator tautan OLAP |
-| `dashboard/assets/config.js` | URL API, Analysis, OLAP, dan pemetaan query `aw_*` |
-| `dashboard/assets/olap-queries.js` | Katalog MDX dan SQL pembanding yang ditampilkan pada OLAP View |
-| `dashboard/api/api.php` | Backend Dashboard, Analysis, dan Explorer |
-| `dashboard/api/config.php` | Kredensial lokal; tidak boleh masuk Git |
-| Tomcat `testpage.jsp` | Renderer Mondrian/JPivot dan navigasi query OLAP |
-| Tomcat `WEB-INF/queries/aw_*.jsp` | Query MDX yang dijalankan JPivot |
+| `dashboard/wireframe-dashboard.html` | Dashboard lokal P1–P7, filter global, cross-filter, pencarian pelanggan, Unduh CSV aman |
+| `dashboard/analysis.html` | Laman Analysis lokal (`data-v`, Catatan Data, 4 grafik, Penjelajah Pesanan) |
+| `dashboard/olap-view.html` | Pembungkus iframe JPivot lokal + panel kode MDX dan SQL pembanding |
+| `dashboard/api/api.php` | Backend PHP PDO baca-saja (nama pelanggan teranonimisasi) |
+| `dashboard/api/config.php` | Kredensial lokal (tidak masuk Git, terdaftar di `.gitignore`) |
+| `olap/schema.xml` & `olap/tomcat/WEB-INF/queries/aw_*.jsp` | Skema & 8 query MDX lokal (menggunakan akun baca-saja via environment/property, bukan `root`) |
 
-Alur data:
+## 5. Pembaruan Antarmuka dan Pengalaman Pengguna
 
-```text
-wireframe-dashboard.html ─┐
-                          ├─ assets/app.js ─ api/api.php ─ MySQL adventureworks_dw
-analysis.html ────────────┘
-                          └─ olap-view.html ─ Tomcat/Mondrian/JPivot
-                              └─ panel MDX + SQL pembanding
-```
+1. **Konsistensi Tampilan & Bahasa Alami:** Seluruh laman produksi (Dashboard, Analysis, Eksplorasi, dan OLAP View) disatukan dalam satu sistem warna biru-putih yang bersih tanpa elemen dekoratif berlebihan. Teks pengantar, label metrik, dan ringkasan temuan telah dirapikan ke bahasa Indonesia bisnis yang singkat dan langsung ke inti.
+2. **Transparansi Satuan & Sumber Data:** Simbol `$` dihapus dari seluruh tampilan dan skema agar konsisten dengan fakta bahwa 53,7% pesanan (14.860 pesanan) tidak memiliki referensi kurs (`currency_key = -1`). Nilai moneter ditampilkan sebagai angka satuan sumber netral (`29.358.677,22`), disertai indikator sumber data yang jujur.
+3. **Laman Eksplorasi Sankey:** Menambahkan visualisasi aliran 3 tahap (*Kategori Produk → Subkategori → Wilayah Penjualan*) dengan verifikasi konservasi nilai otomatis (`Σ Tahap 1 = Σ Tahap 2 = Σ Tahap 3 = 29.358.677,22`, selisih `0,00`) dan pemisahan hitungan pesanan unik (himpunan *union* `27.659`) agar tidak terjadi penghitungan ganda.
+4. **Loading State & Fallback Offline:** Setiap laman menyediakan indikator pemuatan dan penanganan error yang jelas tanpa mengisi grafik dengan angka palsu apabila backend tidak terjangkau.
 
-## 5. Pembaruan UI dan Perilaku Offline
+## 6. Query OLAP, 17 Kontrol JPivot, dan Panel MDX/SQL
 
-### 5.1 Header dan navigasi
+Aplikasi produksi menayangkan **9 query resmi** pada `/olap/view.jsp?query=<nama>` yang sejajar dengan 8 query jalur lokal (`olap/tomcat/`):
 
-- Header utama Dashboard, Analysis, dan OLAP View memakai gaya hologram/soft geometric blue.
-- Header pada halaman standalone dibuat `position: fixed`, sehingga tetap berada di atas ketika halaman discroll.
-- Header di dalam halaman JPivot Tomcat dibuat sticky agar toolbar dan navigasi internal tetap mudah ditemukan.
-- Menu Dashboard, Analysis, dan OLAP View dapat dibuka langsung dengan satu klik.
-- Query OLAP diberi tombol yang jelas dan aktif sesuai query yang sedang dipilih.
+| Pilihan | Query Produksi (LXC/Vercel) | Query Lokal (XAMPP) | Cakupan Bisnis |
+|---|---|---|---|
+| Ringkasan Umum | `mondrian` & `kel02-00_query` | `adventureworks` | Waktu × Produk · seluruh Base & Calculated Measures |
+| PB-01 Waktu | `kel02-01_query` | `aw_waktu` | Tren tahunan, kuartalan, dan deret bulanan lengkap |
+| PB-02 Produk | `kel02-02_query` | `aw_produk` | Kategori, subkategori, dan produk terlaris |
+| PB-03 Pelanggan | `kel02-03_query` | `aw_pelanggan` | Top 10 pelanggan aktif (anonim `Pelanggan xxxxx`, 0 PII) |
+| PB-04 Wilayah | `kel02-04_query` | `aw_wilayah` | Kontribusi grup wilayah & 10 wilayah tunggal |
+| PB-05 Promosi | `kel02-05_query` | `aw_promosi` | Distribusi penjualan menurut program promosi |
+| PB-06 Kurs | `kel02-06_query` | `aw_kurs` | Perbandingan pesanan ber-kurs vs tanpa referensi kurs (`-1`) |
+| PB-07 Pengiriman | `kel02-07_query` | `aw_kirim` | Distribusi metode pengiriman (`XRQ - TRUCK GROUND`) |
 
-### 5.2 Loading grafik
+Seluruh **17 kontrol toolbar JPivot native** dipertahankan dan diuji nyata: *Cube Navigator*, *MDX Editor*, *Sort Configuration*, *Level Style*, *Hide Spans*, *Show Properties*, *Non Empty*, *Swap Axes*, *Drill Member*, *Drill Position*, *Drill Replace*, *Drill Through* (bebas PII), *Show Chart* (JFreeChart PNG `500×300`), *Chart Configuration*, *Print Configuration*, *Export PDF Aman* (`/olap/print.jsp`, tanpa Apache FOP 0.94 yang memiliki kerentanan CVE-2017-5661), dan *Export Excel* (`/olap/export.jsp`, `.xls`). Di bawah tabel pivot, panel inspektor (`olap-inspector.js`) menampilkan **MDX OLAP**, **SQL Pembanding**, **Rekonsiliasi**, serta **6 contoh uji MDX** siap salin.
 
-Loading overlay diterapkan pada:
+## 7. File Alternatif / Arsip Lokal di Repositori
 
-- tiga grafik utama Dashboard;
-- empat grafik Analysis: PB-01 Waktu, PB-02 Produk, PB-04 Wilayah, dan PB-07 Pengiriman;
-- iframe JPivot pada OLAP View.
+Berkas lama pada folder `dashboard/` dan root (seperti `dashboard/index.html`, `dashboard/assets/data/snapshot.json`, `dashboard/api/dashboard.php`, `worker.js`, `wrangler.jsonc`) tetap dipertahankan sebagai arsip historis dan rujukan prototipe awal agar jejak pekerjaan tim tetap utuh. Jalur aktif yang digunakan untuk penilaian adalah:
+- **Produksi online (utama):** `https://kel02-online-sales-dashboard.vercel.app/` (source: `vercel-site/` & `deployment/`).
+- **Replikasi lokal Windows/XAMPP (`README.md` Bagian 16):** `dashboard/wireframe-dashboard.html`, `dashboard/analysis.html`, `dashboard/olap-view.html`, dan `olap/`.
 
-Overlay ditampilkan saat aplikasi menunggu API/Tomcat, lalu disembunyikan setelah data berhasil diterima.
+## 8. Bukti Runtime, Deployment Online Permanen, dan Audit Keamanan
 
-### 5.3 Solusi ketika offline
+### 8.1 Alasan Peningkatan dari Prototype Quick Tunnel ke LXC Permanen + Vercel
 
-| Laman | Perilaku ketika service offline |
-|---|---|
-| Dashboard | Banner notifikasi menjelaskan API offline dan menyediakan aksi retry. Grafik tidak diisi angka palsu. |
-| Analysis | Overlay berubah menjadi pesan `API offline`, error ditampilkan, dan tombol `Muat ulang data Analysis` tersedia. |
-| OLAP View | Status berubah menjadi Offline setelah timeout koneksi Tomcat dan link `Gunakan Snapshot Offline` ditampilkan. |
+Pada tahap awal Pekan 15, demo online menggunakan Cloudflare Workers (`kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev`) yang terhubung ke laptop lokal melalui Cloudflare Quick Tunnel (`trycloudflare.com`). Skema tersebut memiliki dua kelemahan praktis untuk pengumpulan akhir: layanan mati saat laptop dimatikan dan alamat Quick Tunnel berubah setiap kali tunnel dimulai ulang.
 
-Service yang harus hidup bersamaan:
+Untuk mengatasi hal itu, tim memindahkan backend live (MySQL, PHP-FPM, Tomcat 9 + Mondrian/JPivot, dan Caddy) ke **server LXC Proxmox permanen (`ildsrv`, Ubuntu 22.04)** yang terhubung via **Cloudflare Named Tunnel** pada domain tetap `https://kel02-dwo.islab.web.id/`, serta menayangkan antarmuka web melalui **Vercel Production** (`https://kel02-online-sales-dashboard.vercel.app/`) dengan serverless proxy `api/olap-proxy.js`. Dengan konfigurasi ini, keempat laman aplikasi dan OLAP JPivot native dapat diakses dosen/penguji kapan saja tanpa ketergantungan pada laptop anggota.
 
-1. PHP server Dashboard/Analysis pada port `3333`.
-2. Tomcat 9 Mondrian/JPivot pada port `8080`.
-3. MySQL/MariaDB pada port `3306`.
+### 8.2 Hasil Pengujian Live Produksi & Audit Keamanan (21 Desember 2026)
 
-## 6. Query OLAP dan Panel MDX/SQL
+Pengujian otomatis menyeluruh (rincian lengkap pada [`docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md`](../docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md)) menghasilkan:
 
-OLAP View non-fullscreen sekarang menampilkan katalog query berikut:
+- **4 Laman Vercel Production (`https://kel02-online-sales-dashboard.vercel.app`):** `/`, `/analysis`, `/eksplorasi`, dan `/olap/view.jsp?query=mondrian` seluruhnya **HTTP 200**, `0` console error, `0` HTTP error, tanpa overflow horizontal, dan tanpa PII pelanggan.
+- **9/9 Query Resmi Mondrian/JPivot:** Seluruh query (`mondrian`, `kel02-00_query` s.d. `kel02-07_query`) **HTTP 200** pada origin LXC dan Vercel dengan angka identik (`29.358.677,22`, `27.659` pesanan, `60.398` unit, `18.484` pelanggan).
+- **17/17 Kontrol Toolbar JPivot Native:** Lulus uji fungsional nyata — termasuk *Slice* Tahun `2013` (`10.761.913,88` / `12.636` pesanan), *MDX Editor Dice* `Bikes × Wilayah` (`Australia 8.852.050,00` / `4.472` pesanan), *Drill-Down* `2013` → Kuartal `1–4`, *Drill-Through* (0 PII), *JFreeChart* (`500×300`), *Print PDF Aman*, dan *Export Excel* (`~24,5 KB`).
+- **9/9 Skenario Negatif Keamanan:** Path traversal (`400`), SQL injection (`400`), akses `WEB-INF/web.xml` (terkunci/404), `/olap/testpage.jsp` tanpa login (terkunci FORM login), `/olap/mdxquery` & `/olap/xmla` (diblokir), `/manager/html` (`404`), serta `/olap/export.jsp` & `/olap/print.jsp` tanpa sesi (`400`) seluruhnya **PASS**.
+- **Paket & Tes Otomatis (`deployment/`):** `scripts/verify-package.sh` lulus verifikasi `942/942` checksum SHA-256 (0 artefak terlarang seperti FoodMart/FOP), dan `tests/run-all.sh` lulus **320+ assertion** (0 gagal).
+- **Catatan Penerapan di Server LXC:** Perbaikan `env REMOTE_ADDR 127.0.0.1` pada `deployment/config/Caddyfile.template` (agar endpoint `/api/*` di origin publik `kel02-dwo.islab.web.id` menerima trafik dari konektor Tunnel LAN tanpa ditolak `403`) telah di-commit dan lolos uji otomatis `caddy-lan-bind.sh`, siap diterapkan di server LXC melalui `deployment/UPDATE-KEL02.sh` dan `deployment/UPDATE-CADDY.sh`.
 
-| Pilihan | File/runtime | Isi panel |
-|---|---|---|
-| Ringkasan | `adventureworks` | MDX ringkasan dan SQL agregasi pembanding |
-| 1. Waktu (PB-01) | `aw_waktu.jsp` | Tren tahunan, pesanan, unit, sales amount, dan AOV |
-| 2. Produk (PB-02) | `aw_produk.jsp` | Kategori produk berdasarkan penjualan dan harga unit |
-| 3. Pelanggan (PB-03) | `aw_pelanggan.jsp` | Top 10 pelanggan berdasarkan Sales Amount |
-| 4. Wilayah (PB-04) | `aw_wilayah.jsp` | Grup wilayah berdasarkan penjualan |
-| 5. Promosi (PB-05) | `aw_promosi.jsp` | Distribusi program promosi |
-| 6. Kurs (PB-06) | `aw_kurs.jsp` | Status dan distribusi mata uang/kurs |
-| 7. Kirim (PB-07) | `aw_kirim.jsp` | Distribusi metode pengiriman |
+### 8.3 Catatan Rekonsiliasi Tanggal (DW Produksi vs Arsip Lokal XAMPP)
 
-Panel query memiliki dua tab:
+Total keseluruhan pada kedua lingkungan identik **`29.358.677,22`** (`27.659` pesanan unik, `60.398` unit, **selisih `0,00`**). Terdapat perbedaan minor pada batas 1 hari pergantian tahun antara DW produksi (`adventureworks_dw_haura_bersih`, `dim_tanggal` standar 2.192 baris, rentang `30 Mei 2011 – 29 Juni 2014`) dengan arsip dump lokal XAMPP (`adventureworks_dw (2).sql`, rentang `31 Mei 2011 – 30 Juni 2014`):
 
-- **MDX OLAP**: query yang menjadi dasar JPivot/Mondrian.
-- **SQL Pembanding**: query SQL pada `query.mdx` yang digunakan untuk rekonsiliasi angka.
+- **DW Produksi (LXC, Vercel & OLAP JPivot Live):** 2011 `3.881.710,66` (1.207) · 2012 `6.391.633,40` (2.747) · 2013 `10.761.913,88` (12.636) · 2014 `8.323.419,28` (11.069) · **Total `29.358.677,22` (27.659 / 60.398)**.
+- **Arsip Lokal XAMPP (`adventureworks_dw (2).sql`):** 2011 `3.863.120,21` (1.201) · 2012 `6.390.599,95` (2.743) · 2013 `10.732.127,33` (12.584) · 2014 `8.372.829,73` (11.131) · **Total `29.358.677,22` (27.659 / 60.398)**.
 
-Saat pengguna memilih PB, iframe JPivot, judul query, kode MDX, SQL pembanding, dan link fullscreen ikut berubah. Tombol `Salin query` menyalin kode pada tab yang sedang aktif.
+Pada masing-masing lingkungan, perbandingan 4 arah (Dashboard, Analysis/API, OLAP MDX, dan SQL Pembanding) sama persis dengan selisih **`0,00`**.
 
-## 7. File Dashboard yang Tidak Dipakai Jalur Aktif
+## 9. Bukti Uji Dari Nol oleh Anggota Non-Penulis README & Pengujian Live Produksi
 
-File berikut tidak dipakai oleh jalur demo utama, tetapi tidak dihapus karena masih berguna sebagai dokumentasi, snapshot, atau alternatif:
-
-| File/folder | Status | Penjelasan |
-|---|---|---|
-| `dashboard/index.html` | Jalur alternatif | Snapshot modern yang memakai `dashboard.js`/`dashboard.css`, bukan entry point wireframe aktif. |
-| `dashboard/assets/dashboard.js` | Tidak dipakai wireframe aktif | Helper jalur `index.html` dan snapshot. |
-| `dashboard/assets/dashboard.css` | Tidak dipakai wireframe aktif | CSS khusus jalur snapshot. |
-| `dashboard/assets/data/snapshot.json` | Jalur snapshot | Data fallback/alternatif, bukan sumber live utama. |
-| `dashboard/api/dashboard.php` | Backend alternatif | Bukan endpoint utama yang dipakai wireframe aktif. |
-| `dashboard/olap-cube-modern.html` | Prototipe alternatif | Tidak menjadi tujuan navigasi OLAP utama. |
-| `dashboard/README-dashboard.md` | Dokumentasi alternatif | README root adalah prosedur instalasi resmi. |
-| `dashboard/*.png` | Bukti visual/historis | Tidak dipanggil sebagai runtime Dashboard. |
-| `dashboard/api/config.example.php` | Template setup | Disalin menjadi `config.php` saat instalasi. |
-| `dashboard/api/create_readonly_user.sql` | Script setup | Dijalankan administrator database, bukan dipanggil browser. |
-| `dashboard/api/config.php` | Runtime lokal rahasia | Dibutuhkan API lokal, tetapi harus di-ignore dari GitHub. |
-| `dashboard/.htaccess` | Khusus Apache | Tidak diperlukan PHP built-in server. |
-
-Rekomendasi: tetapkan [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html) sebagai entry point resmi. Jangan menghapus jalur alternatif sebelum seluruh anggota menyetujui pemisahannya dari jalur demo.
-
-## 8. Bukti Runtime, Deployment Online, dan Audit Keamanan
-
-### 8.1 Dashboard, Analysis, dan Fitur Terbaru
-
-- PHP server aktif pada `127.0.0.1:3333` dan terhubung ke `adventureworks_dw` (60.398 baris fakta, 27.659 pesanan unik, `$29.358.677,22`).
-- Fitur baru yang diadopsi ke [`wireframe-dashboard.html`](../dashboard/wireframe-dashboard.html):
-  - **Unduh CSV aman (`#btn-export-csv`)** sesuai filter aktif dengan sanitasi *spreadsheet formula injection* (`csvCell`) dan UTF-8 BOM.
-  - **Chip indikator filter aktif (`#active-filter-chip`)** untuk menampilkan irisan Tahun/Wilayah/Kategori secara transparan.
-  - **Pencarian cepat Top 10 Pelanggan Aktif (`#cust-search-live`)** berdasarkan nama atau ID pelanggan.
-- Seluruh halaman aktif bebas tautan `localhost:8080` dan mendukung navigasi relatif `/mondrian/testpage.jsp`.
-
-### 8.2 Deployment Online Cloudflare Workers (`workers.dev`) & Audit Keamanan
-
-- **URL publik demo:** `https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/`
-- **Arsitektur:** [`worker.js`](../worker.js) + [`wrangler.jsonc`](../wrangler.jsonc) menyajikan static assets `dashboard/` sekaligus bertindak sebagai reverse proxy ke 2 Cloudflare Quick Tunnel lokal (`/api/api.php` → PHP `:3333`, `/mondrian/*` → Tomcat `:8080`).
-- **Hasil pengujian live endpoint (`workers.dev`):**
-  - Dashboard (`/` & `/wireframe-dashboard.html`), `analysis.html`, `olap-view.html` → **HTTP 200**.
-  - Seluruh 12 endpoint API (`tahun`, `kpi`, `kpi` terfilter, `tren`, `produk_top`, `kategori`, `wilayah`, `pelanggan_top`, `promosi`, `kurs`, `kirim`, `pesanan`, `analisis`) → **HTTP 200** dengan angka cocok 100% terhadap DW.
-  - Mondrian JPivot (`/mondrian/testpage.jsp?query=adventureworks` & `&embed=1`) → **HTTP 200**, cookie `JSESSIONID` (`Path=/mondrian; HttpOnly`) diteruskan dan dipertahankan antar-request.
-- **Audit keamanan (lolos penuh):**
-  - Strict allowlist `/api/api.php` hanya metode `GET`/`HEAD` (`POST` ditolak **405**).
-  - Akses publik ke `/api/create_readonly_user.sql` dan `/api/config.php` diblokir **403**, serta dikecualikan lewat [`dashboard/.assetsignore`](../dashboard/.assetsignore).
-  - Saat Quick Tunnel mati (Cloudflare HTTP 530), Worker mengembalikan respons **502** JSON/HTML yang ramah pengguna.
-  - Password literal telah dihapus dari file terlacak di GitHub ([`README.md`](../README.md) & [`create_readonly_user.sql`](../dashboard/api/create_readonly_user.sql)) dan diganti placeholder aman.
-
-### 8.3 Mondrian/JPivot
-
-Query yang tersedia dan diuji:
-
-- `adventureworks` — Ringkasan.
-- `aw_waktu` — PB-01.
-- `aw_produk` — PB-02.
-- `aw_pelanggan` — PB-03.
-- `aw_wilayah` — PB-04.
-- `aw_promosi` — PB-05.
-- `aw_kurs` — PB-06.
-- `aw_kirim` — PB-07.
-
-PB-03 diuji langsung pada:
-
-```text
-http://localhost:8080/mondrian/testpage.jsp?query=aw_pelanggan
-```
-
-Hasil uji: HTTP 200, judul PB-03 muncul, menu pelanggan tampil, tabel Top 10 Pelanggan berisi data, dan tidak ditemukan `JasperException`, `SQLException`, atau pesan query tidak ditemukan.
-
-## 9. Hasil Uji Dari Nol oleh Anggota Non-Penulis README
+### 9.1 Hasil Uji Dari Nol (Siti Annisa Safitri — 20 Desember 2026)
 
 Pengujian dari nol telah dilaksanakan pada laptop terpisah oleh anggota non-penulis README dan didokumentasikan secara rinci pada [`docs/uji-coba-anggota/catatan-uji-coba-anggota.md`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md).
-
-### Form bukti uji dari nol (Terisi)
 
 | Item | Hasil |
 |---|---|
@@ -220,37 +165,38 @@ Pengujian dari nol telah dilaksanakan pada laptop terpisah oleh anggota non-penu
 | Screenshot tersimpan | **Ya (40 file PNG)** di [`docs/uji-coba-anggota/`](../docs/uji-coba-anggota/) |
 | Catatan perbaikan README | Path XAMPP bisa berbeda (`C:\xampp4\tomcat`), Tomcat 8.5.96 kompatibel selain Tomcat 9, hindari membuka lewat `file://`, dan pastikan Connector/J + deploy JSP dilakukan sebelum start Tomcat (sudah diakomodasi di `README.md`) |
 
-### Contoh Tangkapan Layar Bukti Uji Anggota (Siti Annisa Safitri)
+Cuplikan bukti uji lokal anggota non-penulis README:
 
-Berikut cuplikan representatif dari 40 bukti screenshot pengujian dari nol pada laptop anggota non-penulis README:
-
-1. **Dashboard Utama — 4 Kartu KPI & Tren Penjualan Bulanan (P1) terhubung MySQL PDO Live:**  
+1. **Dashboard Lokal — 4 Kartu KPI & Tren Penjualan Bulanan (P1) terhubung MySQL PDO Live:**
    ![Bukti Uji Anggota — Dashboard KPI dan Tren Bulanan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132857.png)
 
-2. **Dashboard Bagian Bawah — Product Performance (P2), Cross-Filter Wilayah (P4), Promosi (P5), dan Top 10 Pelanggan Aktif (P3):**  
-   ![Bukti Uji Anggota — Produk, Wilayah Cross-Filter, Promosi, dan Top 10 Pelanggan](../docs/uji-coba-anggota/1_Dashboard/Screenshot%202026-12-20%20132926.png)
-
-3. **Laman Analysis — Ringkasan Dinamis (`data-v`) dan 4 Temuan Utama Berbasis Data:**  
-   ![Bukti Uji Anggota — Laman Analysis Ringkasan dan Temuan Utama](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135135.png)
-
-4. **Laman Analysis — Penjelajah Pesanan (`sales_order_id` Degenerate Dimension, 27.659 Pesanan):**  
+2. **Laman Analysis Lokal — Penjelajah Pesanan (`sales_order_id`, 27.659 Pesanan):**
    ![Bukti Uji Anggota — Penjelajah Pesanan Lengkap](../docs/uji-coba-anggota/2_Analysis/Screenshot%202026-12-20%20135332.png)
 
-5. **OLAP View — Tabel Pivot Mondrian JPivot Live (Query Ringkasan & Drill-Down Waktu × Produk):**  
-   ![Bukti Uji Anggota — OLAP View JPivot Ringkasan](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135618.png)
-
-6. **OLAP View — Query PB-01 Waktu beserta Panel Kode MDX OLAP & SQL Pembanding:**  
+3. **OLAP View Lokal — Query PB-01 Waktu beserta Panel Kode MDX OLAP & SQL Pembanding:**
    ![Bukti Uji Anggota — OLAP View PB-01 dan Panel Query MDX/SQL](../docs/uji-coba-anggota/3_jpivot/Screenshot%202026-12-20%20135732.png)
 
-### Pelengkapan verifikasi dokumentasi
+### 9.2 Bukti Pengujian Produksi Live LXC & Vercel (21 Desember 2026)
 
-1. Versi Git (`2.49.0.windows.1`) dan spesifikasi OS (Windows 11 Home Single Language, 64-bit) sudah dicatat.
-2. `aw_pelanggan` (PB-03) sudah diuji pada JPivot bersama tujuh query lainnya; hasilnya ditampilkan di screenshot.
-3. Semua 40 screenshot sudah memiliki caption. Hasil `php -l`, kedua `node --check`, dan `git diff --check` dicatat; interaksi filter, cross-filter, pencarian `SO75123`, navigasi, SQL Pembanding, dan Unduh CSV sudah diuji.
-4. Respons mentah API `q=tahun` disimpan sebagai screenshot; respons `q=kpi` dan penolakan `DELETE` oleh akun baca-saja dicatat pada catatan pengujian.
+Seluruh tangkapan layar berikut diambil langsung dari deployment publik `https://kel02-online-sales-dashboard.vercel.app/` yang terhubung ke server LXC permanen `https://kel02-dwo.islab.web.id/` (rincian pengujian di [`hasil-pengujian-olap-jpivot-live.md`](../docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md)):
+
+1. **Dashboard Produksi Live (`/`):** 4 kartu KPI (`29.358.677,22`, `27.659` pesanan, `18.484` pelanggan, `60.398` unit), pertumbuhan sepadan `+138,7% YoY`, filter global, dan grafik tren bulanan dengan penanda ekspansi katalog Mei 2013.
+   ![Produksi Live — Dashboard Utama](../docs/uji-coba-anggota/4_produksi_live/01-dashboard-live.png)
+
+2. **Laman Analysis Produksi Live (`/analysis`):** Ringkasan temuan 7 pertanyaan bisnis dengan angka terikat `data-v` dan pemeriksaan konsistensi narasi.
+   ![Produksi Live — Laman Analysis](../docs/uji-coba-anggota/4_produksi_live/02-analysis-live.png)
+
+3. **Laman Eksplorasi Sankey Live (`/eksplorasi`):** Aliran 3 tahap *Kategori Produk → Subkategori → Wilayah Penjualan* (103 jalur) dengan verifikasi konservasi nilai `Selisih 0,00`.
+   ![Produksi Live — Eksplorasi Sankey](../docs/uji-coba-anggota/4_produksi_live/03-eksplorasi-sankey-live.png)
+
+4. **OLAP View JPivot Native — Tampilan Awal (`/olap/view.jsp?query=mondrian`):** 17 ikon toolbar native aktif, 9 tombol query resmi, dan tabel `Semua Tanggal × Semua Produk` (`29.358.677,22`).
+   ![Produksi Live — OLAP JPivot Awal](../docs/uji-coba-anggota/4_produksi_live/04-olap-jpivot-awal.png)
+
+5. **OLAP View JPivot Native — Setelah Drill-Down Tahun `2013`:** Penelusuran level `-2013` (`10.761.913,88`) terbuka menjadi Kuartal `1` (`1.508.560,02`), `2` (`1.978.972,74`), `3` (`2.963.547,58`), dan `4` (`4.310.833,55`) untuk setiap kategori produk.
+   ![Produksi Live — OLAP JPivot Drill-Down 2013](../docs/uji-coba-anggota/4_produksi_live/05-olap-jpivot-drilldown-2013.png)
 
 ## 10. Kesimpulan Pekan 15
 
-Seluruh komponen utama proyek — Backend PHP read-only, Dashboard aktif (beserta fitur ekspor CSV aman & pencarian pelanggan), Analysis, OLAP View dengan Mondrian/JPivot & panel MDX/SQL, deployment online via Cloudflare Workers (`workers.dev`), audit keamanan, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 40 screenshot) — telah selesai dan terverifikasi.
+Seluruh komponen proyek — Data Warehouse `adventureworks_dw` / `adventureworks_dw_haura_bersih`, ETL Pentaho, Backend PHP read-only, aplikasi 4 laman (Dashboard, Analysis, Eksplorasi Sankey, dan OLAP View dengan 17 kontrol JPivot native + panel MDX/SQL), deployment online permanen LXC Proxmox + Vercel, audit keamanan & 320+ tes otomatis, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 40 screenshot) — telah selesai dan terverifikasi.
 
-Status akhir: **Siap untuk presentasi, demonstrasi live, dan pengumpulan final UAS.**
+Status akhir: **Siap untuk pengumpulan final proyek (ILMU2) dan pembaruan tag rilis `v1.0`.**

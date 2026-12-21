@@ -1,0 +1,28 @@
+# Kelompok 02 - dedicated MySQL 8.0 instance (rendered by scripts/configure.sh).
+# Isolated under /opt/kel02-dwo/runtime/mysql with data in /var/lib/kel02-mysql.
+# Listens on 127.0.0.1:3306 only. It never shares data or config with any other
+# MySQL/MariaDB instance on the host.
+[mysqld]
+user = kel02-db
+basedir = @APP_ROOT@/runtime/mysql
+datadir = /var/lib/kel02-mysql
+socket = /var/lib/kel02-mysql/mysql.sock
+pid-file = /var/lib/kel02-mysql/mysqld.pid
+bind-address = 127.0.0.1
+port = 3306
+mysqlx = OFF
+skip-name-resolve = ON
+character-set-server = utf8mb4
+collation-server = utf8mb4_0900_ai_ci
+default-time-zone = '+00:00'
+max_connections = 60
+innodb_buffer_pool_size = 256M
+innodb_log_file_size = 64M
+performance_schema = OFF
+local-infile = 0
+secure-file-priv = NULL
+log-error = @APP_ROOT@/logs/mysql/error.log
+slow_query_log = 1
+slow_query_log_file = @APP_ROOT@/logs/mysql/slow.log
+long_query_time = 2
+log_bin = OFF

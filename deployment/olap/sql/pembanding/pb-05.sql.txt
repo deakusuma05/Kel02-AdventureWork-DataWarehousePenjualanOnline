@@ -1,0 +1,23 @@
+-- PB-05: Kontribusi per tipe dan penawaran promosi.
+-- READ-ONLY. Diskon tarif transaksi dan estimasi dipisah.
+-- Diskon transaksi = SUM(order_qty * unit_price * unit_price_discount) setelah
+-- validasi satuan unit_price dan unit_price_discount.
+-- Estimasi = SUM(line_total * discount_pct) sesuai proyeksi lama.
+-- Jangan mengklaim dampak kausal atau diskon aktual dari tarif program.
+USE adventureworks_dw_haura_bersih;
+SELECT p.category, p.type, p.special_offer_id, p.description,
+       COUNT(*) AS details,
+       ROUND(SUM(f.line_total), 4) AS sales_amount,
+       SUM(f.order_qty) AS units,
+       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
+       ROUND(SUM(f.order_qty * f.unit_price * f.unit_price_discount), 4) AS discount_from_transaction_rate,
+       ROUND(SUM(f.estimated_promo_discount_value), 4) AS estimated_promo_discount
+FROM v_online_sales_cube f
+JOIN dim_promotion p ON p.promotion_key = f.promotion_key
+GROUP BY p.category, p.type, p.special_offer_id, p.description
+ORDER BY SUM(f.line_total) DESC, p.special_offer_id;
+
+-- Validasi satuan: unit_price_discount harus berkisar 0..1 (tarif, bukan persen).
+SELECT MIN(f.unit_price_discount) AS min_rate, MAX(f.unit_price_discount) AS max_rate,
+       SUM(f.unit_price_discount > 1) AS rows_above_one
+FROM v_online_sales_cube f;

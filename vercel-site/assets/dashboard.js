@@ -1,7 +1,10 @@
 /* Kelompok 02 — client aggregation of all source fact rows. No transaction samples. */
 'use strict';
 (() => {
-  const SNAPSHOT_URL = 'assets/data/snapshot.json';
+  const SNAPSHOT_URL = 'assets/data/snapshot-anonymized.json';
+  const LIVE_URL = 'api/dashboard.php';
+  const ORDERS_URL = 'api/orders.php';
+  const LIVE_TIMEOUT_MS = 8000;
   const SCALE = 10000;
   const $ = (id) => document.getElementById(id);
   const number = new Intl.NumberFormat('id-ID');
@@ -11,9 +14,11 @@
   const text = (id, value) => { $(id).textContent = String(value); };
   const element = (tag, value, className) => { const n = document.createElement(tag); if (value !== undefined) n.textContent = String(value); if (className) n.className = className; return n; };
   const svgElement = (tag, attributes = {}, value) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(attributes).forEach(([key, val]) => n.setAttribute(key, String(val))); if (value !== undefined) n.textContent = String(value); return n; };
-  const names = {overview:'Ringkasan Penjualan', product:'Produk dan Pelanggan', market:'Wilayah dan Promosi', operations:'Kurs dan Pengiriman', olap:'Jelajahi Data (OLAP)', audit:'Pemeriksaan Data'};
+  const names = {overview:'Ringkasan Penjualan', product:'Produk dan Pelanggan', market:'Wilayah dan Promosi', operations:'Kurs dan Pengiriman', sankey:'Alur Penjualan (Sankey)', whatif:'What-if Analysis', orders:'Daftar Pesanan', olap:'Jelajahi Data (OLAP)', audit:'Pemeriksaan Data'};
   const dimensions = [['dim_tanggal','tanggal_key'],['dim_product','product_key'],['dim_customer','customer_key'],['dim_territory','territory_key'],['dim_promotion','promotion_key'],['dim_currency','currency_key'],['dim_ship_method','ship_method_key']];
-  const state = {data:null,rows:[],filtered:[],groups:null,view:'overview',path:[],selected:null,customerPage:0,olapPage:0,request:0};
+  const state = {data:null,mode:null,rows:[],filtered:[],groups:null,view:'overview',path:[],selected:null,customerPage:0,olapPage:0,request:0};
+  const orders = {request:0, controller:null, page:1, pageSize:25, sig:'', items:[], total:0, pages:1, timer:null};
+  const emit = (detail) => document.dispatchEvent(new CustomEvent('kel02:render', {detail}));
   const EMPTY = 'Tidak ada data untuk pilihan ini.';
   let controller;
   function empty(parent) { parent.replaceChildren(element('p', EMPTY, 'empty-state')); }
@@ -21,6 +26,22 @@
   function newGroup(label, id, row) { return {label:String(label ?? 'Tidak diketahui'), id:String(id), row, revenue:0, units:0, details:0, orders:new Set()}; }
   function add(map, id, label, row) { const key = String(id); let item = map.get(key); if (!item) { item = newGroup(label,key,row); map.set(key,item); } item.revenue += row.line_total_scaled; item.units += row.order_qty; item.details++; item.orders.add(row.sales_order_id); return item; }
   function ranked(map, measure='revenue') { return [...map.values()].sort((a,b) => measureValue(b,measure) - measureValue(a,measure) || a.label.localeCompare(b.label)); }
+  function anonymizeCustomers(payload) {
+    // Defence in depth: the PHP API already pseudonymises dim_customer on the
+    // server (Pelanggan 00001.. and 700001..). Re-applying the same mapping is
+    // idempotent and also protects older API builds or cached payloads.
+    const dim = payload && payload.dimensions && payload.dimensions.dim_customer;
+    if (!dim || typeof dim !== 'object') return payload;
+    const keys = Object.keys(dim).filter(key => key !== '-1' && Number(dim[key] && dim[key].customer_id) > 0)
+      .sort((a, b) => Number(a) - Number(b));
+    keys.forEach((key, index) => {
+      const row = dim[key];
+      row.customer_name = `Pelanggan ${String(index + 1).padStart(5, '0')}`;
+      row.customer_id = 700000 + index + 1;
+      delete row.account_number;
+    });
+    return payload;
+  }
   function validate(payload) {
     if (!payload || payload.schema_version !== 1 || payload.meta?.money_scale !== SCALE || !Array.isArray(payload.fact_columns) || !Array.isArray(payload.facts) || !payload.dimensions) throw new Error('Format snapshot tidak sesuai kontrak data.');
     const required = ['sales_detail_key','sales_order_id','order_qty','line_total_scaled','unit_price_scaled','unit_price_discount_scaled',...dimensions.map(([,key])=>key)];
@@ -170,6 +191,204 @@
     text('olap-note',`${number.format(rows.length)} detail · ${number.format(full.length)} anggota · ${levels[depth][0]}. ${depth<levels.length-1?'Pilih anggota lalu tekan Drill down.':'Tingkat paling rinci.'} Pesanan unik dihitung per kelompok; jangan menjumlahkannya lintas kelompok.`);
   }
 
+  function setSource(mode) {
+    const labels = {live: 'Terhubung ke database', snapshot: 'Data tersimpan', auth: 'Perlu masuk', unavailable: 'Layanan tidak tersedia'};
+    const label = labels[mode] || labels.unavailable;
+    const meta = (state.data && state.data.meta) || {};
+    const rows = state.rows || [];
+    const chip = $('mode-chip');
+    text('status-text', label);
+    text('sidebar-source', `SUMBER: ${label}`);
+    text('source-title', label);
+    if (mode === 'unavailable') {
+      text('source-description', 'Data live dan snapshot publik tidak dapat dimuat.');
+      text('hero-source', label);
+      text('footer-source', label);
+      text('source-file', 'Sumber tidak tersedia');
+      if (chip) chip.textContent = label;
+      return;
+    }
+    const dates = rows.map(row => row.date).filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort();
+    const metaFirst = meta.dataset_first_date || meta.metrics?.first_date || '';
+    const metaLast = meta.dataset_last_date || meta.metrics?.last_date || '';
+    const first = /^\d{4}-\d{2}-\d{2}$/.test(metaFirst) ? metaFirst : (dates[0] || '—');
+    const last = /^\d{4}-\d{2}-\d{2}$/.test(metaLast) ? metaLast : (dates.at(-1) || '—');
+    const range = first === '—' || last === '—' ? 'tanggal dataset tidak diketahui' : `${first} s.d. ${last}`;
+    const sourceName = meta.source_file || (mode === 'live' ? 'Data Warehouse MySQL lokal' : 'Data Warehouse lokal');
+    const rangeTitle = mode === 'live' ? `Terhubung ke database · ${range}` : mode === 'snapshot' ? `Data tersimpan · ${range}` : `Perlu masuk · data tersimpan · ${range}`;
+    text('source-description', mode === 'auth'
+      ? `API live memerlukan autentikasi · menampilkan snapshot: ${sourceName} · dataset ${range}`
+      : `${sourceName} · dataset ${range} · relasi melalui surrogate key`);
+    text('hero-source', rangeTitle);
+    text('footer-source', rangeTitle);
+    text('source-file', `Sumber: ${sourceName} · dataset ${range}`);
+    if (chip) chip.textContent = rangeTitle;
+    text('hero-months', `${number.format(new Set(rows.map(row => row.month)).size)} bulan transaksi`);
+    const years = [...new Set(rows.map(row => row.year))].sort();
+    text('top-period', `Star Schema · ${years[0] || '—'}–${years.at(-1) || '—'}`);
+    text('audit-source-notes', Array.isArray(meta.notes) ? meta.notes.join(' ') : 'Catatan sumber tidak tersedia.');
+  }
+  function resetOrders() {
+    orders.request++;
+    orders.page = 1; orders.items = []; orders.total = 0; orders.pages = 1;
+    if (orders.controller) { orders.controller.abort(); orders.controller = null; }
+    if (orders.timer) { clearTimeout(orders.timer); orders.timer = null; }
+    const body = $('orders-table');
+    if (body) body.replaceChildren();
+    if ($('orders-total')) text('orders-total', '—');
+    if ($('orders-page-info')) text('orders-page-info', '—');
+    if ($('orders-prev')) $('orders-prev').disabled = true;
+    if ($('orders-next')) $('orders-next').disabled = true;
+    if ($('orders-status')) text('orders-status', 'Pilih filter global lalu buka halaman ini untuk memuat daftar pesanan dari MySQL live.');
+  }
+  function openOrderItems(orderId) {
+    if (!window.K02 || !window.K02.shell || !window.K02.shell.openOrderDrawer) return;
+    const idNum = Number(orderId);
+    const items = state.rows
+      .filter((r) => Number(r.sales_order_id) === idNum)
+      .map((r) => {
+        const p = r.refs.dim_product || {};
+        const c = r.refs.dim_customer || {};
+        const t = r.refs.dim_territory || {};
+        const pr = r.refs.dim_promotion || {};
+        const sh = r.refs.dim_ship_method || {};
+        return {
+          date: r.date,
+          customerLabel: `${c.customer_name || 'Pelanggan Anonim'} (#${r.customerId || 'Unknown'})`,
+          territory: r.territory,
+          regionGroup: t.territory_group || '—',
+          currency: r.currency,
+          shipMethod: sh.ship_method_name || '—',
+          product: p.product_name || 'Produk tidak diketahui',
+          category: r.category,
+          qty: r.order_qty,
+          unitPrice: r.unit_price_scaled,
+          lineTotal: r.line_total_scaled,
+          promo: pr.description || 'No Discount'
+        };
+      });
+    window.K02.shell.openOrderDrawer(orderId, items);
+  }
+  function renderOrderRows(rows) {
+    const body = $('orders-table'); body.replaceChildren();
+    if (!rows.length) { const tr = element('tr'), td = element('td', EMPTY); td.colSpan = 6; tr.append(td); body.append(tr); return; }
+    const fragment = document.createDocumentFragment();
+    for (const row of rows) {
+      const tr = element('tr', undefined, 'order-clickable');
+      tr.dataset.orderId = String(row[1]);
+      tr.title = `Klik untuk membuka rincian item pesanan #${row[1]}`;
+      row.forEach((value, index) => tr.append(element('td', value, index === 0 || index >= 3 ? 'numeric' : undefined)));
+      tr.addEventListener('click', () => openOrderItems(row[1]));
+      fragment.append(tr);
+    }
+    body.append(fragment);
+  }
+  function ordersParams() {
+    const params = new URLSearchParams();
+    const q = ($('orders-search').value || '').replace(/[^0-9]/g, '').slice(0, 20);
+    if (q) params.set('q', q);
+    params.set('page', String(orders.page));
+    params.set('page_size', String(orders.pageSize));
+    const year = $('year-filter').value, region = $('region-filter').value, category = $('category-filter').value;
+    if (year) params.set('year', year);
+    if (region) params.set('region', region);
+    if (category) params.set('category', category);
+    return params;
+  }
+  function loadSnapshotOrders() {
+    const q = ($('orders-search').value || '').replace(/[^0-9]/g, '').slice(0, 20);
+    const map = new Map();
+    for (const r of state.filtered) {
+      const idStr = String(r.sales_order_id);
+      if (q && !idStr.includes(q)) continue;
+      let o = map.get(r.sales_order_id);
+      if (!o) {
+        o = { id: r.sales_order_id, date: r.date, details: 0, units: 0, revenue_scaled: 0 };
+        map.set(r.sales_order_id, o);
+      }
+      o.details += 1;
+      o.units += r.order_qty;
+      o.revenue_scaled += r.line_total_scaled;
+    }
+    const all = [...map.values()].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    orders.total = all.length;
+    orders.pages = Math.max(1, Math.ceil(all.length / orders.pageSize));
+    orders.page = Math.max(1, Math.min(orders.page, orders.pages));
+    const start = (orders.page - 1) * orders.pageSize;
+    orders.items = all.slice(start, start + orders.pageSize);
+    renderOrderRows(orders.items.map((order, index) => [
+      number.format(start + index + 1),
+      String(order.id),
+      String(order.date),
+      number.format(order.details),
+      number.format(order.units),
+      amount(order.revenue_scaled)
+    ]));
+    text('orders-total', number.format(orders.total));
+    text('orders-page-info', `Halaman ${number.format(orders.page)} dari ${number.format(orders.pages)} · ${number.format(orders.total)} pesanan cocok · ${orders.pageSize} per halaman`);
+    $('orders-prev').disabled = orders.page <= 1;
+    $('orders-next').disabled = orders.page >= orders.pages;
+    if ($('orders-source-note')) text('orders-source-note', 'Snapshot anonim · non-PII · klik baris untuk detail');
+    text('orders-status', `${q ? `Pencarian nomor pesanan ${q}` : 'Seluruh pesanan terfilter'} · data anonim (non-PII). Klik baris pesanan untuk rincian produk.`);
+  }
+  async function loadOrders() {
+    const request = ++orders.request;
+    if (orders.controller) orders.controller.abort();
+    orders.controller = new AbortController();
+    if (state.mode === 'snapshot') {
+      loadSnapshotOrders();
+      return;
+    }
+    if (state.mode !== 'live') {
+      orders.items = []; orders.total = 0; orders.pages = 1;
+      renderOrderRows([]);
+      text('orders-total', '—'); text('orders-page-info', '—');
+      $('orders-prev').disabled = true; $('orders-next').disabled = true;
+      text('orders-status', state.mode === 'auth'
+        ? 'Perlu masuk — daftar pesanan memerlukan sesi terautentikasi.'
+        : 'Daftar pesanan belum tersedia karena sumber data belum termuat.');
+      return;
+    }
+    const params = ordersParams();
+    text('orders-status', 'Memuat daftar pesanan dari MySQL live…');
+    const timer = setTimeout(() => { if (orders.controller) orders.controller.abort(); }, 15000);
+    try {
+      const response = await fetch(`${ORDERS_URL}?${params.toString()}`, {cache: 'no-store', credentials: 'same-origin', headers: {Accept: 'application/json'}, signal: orders.controller.signal});
+      if (request !== orders.request) return;
+      if (!response.ok) {
+        renderOrderRows([]);
+        text('orders-total', '—'); text('orders-page-info', '—');
+        $('orders-prev').disabled = true; $('orders-next').disabled = true;
+        text('orders-status', (response.status === 401 || response.status === 403)
+          ? 'AUTHENTICATION REQUIRED — sesi tidak diizinkan memuat daftar pesanan.'
+          : `SERVICE UNAVAILABLE — API daftar pesanan merespons HTTP ${response.status}.`);
+        return;
+      }
+      const payload = await response.json();
+      if (request !== orders.request) return;
+      if (!payload || !Array.isArray(payload.orders) || !Number.isSafeInteger(payload.total) || !Number.isSafeInteger(payload.pages) || !Number.isSafeInteger(payload.page)) throw new Error('Format respons daftar pesanan tidak sesuai.');
+      const valid = payload.orders.every(order => order && Number.isSafeInteger(order.id) && Number.isSafeInteger(order.details) && Number.isSafeInteger(order.units) && Number.isSafeInteger(order.revenue_scaled) && /^\d{4}-\d{2}-\d{2}$/.test(String(order.date)));
+      if (!valid) throw new Error('Baris daftar pesanan tidak valid.');
+      orders.items = payload.orders; orders.total = payload.total; orders.pages = Math.max(1, payload.pages); orders.page = Math.max(1, payload.page);
+      const start = (orders.page - 1) * orders.pageSize;
+      renderOrderRows(orders.items.map((order, index) => [number.format(start + index + 1), String(order.id), String(order.date), number.format(order.details), number.format(order.units), amount(order.revenue_scaled)]));
+      text('orders-total', number.format(orders.total));
+      text('orders-page-info', `Halaman ${number.format(orders.page)} dari ${number.format(orders.pages)} · ${number.format(orders.total)} pesanan cocok · ${orders.pageSize} per halaman`);
+      $('orders-prev').disabled = orders.page <= 1;
+      $('orders-next').disabled = orders.page >= orders.pages;
+      const searched = params.get('q');
+      text('orders-status', `${searched ? `Pencarian nomor pesanan ${searched}` : 'Semua pesanan'} · filter global diterapkan · hanya kolom non-pelanggan yang ditampilkan.`);
+    } catch (error) {
+      if (request !== orders.request) return;
+      if (error.name === 'AbortError') { text('orders-status', 'SERVICE UNAVAILABLE — pemuatan daftar pesanan melewati batas waktu atau dibatalkan.'); return; }
+      renderOrderRows([]);
+      text('orders-total', '—'); text('orders-page-info', '—');
+      $('orders-prev').disabled = true; $('orders-next').disabled = true;
+      text('orders-status', `SERVICE UNAVAILABLE — daftar pesanan gagal dimuat: ${error.message || 'kesalahan tidak diketahui'}.`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   function render() {
     const g=state.groups;const orders=g.orders.size;
     text('kpi-revenue',amount(g.revenue));$('kpi-revenue').dataset.scaled=String(g.revenue);text('kpi-orders',number.format(orders));$('kpi-orders').dataset.value=String(orders);text('kpi-customers',number.format(g.customers.size));$('kpi-customers').dataset.value=String(g.customers.size);text('kpi-aov',amount(orders?g.revenue/orders:0));text('kpi-units-foot',number.format(g.units));text('kpi-orders-per-customer',(g.customers.size?orders/g.customers.size:0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}));text('kpi-discount-estimate',amount(g.estimatedDiscount));text('kpi-promo-details',number.format(state.filtered.filter(r=>Number(r.refs.dim_promotion.discount_pct)>0).length));
@@ -185,19 +404,84 @@
     text('audit-rows',`${number.format(state.filtered.length)} / ${number.format(g.details.size)}`);text('audit-orders',number.format(orders));text('audit-rate',number.format(g.withoutRate.size));text('audit-discount',number.format(g.discountRows));
     text('audit-references',`${number.format(g.missing)} detail memiliki referensi dimensi yang tidak ditemukan; ${number.format(state.filtered.length-g.missing)} detail memiliki tujuh referensi lengkap.`);
     text('audit-unknown',`${number.format(g.unknown)} detail memiliki anggota Unknown. ${[...g.unknownBy].map(([key,value])=>`${key}: ${number.format(value)} detail`).join('; ') || 'Tidak ada anggota Unknown pada detail terpilih.'} Pemeriksaan mencakup ID bisnis negatif, termasuk currency_rate_id=-1 dengan surrogate key positif.`);
-    renderOlap();$('data-content').dataset.details=String(state.filtered.length);$('data-content').dataset.orders=String(orders);$('data-content').dataset.revenueScaled=String(g.revenue);$('data-content').dataset.units=String(g.units);$('data-content').dataset.customers=String(g.customers.size);document.dispatchEvent(new CustomEvent('kel02:render',{detail:{rows:state.filtered,allRows:state.rows,groups:g,filters:{year:$('year-filter').value,region:$('region-filter').value,category:$('category-filter').value}}}));
+    renderOlap();$('data-content').dataset.details=String(state.filtered.length);$('data-content').dataset.orders=String(orders);$('data-content').dataset.revenueScaled=String(g.revenue);$('data-content').dataset.units=String(g.units);$('data-content').dataset.customers=String(g.customers.size);$('data-content').dataset.source=state.mode==='live'?'live':state.mode==='auth'?'auth':state.mode==='snapshot'?'snapshot':'unavailable';document.dispatchEvent(new CustomEvent('kel02:render',{detail:{rows:state.filtered,allRows:state.rows,groups:g,filters:{year:$('year-filter').value,region:$('region-filter').value,category:$('category-filter').value}}}));
   }
   function applyFilters() {
     if(!state.data)return;const year=$('year-filter').value,region=$('region-filter').value,category=$('category-filter').value;state.filtered=state.rows.filter(row=>(!year||row.year===year)&&(!region||row.territory===region)&&(!category||row.category===category));state.groups=summarize(state.filtered);state.path=[];state.selected=null;state.customerPage=0;state.olapPage=0;
-    text('active-filter-count',[year,region,category].filter(Boolean).join(' · ')||'Semua data · tanpa filter');render();
+    text('active-filter-count',[year,region,category].filter(Boolean).join(' · ')||'Semua data · tanpa filter');render();if(state.view==='orders'){orders.page=1;loadOrders();}
   }
   function resetFilters(){['year-filter','region-filter','category-filter'].forEach(id=>{$(id).value='';});$('customer-search').value='';applyFilters();}
   function closeMenu(focus=false){$('sidebar').classList.remove('open');$('sidebar-overlay').hidden=true;$('menu-toggle').setAttribute('aria-expanded','false');if(matchMedia('(max-width: 900px)').matches)$('sidebar').inert=true;if(focus)$('menu-toggle').focus();}
-  function navigate(view){if(!names[view])return;state.view=view;for(const key of Object.keys(names))$('view-'+key).hidden=key!==view;document.querySelectorAll('[data-view]').forEach(button=>{const selected=button.dataset.view===view;button.classList.toggle('active',selected);if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});text('crumb-current',names[view].toUpperCase());document.title=`Kelompok 02 | ${names[view]}`;closeMenu();if(view==='olap')renderOlap();document.dispatchEvent(new CustomEvent('kel02:view-change',{detail:{view}}));}
+  function navigate(view){if(!names[view])return;state.view=view;document.body.classList.toggle('olap-native-mode',view==='olap');for(const key of Object.keys(names))$('view-'+key).hidden=key!==view;document.querySelectorAll('[data-view]').forEach(button=>{const selected=button.dataset.view===view;button.classList.toggle('active',selected);if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});text('crumb-current',names[view].toUpperCase());document.title=`Kelompok 02 | ${names[view]}`;closeMenu();if(view==='olap')renderOlap();if(view==='orders')loadOrders();}
   function fixed(scaled){const sign=scaled<0?'-':'';const value=Math.abs(scaled);return `${sign}${Math.floor(value/SCALE)}.${String(value%SCALE).padStart(4,'0')}`;}
   function csvCell(value){let out=String(value??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(out)||/^[\t\r\n]/.test(out))out="'"+out;return '"'+out.replaceAll('"','""')+'"';}
   function exportCsv(){if(!state.data)return;const header=['sales_detail_key','sales_order_id','tanggal','tahun','produk','kategori','customer_id','pelanggan','wilayah','promosi','referensi_kurs','metode_kirim','order_qty','unit_price','unit_price_discount','line_total'];const lines=[header.map(csvCell).join(',')];for(const row of state.filtered)lines.push([row.sales_detail_key,row.sales_order_id,row.date,row.year,row.refs.dim_product.product_name,row.category,row.customerId||'Unknown',row.refs.dim_customer.customer_name,row.territory,row.refs.dim_promotion.description,row.currency,row.refs.dim_ship_method.ship_method_name,row.order_qty,fixed(row.unit_price_scaled),fixed(row.unit_price_discount_scaled),fixed(row.line_total_scaled)].map(csvCell).join(','));const blob=new Blob(['\uFEFF'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});const link=element('a');link.href=URL.createObjectURL(blob);link.download='kelompok-2-penjualan-terfilter.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000);}
-  async function load(){const request=++state.request;if(controller)controller.abort();controller=new AbortController();state.data=null;state.rows=[];state.filtered=[];state.groups=null;$('data-content').hidden=true;$('error-banner').hidden=true;$('data-content').setAttribute('aria-busy','true');['export-button','sidebar-export'].forEach(id=>{$(id).disabled=true;});text('status-text','MEMUAT DATA');const timer=setTimeout(()=>controller.abort(),60000);try{const response=await fetch(SNAPSHOT_URL,{cache:'no-cache',credentials:'same-origin',signal:controller.signal});if(!response.ok)throw new Error(`Sumber data tidak tersedia (HTTP ${response.status}).`);const payload=await response.json();const rows=validate(payload);if(request!==state.request)return;state.data=payload;state.rows=rows;populateFilters();applyFilters();const meta=payload.meta;const label='Snapshot publik anonim';text('status-text','DATA SNAPSHOT');text('sidebar-source',`SUMBER: ${label.toUpperCase()}`);text('source-title',label);text('source-description',`${meta.source_file||'Data Warehouse lokal'} · relasi melalui surrogate key`);text('hero-source',label);text('footer-source',label);text('source-file',`Sumber: ${meta.source_file||'Data Warehouse lokal'}`);text('source-hash','Nama dan nomor akun pelanggan tidak dipublikasikan');text('hero-months',`${number.format(new Set(rows.map(row=>row.month)).size)} bulan transaksi`);const years=[...new Set(rows.map(row=>row.year))].sort();text('top-period',`PERIODE DATA · ${years[0]||'—'}–${years.at(-1)||'—'}`);if(Array.isArray(meta.notes))text('audit-source-notes',meta.notes.join(' '));$('data-content').hidden=false;['export-button','sidebar-export'].forEach(id=>{$(id).disabled=false;});}catch(error){if(request!==state.request)return;text('status-text','DATA GAGAL DIMUAT');text('error-message',error.name==='AbortError'?'Pemuatan snapshot melewati batas waktu. Periksa koneksi internet lalu coba lagi.':error instanceof SyntaxError?'Respons sumber bukan JSON yang valid. Coba muat ulang halaman atau periksa file snapshot publik.':error.message||'Pemuatan data gagal. Periksa server lokal.');$('error-banner').hidden=false;}finally{clearTimeout(timer);if(request===state.request)$('data-content').setAttribute('aria-busy','false');}}
+  async function fetchPayload(url, request, timeoutMs, cache, transform) {
+    const local = new AbortController();
+    const timer = setTimeout(() => local.abort(), timeoutMs);
+    let abortedByParent = false;
+    const parentSignal = controller.signal;
+    const onParentAbort = () => { abortedByParent = true; local.abort(); };
+    if (parentSignal.aborted) local.abort(); else parentSignal.addEventListener('abort', onParentAbort, {once: true});
+    try {
+      const response = await fetch(url, {cache, credentials: 'same-origin', headers: {Accept: 'application/json'}, signal: local.signal});
+      if (!response.ok) { const error = new Error(`HTTP ${response.status}`); error.status = response.status; throw error; }
+      const payload = await response.json();
+      if (request !== state.request) return null;
+      let out = payload;
+      if (transform) { state.data = payload; state.rows = []; out = transform(payload); state.data = null; }
+      return out;
+    } catch (error) {
+      if (abortedByParent && parentSignal.aborted) { const cancel = new Error('cancelled'); cancel.cancelled = true; throw cancel; }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      parentSignal.removeEventListener('abort', onParentAbort);
+    }
+  }
+  async function load(){
+    const request=++state.request;if(controller)controller.abort();controller=new AbortController();
+    resetOrders();state.mode=null;state.data=null;state.rows=[];state.filtered=[];state.groups=null;
+    $('data-content').hidden=true;$('error-banner').hidden=true;$('data-content').setAttribute('aria-busy','true');['export-button','sidebar-export'].forEach(id=>{$(id).disabled=true;});text('status-text','MEMUAT DATA');
+    let mode='unavailable', payload=null, rows=null, liveFailure='none';
+    try {
+      try {
+        const live=await fetchPayload(LIVE_URL,request,LIVE_TIMEOUT_MS,'no-store',data=>{anonymizeCustomers(data);return {data,rows:validate(data)};});
+        if(request!==state.request)return;
+        if(live){payload=live.data;rows=live.rows;mode='live';}
+      } catch(error) {
+        if(request!==state.request)return;
+        if(error.cancelled)return;
+        liveFailure=(error && error.status===401)?'auth':'unavailable';
+      }
+      if(!payload){
+        try {
+          const snap=await fetchPayload(SNAPSHOT_URL,request,60000,'no-cache',null);
+          if(request!==state.request)return;
+          if(snap){payload=snap;rows=validate(snap);mode=liveFailure==='auth'?'auth':'snapshot';}
+        } catch(error) {
+          if(request!==state.request)return;
+          if(error.cancelled)return;
+          const detail=error.name==='AbortError'?'Pemuatan snapshot melewati batas waktu. Periksa koneksi lalu coba lagi.':error instanceof SyntaxError?'Respons sumber bukan JSON yang valid. Coba muat ulang halaman atau periksa file snapshot publik.':`Sumber data tidak tersedia (${error.message||'kesalahan tidak diketahui'}).`;
+          state.mode='unavailable';setSource('unavailable');
+          text('error-message',detail);$('error-banner').hidden=false;
+          return;
+        }
+      }
+      state.mode=mode;state.data=payload;state.rows=rows;
+      populateFilters();applyFilters();
+      setSource(mode);
+      $('data-content').hidden=false;['export-button','sidebar-export'].forEach(id=>{$(id).disabled=false;});
+      if(mode==='live'||mode==='auth')text('source-hash',`Sumber live: ${(payload.meta&&payload.meta.source_file)||'Data Warehouse MySQL lokal'} · mode ${mode.toUpperCase()}`);
+      else text('source-hash','Nama dan nomor akun pelanggan tidak dipublikasikan');
+    } catch(error) {
+      if(request!==state.request||error.cancelled)return;
+      state.mode='unavailable';setSource('unavailable');
+      text('error-message',error.message||'Pemuatan data gagal. Periksa server lokal.');$('error-banner').hidden=false;
+    } finally {
+      if(request===state.request)$('data-content').setAttribute('aria-busy','false');
+    }
+  }
   document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.view)));
   document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.jump)));
   ['year-filter','region-filter','category-filter'].forEach(id=>$(id).addEventListener('change',applyFilters));['reset-button','sidebar-reset'].forEach(id=>$(id).addEventListener('click',resetFilters));['export-button','sidebar-export'].forEach(id=>$(id).addEventListener('click',exportCsv));
@@ -205,7 +489,7 @@
   $('menu-toggle').setAttribute('aria-controls','sidebar');$('menu-toggle').setAttribute('aria-expanded','false');$('menu-toggle').addEventListener('click',()=>{const open=!$('sidebar').classList.contains('open');if(open){$('sidebar').inert=false;$('sidebar').classList.add('open');$('sidebar-overlay').hidden=false;$('menu-toggle').setAttribute('aria-expanded','true');$('sidebar').querySelector('button').focus();}else closeMenu(true);});$('sidebar-overlay').addEventListener('click',()=>closeMenu(true));
   document.addEventListener('keydown',event=>{if(!$('sidebar').classList.contains('open'))return;if(event.key==='Escape'){event.preventDefault();closeMenu(true);}if(event.key==='Tab'){const controls=[...$('sidebar').querySelectorAll('button:not(:disabled),a[href]')];const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
   const mobile=matchMedia('(max-width: 900px)');const syncMobile=()=>{if(!mobile.matches){$('sidebar').inert=false;closeMenu();}else if(!$('sidebar').classList.contains('open'))$('sidebar').inert=true;};mobile.addEventListener('change',syncMobile);syncMobile();
-  $('retry-button').addEventListener('click',()=>load());document.querySelectorAll('.table-scroller').forEach(node=>{node.tabIndex=0;node.setAttribute('role','region');node.setAttribute('aria-label','Tabel dapat digulir horizontal');});
+  $('retry-button').addEventListener('click',()=>load());$('orders-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(orders.timer)clearTimeout(orders.timer);orders.page=1;loadOrders();}});$('orders-search').addEventListener('input',()=>{const input=$('orders-search');const clean=input.value.replace(/[^0-9]/g,'').slice(0,20);if(input.value!==clean)input.value=clean;if(orders.timer)clearTimeout(orders.timer);orders.timer=setTimeout(()=>{orders.page=1;if(state.view==='orders')loadOrders();},220);});$('orders-prev').addEventListener('click',()=>{if(orders.page>1){orders.page--;loadOrders();}});$('orders-next').addEventListener('click',()=>{if(orders.page<orders.pages){orders.page++;loadOrders();}});document.querySelectorAll('.table-scroller').forEach(node=>{node.tabIndex=0;node.setAttribute('role','region');node.setAttribute('aria-label','Tabel dapat digulir horizontal');});
   const note=element('p','Nilai penjualan dalam satuan sumber; tidak dikonversi ke mata uang lain.','summary-note');$('kpi-revenue').closest('.kpi-grid').after(note);
   navigate('overview');load();
 })();

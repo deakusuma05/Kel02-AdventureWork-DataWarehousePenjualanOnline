@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Kelompok 02 sanitized Mondrian/JPivot web application descriptor.
+
+  - Arbitrary-MDX servlet (/mdxquery), XMLA servlet (/xmla), and vulnerable
+    Apache FOP PrintServlet are intentionally NOT declared.
+  - Default-deny (/*) protects testpage.jsp and any non-public path behind
+    role kel02-olap (FORM authentication).
+  - Public interactive OLAP View (/view.jsp + static JPivot/WCF assets +
+    allowlisted export.jsp / print.jsp / DisplayChart / GetChart / index)
+    has NO <auth-constraint> element so visitors can inspect and interact
+    with all 17 native JPivot controls on the 9 allowlisted preset queries
+    WITHOUT a login wall during testing/evaluation, while MySQL stays
+    read-only and customer identities stay pseudonymized (non-PII).
+    (Note: in Servlet 3.1 an empty <auth-constraint/> means DENY ALL / 403;
+    omitting <auth-constraint> is required to allow unauthenticated access.)
+-->
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+         version="3.1">
+
+  <display-name>Kelompok 02 OLAP</display-name>
+
+  <context-param>
+    <param-name>contextFactory</param-name>
+    <param-value>com.tonbeller.wcf.controller.RequestContextFactoryImpl</param-value>
+  </context-param>
+
+  <filter>
+    <filter-name>JPivotController</filter-name>
+    <filter-class>com.tonbeller.wcf.controller.RequestFilter</filter-class>
+    <init-param>
+      <param-name>errorJSP</param-name>
+      <param-value>/error.jsp</param-value>
+    </init-param>
+    <init-param>
+      <param-name>busyJSP</param-name>
+      <param-value>/busy.jsp</param-value>
+    </init-param>
+  </filter>
+  <filter-mapping>
+    <filter-name>JPivotController</filter-name>
+    <url-pattern>/testpage.jsp</url-pattern>
+  </filter-mapping>
+  <!-- view.jsp (pivot utama) also uses wcf/jp tags: without this mapping the
+       WCF thread-local context is empty and the page fails with
+       EmptyThreadLocalStackException. -->
+  <filter-mapping>
+    <filter-name>JPivotController</filter-name>
+    <url-pattern>/view.jsp</url-pattern>
+  </filter-mapping>
+
+  <listener>
+    <listener-class>mondrian.web.taglib.Listener</listener-class>
+  </listener>
+  <listener>
+    <listener-class>com.tonbeller.tbutils.res.ResourcesFactoryContextListener</listener-class>
+  </listener>
+
+  <!-- jfreechart provided servlet -->
+  <servlet>
+    <servlet-name>DisplayChart</servlet-name>
+    <servlet-class>org.jfree.chart.servlet.DisplayChart</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>GetChart</servlet-name>
+    <servlet-class>com.tonbeller.jpivot.chart.GetChart</servlet-class>
+  </servlet>
+  <!-- The legacy PDF PrintServlet depends on end-of-life Apache FOP 0.94
+       (CVE-2017-5661). It is removed; spreadsheet export is provided by the
+       allowlisted export.jsp page using the JPivot XLS stylesheet only. -->
+
+  <servlet-mapping>
+    <servlet-name>DisplayChart</servlet-name>
+    <url-pattern>/DisplayChart</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>GetChart</servlet-name>
+    <url-pattern>/GetChart</url-pattern>
+  </servlet-mapping>
+
+  <!-- ================================================================= -->
+  <!-- Default-deny: testpage.jsp and unlisted paths need kel02-olap.    -->
+  <!-- ================================================================= -->
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Kelompok 02 OLAP protected surface</web-resource-name>
+      <url-pattern>/*</url-pattern>
+    </web-resource-collection>
+    <auth-constraint>
+      <role-name>kel02-olap</role-name>
+    </auth-constraint>
+    <user-data-constraint>
+      <!-- Loopback origin only; TLS is terminated at the tunnel/proxy. -->
+      <transport-guarantee>NONE</transport-guarantee>
+    </user-data-constraint>
+  </security-constraint>
+
+  <!-- ================================================================= -->
+  <!-- Public interactive OLAP View (NO <auth-constraint> = allow all).  -->
+  <!-- Covers GET & POST on view.jsp so drill, toolbar, charts, Excel &  -->
+  <!-- PDF print work without a login wall during evaluation.            -->
+  <!-- ================================================================= -->
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>Public interactive OLAP View</web-resource-name>
+      <url-pattern>/view.jsp</url-pattern>
+      <url-pattern>/index.jsp</url-pattern>
+      <url-pattern>/index.html</url-pattern>
+      <url-pattern>/kel02-olap.html</url-pattern>
+      <url-pattern>/export.jsp</url-pattern>
+      <url-pattern>/print.jsp</url-pattern>
+      <url-pattern>/DisplayChart</url-pattern>
+      <url-pattern>/GetChart</url-pattern>
+      <url-pattern>/jpivot/*</url-pattern>
+      <url-pattern>/wcf/*</url-pattern>
+      <url-pattern>/css/*</url-pattern>
+      <url-pattern>/kel02-theme.css</url-pattern>
+      <url-pattern>/olap-inspector.js</url-pattern>
+    </web-resource-collection>
+    <user-data-constraint>
+      <transport-guarantee>NONE</transport-guarantee>
+    </user-data-constraint>
+  </security-constraint>
+
+  <login-config>
+    <auth-method>FORM</auth-method>
+    <realm-name>Kelompok 02 OLAP</realm-name>
+    <form-login-config>
+      <form-login-page>/login.html</form-login-page>
+      <form-error-page>/login-error.html</form-error-page>
+    </form-login-config>
+  </login-config>
+
+  <security-role>
+    <role-name>kel02-olap</role-name>
+  </security-role>
+
+  <session-config>
+    <session-timeout>30</session-timeout>
+    <cookie-config>
+      <http-only>true</http-only>
+    </cookie-config>
+    <tracking-mode>COOKIE</tracking-mode>
+  </session-config>
+
+  <welcome-file-list>
+    <welcome-file>index.html</welcome-file>
+  </welcome-file-list>
+
+</web-app>

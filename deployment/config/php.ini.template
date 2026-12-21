@@ -1,0 +1,39 @@
+; Kelompok 02 - php.ini for the isolated static PHP 8.4.23 (CLI + FPM).
+; Rendered by scripts/configure.sh.
+[PHP]
+engine = On
+expose_php = Off
+display_errors = Off
+display_startup_errors = Off
+log_errors = On
+error_reporting = E_ALL & ~E_DEPRECATED
+memory_limit = 256M
+max_execution_time = 30
+max_input_time = 30
+post_max_size = 2M
+upload_max_filesize = 2M
+date.timezone = UTC
+default_charset = "UTF-8"
+
+[Session]
+session.save_handler = files
+session.save_path = @APP_ROOT@/runtime/php/sessions
+session.use_strict_mode = 1
+session.use_only_cookies = 1
+session.cookie_httponly = 1
+session.cookie_samesite = "Lax"
+session.cookie_secure = 0
+session.gc_maxlifetime = 1800
+
+[opcache]
+opcache.enable = 1
+opcache.enable_cli = 0
+opcache.validate_timestamps = 1
+opcache.revalidate_freq = 2
+
+[MySQLi]
+mysqli.default_port = @DB_PORT@
+
+[Pdo_mysql]
+; The application connects over TCP to DW_HOST:DW_PORT (config/kel02.env):
+; the isolated local instance or an existing MySQL server. No fixed socket.

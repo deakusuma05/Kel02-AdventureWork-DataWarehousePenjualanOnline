@@ -1,0 +1,30 @@
+-- PB-06: Distribusi menurut mata uang tujuan dan kelengkapan referensi kurs.
+-- READ-ONLY. Nilai pada satuan sumber; tanpa konversi mata uang.
+-- Reference tanpa rate harus tetap "tanpa referensi", JANGAN dimasukkan ke USD
+-- walau baris fallback memuat USD.
+USE adventureworks_dw_haura_bersih;
+-- Ringkas per status referensi.
+SELECT c.rate_status,
+       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
+       COUNT(*) AS details,
+       ROUND(SUM(f.line_total), 4) AS sales_amount
+FROM v_online_sales_cube f
+JOIN v_dim_currency_cube c ON c.currency_key = f.currency_key
+GROUP BY c.rate_status
+ORDER BY c.rate_status;
+
+-- Rincian kode tujuan yang diketahui (Q7b).
+SELECT c.rate_status, c.to_currency_code,
+       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
+       ROUND(SUM(f.line_total), 4) AS sales_amount
+FROM v_online_sales_cube f
+JOIN v_dim_currency_cube c ON c.currency_key = f.currency_key
+GROUP BY c.rate_status, c.to_currency_code
+ORDER BY c.rate_status, c.to_currency_code;
+
+-- Konsistensi: satu pesanan tidak boleh punya status referensi bertentangan.
+SELECT f.sales_order_id, COUNT(DISTINCT c.rate_status) AS statuses
+FROM v_online_sales_cube f
+JOIN v_dim_currency_cube c ON c.currency_key = f.currency_key
+GROUP BY f.sales_order_id
+HAVING COUNT(DISTINCT c.rate_status) > 1;

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-20",
+  "source_documents": [
+    "README.md",
+    "docs/piagam-proyek.md",
+    "laporan/pekan-10.md",
+    "laporan/PETA-PERTANYAAN-BISNIS-Q1-Q7.md"
+  ],
+  "notes": [
+    "PB adalah penomoran bisnis utama; Q adalah ID teknis lama yang urutannya berbeda.",
+    "Q0 adalah baseline (KPI ringkasan), bukan pertanyaan bisnis.",
+    "Q7b adalah rincian PB-06 (distribusi mata uang dan kelengkapan kurs).",
+    "Alias ditentukan dari ISI query, bukan dari nomor file."
+  ],
+  "items": [
+    {
+      "id": "PB-01",
+      "title": "Bagaimana perkembangan nilai transaksi online setiap bulan?",
+      "anchor": "pb-01",
+      "legacy_query_ids": ["Q1"],
+      "api": "tren",
+      "jpivot_query": "kel02-01_query",
+      "measures": ["Sales Amount", "Order Quantity", "Distinct Orders"],
+      "levels": ["Tanggal.Kalender.Bulan"],
+      "sql_comparison": "olap/sql/pembanding/pb-01.sql.txt",
+      "status": "PASS"
+    },
+    {
+      "id": "PB-02",
+      "title": "Produk dan kategori mana yang memberikan kontribusi nilai terbesar?",
+      "anchor": "pb-02",
+      "legacy_query_ids": ["Q2"],
+      "api": "produk_top",
+      "jpivot_query": "kel02-02_query",
+      "measures": ["Sales Amount", "Order Quantity"],
+      "levels": ["Produk.Katalog.Kategori", "Produk.Katalog.Subkategori", "Produk.Katalog.Produk"],
+      "sql_comparison": "olap/sql/pembanding/pb-02.sql.txt",
+      "status": "PASS"
+    },
+    {
+      "id": "PB-03",
+      "title": "Pelanggan mana yang memiliki nilai transaksi terbesar?",
+      "anchor": "pb-03",
+      "legacy_query_ids": ["Q4"],
+      "api": "pelanggan_top",
+      "jpivot_query": "kel02-03_query",
+      "measures": ["Sales Amount", "Distinct Orders"],
+      "levels": ["Pelanggan.Profil.Pelanggan"],
+      "sql_comparison": "olap/sql/pembanding/pb-03.sql.txt",
+      "status": "PASS"
+    },
+    {
+      "id": "PB-04",
+      "title": "Wilayah penjualan mana yang memberikan kontribusi tertinggi?",
+      "anchor": "pb-04",
+      "legacy_query_ids": ["Q3"],
+      "api": "wilayah",
+      "jpivot_query": "kel02-04_query",
+      "measures": ["Sales Amount", "Distinct Orders"],
+      "levels": ["Wilayah.Geografi.Grup", "Wilayah.Geografi.Wilayah"],
+      "sql_comparison": "olap/sql/pembanding/pb-04.sql.txt",
+      "status": "PASS"
+    },
+    {
+      "id": "PB-05",
+      "title": "Bagaimana kontribusi transaksi berdasarkan jenis promosi?",
+      "anchor": "pb-05",
+      "legacy_query_ids": ["Q5"],
+      "api": "promosi",
+      "jpivot_query": "kel02-05_query",
+      "measures": ["Sales Amount", "Distinct Orders", "Promo Discount Estimate Raw"],
+      "levels": ["Promosi.Penawaran.Penawaran"],
+      "sql_comparison": "olap/sql/pembanding/pb-05.sql.txt",
+      "status": "PASS"
+    },
+    {
+      "id": "PB-06",
+      "title": "Bagaimana distribusi transaksi menurut mata uang dan kelengkapan referensi kurs?",
+      "anchor": "pb-06",
+      "legacy_query_ids": ["Q7", "Q7b"],
+      "api": "kurs",
+      "jpivot_query": "kel02-06_query",
+      "measures": ["Distinct Orders", "Sales Amount", "Orders Without CurrencyRate"],
+      "levels": ["Kurs.Referensi.Status Kurs", "Kurs.Referensi.Kode Tujuan", "Kurs.Referensi.ID Kurs"],
+      "sql_comparison": "olap/sql/pembanding/pb-06.sql.txt",
+      "status": "PASS"
+    },
+    {
+      "id": "PB-07",
+      "title": "Metode pengiriman apa yang paling banyak digunakan?",
+      "anchor": "pb-07",
+      "legacy_query_ids": ["Q6"],
+      "api": "kirim",
+      "jpivot_query": "kel02-07_query",
+      "measures": ["Distinct Orders", "Sales Amount"],
+      "levels": ["Pengiriman.Layanan.Metode"],
+      "sql_comparison": "olap/sql/pembanding/pb-07.sql.txt",
+      "status": "PASS"
+    }
+  ]
+}

@@ -78,9 +78,12 @@
       plot.append(svg('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'#647f9e','font-size':11},compact.format(max*i/4/SCALE)));
     }
     const xpos=i=>periods.length===1?(left+right)/2:left+(right-left)*i/(periods.length-1);
+    const step=Math.max(1,Math.ceil(periods.length/7));
     for (let i=0;i<periods.length;i++){
-      if(i===0||i===periods.length-1||i%Math.max(1,Math.ceil(periods.length/7))===0)
-        plot.append(svg('text',{x:xpos(i),y:275,'text-anchor':'middle',fill:'#647f9e','font-size':11},periods[i]));
+      const isLast=i===periods.length-1;
+      const isRegular=i%step===0&&(periods.length-1-i)>=Math.ceil(step/2);
+      if(i===0||isLast||isRegular)
+        plot.append(svg('text',{x:xpos(i),y:275,'text-anchor':isLast?'end':i===0?'start':'middle',fill:'#647f9e','font-size':11},periods[i]));
     }
     for (const [index,cat] of visibleCats.entries()) {
       const label=el('label',undefined,'upgrade-legend-item');
@@ -142,164 +145,80 @@
     renderCategoryChart(latest.rows);
     renderPromo(latest.rows);
     renderInsights(latest);
-    if(!live.connected)renderSnapshotQuery();
     // Yearly MDX evidence intentionally withheld until corresponding runtime screenshots exist.
   });
 
-  // Per-query snapshot materialization. This runs even when Mondrian XMLA is not configured.
-  // These are browser aggregations of the fact snapshot, never mislabeled as executed MDX.
-  const QUERY_SPECS=Object.freeze({
-    summary:{title:'Q0 — Ringkasan cube',label:'Keseluruhan filter aktif'},
-    year:{title:'Q1 — Penjualan per tahun',label:'Tahun'},
-    category:{title:'Q2 — Penjualan per kategori',label:'Kategori'},
-    top_products:{title:'Q2 — 10 produk dengan penjualan tertinggi',label:'Produk'},
-    customer_type:{title:'Q4 — Pelanggan berdasarkan tipe',label:'Tipe pelanggan'},
-    region:{title:'Q3 — Penjualan per grup wilayah',label:'Grup wilayah'},
-    promo:{title:'Q5 — Penjualan menurut kategori promosi',label:'Kategori promosi'},
-    currency:{title:'Q7 — Kelengkapan referensi kurs',label:'Status kurs'},
-    ship:{title:'Q6 — Penjualan per metode pengiriman',label:'Metode pengiriman'}
-  });
-  function groupedForQuery(rows, queryId){
-    const groups=new Map();
-    const getKey=(r)=>{
-      switch(queryId){
-        case 'year': return [r.year,r.year];
-        case 'category':return [r.category,r.category];
-        case 'top_products':return [String(r.refs.dim_product.product_id??r.product_key),r.refs.dim_product.product_name||'Produk tidak diketahui'];
-        case 'customer_type':return [r.refs.dim_customer.customer_type||'Tidak diketahui',r.refs.dim_customer.customer_type||'Tidak diketahui'];
-        case 'region':return [r.refs.dim_territory.territory_group||'Tidak diketahui',r.refs.dim_territory.territory_group||'Tidak diketahui'];
-        case 'promo':return [r.refs.dim_promotion.category||'Tidak diketahui',r.refs.dim_promotion.category||'Tidak diketahui'];
-        case 'currency':return [r.hasRate?'yes':'no',r.hasRate?'Dengan referensi kurs':'Tanpa referensi kurs'];
-        case 'ship':return [String(r.refs.dim_ship_method.ship_method_id??r.ship_method_key),r.refs.dim_ship_method.ship_method_name||'Tidak diketahui'];
-        default:return ['all','Seluruh data terpilih'];
-      }
-    };
-    for(const r of rows){
-      const [key,label]=getKey(r);let g=groups.get(key);
-      if(!g){g={label,orders:new Set(),customers:new Set(),missingRate:new Set(),revenue:0,units:0,details:0,promoEstimate:0};groups.set(key,g);}
-      g.orders.add(r.sales_order_id);
-      if(r.customerId)g.customers.add(r.customerId);
-      if(!r.hasRate)g.missingRate.add(r.sales_order_id);
-      g.revenue+=r.line_total_scaled;
-      g.units+=r.order_qty;
-      g.details++;
-      // Program-discount estimate, NOT the actual discount applied at checkout.
-      g.promoEstimate+=r.line_total_scaled*(Number(r.refs.dim_promotion.discount_pct)||0);
-    }
-    let values=[...groups.values()];
-    if(queryId==='year')values.sort((a,b)=>a.label.localeCompare(b.label,'id',{numeric:true}));
-    else values.sort((a,b)=>b.revenue-a.revenue || a.label.localeCompare(b.label,'id'));
-    if(queryId==='top_products')values=values.slice(0,10);
-    return values;
-  }
-  function snapshotSpec(queryId){
-    switch(queryId){
-      case 'summary':return [['Detail fakta',g=>count.format(g.details)],['Pesanan unik',g=>count.format(g.orders.size)],['Unit terjual',g=>count.format(g.units)],['Nilai penjualan',g=>amount(g.revenue)]];
-      case 'year':case 'region':case 'ship':return [['Nilai penjualan',g=>amount(g.revenue)],['Pesanan unik',g=>count.format(g.orders.size)]];
-      case 'category':case 'top_products':return [['Nilai penjualan',g=>amount(g.revenue)],['Unit terjual',g=>count.format(g.units)]];
-      case 'customer_type':return [['Nilai penjualan',g=>amount(g.revenue)],['Pelanggan aktif',g=>count.format(g.customers.size)]];
-      case 'promo':return [['Nilai penjualan',g=>amount(g.revenue)],['Estimasi diskon program',g=>amount(g.promoEstimate)]];
-      case 'currency':return [['Pesanan unik',g=>count.format(g.orders.size)],['Tanpa referensi kurs',g=>count.format(g.missingRate.size)]];
-      default:return [];
-    }
-  }
-  function renderSnapshotQuery(){
-    const queryId=$('olap-live-query').value;
-    const spec=QUERY_SPECS[queryId];
-    const rows=latest?.rows;
-    if(!spec)return;
-    $('olap-query-result-title').textContent=spec.title;
-    const head=$('olap-live-head'),body=$('olap-live-body');
-    head.replaceChildren();body.replaceChildren();
-    const columns=snapshotSpec(queryId);
-    const header=el('tr');
-    header.append(el('th',spec.label));
-    for(const [label] of columns)header.append(el('th',label));
-    head.append(header);
-    if(!rows){
-      const tr=el('tr'),td=el('td','Menunggu data snapshot...');td.colSpan=columns.length+1;tr.append(td);body.append(tr);
-      $('olap-query-result-meta').textContent='Data belum selesai dimuat.';
-    }else{
-      const groups=groupedForQuery(rows,queryId);
-      if(!groups.length){const tr=el('tr'),td=el('td','Tidak ada transaksi yang cocok dengan filter.');td.colSpan=columns.length+1;tr.append(td);body.append(tr);}
-      for(const group of groups){
-        const tr=el('tr');tr.append(el('td',group.label));
-        for(const [,fn] of columns)tr.append(el('td',fn(group),'numeric'));
-        body.append(tr);
-      }
-      const filters=latest.filters||{};
-      const active=[filters.year,filters.region,filters.category].filter(Boolean);
-      $('olap-query-result-meta').textContent=`${count.format(groups.length)} baris hasil · ${count.format(rows.length)} detail · Filter: ${active.join(' / ')||'Semua data'} · Dihitung dari snapshot anonim, bukan eksekusi MDX.`;
-    }
-    result.hidden=false;
-    result.dataset.source='snapshot';
-    live.connected=false;
-  }
-
-  // Auto-OLAP: snapshot works without infrastructure. Live MDX is optional and verified by executing a whitelisted aggregate query.
-  const live={configured:false,connected:false,statusAt:0,seq:0,busy:false};
-  const status=$('olap-live-state'), message=$('olap-live-message'), result=$('olap-live-results'), source=$('olap-auto-source');
-  const setState=(label,detail,connected=false)=>{status.textContent=label;status.classList.toggle('connected',connected);message.textContent=detail;source.textContent=connected?'Sumber hasil tabel ini: server Mondrian XMLA':'Sumber eksplorasi: snapshot anonim (otomatis)';};
+  // The live integration is **disabled unless a secure remote XMLA endpoint is configured**.
+  // A Vercel function is the intermediary; never send XMLA credentials to the browser.
+  const live={configured:false,local:false,busy:false};
+  const status=$('olap-live-state'), message=$('olap-live-message'), result=$('olap-live-results');
+  const setState=(label,explain,active)=>{status.textContent=label;status.classList.toggle('connected',Boolean(active));message.textContent=explain;};
   const localName=node=>(node.localName||node.nodeName||'').replace(/^.*:/,'');
   const children=(node,name)=>[...(node?.children||[])].filter(child=>localName(child)===name);
   const first=(node,name)=>children(node,name)[0];
   const descendants=(node,name)=>[...(node?.getElementsByTagName('*')||[])].filter(child=>localName(child)===name);
+  async function checkLive(){
+    $('olap-live-run').disabled=true;
+    live.configured=false;
+    setState('MEMERIKSA','Memeriksa konfigurasi gateway OLAP ...',false);
+    try{
+      const res=await fetch('/api/olap/status',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});
+      if(!res.ok)throw Error('Endpoint gateway OLAP belum diterbitkan');
+      const info=await res.json();
+      if(info.mode!=='mondrian-xmla'||info.configured!==true)throw Error('Gateway belum memiliki koneksi XMLA HTTPS yang lengkap');
+      live.configured=true;live.local=info.local===true;
+      $('olap-live-run').disabled=false;
+      setState('SIAP DIUJI',live.local?'Gateway lokal tersedia. Klik Jalankan MDX untuk menguji Mondrian.':'Konfigurasi gateway HTTPS tersedia. Jalankan MDX untuk membuktikan koneksi dan hasil server.',false);
+    }catch(error){
+      setState('SNAPSHOT SAJA',`${error.message}. Eksplorasi snapshot tetap dapat digunakan.`,false);
+    }
+  }
   function parseXmla(xml){
-    const doc=new DOMParser().parseFromString(xml,'application/xml');
-    if(descendants(doc,'parsererror').length||descendants(doc,'Fault').length)throw Error('Hasil server MDX tidak valid');
-    const axes=descendants(doc,'Axis');
-    const tuples=axis=>axis?descendants(first(axis,'Tuples')||axis,'Tuple'):[];
-    const label=t=>descendants(t,'Caption').map(n=>n.textContent).filter(Boolean).join(' / ')||descendants(t,'UName').map(n=>n.textContent).join(' / ')||'Nilai';
-    const cols=tuples(axes.find(a=>a.getAttribute('name')==='Axis0')).map(label);
-    const rows=tuples(axes.find(a=>a.getAttribute('name')==='Axis1')).map(label);
-    if(!cols.length)throw Error('Tidak ada measure pada Axis0');
+    const documentXML=new DOMParser().parseFromString(xml,'application/xml');
+    if(descendants(documentXML,'parsererror').length)throw Error('XMLA tidak mengembalikan dokumen XML yang valid');
+    const fault=descendants(documentXML,'Fault')[0];
+    if(fault)throw Error('Server XMLA mengembalikan kesalahan saat menjalankan MDX');
+    const axes=descendants(documentXML,'Axis');
+    const axis0=axes.find(x=>x.getAttribute('name')==='Axis0');
+    const axis1=axes.find(x=>x.getAttribute('name')==='Axis1');
+    const axisTuples=axis=>axis?descendants(first(axis,'Tuples')||axis,'Tuple'):[];
+    const label=tuple=>descendants(tuple,'Caption').map(e=>e.textContent).filter(Boolean).join(' / ')||descendants(tuple,'UName').map(e=>e.textContent).join(' / ')||'Ukuran';
+    const cols=axisTuples(axis0).map(label);
+    const rows=axisTuples(axis1).map(label);
+    if(!cols.length)throw Error('Tidak ditemukan anggota ukuran pada Axis0 XMLA');
     if(!rows.length)rows.push('Total cube');
     const cells=new Map();
-    for(const cell of descendants(doc,'Cell')){const ord=Number(cell.getAttribute('CellOrdinal'));const val=first(cell,'FmtValue')?.textContent||first(cell,'Value')?.textContent||'—';if(Number.isInteger(ord))cells.set(ord,val);}
-    if(!cells.size)throw Error('Hasil MDX tidak memiliki CellData');
+    for(const cell of descendants(documentXML,'Cell')){
+      const ord=Number(cell.getAttribute('CellOrdinal'));
+      const value=first(cell,'FmtValue')?.textContent || first(cell,'Value')?.textContent || '—';
+      if(Number.isInteger(ord))cells.set(ord,value);
+    }
+    if(!cells.size)throw Error('XMLA tidak mengembalikan CellData hasil MDX');
     return {cols,rows,cells};
   }
-  function showTable(parsed){
-    const head=$('olap-live-head'),body=$('olap-live-body');head.replaceChildren();body.replaceChildren();
-    const heading=el('tr');heading.append(el('th','Dimensi / Level'));parsed.cols.forEach(c=>heading.append(el('th',c)));head.append(heading);
-    for(const [ri,r] of parsed.rows.entries()){
-      const tr=el('tr');tr.append(el('td',r));for(let ci=0;ci<parsed.cols.length;ci++)tr.append(el('td',parsed.cells.get(ri*parsed.cols.length+ci)||'—','numeric'));body.append(tr);
-    }
-    result.hidden=false;result.dataset.source='mondrian';live.connected=true;
-    $('olap-query-result-title').textContent=QUERY_SPECS[$('olap-live-query').value]?.title||'Hasil MDX';
-    $('olap-query-result-meta').textContent=`${parsed.rows.length} baris · Dieksekusi pada cube Mondrian global (tidak mengikuti filter dashboard).`;
-  }
   async function executeLive(){
-    if(!live.configured)return;
-    const seq=++live.seq;live.busy=true;live.connected=false;renderSnapshotQuery();
-    setState('MENGAMBIL MDX','Mengambil agregasi dari cube Mondrian secara otomatis...',false);
+    if(!live.configured||live.busy)return;
+    live.busy=true;$('olap-live-run').disabled=true;result.hidden=true;
+    setState('MENJALANKAN','Mengambil hasil MDX melalui gateway XMLA terproteksi ...',false);
     try{
-      const res=await fetch('/api/olap/query',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({queryId:$('olap-live-query').value}),cache:'no-store',signal:AbortSignal.timeout(15000)});
-      const body=await res.json().catch(()=>({error:'Respons server bukan JSON'}));
-      if(seq!==live.seq)return;
-      if(!res.ok)throw Error(body.error||`HTTP ${res.status}`);
-      if(body.mode!=='mondrian-xmla'||body.verified!==true||typeof body.xml!=='string')throw Error('Respons bukan hasil XMLA yang tervalidasi');
-      const parsed=parseXmla(body.xml);showTable(parsed);
-      setState('MDX LIVE',`Berhasil otomatis: ${parsed.rows.length} baris hasil dari Mondrian. Tabel ini menampilkan agregasi global cube.`,true);
+      const token=$('olap-live-token').value;
+      if(!token && !live.local)throw Error('Masukkan kunci akses demo OLAP terlebih dahulu');
+      const res=await fetch('/api/olap/query',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-OLAP-Viewer-Token':token},body:JSON.stringify({queryId:$('olap-live-query').value}),cache:'no-store',signal:AbortSignal.timeout(17000)});
+      const body=await res.json().catch(()=>({error:'Respons gateway tidak dapat diproses'}));
+      if(!res.ok)throw Error(body.error||`Gateway mengembalikan HTTP ${res.status}`);
+      if(body.mode!=='mondrian-xmla'||typeof body.xml!=='string')throw Error('Respons bukan hasil Mondrian XMLA yang diharapkan');
+      const parsed=parseXmla(body.xml);
+      const head=$('olap-live-head'),table=$('olap-live-body');head.replaceChildren();table.replaceChildren();
+      const tr=el('tr');tr.append(el('th','Dimensi / Level'));parsed.cols.forEach(c=>tr.append(el('th',c)));head.append(tr);
+      for(const [ri,r] of parsed.rows.entries()){
+        const row=el('tr');row.append(el('td',r));for(let ci=0;ci<parsed.cols.length;ci++)row.append(el('td',parsed.cells.get(ri*parsed.cols.length+ci)||'—','numeric'));table.append(row);
+      }
+      result.hidden=false;
+      setState('MDX · BERHASIL',`${parsed.rows.length} baris hasil langsung dari Mondrian XMLA. Query global cube tanpa filter snapshot.`,true);
     }catch(error){
-      if(seq!==live.seq)return;
-      live.connected=false;renderSnapshotQuery();setState('SNAPSHOT AKTIF',`Server MDX belum tersedia (${error.message}). Drill-down snapshot tetap otomatis berjalan.`,false);
-    }finally{if(seq===live.seq)live.busy=false;}
+      setState('GAGAL DIUJI',`${error.message}. Data snapshot di halaman lain tidak berubah.`,false);
+    }finally{live.busy=false;$('olap-live-run').disabled=!live.configured;}
   }
-  async function checkLive(force=false){
-    const now=Date.now();
-    if(!force && now-live.statusAt<45000){if(live.configured)await executeLive();return;}
-    live.statusAt=now;live.configured=false;live.seq++;
-    live.connected=false;renderSnapshotQuery();setState('MEMERIKSA','Mencari koneksi Mondrian otomatis; tidak perlu memasukkan kunci akses.',false);
-    try{
-      const res=await fetch('/api/olap/status',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(6000)});
-      if(!res.ok)throw Error('Backend tidak tersedia');
-      const info=await res.json();
-      if(info.configured!==true){renderSnapshotQuery();setState('SNAPSHOT AKTIF','OLAP snapshot siap; server Mondrian live belum dikonfigurasi. Semua filter dan drill-down tetap berfungsi.',false);return;}
-      live.configured=true;await executeLive();
-    }catch(error){renderSnapshotQuery();setState('SNAPSHOT AKTIF','Mode snapshot berjalan otomatis. Koneksi Mondrian HTTPS belum dapat diverifikasi.',false);}
-  }
-  document.addEventListener('kel02:view-change',event=>{if(event.detail?.view==='olap')checkLive();});
-  $('olap-live-query').addEventListener('change',()=>{live.seq++;live.connected=false;renderSnapshotQuery();if(live.configured)executeLive();});
-
+  $('olap-live-check').addEventListener('click',checkLive);
+  $('olap-live-run').addEventListener('click',executeLive);
 })();

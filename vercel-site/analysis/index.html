@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102543">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; font-src 'self' data:; base-uri 'self'; object-src 'none'; form-action 'self'">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Analysis Kelompok 02 — 7 Pertanyaan Bisnis AdventureWorks Online Sales (PB-01 sampai PB-07) lengkap dengan KPI, grafik, tabel, insight, SQL pembanding, MDX, dan JPivot.">
+  <title>Kelompok 02 | Analysis — Tujuh Pertanyaan Bisnis</title>
+  <link rel="stylesheet" href="/assets/k02-enterprise.css">
+  <link rel="stylesheet" href="/assets/components/k02-transitions.css">
+</head>
+<body>
+<a class="page-skip" href="#main-content">Langsung ke konten analysis</a>
+<div class="app-shell layout-wide" data-build="K02-PB-EDITORIAL-20261221">
+
+  <!-- ===== MOBILE-ONLY DRAWER ===== -->
+  <aside class="sidebar" id="sidebar" aria-label="Menu navigasi mobile">
+    <div class="sidebar-frame">
+      <div class="sidebar-head-drawer">
+        <div>
+          <strong>AdventureWorks.</strong>
+          <small>Online Sales DW · Kel. 02</small>
+        </div>
+      </div>
+
+      <div class="sidebar-main">
+        <div class="nav-section-label">Halaman Utama</div>
+        <nav aria-label="Halaman utama mobile" class="nav-stack">
+          <a class="nav-item" href="/"><span>Dashboard</span><b>BI</b></a>
+          <a class="nav-item active" href="/analysis" aria-current="page"><span>Analysis</span><b>7 PB</b></a>
+          <a class="nav-item" href="/eksplorasi"><span>Eksplorasi</span><b>FLOW</b></a>
+          <a class="nav-item" href="/olap/view.jsp?query=mondrian"><span>OLAP View</span><b>CUBE</b></a>
+        </nav>
+
+        <div class="nav-section-label">Tujuh Pertanyaan Bisnis</div>
+        <nav aria-label="Daftar cepat PB" class="nav-stack">
+          <a class="nav-item" href="#ringkasan"><span>Ringkasan Eksekutif</span><b>TOP</b></a>
+          <a class="nav-item" href="#pb-01"><span>Analisis Waktu</span><b>PB-01</b></a>
+          <a class="nav-item" href="#pb-02"><span>Analisis Produk</span><b>PB-02</b></a>
+          <a class="nav-item" href="#pb-03"><span>Analisis Pelanggan</span><b>PB-03</b></a>
+          <a class="nav-item" href="#pb-04"><span>Analisis Wilayah</span><b>PB-04</b></a>
+          <a class="nav-item" href="#pb-05"><span>Analisis Promosi</span><b>PB-05</b></a>
+          <a class="nav-item" href="#pb-06"><span>Mata Uang &amp; Kurs</span><b>PB-06</b></a>
+          <a class="nav-item" href="#pb-07"><span>Metode Pengiriman</span><b>PB-07</b></a>
+          <a class="nav-item" href="#catatan-data"><span>Catatan Data (Key -1)</span><b>QA</b></a>
+          <a class="nav-item" href="#penjelajah-pesanan"><span>Penjelajah Pesanan</span><b>27K</b></a>
+        </nav>
+      </div>
+
+      <div aria-label="Tindakan cepat" class="sidebar-tools">
+        <button class="sidebar-tool" id="analysis-export-btn" type="button">Unduh Ringkasan CSV</button>
+        <button class="sidebar-tool" id="analysis-sidebar-reset" type="button">Atur Ulang Filter</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="side-data-label"><span class="live-dot" id="sidebar-dot"></span><span id="sidebar-source">SUMBER: MEMUAT DATA</span></div>
+        <p>Registry resmi PB-01 s.d. PB-07 dengan SQL pembanding &amp; query MDX Mondrian.</p>
+      </div>
+    </div>
+  </aside>
+  <div class="overlay" id="sidebar-overlay" hidden></div>
+
+  <!-- ===== MAIN EDITORIAL WORKSPACE ===== -->
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="topbar-brand-group">
+        <button aria-label="Buka menu navigasi" class="icon-btn mobile-menu" id="menu-toggle" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a class="editorial-brand" href="/">AdventureWorks<span class="dot">.</span></a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-meta">Online Sales DW · Kelompok 02</span>
+      </div>
+
+      <nav aria-label="Navigasi utama" class="top-primary-nav">
+        <a class="top-nav-link" href="/">Dashboard</a>
+        <a class="top-nav-link active" href="/analysis" aria-current="page">Analysis</a>
+        <a class="top-nav-link" href="/eksplorasi">Eksplorasi</a>
+        <a class="top-nav-link" href="/olap/view.jsp?query=mondrian">OLAP View</a>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="status-chip" id="analysis-status-chip"><i></i><span id="analysis-status-text">MEMUAT DATA</span></span>
+        <span class="schema-pill" id="analysis-period-chip">2011–2014</span>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="hero-split" aria-label="Judul dan filter analysis">
+        <div class="hero-copy">
+          <h1>Analisis Penjualan Online</h1>
+          <p>Ringkasan temuan untuk tujuh pertanyaan bisnis AdventureWorks (PB-01 sampai PB-07), lengkap dengan angka pembanding SQL dan tautan OLAP.</p>
+          <div class="scope-chip-row">
+            <span class="live-filter-chip" id="analysis-filter-chip">Semua data · tanpa filter</span>
+          </div>
+        </div>
+
+        <div class="filter-island" aria-label="Filter global analisis">
+          <div class="filter-row">
+            <div class="filter-pill-box">
+              <span class="filter-pill-label">Tahun</span>
+              <div aria-label="Pilih tahun analisis" class="year-pills" id="analysis-year-pills" role="group">
+                <button aria-pressed="true" class="year-pill active" data-year="" type="button">Semua</button>
+                <button aria-pressed="false" class="year-pill" data-year="2011" type="button">2011</button>
+                <button aria-pressed="false" class="year-pill" data-year="2012" type="button">2012</button>
+                <button aria-pressed="false" class="year-pill" data-year="2013" type="button">2013</button>
+                <button aria-pressed="false" class="year-pill" data-year="2014" type="button">2014</button>
+              </div>
+            </div>
+            <label class="filter-select-wrap">Wilayah
+              <select id="analysis-region-filter"><option value="">Semua Wilayah</option></select>
+            </label>
+          </div>
+          <div class="filter-row">
+            <label class="filter-select-wrap">Kategori
+              <select id="analysis-category-filter"><option value="">Semua Kategori</option></select>
+            </label>
+            <button class="btn btn-outline btn-sm" id="simulasi-turun-btn" title="Aktifkan simulasi penurunan angka (?simulasi=turun)" type="button">Simulasi Data Turun</button>
+            <button class="btn btn-dark btn-sm" id="analysis-reset-btn" type="button">&#8634; Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sticky PB Anchor Navigation Rail -->
+      <nav aria-label="Daftar pertanyaan bisnis" class="pb-toc" id="analysis-toc">
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#pb-01">PB-01 Waktu</a>
+        <a href="#pb-02">PB-02 Produk</a>
+        <a href="#pb-03">PB-03 Pelanggan</a>
+        <a href="#pb-04">PB-04 Wilayah</a>
+        <a href="#pb-05">PB-05 Promosi</a>
+        <a href="#pb-06">PB-06 Kurs</a>
+        <a href="#pb-07">PB-07 Pengiriman</a>
+        <a href="#catatan-data">Catatan Data</a>
+        <a href="#penjelajah-pesanan">Pesanan</a>
+      </nav>
+
+      <!-- Stale Narrative Detection Banner (Pertemuan 14 ?simulasi=turun) -->
+      <div class="stale-banner" hidden id="stale-narrative-banner" role="alert"></div>
+
+      <!-- Skeleton while loading -->
+      <div class="skeleton-wrap" id="analysis-skeleton" aria-hidden="true">
+        <div class="skeleton-box tall"></div>
+        <div class="skeleton-box tall"></div>
+      </div>
+
+      <!-- Executive Summary with Live-Bound Data Tokens (data-v & data-expect) -->
+      <section aria-label="Ringkasan eksekutif analisis" class="exec-summary-card" id="ringkasan"></section>
+
+      <!-- 7 Rich Analytical Dossiers -->
+      <div class="pb-stack" data-pb-answers="" id="analysis-answers"></div>
+
+      <!-- Catatan Kualitas Data & Audit Key -1 (Pertemuan 14) -->
+      <section aria-label="Catatan kualitas data" class="card full" id="catatan-data" style="margin-top:22px"></section>
+
+      <!-- Penjelajah Pesanan Anonim (Searchable & Paginated + Order Detail Drawer) -->
+      <section aria-label="Penjelajah pesanan anonim" class="card full" id="penjelajah-pesanan"></section>
+    </main>
+
+    <footer class="footer">
+      <span><strong>AdventureWorks Online Sales</strong> · Analysis Kelompok 02</span>
+      <span id="analysis-footer-source">Memeriksa sumber data…</span>
+      <span>Nilai dalam satuan sumber · Distinct orders tidak dijumlahkan lintas kelompok</span>
+    </footer>
+  </div>
+</div>
+
+<script defer src="/assets/components/k02-splash-screen.js"></script>
+<script defer src="/assets/components/k02-preloader.js"></script>
+<script defer src="/assets/components/k02-skeleton-screen.js"></script>
+<script defer src="/assets/k02-shell.js"></script>
+<script defer src="/assets/k02-pb.js"></script>
+<script defer src="/assets/jawaban-bisnis-pb.js"></script>
+<script defer src="/assets/k02-analysis.js"></script>
+</body>
+</html>

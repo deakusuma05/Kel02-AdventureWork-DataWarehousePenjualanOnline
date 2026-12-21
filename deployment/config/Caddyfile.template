@@ -1,0 +1,112 @@
+# Kelompok 02 - Caddy reverse proxy for the dashboard/API and native JPivot.
+# Rendered by scripts/configure.sh (@APP_ROOT@, @SHARED@, @PUBLIC_HOST@).
+# Listens on loopback only: Cloudflare Tunnel forwards the public hostname to
+# 127.0.0.1:8081. Tomcat (8080) and MySQL (3306) are NEVER proxied directly.
+{
+	admin off
+	auto_https off
+}
+
+# All hosts on the loopback interface only: the `bind` directive restricts the
+# listener to 127.0.0.1, while the host matcher below rejects foreign Host
+# headers (Cloudflare Tunnel forwards the public hostname).
+# @LAN_BIND@ is rendered from --lan-address when the tunnel has a connector on
+# another host: Caddy then also listens on the LXC private IP (port 8081)
+# instead of the whole interface, so a remote connector can reach it.
+http://:8081 {
+	bind 127.0.0.1@LAN_BIND@
+	# Private-network sources only (the tunnel connectors & localhost), never the public internet.
+	@notPrivate not remote_ip private_ranges
+	respond @notPrivate "Akses jaringan non-privat tidak diizinkan." 403
+	# Public hostname allowed through the tunnel; localhost for local testing.
+	# (The `host` matcher ignores the port and compares case-insensitively.)
+	@badHost not host 127.0.0.1 localhost @PUBLIC_HOST@
+	respond @badHost "Host tidak diizinkan." 403
+
+	# Security headers
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	# --- Live PHP API (PDO, read-only account) -------------------------------
+	# Only these four entry points ever reach PHP-FPM; every other .php path
+	# is refused. The PHP sources live in app/dashboard/api/ but the dashboard
+	# calls /api/<name>.php. Because @notPrivate (RFC1918/loopback only) and
+	# @badHost (exact public host or localhost) have already been enforced
+	# above, normalize FastCGI REMOTE_ADDR to 127.0.0.1 so requests arriving
+	# from a remote Cloudflare Tunnel LAN connector pass PHP's loopback check.
+	@api_dashboard path /api/dashboard.php
+	@api_orders    path /api/orders.php
+	@api_live      path /api/olap/live-status
+	@api_pb        path /api/pb.php
+	handle @api_dashboard {
+		root * @APP_ROOT@/current/app
+		rewrite * /dashboard/api/dashboard.php
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
+	}
+	handle @api_orders {
+		root * @APP_ROOT@/current/app
+		rewrite * /dashboard/api/orders.php
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
+	}
+	handle @api_pb {
+		root * @APP_ROOT@/current/app
+		rewrite * /dashboard/api/pb.php
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
+	}
+	handle @api_live {
+		root * @APP_ROOT@/current/app
+		rewrite * /dashboard/api/olap-status.php
+		php_fastcgi 127.0.0.1:9000 {
+			env REMOTE_ADDR 127.0.0.1
+		}
+	}
+
+	# --- Native Mondrian/JPivot (context /olap) ----------------------------
+	# Proxy to Tomcat (loopback) preserving its FORM authentication; JPivot
+	# sets its own session cookie. The /olap prefix is kept intact.
+	redir /olap /olap/view.jsp?query=mondrian 302
+	handle /olap/* {
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:8080 {
+			header_up Host 127.0.0.1:8080
+			header_up X-Forwarded-Proto http
+		}
+	}
+
+	# --- Static dashboard from the active release ---------------------------
+	handle {
+		root * @APP_ROOT@/current/app
+		encode gzip zstd
+		# Never serve PHP sources statically.
+		@php path_regexp \.php$
+		respond @php "Not Found" 404
+		# No SPA catch-all: unknown paths must 404, never return app content.
+		rewrite / /index.html
+		file_server {
+			hide .git .env *.sh *.sql.template
+		}
+	}
+
+	log {
+		output file @SHARED@/logs/web/caddy-access.log {
+			roll_size 20MiB
+			roll_keep 5
+			roll_keep_for 168h
+		}
+		format json
+		level INFO
+	}
+}

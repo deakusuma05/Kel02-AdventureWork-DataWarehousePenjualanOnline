@@ -2,12 +2,15 @@
 'use strict';
 (() => {
  const titles = {
-   overview: ['Penjualan online yang bergerak,','Tren pendapatan, pesanan, unit dan penjelasan kualitas data dari snapshot anonim.','keputusan yang terukur.'],
-   product: ['Produk dan pelanggan','Produk terlaris, kontribusi kategori, dan pelanggan anonim.'],
-   market: ['Wilayah dan promosi','Distribusi wilayah serta estimasi nilai program promosi.'],
-   operations: ['Pengiriman dan kualitas kurs','Metode pengiriman dan kelengkapan referensi CurrencyRateID.'],
-   olap: ['Eksplorasi OLAP','Drill-down snapshot dan pemeriksaan koneksi Mondrian XMLA.'],
-   audit: ['Kualitas dan rekonsiliasi data','Validasi grain, referensi dimensi, dan hasil agregasi.']
+   overview: ['Ringkasan Penjualan Online','Ringkasan penjualan online AdventureWorks (Mei 2011–Juni 2014).'],
+   product: ['Produk & Pelanggan','Kontribusi kategori, peringkat produk lintas SCD2, dan pelanggan aktif anonim (PB-02 & PB-03).'],
+   market: ['Wilayah & Promosi','Perbandingan wilayah penjualan dan program promosi (PB-04 & PB-05).'],
+   operations: ['Pengiriman & Referensi Kurs','Distribusi metode pengiriman dan kelengkapan kode kurs (PB-06 & PB-07).'],
+   sankey: ['Aliran Penjualan (Sankey)','Alur penjualan dari kategori produk ke wilayah pembeli.'],
+   whatif: ['Simulasi What-if','Simulasi perubahan volume dan harga terhadap data historis.'],
+   orders: ['Daftar Pesanan Unik','Pencarian 27.659 pesanan unik (identitas pelanggan disamarkan).'],
+   olap: ['OLAP Multidimensional','Tabel pivot Mondrian/JPivot dan 9 query MDX resmi Kelompok 02.'],
+   audit: ['Arsitektur & Rekonsiliasi DW','Star Schema, alur ETL, audit Key -1, dan rekonsiliasi angka SQL = MDX = Dashboard.']
  };
  function show(view){
   const parts=titles[view];if(!parts)return;

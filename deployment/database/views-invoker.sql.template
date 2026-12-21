@@ -1,0 +1,144 @@
+-- Kelompok 02 analytical view layer (MySQL 8.0, canonical schema).
+-- Applied by scripts/import-database.sh and scripts/configure.sh after the
+-- base tables are imported. {{SCHEMA}} is replaced with the canonical schema
+-- name adventureworks_dw_haura_bersih; no other schema is accepted.
+--
+-- Security design:
+--   * SQL SECURITY INVOKER: views run with the privileges of the caller
+--     (kel02_local_olap_ro). No DEFINER account is created or stored.
+--   * dim_customer is pseudonymised inside SQL: customer_id 700001..718484,
+--     customer_name 'Pelanggan 00001'.. and NO account_number column.
+--   * Unknown member (pelanggan_id = -1) stays customer_id -1 / 'Unknown'.
+--   * v_dim_currency_cube and v_online_sales_cube read the base tables
+--     directly so the read-only caller never needs grants on helper views
+--     (dim_date, fact_online_sales, dim_promotion stay unexposed to it).
+--   * The base tables stay untouched; no transaction values are altered.
+
+SET NAMES utf8mb4;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_customer` AS
+SELECT
+  `pelanggan_key` AS `customer_key`,
+  CASE
+    WHEN `pelanggan_id` = -1 THEN -1
+    ELSE 700000 + CAST(ROW_NUMBER() OVER (PARTITION BY (`pelanggan_id` = -1) ORDER BY `pelanggan_key`) AS SIGNED)
+  END AS `customer_id`,
+  CASE
+    WHEN `pelanggan_id` = -1 THEN 'Unknown'
+    ELSE CONCAT('Pelanggan ', LPAD(ROW_NUMBER() OVER (PARTITION BY (`pelanggan_id` = -1) ORDER BY `pelanggan_key`), 5, '0'))
+  END AS `customer_name`,
+  `jenis_pelanggan` AS `customer_type`,
+  `kota` AS `city`,
+  `provinsi` AS `province`,
+  `negara` AS `country`
+FROM `{{SCHEMA}}`.`dim_pelanggan`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_customer_public` AS
+SELECT
+  `customer_key`,
+  `customer_id`,
+  `customer_type`,
+  `customer_name` AS `customer_pseudonym`
+FROM `{{SCHEMA}}`.`dim_customer`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_date` AS
+SELECT
+  `tanggal_key`, `tanggal`, `tahun`, `semester`, `kuartal`, `bulan`,
+  `nama_bulan`, `minggu_dalam_tahun`, `tanggal_dalam_bulan`,
+  `hari_dalam_minggu`, `nama_hari`, `is_akhir_pekan`
+FROM `{{SCHEMA}}`.`dim_tanggal`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_product` AS
+SELECT
+  `produk_key` AS `product_key`,
+  `produk_id` AS `product_id`,
+  `nama_produk` AS `product_name`,
+  `nomor_produk` AS `product_number`,
+  `warna` AS `color`,
+  `subkategori` AS `subcategory_name`,
+  `kategori` AS `category_name`,
+  `biaya_standar` AS `standard_cost`,
+  `harga_jual` AS `list_price`,
+  `berlaku_mulai` AS `effective_from`,
+  `berlaku_sampai` AS `effective_to`,
+  `is_current`
+FROM `{{SCHEMA}}`.`dim_produk`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_promotion` AS
+SELECT
+  `promosi_key` AS `promotion_key`,
+  `promosi_id` AS `special_offer_id`,
+  `deskripsi` AS `description`,
+  `persen_diskon` AS `discount_pct`,
+  `jenis` AS `type`,
+  `kategori_promosi` AS `category`
+FROM `{{SCHEMA}}`.`dim_promosi`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_ship_method` AS
+SELECT
+  `metode_key` AS `ship_method_key`,
+  `metode_id` AS `ship_method_id`,
+  `nama_metode` AS `ship_method_name`
+FROM `{{SCHEMA}}`.`dim_metode_kirim`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`dim_territory` AS
+SELECT
+  `wilayah_key` AS `territory_key`,
+  `wilayah_id` AS `territory_id`,
+  `nama_wilayah` AS `territory_name`,
+  `kode_negara` AS `country_code`,
+  `kelompok_wilayah` AS `territory_group`
+FROM `{{SCHEMA}}`.`dim_wilayah`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`fact_online_sales` AS
+SELECT
+  `nomor_pesanan` AS `sales_order_number`,
+  `nomor_baris` AS `sales_detail_key`,
+  `tanggal_pesan_key` AS `date_key`,
+  `produk_key` AS `product_key`,
+  `pelanggan_key` AS `customer_key`,
+  `wilayah_key` AS `territory_key`,
+  `promosi_key` AS `promotion_key`,
+  `mata_uang_key` AS `currency_key`,
+  `metode_key` AS `ship_method_key`,
+  `jumlah_unit` AS `order_qty`,
+  `harga_satuan` AS `unit_price`,
+  `persen_diskon` AS `unit_price_discount`,
+  `nilai_penjualan` AS `line_total`,
+  `nilai_diskon` AS `discount_amount`,
+  `biaya_standar` AS `total_standard_cost`
+FROM `{{SCHEMA}}`.`fact_penjualan_online`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`v_dim_currency_cube` AS
+SELECT
+  `m`.`mata_uang_key` AS `currency_key`,
+  CASE WHEN `m`.`mata_uang_id` = -1 THEN -1 ELSE `m`.`mata_uang_id` END AS `currency_rate_id`,
+  `m`.`kode_asal` AS `from_currency_code`,
+  CASE WHEN `m`.`mata_uang_id` = -1 THEN 'Tanpa referensi kurs' ELSE `m`.`kode_tujuan` END AS `to_currency_code`,
+  `m`.`rata_rata_kurs` AS `average_rate`,
+  `m`.`kurs_akhir_hari` AS `end_of_day_rate`,
+  CASE WHEN `m`.`mata_uang_id` = -1 THEN 'Tanpa referensi kurs' ELSE 'Memiliki referensi kurs' END AS `rate_status`
+FROM `{{SCHEMA}}`.`dim_mata_uang` `m`;
+
+CREATE OR REPLACE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `{{SCHEMA}}`.`v_online_sales_cube` AS
+SELECT
+  `f`.`nomor_baris` AS `sales_detail_key`,
+  `f`.`nomor_pesanan` AS `sales_order_id`,
+  `f`.`tanggal_pesan_key` AS `tanggal_key`,
+  `f`.`produk_key` AS `product_key`,
+  `f`.`pelanggan_key` AS `customer_key`,
+  `f`.`wilayah_key` AS `territory_key`,
+  `f`.`promosi_key` AS `promotion_key`,
+  `f`.`mata_uang_key` AS `currency_key`,
+  `f`.`metode_key` AS `ship_method_key`,
+  `f`.`jumlah_unit` AS `order_qty`,
+  `f`.`harga_satuan` AS `unit_price`,
+  `f`.`persen_diskon` AS `unit_price_discount`,
+  `f`.`nilai_penjualan` AS `line_total`,
+  CASE WHEN `c`.`customer_id` = -1 THEN NULL ELSE `c`.`customer_id` END AS `customer_business_id`,
+  (`f`.`nilai_penjualan` * `p`.`persen_diskon`) AS `estimated_promo_discount_value`,
+  CASE WHEN `r`.`currency_rate_id` = -1 THEN `f`.`nomor_pesanan` ELSE NULL END AS `orders_without_currencyrate_key`
+FROM (((`{{SCHEMA}}`.`fact_penjualan_online` `f`
+  JOIN `{{SCHEMA}}`.`v_dim_currency_cube` `r` ON (`r`.`currency_key` = `f`.`mata_uang_key`))
+  JOIN `{{SCHEMA}}`.`dim_promosi` `p` ON (`p`.`promosi_key` = `f`.`promosi_key`))
+  JOIN `{{SCHEMA}}`.`dim_customer` `c` ON (`c`.`customer_key` = `f`.`pelanggan_key`));

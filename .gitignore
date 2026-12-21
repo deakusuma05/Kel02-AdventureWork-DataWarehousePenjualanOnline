@@ -3,10 +3,15 @@
 *.sql.gz
 *.sql.zip
 
+# Deployment vendor runtimes (downloaded and checksum-verified by the installer)
+/deployment/runtime/vendor/
+
 # Environment & credentials
 .env
 *.env
 dashboard/api/config.php
+koneksi.json
+**/koneksi.json
 
 # OS & Editor files
 .DS_Store

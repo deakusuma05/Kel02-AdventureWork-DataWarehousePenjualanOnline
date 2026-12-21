@@ -1,7 +1,7 @@
 /* KELOMPOK 02 / PALET WARNA DAN TIPOGRAFI TERAKHIR
    Dipasang sesudah stylesheet referensi; navigasi horizontal, urutan section,
    ID elemen, event listener, Q1-Q7, dan data snapshot tidak diubah.
-   Warna KPI terinspirasi referensi pengguna. Tidak ada emoji, huruf A, atau ATLAS. */
+   Palet KPI Kelompok 02: aksen biru-hijau yang tenang, tanpa emoji. */
 :root { --k02-ink:#163657; --k02-blue:#1672d9; --k02-border:#d5e6f9; }
 body { background:#d9e9ff; color:var(--k02-ink); }
 .app-shell { background:#fff; box-shadow:0 18px 50px rgba(26,72,136,.09); }

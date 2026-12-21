@@ -1,0 +1,14 @@
+-- Kelompok 02 - view publik pelanggan untuk JPivot (tanpa nama/akun/kota).
+-- Nama file .sql.txt: paket melarang *.sql (dump privat). Jalankan pemilik:
+--   mysql <schema> < dim_customer_public.sql.txt
+-- Dijalankan pemilik database saat instalasi, sebelum Tomcat dimulai.
+-- READ-ONLY untuk aplikasi: akun OLAP hanya mendapat SELECT.
+CREATE OR REPLACE VIEW dim_customer_public AS
+SELECT customer_key,
+       customer_id,
+       customer_type,
+       CONCAT('Pelanggan ', LPAD(customer_key, 5, '0')) AS customer_pseudonym
+FROM dim_customer;
+
+-- Ganti <akun_olap> dengan akun baca-saja yang sudah disetujui.
+-- GRANT SELECT ON adventureworks_dw_haura_bersih.dim_customer_public TO '<akun_olap>'@'localhost';

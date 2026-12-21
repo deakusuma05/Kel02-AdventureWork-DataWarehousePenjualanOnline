@@ -1,0 +1,132 @@
+/* Kelompok 02 — compact UI, 1 Des 2026.
+   Hanya tampilan: enam halaman, tujuh jawaban bisnis, 60.398 fakta,
+   MDX/SQL, filter, export dan OLAP TIDAK diubah.
+   Loaded terakhir untuk menetralkan skala typography dari tema lama. */
+:root {--compact-ink:#15365a; --compact-muted:#5b728c; --compact-line:#d6e5f5}
+html { -webkit-text-size-adjust:100%; }
+body { font-size:14px!important; line-height:1.45!important; }
+.app-shell .sidebar {width:228px!important;min-width:228px!important;flex-basis:228px!important;}
+.app-shell .sidebar .sidebar-frame{gap:11px!important;padding:18px 12px 16px!important;}
+.app-shell .sidebar .brand{padding:0 3px 14px!important;gap:8px!important;}
+.app-shell .sidebar .brand strong{font-size:18px!important;letter-spacing:-.2px!important;}
+.app-shell .sidebar .brand small{font-size:12px!important;}
+.app-shell .sidebar .nav-stack{gap:4px!important;}
+.app-shell .sidebar .nav-item{min-height:43px!important;font-size:13.5px!important;padding:8px 10px!important;border-radius:10px!important;gap:4px!important;}
+.app-shell .sidebar .nav-item>b{font-size:11.5px!important;margin-left:3px!important;}
+.app-shell .sidebar .sidebar-tools{gap:6px!important;}
+.app-shell .sidebar .sidebar-tool{min-height:39px!important;font-size:13px!important;padding:9px 11px!important;}
+.app-shell .sidebar .sidebar-bottom,.app-shell .sidebar .sidebar-bottom strong{font-size:11.5px!important;line-height:1.45!important;}
+.app-shell .topbar{min-height:60px!important;padding:10px 21px!important;gap:10px!important;}
+.app-shell .site-brand-name{font-size:19px!important;}
+.app-shell .site-brand small{font-size:12px!important;}
+.app-shell .top-actions{gap:7px!important;}
+.app-shell .status-chip{font-size:11.5px!important;padding:8px 11px!important;}
+.app-shell .toolbar-button{font-size:12.5px!important;padding:9px 13px!important;}
+.app-shell main{padding:17px 21px 28px!important;}
+.app-shell .hero{padding:19px 22px!important;margin-bottom:13px!important;border-radius:14px!important;}
+.app-shell .hero h1{font-size:clamp(23px,2vw,27px)!important;line-height:1.19!important;letter-spacing:-.5px!important;margin:0 0 5px!important;}
+.app-shell .hero p{font-size:13px!important;line-height:1.4!important;}
+.app-shell .filter-deck{grid-template-columns:102px minmax(0,1fr) 108px;gap:9px;padding:11px 13px;margin-bottom:17px;border-radius:13px;}
+.app-shell .filter-head strong{font-size:13.5px!important;}
+.app-shell .filter-fields{grid-template-columns:minmax(280px,1.55fr) minmax(145px,1fr) minmax(145px,1fr);gap:11px;}
+.app-shell .filter-fields label:not(.native-year-filter){font-size:11.5px!important;gap:3px!important;}
+.app-shell .filter-fields label select{font-size:12.5px!important;height:37px!important;min-height:37px!important;padding:6px 10px!important;border-radius:8px!important;}
+.app-shell .year-pills{display:flex!important;grid-template-columns:none!important;gap:4px!important;justify-content:stretch!important;min-width:0!important;height:39px!important;min-height:39px!important;padding:3px 5px!important;border-radius:9px!important;overflow:visible!important;}
+.app-shell .year-pills span{display:flex;align-items:center;justify-content:center;flex:0 0 48px;font-size:11.5px!important;padding:0 2px!important;margin:0!important;white-space:nowrap;}
+.app-shell .year-pills button.year-pill{flex:1 1 0;min-width:42px!important;font-size:11.5px!important;height:31px!important;min-height:31px!important;padding:4px 5px!important;white-space:nowrap;}
+.app-shell .reset-button{font-size:12px!important;height:37px!important;min-height:37px!important;padding:6px!important;border-radius:9px!important;}
+.app-shell .section-top{margin:15px 0 10px!important;}
+.app-shell .section-top h2{font-size:21px!important;}
+.app-shell .section-index,.app-shell .section-note{font-size:11px!important;letter-spacing:.3px!important;}
+.app-shell .kel02-answer-panel{padding:13px 15px!important;margin-bottom:14px!important;border-radius:14px!important;}
+.app-shell .kel02-answer-panel>h3{font-size:16px!important;margin-bottom:10px!important;}
+.app-shell .kel02-answer-grid{gap:8px!important;}
+.app-shell .kel02-answer{padding:10px 12px!important;border-radius:10px!important;}
+.app-shell .kel02-answer-top{gap:8px!important;margin-bottom:4px!important;}
+.app-shell .kel02-question{font-size:11.5px!important;padding:3px 6px!important;border-radius:6px!important;}
+.app-shell .kel02-answer-top b{font-size:13.5px!important;line-height:1.3!important;}
+.app-shell .kel02-answer p{font-size:12.5px!important;line-height:1.4!important;margin:0!important;}
+/* Restore the original compact 4 KPI row at normal desktop widths. */
+.app-shell .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin-bottom:10px!important;}
+.app-shell .kpi{min-height:120px!important;padding:13px 14px!important;border-radius:13px!important;}
+.app-shell .kpi .kpi-top{font-size:12.5px!important;line-height:1.32!important;font-weight:700!important;}
+.app-shell .kpi>strong{font-size:clamp(19px,1.87vw,28px)!important;line-height:1.15!important;letter-spacing:-.45px!important;margin:8px 0!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important;}
+.app-shell .kpi p,.app-shell .kpi p>strong,.app-shell .kpi p span{font-size:11.5px!important;line-height:1.35!important;}
+.app-shell .kpi p{padding-top:7px!important;}
+.app-shell .decision-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:10px 0 15px!important;}
+.app-shell .decision-tile{padding:11px 12px!important;border-radius:11px!important;}
+.app-shell .decision-tile>span{font-size:11.5px!important;}
+.app-shell .decision-tile>strong{font-size:clamp(17px,1.55vw,22px)!important;line-height:1.16!important;margin:5px 0!important;}
+.app-shell .decision-tile>small{font-size:11.5px!important;line-height:1.35!important;}
+.app-shell .card{padding:15px 17px!important;border-radius:13px!important;}
+.app-shell .card-head h3,.app-shell .card h3{font-size:17px!important;letter-spacing:-.1px!important;}
+.app-shell .card-head p,.app-shell .card p{font-size:12.5px!important;line-height:1.4!important;}
+.app-shell .chart-feature,.app-shell .compare-chart-card{padding:15px 17px!important;}
+.app-shell .line-wrap{padding:8px!important;border-radius:12px!important;}
+.app-shell .line-wrap svg{min-height:185px!important;max-height:288px!important;}
+.app-shell svg text{font-size:11.5px!important;}
+.app-shell .dual-legend,.app-shell .dual-legend span{font-size:11.5px!important;}
+.app-shell .trend-table{margin-top:11px!important;padding-top:7px!important;}
+.app-shell .trend-table summary{font-size:12.5px!important;}
+.app-shell table th{font-size:11.5px!important;padding:9px 10px!important;}
+.app-shell table td{font-size:12.5px!important;padding:10px!important;}
+.app-shell .two-col{gap:12px!important;margin-top:12px!important;}
+.app-shell .mini-kpi-row{gap:10px!important;}
+.app-shell .small-note,.app-shell .olap-intro p,.app-shell #olap-live-message,.app-shell .audit-rows p{font-size:12px!important;}
+.app-shell .footer{font-size:11.5px!important;padding:15px 21px!important;}
+/* Medium desktops: keep 4 cards until the content area is genuinely too narrow. */
+@media (min-width:1121px) and (max-width:1530px){
+ .app-shell .sidebar{width:220px!important;min-width:220px!important;flex-basis:220px!important;}
+  .app-shell .filter-deck{grid-template-columns:minmax(0,1fr) 110px;gap:9px;}
+  .app-shell .filter-head{grid-column:1/-1;grid-row:1;}
+  .app-shell .filter-fields{grid-column:1;grid-row:2;}
+  .app-shell .reset-button{grid-column:2;grid-row:2;}
+ .app-shell .kpi-grid,.app-shell .decision-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+}
+@media (min-width:901px) and (max-width:1120px){
+ .app-shell .sidebar{width:206px!important;min-width:206px!important;flex-basis:206px!important;}
+ .app-shell main{padding:15px!important;}
+ .app-shell .filter-deck{grid-template-columns:minmax(0,1fr)!important;}
+ .app-shell .filter-head,.app-shell .filter-fields,.app-shell .reset-button{grid-column:1!important;grid-row:auto!important;}
+ .app-shell .filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ .app-shell .filter-fields .year-pills{grid-column:1/-1!important;}
+ .app-shell .kpi-grid,.app-shell .decision-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ .app-shell .kpi{min-height:114px!important;}
+ .app-shell .kpi>strong{font-size:26px!important;}
+}
+@media(max-width:900px){
+ .app-shell .sidebar{width:min(260px,86vw)!important;min-width:0!important;flex-basis:auto!important;}
+ .app-shell .topbar{padding:10px 14px!important;min-height:55px!important;}
+ .app-shell .mobile-menu{font-size:12.5px!important;min-height:36px!important;padding:7px 10px!important;}
+ .app-shell main{padding:14px!important;}
+  .app-shell .filter-deck{grid-template-columns:1fr;gap:10px;}
+  .app-shell .filter-head,.app-shell .filter-fields,.app-shell .reset-button{grid-column:1;grid-row:auto;}
+  .app-shell .filter-fields{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .app-shell .filter-fields .year-pills{grid-column:1/-1;}
+ .app-shell .reset-button{width:100%!important;}
+ .app-shell .kpi-grid,.app-shell .decision-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+@media(max-width:560px){
+ .app-shell main{padding:11px!important;}
+ .app-shell .topbar{padding:10px!important;}
+ .app-shell .hero{padding:15px!important;}
+ .app-shell .hero h1{font-size:22px!important;}
+ .app-shell .hero p{font-size:12.5px!important;}
+ .app-shell .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+ .app-shell .kpi{padding:10px!important;min-height:117px!important;}
+ .app-shell .kpi>strong{font-size:clamp(17px,5.2vw,23px)!important;letter-spacing:-.5px!important;}
+ .app-shell .kpi .kpi-top{font-size:11.5px!important;}
+ .app-shell .kpi p,.app-shell .kpi p>strong,.app-shell .kpi p span{font-size:11px!important;}
+ .app-shell .decision-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+ .app-shell .decision-tile{padding:10px!important;}
+ .app-shell .kel02-answer-grid{grid-template-columns:1fr!important;}
+ .app-shell .kel02-answer:last-child:nth-child(odd){grid-column:auto!important;}
+  .app-shell .filter-fields{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .app-shell .year-pills{grid-template-columns:39px repeat(5,44px);overflow-x:auto;}
+ .app-shell .card{padding:13px!important;}
+ .app-shell .section-top h2{font-size:19px!important;}
+ .app-shell .line-wrap svg{min-height:180px!important;}
+}
+@media(max-width:365px){
+ .app-shell .kpi-grid,.app-shell .decision-strip{grid-template-columns:1fr!important;}
+}

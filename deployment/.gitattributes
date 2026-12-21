@@ -1,0 +1,3 @@
+# Deployment package must stay byte-identical across checkouts: the installer
+# verifies SHA256SUMS. Keep LF endings on every text file, never touch binaries.
+* text=auto eol=lf

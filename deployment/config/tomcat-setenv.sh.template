@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Kelompok 02 - Tomcat environment (rendered by scripts/configure.sh).
+# Sourced by catalina.sh. Never contains secrets: the JDBC password is read
+# from a private file at request time by runtime-config.jspf.
+export JAVA_HOME="@APP_ROOT@/runtime/java"
+export CATALINA_HOME="@APP_ROOT@/runtime/tomcat"
+export CATALINA_BASE="@APP_ROOT@/runtime/tomcat-base"
+export CATALINA_TMPDIR="@APP_ROOT@/runtime/tomcat-base/temp"
+export JAVA_OPTS="-server -Xms128m -Xmx512m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Djava.security.egd=file:/dev/./urandom"
+# JPivot/Mondrian JDBC identity (same database as the PHP API). Password from a private file.
+# Host/port come from config/kel02.env (KEL02_DB_MODE local or existing).
+export KEL02_DB_USER="kel02_local_olap_ro"
+export KEL02_DB_HOST="@DB_HOST@"
+export KEL02_DB_PORT="@DB_PORT@"
+export KEL02_DB_NAME="adventureworks_dw_haura_bersih"
+export KEL02_DB_PASSWORD_FILE="@APP_ROOT@/private/olap/mysql-ro.pw"
+export CATALINA_PID="@APP_ROOT@/runtime/tomcat-base/tomcat.pid"
+export UMASK="0027"

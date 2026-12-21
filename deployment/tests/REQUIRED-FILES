@@ -1,0 +1,10 @@
+tests/README.md
+tests/lib.sh
+tests/static-invariants.sh
+tests/live-smoke.sh
+tests/olap-landing.sh
+tests/olap-visual.sh
+tests/run-all.sh
+tests/package-completeness.sh
+tests/packaging-hygiene.sh
+tests/pb-contract.sh

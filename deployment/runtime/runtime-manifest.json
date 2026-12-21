@@ -1,0 +1,58 @@
+{
+  "platform": "linux-x86_64",
+  "note": "Pinned runtime download sources for scripts/install.sh (fetch-runtime). Large archives are NOT tracked in Git; the installer downloads each URL over HTTPS and refuses any file whose SHA-256 differs from this manifest.",
+  "archives": [
+    {
+      "name": "php-fpm",
+      "file": "php-8.4.23-fpm-linux-x86_64.tar.gz",
+      "url": "https://dl.static-php.dev/static-php-cli/common/php-8.4.23-fpm-linux-x86_64.tar.gz",
+      "sha256": "baa5ddcf2f9aabff78848cb6851bb104a4c0873347b8ee65eb9bcf4760a4d31a",
+      "version": "8.4.23",
+      "verified": true
+    },
+    {
+      "name": "php-cli",
+      "file": "php-8.4.23-cli-linux-x86_64.tar.gz",
+      "url": "https://dl.static-php.dev/static-php-cli/common/php-8.4.23-cli-linux-x86_64.tar.gz",
+      "sha256": "1aeed5bc7967977ca5b1da7163acd91bf9ba3ac56037045d4e91ee2ff2712bb7",
+      "version": "8.4.23",
+      "verified": true
+    },
+    {
+      "name": "tomcat",
+      "file": "apache-tomcat-9.0.125.tar.gz",
+      "url": "https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.125/bin/apache-tomcat-9.0.125.tar.gz",
+      "sha256": "cdde875a3114caf1138dd24c83cc97e7c4a45d23e6954d71b538fb4607f211e0",
+      "sha512": "8ade0e83353f9b96ba3780c03c74f3f077b09602e3c3a2071f8e64214a55434a4374e6457443a9a84d8d8427fa184cd956383c7003aae0562839d7994e785f31",
+      "version": "9.0.125",
+      "verified": true,
+      "verified_against": "https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.125/bin/apache-tomcat-9.0.125.tar.gz.sha512"
+    },
+    {
+      "name": "temurin-jre",
+      "file": "OpenJDK11U-jre_x64_linux_hotspot_11.0.33.1_1.tar.gz",
+      "url": "https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.33.1%2B1/OpenJDK11U-jre_x64_linux_hotspot_11.0.33.1_1.tar.gz",
+      "sha256": "e32167b352a56497b0ac401409321c00948e0a4131d9d1f92abf0f901e7bf62d",
+      "version": "11.0.33.1+1",
+      "verified": true
+    },
+    {
+      "name": "mysql",
+      "file": "mysql-8.0.46-linux-glibc2.17-x86_64-minimal.tar.xz",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-8.0/mysql-8.0.46-linux-glibc2.17-x86_64-minimal.tar.xz",
+      "sha256": "e2777d490fcaadc5a4be06db89b6935c78909bd9c3382af859ab284af0c950b0",
+      "version": "8.0.46",
+      "verified": true
+    },
+    {
+      "name": "caddy",
+      "file": "caddy_2.11.9_linux_amd64.tar.gz",
+      "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz",
+      "sha256": "5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb",
+      "version": "2.11.9",
+      "verified": true,
+      "verified_against": "GitHub Releases API asset digest (sha256:5b8cb7fa...) for caddy_2.11.9_linux_amd64.tar.gz; the binary reports 'v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE='",
+      "checksum_note": "The published caddy_2.11.9_checksums.txt lists 0e855443... for this filename, which does NOT match the actual GitHub asset. The asset digest from the GitHub Releases API and the extracted binary version are authoritative; the stale checksums.txt entry is NOT used."
+    }
+  ]
+}

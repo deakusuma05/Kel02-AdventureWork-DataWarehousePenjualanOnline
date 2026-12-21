@@ -1,0 +1,32 @@
+# Kelompok 02 - Tomcat 9 hosting the /olap JPivot app (loopback 127.0.0.1:8080).
+[Unit]
+Description=Kelompok 02 Tomcat 9 (JPivot/Mondrian)
+After=network.target
+
+[Service]
+Type=forking
+User=kel02-olap
+Group=kel02-olap
+EnvironmentFile=/opt/kel02-dwo/config/kel02.env
+ExecStart=/opt/kel02-dwo/runtime/tomcat/bin/catalina.sh start
+ExecStop=/opt/kel02-dwo/runtime/tomcat/bin/catalina.sh stop 20
+ExecReload=/bin/kill -HUP $MAINPID
+PIDFile=/opt/kel02-dwo/runtime/tomcat-base/tomcat.pid
+Restart=on-failure
+RestartSec=8
+TimeoutStartSec=120
+TimeoutStopSec=60
+LimitNOFILE=65536
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/kel02-dwo/runtime/tomcat-base /opt/kel02-dwo/runtime/tomcat /opt/kel02-dwo/logs/tomcat
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=1024M
+
+[Install]
+WantedBy=multi-user.target

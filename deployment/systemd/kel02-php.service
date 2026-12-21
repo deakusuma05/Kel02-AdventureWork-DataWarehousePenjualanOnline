@@ -1,0 +1,29 @@
+# Kelompok 02 - PHP-FPM (isolated static PHP 8.4.23, loopback 127.0.0.1:9000).
+[Unit]
+Description=Kelompok 02 PHP-FPM
+After=network.target
+Before=kel02-web.service
+
+[Service]
+Type=simple
+User=kel02-web
+Group=kel02-web
+EnvironmentFile=/opt/kel02-dwo/config/kel02.env
+ExecStart=/opt/kel02-dwo/runtime/php/php-fpm -F -y /opt/kel02-dwo/config/php/kel02-php-fpm.conf -c /opt/kel02-dwo/config/php/php.ini
+ExecReload=/bin/kill -USR2 $MAINPID
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/kel02-dwo/runtime/php/log /opt/kel02-dwo/runtime/php/sessions /opt/kel02-dwo/logs
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
