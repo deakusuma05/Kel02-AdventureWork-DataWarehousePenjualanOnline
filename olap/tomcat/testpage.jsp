@@ -22,13 +22,46 @@
 
           String analysisAnchor = "ringkasan";
           String analysisLabel  = "Ringkasan";
-          if ("aw_waktu".equals(activeQuery))        { analysisAnchor = "waktu";   analysisLabel = "Waktu"; }
-          else if ("aw_produk".equals(activeQuery))  { analysisAnchor = "produk";  analysisLabel = "Produk"; }
-          else if ("aw_wilayah".equals(activeQuery)) { analysisAnchor = "wilayah"; analysisLabel = "Wilayah & Pelanggan"; }
-          else if ("aw_pelanggan".equals(activeQuery)) { analysisAnchor = "wilayah"; analysisLabel = "Wilayah & Pelanggan"; }
-          else if ("aw_promosi".equals(activeQuery)) { analysisAnchor = "promosi"; analysisLabel = "Promosi"; }
-          else if ("aw_kurs".equals(activeQuery))    { analysisAnchor = "kurs";    analysisLabel = "Kurs & Pengiriman"; }
-          else if ("aw_kirim".equals(activeQuery))   { analysisAnchor = "kurs";    analysisLabel = "Kurs & Pengiriman"; }
+          String insUtama = "Total penjualan online mencapai $29.358.677,22 dari 27.659 pesanan unik (60.398 unit terjual, 18.484 pelanggan aktif, AOV $1.061,45).";
+          String insTemuan = "Seluruh 60.398 baris detail pada fact_online_sales terrekonsiliasi 100% (selisih $0,00) antara Mondrian MDX, SQL MySQL, dan Dashboard.";
+          String insRekom = "Gunakan operasi drill-down (+) dan swap axes pada tabel pivot di bawah untuk menelusuri kontribusi per tahun, kategori, dan wilayah.";
+
+          if ("aw_waktu".equals(activeQuery)) {
+              analysisAnchor = "waktu"; analysisLabel = "Waktu (PB-01)";
+              insUtama = "Penjualan tahun penuh 2013 naik 67,9% dibanding 2012 ($10.732.127,33 vs $6.390.599,95), dengan paruh pertama 2014 mencapai $8.372.829,73 (11.131 pesanan).";
+              insTemuan = "Tahun 2011 (Mei–Des) dan 2014 (Jan–Jun) bersifat parsial; urutan bulan dijamin kronologis Januari–Desember lewat ordinalColumn=\"bulan\".";
+              insRekom = "Gunakan basis perbandingan periode sepadan (YTD) untuk evaluasi pertumbuhan dan sesuaikan stok menghadapi lonjakan kuartal puncak.";
+          } else if ("aw_produk".equals(activeQuery)) {
+              analysisAnchor = "produk"; analysisLabel = "Produk (PB-02)";
+              insUtama = "Kategori Bikes mendominasi 96,46% omzet ($28.318.144,65 dari 15.205 unit), jauh di atas Accessories ($700.759,96) dan Clothing ($339.772,61).";
+              insTemuan = "Volume unit tertinggi justru berasal dari Accessories (36.092 unit), tetapi harga rata-rata unitnya ($19,42) jauh di bawah Bikes ($1.862,42).";
+              insRekom = "Terapkan strategi cross-selling dan bundling aksesori/clothing pada pembelian sepeda untuk menaikkan nilai rata-rata transaksi.";
+          } else if ("aw_pelanggan".equals(activeQuery)) {
+              analysisAnchor = "wilayah"; analysisLabel = "Pelanggan (PB-03)";
+              insUtama = "Top 10 pelanggan VIP masing-masing mencatat belanja $12.909–$13.295 dari 5–6 pesanan unik (AOV sekitar $2.151–$2.659).";
+              insTemuan = "Terdapat 18.484 pelanggan aktif unik (COUNT DISTINCT customer_id bisnis) yang bertransaksi melalui portal e-commerce mandiri.";
+              insRekom = "Bangun program loyalitas dan penawaran eksklusif bagi segmen repeat buyers bernilai tinggi untuk menjaga retensi dan AOV.";
+          } else if ("aw_wilayah".equals(activeQuery)) {
+              analysisAnchor = "wilayah"; analysisLabel = "Wilayah (PB-04)";
+              insUtama = "Pada tingkat grup regional, North America memimpin dengan $11.367.634,37 (38,7%), disusul Pacific ($9.061.000,58) dan Europe ($8.930.042,26).";
+              insTemuan = "Grup regional dan wilayah tunggal adalah dua level hierarki berbeda; di level wilayah tunggal, Australia tertinggi ($9.061.000,58 / 30,9%).";
+              insRekom = "Susun target penjualan terpisah untuk level grup dan wilayah agar strategi pemasaran lokal di Australia dan Southwest tetap tajam.";
+          } else if ("aw_promosi".equals(activeQuery)) {
+              analysisAnchor = "promosi"; analysisLabel = "Promosi (PB-05)";
+              insUtama = "Penjualan berlabel diskon positif menyumbang $2.051.070,14 (7,0%), dipimpin Volume Discount 11 to 14 ($2.005.230,23; 2.118 unit).";
+              insTemuan = "Mayoritas transaksi ($27.307.607,08) berada pada status No Discount; persentase referensi promosi berbeda dengan diskon aktual pada fakta.";
+              insRekom = "Evaluasi efektivitas program promosi berdasarkan kenaikan volume unit terjual dan margin, bukan semata label program diskon.";
+          } else if ("aw_kurs".equals(activeQuery)) {
+              analysisAnchor = "kurs"; analysisLabel = "Kurs (PB-06)";
+              insUtama = "Sebanyak 14.860 dari 27.659 pesanan (53,73%; $14.693.465,32) tidak memiliki referensi kurs, sedangkan 12.799 pesanan (46,27%) memiliki kurs.";
+              insTemuan = "Pesanan tanpa referensi kurs dipetakan secara eksplisit ke unknown member currency_rate_id = -1 dan tidak otomatis diasumsikan USD.";
+              insRekom = "Wajibkan pencatatan kode mata uang dan kurs transaksi pada sistem order hulu agar pelaporan keuangan lintas negara akurat.";
+          } else if ("aw_kirim".equals(activeQuery)) {
+              analysisAnchor = "kurs"; analysisLabel = "Pengiriman (PB-07)";
+              insUtama = "Seluruh 27.659 pesanan online (60.398 unit, $29.358.677,22) menggunakan satu metode pengiriman tunggal: XRQ - TRUCK GROUND (100%).";
+              insTemuan = "Tidak ditemukan variasi ekspedisi lain (mis. udara/ekspres) pada kanal penjualan online dalam periode data 2011–2014.";
+              insRekom = "Diversifikasi mitra logistik dan sediakan opsi pengiriman ekspres untuk menekan risiko ketergantungan tunggal dan meningkatkan kepuasan pelanggan.";
+          }
 
           int srvPort = request.getServerPort();
           String dashBase = (srvPort == 80 || srvPort == 443)
@@ -309,6 +342,37 @@
                 .aw-bento-card.royal .aw-bento-value {
                   color: white;
                 }
+
+                /* 3-Card Dashed Pastel Business Insights per Query OLAP */
+                .aw-ins-grid {
+                  display: grid;
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  gap: 14px;
+                  margin: 18px 0 22px;
+                }
+                @media (max-width: 960px) {
+                  .aw-ins-grid { grid-template-columns: 1fr; }
+                }
+                .aw-ins-card {
+                  padding: 16px 18px;
+                  border-radius: 18px;
+                  font-size: 13px;
+                  line-height: 1.55;
+                }
+                .aw-ins-kicker {
+                  font-size: 11px;
+                  font-weight: 800;
+                  letter-spacing: .05em;
+                  text-transform: uppercase;
+                  margin-bottom: 8px;
+                }
+                .aw-ins-card p { margin: 0; }
+                .aw-ins-card.blue { background: #EFF6FF; border: 2px dashed #93C5FD; color: #1E3A5F; }
+                .aw-ins-card.blue .aw-ins-kicker { color: #1D4ED8; }
+                .aw-ins-card.amber { background: #FFFBEB; border: 2px dashed #FCD34D; color: #78350F; }
+                .aw-ins-card.amber .aw-ins-kicker { color: #B45309; }
+                .aw-ins-card.green { background: #ECFDF5; border: 2px dashed #86EFAC; color: #14532D; }
+                .aw-ins-card.green .aw-ins-kicker { color: #15803D; }
 
                 .aw-bento-desc {
                   font-size: 12px;
@@ -761,6 +825,22 @@
                                     <div class="aw-cat-val">$339.772,61</div>
                                     <span class="aw-cat-share">1,16% Omset</span>
                                   </div>
+                                </div>
+                              </div>
+
+                              <!-- 3 Kartu Insight Utama, Temuan Data & Rekomendasi Operasional per Query OLAP -->
+                              <div class="aw-ins-grid" aria-label="Temuan Bisnis Query OLAP">
+                                <div class="aw-ins-card blue">
+                                  <div class="aw-ins-kicker">Insight Utama · <%= analysisLabel %></div>
+                                  <p><%= insUtama %></p>
+                                </div>
+                                <div class="aw-ins-card amber">
+                                  <div class="aw-ins-kicker">Temuan Data</div>
+                                  <p><%= insTemuan %></p>
+                                </div>
+                                <div class="aw-ins-card green">
+                                  <div class="aw-ins-kicker">Rekomendasi Operasional</div>
+                                  <p><%= insRekom %></p>
                                 </div>
                               </div>
                               <% } %>
