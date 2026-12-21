@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Kelompok 02 - update the existing deployment on LXC `ildsrv` to the latest
-# release/kel02-production (commit 6e9eacf), then verify it.
+# release/kel02-production (unified with OpenCode + public OLAP + Caddy LAN bind).
 #
 # Jalankan DI DALAM konsol LXC ildsrv sebagai root:
 #   sudo -i
-#   bash /root/update-kel02.sh
+#   bash /opt/kel02-dwo/repository/deployment/UPDATE-LXC-PASTE.sh
 #
 # Mengasumsikan instalasi sudah ada di /opt/kel02-dwo (dibuat oleh INSTALL-KEL02.sh).
 # Database TIDAK diimpor ulang. Rollback: ROLLBACK-KEL02.sh.
-#
-# Ganti PUBLIC_HOST dengan domain Cloudflare Anda sebelum menjalankan.
 set -euo pipefail
 
-PUBLIC_HOST="${PUBLIC_HOST:-kel02.example.com}"   # <-- ganti domain Cloudflare Anda
+PUBLIC_HOST="${PUBLIC_HOST:-kel02-dwo.islab.web.id}"
+LAN_IP="${LAN_IP:-$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1)}"
+LAN_IP="${LAN_IP:-10.2.4.1}"
 APP_ROOT=/opt/kel02-dwo
 REPO="$APP_ROOT/repository"
 BRANCH=release/kel02-production
@@ -41,19 +41,30 @@ cd "$REPO/deployment"
 log "Verifikasi paket ..."
 bash scripts/verify-package.sh
 
-# 3) Staging + aktivasi release + restart layanan + health/security gate.
-log "Menjalankan update (release baru, restart layanan kel02) ..."
+# 3) Staging + aktivasi release + rebuild webapp OLAP + restart layanan + health/security gate.
+log "Menjalankan update (release baru, webapp OLAP baru, restart layanan kel02) ..."
 bash UPDATE-KEL02.sh --yes
 
-# 4) Verifikasi menyeluruh (read-only) termasuk kesiapan Cloudflare.
-log "Verifikasi pasca-deploy untuk host publik: $PUBLIC_HOST"
-bash VERIFY-KEL02.sh --public-host "$PUBLIC_HOST" --json "/opt/kel02-dwo/shared/evidence/verify-$(date -u +%Y%m%dT%H%M%SZ).json"
+# 4) Aktifkan bind LAN Caddy (127.0.0.1:8081 + $LAN_IP:8081) agar semua konektor Cloudflare Tunnel bisa menjangkau origin.
+log "Mengaktifkan Caddy bind LAN ($LAN_IP:8081) untuk host publik $PUBLIC_HOST ..."
+bash UPDATE-CADDY.sh --lan-address "$LAN_IP" --public-host "$PUBLIC_HOST" --yes
 
-# 5) Cek cepat endpoint publik via tunnel Cloudflare.
-log "Cek endpoint publik https://$PUBLIC_HOST ..."
-for path in "/" "/analysis" "/eksplorasi" "/olap/view.jsp?query=mondrian"; do
-  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$PUBLIC_HOST$path" || true)"
-  printf '  %-45s -> %s\n' "$path" "${code:-ERR}"
+# 5) Cek endpoint lokal, LAN, LXC publik, dan proxy Vercel.
+log "Cek endpoint lokal, LAN, publik https://$PUBLIC_HOST, & Vercel ..."
+for url in \
+  "http://127.0.0.1:8080/olap/view.jsp" \
+  "http://127.0.0.1:8080/olap/view.jsp?query=mondrian" \
+  "http://127.0.0.1:8080/olap/kel02-theme.css" \
+  "http://127.0.0.1:8081/olap/view.jsp?query=mondrian" \
+  "http://$LAN_IP:8081/olap/view.jsp?query=mondrian" \
+  "https://$PUBLIC_HOST/" \
+  "https://$PUBLIC_HOST/analysis" \
+  "https://$PUBLIC_HOST/eksplorasi" \
+  "https://$PUBLIC_HOST/olap/view.jsp?query=mondrian" \
+  "https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian"
+do
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 "$url" || true)"
+  printf '  HTTP %-4s  %s\n' "${code:-ERR}" "$url"
 done
 
 log "Selesai. Bila ada yang gagal: sudo bash $REPO/deployment/ROLLBACK-KEL02.sh"

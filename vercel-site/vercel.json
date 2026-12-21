@@ -6,15 +6,75 @@
   "rewrites": [
     {
       "source": "/olap",
-      "destination": "https://kel02-dwo.islab.web.id/olap"
+      "destination": "https://kel02-dwo.islab.web.id/olap/view.jsp?query=mondrian"
     },
     {
       "source": "/olap/",
-      "destination": "https://kel02-dwo.islab.web.id/olap/"
+      "destination": "https://kel02-dwo.islab.web.id/olap/view.jsp?query=mondrian"
     },
     {
-      "source": "/olap/:path*",
-      "destination": "https://kel02-dwo.islab.web.id/olap/:path*"
+      "source": "/olap/view.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/view.jsp"
+    },
+    {
+      "source": "/olap/index.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/index.jsp"
+    },
+    {
+      "source": "/olap/index.html",
+      "destination": "https://kel02-dwo.islab.web.id/olap/index.html"
+    },
+    {
+      "source": "/olap/kel02-olap.html",
+      "destination": "https://kel02-dwo.islab.web.id/olap/kel02-olap.html"
+    },
+    {
+      "source": "/olap/export.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/export.jsp"
+    },
+    {
+      "source": "/olap/print.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/print.jsp"
+    },
+    {
+      "source": "/olap/testpage.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/testpage.jsp"
+    },
+    {
+      "source": "/olap/logout.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/logout.jsp"
+    },
+    {
+      "source": "/olap/busy.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/busy.jsp"
+    },
+    {
+      "source": "/olap/error.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/error.jsp"
+    },
+    {
+      "source": "/olap/wcf/showxml.jsp",
+      "destination": "https://kel02-dwo.islab.web.id/olap/wcf/showxml.jsp"
+    },
+    {
+      "source": "/olap/DisplayChart",
+      "destination": "https://kel02-dwo.islab.web.id/olap/DisplayChart"
+    },
+    {
+      "source": "/olap/GetChart",
+      "destination": "https://kel02-dwo.islab.web.id/olap/GetChart"
+    },
+    {
+      "source": "/olap/j_security_check",
+      "destination": "https://kel02-dwo.islab.web.id/olap/j_security_check"
+    },
+    {
+      "source": "/olap/login.html",
+      "destination": "https://kel02-dwo.islab.web.id/olap/login.html"
+    },
+    {
+      "source": "/olap/login-error.html",
+      "destination": "https://kel02-dwo.islab.web.id/olap/login-error.html"
     },
     {
       "source": "/analysis",

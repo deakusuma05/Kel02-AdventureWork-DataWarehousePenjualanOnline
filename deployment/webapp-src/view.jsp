@@ -99,13 +99,18 @@
       <jp:print id="print01"/>
       <wcf:form id="printform01" xmlUri="/WEB-INF/jpivot/print/printpropertiesform.xml" model="#{print01}" visible="false"/>
 
-      <!-- Page head: judul dan deskripsi singkat (tabel pivot tetap fokus utama). -->
+      <!-- Page head: judul, deskripsi singkat, dan lencana selaras dengan Dashboard. -->
       <div class="kel02-page-head">
         <div class="kel02-page-head-row">
           <div>
-            <h1 class="kel02-h1"><c:out value="${title01}"/></h1>
+            <h1 class="kel02-h1"><c:out value="${title01}"/><span class="kel02-dot" aria-hidden="true">.</span></h1>
             <p class="kel02-desc">Telusuri penjualan berdasarkan waktu, produk, pelanggan, wilayah, promosi, mata uang, dan metode pengiriman. Gunakan tabel pivot untuk melihat data dari berbagai sudut pandang.</p>
             <p class="kel02-lede">Klik <strong>+</strong> / <strong>&minus;</strong> pada judul baris atau kolom untuk membuka rincian lebih dalam. Arahkan kursor ke ikon toolbar untuk membaca fungsinya masing-masing.</p>
+            <div class="kel02-hero-chips" aria-label="Ringkasan status OLAP">
+              <span class="kel02-chip kel02-chip-blue"><i></i>OnlineSalesCube · 2011–2014</span>
+              <span class="kel02-chip kel02-chip-mint">17 Kontrol JPivot Native</span>
+              <span class="kel02-chip kel02-chip-butter">Akses Terbuka · Read-Only</span>
+            </div>
           </div>
         </div>
       </div>

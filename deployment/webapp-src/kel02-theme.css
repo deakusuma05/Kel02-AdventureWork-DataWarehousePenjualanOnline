@@ -39,15 +39,16 @@ body.kel02-olap {
   .kel02-olap .brand-divider { display: none; }
 }
 
-/* Judul dan deskripsi halaman (pendek, tidak menutupi tabel pivot). */
+/* Judul dan deskripsi halaman (selaras dengan Dashboard & Analysis). */
 .kel02-page-head { margin-bottom: 14px; }
 .kel02-h1 {
   margin: 0 0 6px;
-  font-size: clamp(20px, 1.8vw, 26px);
+  font-size: clamp(22px, 2vw, 28px);
   font-weight: 850;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--k02-olap-navy);
 }
+.kel02-dot { color: var(--k02-olap-cobalt); }
 .kel02-desc {
   margin: 0 0 6px;
   font-size: 13.5px;
@@ -59,6 +60,21 @@ body.kel02-olap {
   color: var(--k02-olap-muted);
   max-width: 900px;
 }
+.kel02-hero-chips {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+}
+.kel02-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em;
+  border: 1.5px solid var(--k02-olap-border);
+  background: #FFFFFF; color: var(--k02-olap-navy);
+  box-shadow: 0 2px 6px rgba(16, 37, 67, 0.04);
+}
+.kel02-chip-blue { background: #EEF5FF; border-color: #C7DEFC; color: #1649BE; }
+.kel02-chip-blue i { width: 7px; height: 7px; border-radius: 50%; background: #1D5CE0; display: inline-block; }
+.kel02-chip-mint { background: #ECFDF5; border-color: #B9EED6; color: #0E6A47; }
+.kel02-chip-butter { background: #FFF9E6; border-color: #F5DFA6; color: #8A5205; }
 
 /* Pemilihan analisis (query strip). */
 .kel02-query-strip {
