@@ -35,12 +35,12 @@
     .olap-hero h1 em { color: #008cdb; font-style: normal; }
     .olap-hero p { color: #64748B; font-size: 13px; max-width: 700px; }
     .olap-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .olap-badge { padding: 6px 11px; border: 1px solid #b9dcff; border-radius: 999px; background: rgba(255,255,255,.74); color: #17324F; font-size: 11px; font-weight: 700; }
-    .olap-panel { margin-top: 18px; overflow: hidden; border: 1px solid #DCEBFE; border-radius: 22px; background: #fff; box-shadow: 0 10px 28px rgba(35,121,245,.08); }
-    .olap-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border-bottom: 1px solid #E8F1FD; }
-    .olap-panel-head h2 { margin: 0; color: #111318; font-size: 18px; }
-    .olap-panel-head p { margin: 4px 0 0; color: #64748B; font-size: 12px; }
-    .olap-live { padding: 6px 11px; border: 1px solid #b2e8db; border-radius: 999px; background: #e8f8f5; color: #159C86; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .olap-badge { padding: 6px 12px; border: 1.5px solid #60A5FA; border-radius: 999px; background: #EFF6FF; color: #1D4ED8; font-size: 11px; font-weight: 800; }
+    .olap-panel { margin-top: 18px; overflow: hidden; border: 1.5px solid #93C5FD; border-radius: 22px; background: #fff; box-shadow: 0 14px 32px rgba(29,78,216,.12); }
+    .olap-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border-bottom: 1px solid #DBEAFE; background: linear-gradient(105deg, #F8FBFF, #EFF6FF); }
+    .olap-panel-head h2 { margin: 0; color: #0F172A; font-size: 18px; }
+    .olap-panel-head p { margin: 4px 0 0; color: #475569; font-size: 12px; }
+    .olap-live { padding: 6px 12px; border: 1.5px solid #10B981; border-radius: 999px; background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .olap-frame-wrap { position: relative; min-height: 620px; background: #fff; }
     .olap-frame { display: block; width: 100%; min-height: 620px; border: 0; background: #fff; }
     .olap-frame-loading { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; gap: 12px; color: #2379F5; background: linear-gradient(135deg, rgba(245,249,255,.96), rgba(232,242,255,.88)); font-size: 12px; font-weight: 700; text-align: center; }
@@ -50,15 +50,15 @@
     .olap-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid #E8F1FD; background: #F5F9FF; color: #64748B; font-size: 12px; }
     .olap-actions button, .olap-actions a { padding: 8px 12px; border: 1px solid #DCEBFE; border-radius: 10px; background: #fff; color: #2379F5; font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer; }
     .olap-actions button:hover, .olap-actions a:hover { background: #2379F5; color: #fff; }
-    .query-panel { margin-top: 18px; border: 1px solid #DCEBFE; border-radius: 16px; background: #fff; overflow: hidden; }
-    .query-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: linear-gradient(105deg, #F5F9FF, #EEF6FF); border-bottom: 1px solid #DCEBFE; }
-    .query-panel-head strong { color: #17324F; font-size: 14px; }
+    .query-panel { margin-top: 18px; border: 1.5px solid #93C5FD; border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 12px 28px rgba(29,78,216,.10); }
+    .query-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: linear-gradient(105deg, #EFF6FF, #DBEAFE); border-bottom: 1px solid #BFDBFE; }
+    .query-panel-head strong { color: #0F172A; font-size: 14px; }
     .query-picker { display: flex; flex-wrap: wrap; gap: 6px; }
-    .query-picker button { padding: 7px 10px; border: 1px solid #DCEBFE; border-radius: 999px; background: #fff; color: #17324F; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .query-picker button.active, .query-picker button:hover { background: #2379F5; border-color: #2379F5; color: #fff; }
-    .query-tabs { display: flex; gap: 6px; padding: 12px 18px 0; }
-    .query-tab { padding: 7px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748B; font-weight: 800; cursor: pointer; }
-    .query-tab.active { color: #2379F5; border-bottom-color: #2379F5; }
+    .query-picker button { padding: 7px 11px; border: 1.5px solid #BFDBFE; border-radius: 999px; background: #fff; color: #1E3A5F; font-size: 11px; font-weight: 800; cursor: pointer; transition: all .15s ease; }
+    .query-picker button.active, .query-picker button:hover { background: linear-gradient(135deg, #2563EB, #1D4ED8); border-color: #1D4ED8; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.28); }
+    .query-tabs { display: flex; gap: 6px; padding: 12px 18px 0; border-bottom: 1px solid #E2E8F0; }
+    .query-tab { padding: 8px 14px; border: 0; border-bottom: 2.5px solid transparent; background: transparent; color: #475569; font-weight: 800; cursor: pointer; }
+    .query-tab.active { color: #1D4ED8; border-bottom-color: #2563EB; }
     .query-code { margin: 0; padding: 16px 18px 18px; max-height: 330px; overflow: auto; background: #0F1B2D; color: #D9E8FF; font: 12px/1.6 Consolas, 'Courier New', monospace; white-space: pre; }
     .query-copy { padding: 7px 11px; border: 1px solid #DCEBFE; border-radius: 9px; background: #fff; color: #2379F5; font-size: 11px; font-weight: 800; cursor: pointer; }
     .rekon-wrap { padding: 14px 18px 18px; background: #fff; overflow-x: auto; }

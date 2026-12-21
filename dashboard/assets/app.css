@@ -21,7 +21,7 @@
 body {
   margin: 0;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background: linear-gradient(180deg, #EBF4FF 0%, #D7E8FF 100%);
+  background: linear-gradient(180deg, #DCEEFF 0%, #C2DFFF 100%);
   background-attachment: fixed;
   color: var(--navy);
   line-height: 1.55;
@@ -182,26 +182,30 @@ body {
   border-color: #1D4ED8;
   color: #FFFFFF;
 }
-/* 4 Kartu Ringkasan Pastel Editorial (selaras tema Vercel) */
+/* 4 Kartu Ringkasan Editorial Menyala (selaras tema Vercel) */
 .g4 > .card:nth-child(1) {
-  background: #EFF6FF;
-  border: 1.5px solid #93C5FD;
+  background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%);
+  border: 1.5px solid #3B82F6;
+  box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.28);
 }
 .g4 > .card:nth-child(2) {
-  background: #ECFDF5;
-  border: 1.5px solid #86EFAC;
+  background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+  border: 1.5px solid #10B981;
+  box-shadow: 0 8px 20px -10px rgba(16, 185, 129, 0.28);
 }
 .g4 > .card:nth-child(3) {
-  background: #F5F3FF;
-  border: 1.5px solid #C4B5FD;
+  background: linear-gradient(145deg, #F5F3FF 0%, #EDE9FE 100%);
+  border: 1.5px solid #8B5CF6;
+  box-shadow: 0 8px 20px -10px rgba(139, 92, 246, 0.28);
 }
 .g4 > .card:nth-child(4) {
-  background: #FFFBEB;
-  border: 1.5px solid #FCD34D;
+  background: linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1.5px solid #F59E0B;
+  box-shadow: 0 8px 20px -10px rgba(245, 158, 11, 0.28);
 }
 .g4 > .card.royal {
-  background: #FFFBEB;
-  border: 1.5px solid #FCD34D;
+  background: linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1.5px solid #F59E0B;
   color: var(--ink);
 }
 .g4 > .card.royal h3, .g4 > .card.royal .lbl, .g4 > .card.royal .ket { color: #64748B; }

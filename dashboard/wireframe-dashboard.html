@@ -10,23 +10,24 @@
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     :root {
-      --primary-blue: #2379F5;
-      --secondary-blue: #639DF5;
-      --soft-sky-blue: #A9CAFA;
-      --powder-blue: #C9DFFF;
-      --ice-white: #F5F9FF;
+      --primary-blue: #1D4ED8;
+      --secondary-blue: #2563EB;
+      --soft-sky-blue: #93C5FD;
+      --powder-blue: #CBE2FF;
+      --ice-white: #F0F7FF;
       --pure-white: #FFFFFF;
-      --dark-ink: #111318;
-      --navy-text: #17324F;
-      --slate-text: #64748B;
-      --teal-pos: #159C86;
-      --amber-warn: #D99A32;
-      --coral-neg: #D96870;
+      --dark-ink: #0F172A;
+      --navy-text: #1E3A5F;
+      --slate-text: #475569;
+      --teal-pos: #059669;
+      --amber-warn: #D97706;
+      --coral-neg: #DC2626;
     }
 
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: var(--powder-blue);
+      background: linear-gradient(180deg, #DCEEFF 0%, #C2DFFF 100%);
+      background-attachment: fixed;
       color: var(--navy-text);
     }
 
@@ -34,54 +35,49 @@
     .main-canvas {
       background-color: var(--pure-white);
       background-image:
-        linear-gradient(to right, rgba(23, 50, 79, 0.032) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(23, 50, 79, 0.032) 1px, transparent 1px);
+        linear-gradient(to right, rgba(37, 99, 235, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.032) 1px, transparent 1px);
       background-size: 32px 32px;
       border-radius: 30px;
-      box-shadow: 0 16px 40px -16px rgba(17, 19, 24, 0.08);
+      border: 1.5px solid #B6D4FE;
+      box-shadow: 0 20px 48px -16px rgba(29, 78, 216, 0.16);
     }
 
-    /* Tonal Blue Bento Cards with Subtle Internal Grid (Paragina Studio Reference) */
+    /* 4 Vibrant Editorial KPI Cards (selaras tema Vercel) */
     .bento-ice {
-      background-color: var(--ice-white);
-      background-image:
-        linear-gradient(to right, rgba(35, 121, 245, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(35, 121, 245, 0.04) 1px, transparent 1px);
-      background-size: 20px 20px;
-      border: 1px solid #E1EEFF;
+      background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%);
+      border: 1.5px solid #3B82F6;
       border-radius: 20px;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      box-shadow: 0 8px 22px -10px rgba(37, 99, 235, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .bento-ice:hover, .bento-sky:hover, .bento-powder:hover, .bento-royal:hover {
+      transform: translateY(-2px);
     }
 
     .bento-sky {
-      background-color: var(--soft-sky-blue);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+      border: 1.5px solid #10B981;
       border-radius: 20px;
-      transition: transform 0.16s ease;
+      box-shadow: 0 8px 22px -10px rgba(16, 185, 129, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
     .bento-powder {
-      background-color: var(--powder-blue);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background: linear-gradient(145deg, #F5F3FF 0%, #EDE9FE 100%);
+      border: 1.5px solid #8B5CF6;
       border-radius: 20px;
-      transition: transform 0.16s ease;
+      box-shadow: 0 8px 22px -10px rgba(139, 92, 246, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
     .bento-royal {
-      background-color: var(--primary-blue);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      border: 1.5px solid #1E40AF;
       border-radius: 20px;
       color: var(--pure-white);
-      transition: transform 0.16s ease;
+      box-shadow: 0 12px 26px -8px rgba(29, 78, 216, 0.42);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
     .bento-panel {

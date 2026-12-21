@@ -135,6 +135,7 @@ function renderNav(aktif) {
         <div class="app-nav-links">
           <a href="${dashHref}" class="app-nav-link ${aktif === 'dashboard' ? 'active' : ''}">Dashboard</a>
           <a href="${anaHref}" class="app-nav-link ${aktif === 'analysis' ? 'active' : ''}">Analysis</a>
+          <a href="https://kel02-online-sales-dashboard.vercel.app/eksplorasi" target="_blank" rel="noopener" class="app-nav-link" title="Buka Eksplorasi Sankey & What-If (Vercel 24/7)">Eksplorasi ↗</a>
           <a href="${olapHref}" class="app-nav-link ${aktif === 'olap' ? 'active' : ''}">OLAP View</a>
         </div>
         <div class="app-nav-badges">
