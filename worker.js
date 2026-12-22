@@ -41,6 +41,62 @@ function normalizeOrigin(origin) {
   return (origin || '').trim().replace(/\/+$/, '');
 }
 
+const FALLBACK_STATUSES = new Set([500, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);
+
+async function serveApiFallback(env, publicUrl, method) {
+  try {
+    const assetUrl = new URL('/assets/data/api-fallback.json', publicUrl.origin);
+    const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString()));
+    if (!assetResp.ok) {
+      return offlineResponse(true);
+    }
+    const bundle = await assetResp.json();
+    const params = publicUrl.searchParams;
+    const q = (params.get('q') || '').trim();
+    const tahun = (params.get('tahun') || '').trim() || 'all';
+    const kategori = (params.get('kategori') || '').trim() || 'all';
+
+    let payload;
+    if (q === 'tahun' || q === 'analisis') {
+      payload = bundle[q];
+    } else if (q) {
+      payload =
+        bundle[`${q}|${tahun}|${kategori}`] ??
+        bundle[`${q}|${tahun}|all`] ??
+        bundle[`${q}|all|${kategori}`] ??
+        bundle[`${q}|all|all`];
+    }
+
+    if (payload === undefined) {
+      return new Response(
+        JSON.stringify({ error: `Parameter query '${q}' tidak tersedia pada snapshot fallback.` }),
+        {
+          status: 404,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-Data-Source': 'snapshot-fallback',
+            'X-Content-Type-Options': 'nosniff',
+            'Cache-Control': 'no-store',
+          },
+        }
+      );
+    }
+
+    const body = method === 'HEAD' ? null : JSON.stringify(payload);
+    return new Response(body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'X-Data-Source': 'snapshot-fallback',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-store',
+      },
+    });
+  } catch (_) {
+    return offlineResponse(true);
+  }
+}
+
 function offlineResponse(isApi) {
   if (isApi) {
     return new Response(
@@ -58,15 +114,19 @@ function offlineResponse(isApi) {
     );
   }
   return new Response(
-    `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Mondrian Offline</title></head>` +
-      `<body style="font-family:system-ui,sans-serif;padding:24px;color:#17324F">` +
-      `<h3>Tomcat / Mondrian tidak terjangkau</h3>` +
-      `<p>Pastikan XAMPP (Tomcat 8080 &amp; MySQL 3306) dan Cloudflare Tunnel di laptop sedang aktif.</p>` +
-      `</body></html>`,
+    `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mondrian OLAP Sedang Offline</title></head>` +
+      `<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F4F8FF;font-family:system-ui,-apple-system,sans-serif;color:#17324F;padding:24px">` +
+      `<div style="max-width:520px;background:#fff;border:1px solid #D9E6FA;border-radius:18px;padding:28px;box-shadow:0 12px 32px rgba(23,50,79,.08)">` +
+      `<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#FFF4E5;color:#9A4E00;font-size:12px;font-weight:700;margin-bottom:12px">MODE STANDBY 24/7</div>` +
+      `<h2 style="margin:0 0 10px;font-size:20px">Server Tomcat / Mondrian Lokal Sedang Offline</h2>` +
+      `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#4A627D">Dashboard, halaman Analysis, Eksplorasi, dan Rekonsiliasi MDX &harr; SQL tetap berjalan 24/7 menggunakan snapshot terverifikasi. Untuk menjalankan pivot JPivot langsung ke Tomcat lokal, aktifkan XAMPP &amp; Cloudflare Tunnel atau gunakan mode OLAP lokal di bawah ini.</p>` +
+      `<a href="/wireframe-dashboard.html#page-olap" target="_top" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#1A56DB;color:#fff;text-decoration:none;font-weight:600;font-size:14px">Buka Mode OLAP Lokal</a>` +
+      `</div></body></html>`,
     {
-      status: 502,
+      status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
+        'X-Data-Source': 'mondrian-offline-notice',
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'no-store',
       },
@@ -74,16 +134,12 @@ function offlineResponse(isApi) {
   );
 }
 
-async function proxyRequest(request, targetOrigin, publicUrl) {
+async function proxyRequest(request, env, targetOrigin, publicUrl) {
+  const isApi = publicUrl.pathname.startsWith('/api/');
+  const method = request.method.toUpperCase();
   const origin = normalizeOrigin(targetOrigin);
   if (!origin) {
-    return new Response(
-      JSON.stringify({ error: 'Tunnel origin belum dikonfigurasi di Worker.' }),
-      {
-        status: 503,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      }
-    );
+    return isApi ? serveApiFallback(env, publicUrl, method) : offlineResponse(false);
   }
 
   const originUrl = new URL(origin);
@@ -98,7 +154,6 @@ async function proxyRequest(request, targetOrigin, publicUrl) {
     );
   }
 
-  const isApi = publicUrl.pathname.startsWith('/api/');
   const headers = new Headers();
 
   for (const [key, value] of request.headers.entries()) {
@@ -125,8 +180,11 @@ async function proxyRequest(request, targetOrigin, publicUrl) {
   headers.set('x-forwarded-host', publicUrl.host);
   headers.set('x-forwarded-proto', publicUrl.protocol.replace(':', ''));
 
-  const method = request.method.toUpperCase();
   const hasBody = method !== 'GET' && method !== 'HEAD';
+  const qParam = (publicUrl.searchParams.get('q') || '').trim();
+  const timeoutMs = isApi ? (qParam === 'analisis' ? 18000 : 8000) : 12000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   let upstream;
   try {
@@ -135,14 +193,17 @@ async function proxyRequest(request, targetOrigin, publicUrl) {
       headers,
       body: hasBody ? request.body : undefined,
       redirect: 'manual',
+      signal: controller.signal,
     });
   } catch (err) {
-    return offlineResponse(isApi);
+    clearTimeout(timer);
+    return isApi ? serveApiFallback(env, publicUrl, method) : offlineResponse(false);
   }
+  clearTimeout(timer);
 
-  // Cloudflare Quick Tunnel mengembalikan HTTP 530 ketika tunnel lokal mati
-  if (upstream.status === 530) {
-    return offlineResponse(isApi);
+  // Fallback otomatis ketika Cloudflare Quick Tunnel mati (530) atau origin error (502/503/522/524)
+  if (FALLBACK_STATUSES.has(upstream.status)) {
+    return isApi ? serveApiFallback(env, publicUrl, method) : offlineResponse(false);
   }
 
   const respHeaders = new Headers();
@@ -182,6 +243,7 @@ async function proxyRequest(request, targetOrigin, publicUrl) {
 
   respHeaders.set('cache-control', 'no-store');
   respHeaders.set('x-content-type-options', 'nosniff');
+  respHeaders.set('x-data-source', isApi ? 'mysql-live' : 'mondrian-live');
 
   return new Response(upstream.body, {
     status: upstream.status,
@@ -222,7 +284,7 @@ export default {
           }
         );
       }
-      return proxyRequest(request, env.API_ORIGIN, url);
+      return proxyRequest(request, env, env.API_ORIGIN, url);
     }
 
     if (path === '/mondrian') {
@@ -230,7 +292,7 @@ export default {
     }
 
     if (path.startsWith('/mondrian/')) {
-      return proxyRequest(request, env.MONDRIAN_ORIGIN, url);
+      return proxyRequest(request, env, env.MONDRIAN_ORIGIN, url);
     }
 
     return env.ASSETS.fetch(request);
