@@ -1,5 +1,5 @@
 -- D02: Drill-down kategori Bikes dan kuartal dalam tahun 2013.
-SELECT NON EMPTY Descendants([Tanggal.Kalender].[2013], [Tanggal.Kalender].[Kuartal]) ON COLUMNS,
-       NON EMPTY Descendants([Produk.Katalog].[Bikes], [Produk.Katalog].[Subkategori]) ON ROWS
+SELECT NON EMPTY Descendants([Waktu].[2013], [Waktu].[Kuartal]) ON COLUMNS,
+       NON EMPTY Descendants([Produk].[Bikes], [Produk].[Subkategori]) ON ROWS
 FROM [OnlineSalesCube]
 WHERE ([Measures].[Sales Amount])

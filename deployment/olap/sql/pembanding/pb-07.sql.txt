@@ -1,7 +1,7 @@
 -- PB-07: Metode pengiriman yang paling banyak digunakan.
 -- READ-ONLY. Frekuensi/pemakaian SAJA; tidak menyimpulkan kecepatan atau
 -- kualitas layanan pengiriman.
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT s.ship_method_id, s.ship_method_name,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        COUNT(*) AS details,

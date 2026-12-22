@@ -46,10 +46,10 @@ M="$W/WEB-INF/queries/mondrian.jsp"
 check "query mondrian.jsp ada" test -s "$M"
 contains "MDX awal memakai CrossJoin" "$M" 'CrossJoin'
 contains "MDX awal memakai Union" "$M" 'Union'
-matches "MDX awal memakai Tanggal.Kalender Tahun" "$M" '\[Tanggal\.Kalender\]\.\[Tahun\]\.Members'
-matches "MDX awal memakai Produk.Katalog Kategori" "$M" '\[Produk\.Katalog\]\.\[Kategori\]\.Members'
-matches "MDX awal memakai Semua Tanggal" "$M" '\[Tanggal\.Kalender\]\.\[Semua Tanggal\]'
-matches "MDX awal memakai Semua Produk" "$M" '\[Produk\.Katalog\]\.\[Semua Produk\]'
+matches "MDX awal memakai Waktu Tahun" "$M" '\[Waktu\]\.\[Tahun\]\.Members'
+matches "MDX awal memakai Produk Kategori" "$M" '\[Produk\]\.\[Kategori\]\.Members'
+matches "MDX awal memakai Semua Waktu" "$M" '\[Waktu\]\.\[Semua Waktu\]'
+matches "MDX awal memakai Semua Produk" "$M" '\[Produk\]\.\[Semua Produk\]'
 matches "MDX awal dari cube rilis" "$M" 'FROM \[OnlineSalesCube\]'
 # The seven measure names and their order in the initial MDX.
 order="$(grep -oE '\[Measures\]\.\[[A-Za-z ]+\]' "$M" | head -7 | tr '\n' '|')"

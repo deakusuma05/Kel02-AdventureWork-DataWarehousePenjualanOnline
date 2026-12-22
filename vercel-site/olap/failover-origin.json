@@ -1,6 +1,6 @@
 {
-  "origin": "https://fe600e6a7ee592.app.lhr.life",
+  "origin": "https://b7f7d1dd7141f9.app.lhr.life",
   "provider": "localhost.run-ssh",
-  "updated_at": "2026-12-21T13:39:40.170Z",
+  "updated_at": "2026-12-21T19:42:30.379Z",
   "note": "Active laptop Tomcat 9 failover origin when campus LXC (kel02-dwo.islab.web.id) is offline"
 }

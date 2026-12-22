@@ -1,15 +1,19 @@
 # Instalasi memakai database existing (impor via phpMyAdmin)
 
-Dipakai bila `kel02.sql` sudah diimpor ke MySQL yang sudah berjalan (mis. lewat
-phpMyAdmin) dan transfer dump ke LXC tidak memungkinkan. Installer **tidak
-membuat, menghapus, atau mengimpor ulang** database; hanya menambahkan 10 view
-analitik, akun read-only, dan menjalankan 12 baseline validasi.
+Dipakai bila database canonical `adventureworks_dw_fp_final` sudah tersedia di
+MySQL yang sudah berjalan (mis. lewat phpMyAdmin) dan transfer dump ke LXC
+tidak memungkinkan. Installer **tidak membuat, menghapus, atau mengimpor ulang**
+database; hanya menambahkan 4 view analitik SQL SECURITY DEFINER, akun read-only
+aplikasi + akun definer least-privilege, lalu menjalankan pemeriksaan keamanan
+dan 12 baseline validasi.
 
 ## Prasyarat
 
-- Database `adventureworks_dw_haura_bersih` sudah berisi 8 tabel dasar
-  (`dim_mata_uang`, `dim_metode_kirim`, `dim_pelanggan`, `dim_produk`,
-  `dim_promosi`, `dim_tanggal`, `dim_wilayah`, `fact_penjualan_online`).
+- Database `adventureworks_dw_fp_final` sudah berisi 8 tabel dasar
+  (`dim_customer`, `dim_date`, `dim_product`, `dim_promotion`,
+  `dim_territory`, `dim_currency`, `dim_ship_method`, `fact_online_sales`).
+- Database rollback historis `adventureworks_dw_haura_bersih` **tidak boleh**
+  diubah; installer menolak schema tersebut.
 - File password (mode 400/600, dibuat pemilik, tidak di-commit):
   - `/root/private/olap.pw` - password login Tomcat (kel02-olap)
   - `/root/private/ro.pw` - password akun MySQL read-only `kel02_local_olap_ro`
@@ -49,10 +53,21 @@ dibaca dari file.
 3. `configure.sh --db-mode existing` - `kel02.env`, `setenv.sh` Tomcat dan
    `php.ini` memakai host/port yang sama untuk PHP API dan Mondrian/JPivot;
    unit `kel02-mysql.service` **tidak** dipasang.
-4. `prepare-database.sh` - view INVOKER, akun read-only + grant tertutup,
-   lalu 12 baseline validasi (`validate-database.sh`).
+4. `prepare-database.sh` - mendelegasikan ke `provision-database.sh`:
+   akun definer + akun read-only, 4 view DEFINER, grant tertutup,
+   `verify-db-grants.sh` (batas keamanan) dan 12 baseline validasi
+   (`validate-database.sh`). Idempoten; aman dijalankan ulang.
 5. `activate-release.sh` lalu `start.sh` (kel02-php, kel02-tomcat, kel02-web).
 6. `healthcheck.sh`, `security-gate.sh`, `regression-test.sh`.
+
+## Keamanan lapisan analitik
+
+- View berjalan sebagai `kel02_view_owner` (SQL SECURITY DEFINER): akun
+  aplikasi tidak perlu (dan tidak mendapat) SELECT pada tabel dasar.
+- `dim_customer_public` hanya mengekspos pseudonim pelanggan; tanpa nama,
+  nomor akun, atau kolom identitas sensitif.
+- Akun aplikasi `kel02_local_olap_ro` hanya mendapat SELECT pada 4 view publik
+  + 4 dimensi referensi non-sensitif (dibaca Mondrian), tanpa hak tulis.
 
 ## Kompatibilitas mode lama (local)
 

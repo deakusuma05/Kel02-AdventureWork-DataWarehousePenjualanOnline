@@ -104,7 +104,7 @@ async function ensureTomcat() {
     KEL02_DB_USER: 'kel02_local_olap_ro',
     KEL02_DB_HOST: '127.0.0.1',
     KEL02_DB_PORT: '3306',
-    KEL02_DB_NAME: 'adventureworks_dw_haura_bersih',
+    KEL02_DB_NAME: 'adventureworks_dw_fp_final',
     KEL02_DB_PASSWORD_FILE: dbPwFile
   };
   const args = [

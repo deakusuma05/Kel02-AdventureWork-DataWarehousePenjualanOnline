@@ -18,7 +18,7 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/app/config" "$TMP/bin"
 # Fake installation root: validate-database.sh defaults to /opt/kel02-dwo, so
 # the app root is passed through KEL02_APP_ROOT (honoured by lib-db-config.sh).
-printf 'KEL02_DB_MODE=existing\nDW_HOST=10.20.30.40\nDW_PORT=3307\nDW_DATABASE=adventureworks_dw_haura_bersih\nDW_USER=kel02_local_olap_ro\n' \
+printf 'KEL02_DB_MODE=existing\nDW_HOST=10.20.30.40\nDW_PORT=3307\nDW_DATABASE=adventureworks_dw_fp_final\nDW_USER=kel02_local_olap_ro\n' \
   > "$TMP/app/config/kel02.env"
 printf 'ro-secret\n' > "$TMP/ro.pw"; chmod 600 "$TMP/ro.pw"
 
@@ -38,23 +38,24 @@ printf 'host=%s port=%s sql=%s\n' "$host" "$port" "$sql" >> "$STUB_LOG"
 case "$sql" in
   # Order matters: match the most specific query text first (2013 joins,
   # then the currency join), because several queries share a COUNT(...).
-  *"COUNT(*) FROM fact_penjualan_online f"*"t.tahun=2013"*) echo 29097 ;;
-  *"COUNT(DISTINCT f.nomor_pesanan)"*"t.tahun=2013"*) echo 12636 ;;
-  *"SUM(f.nilai_penjualan)"*"t.tahun=2013"*) echo 10761913.8829 ;;
-  *"COUNT(DISTINCT f.nomor_pesanan)"*"r.currency_rate_id=-1"*) echo 14860 ;;
+  *"COUNT(*) FROM v_online_sales_cube f"*"t.tahun=2013"*) echo 28959 ;;
+  *"COUNT(DISTINCT f.sales_order_id)"*"t.tahun=2013"*) echo 12584 ;;
+  *"SUM(f.line_total)"*"t.tahun=2013"*) echo 10732127.3300 ;;
+  *"COUNT(DISTINCT f.sales_order_id)"*"r.currency_rate_id=-1"*) echo 14860 ;;
   *"COUNT(*)"*"r.currency_rate_id=-1"*) echo 33400 ;;
-  *"COUNT(DISTINCT nomor_baris)"*) echo 60398 ;;
-  *"COUNT(DISTINCT nomor_pesanan) FROM fact_penjualan_online"*) echo 27659 ;;
-  *"SUM(jumlah_unit)"*) echo 60398 ;;
-  *"SUM(nilai_penjualan),0) AS DECIMAL(20,4)) FROM fact_penjualan_online"*) echo 29358677.2207 ;;
-  *"pelanggan_key <> -1"*) echo 18484 ;;
-  *"SUM(f.nilai_penjualan*p.persen_diskon)"*) echo 48530.236564 ;;
+  *"COUNT(DISTINCT sales_detail_key)"*) echo 60398 ;;
+  *"COUNT(DISTINCT sales_order_id) FROM v_online_sales_cube"*) echo 27659 ;;
+  *"SUM(order_qty)"*) echo 60398 ;;
+  *"SUM(line_total),0) AS DECIMAL(20,4)) FROM v_online_sales_cube"*) echo 29358677.2207 ;;
+  *"customer_key <> -1"*) echo 18484 ;;
+  *"SUM(estimated_promo_discount_value)"*) echo 48530.236564 ;;
   *"HAVING COUNT(*)>1"*) echo 0 ;;
-  *"MIN(t.tanggal)"*) echo 2011-05-30 ;;
-  *"MAX(t.tanggal)"*) echo 2014-06-29 ;;
-  *"FROM dim_customer WHERE customer_name LIKE"*) echo 18485 ;;
-  *"SHOW COLUMNS FROM dim_customer"*) exit 1 ;;
-  *"COUNT(*) FROM fact_penjualan_online"*) echo 60398 ;;
+  *"MIN(t.tanggal)"*) echo 2011-05-31 ;;
+  *"MAX(t.tanggal)"*) echo 2014-06-30 ;;
+  *"FROM dim_customer_public WHERE customer_pseudonym LIKE"*) echo 92420 ;;
+  *"COUNT(*) FROM dim_customer_public"*) echo 92420 ;;
+  *"table_name='dim_customer_public' AND column_name IN"*) echo "" ;;
+  *"COUNT(*) FROM v_online_sales_cube"*) echo 60398 ;;
   *) exit 1 ;;  # denied objects must fail
 esac
 STUB
@@ -97,7 +98,7 @@ else
 fi
 # 5. A wrong baseline is still detected (checks are not bypassed): make the
 #    fact count wrong and expect FAIL + non-zero exit.
-sed -i 's/echo 60398 ;;/echo 60000 ;;/' "$TMP/bin/mysql"
+perl -i -pe 's/echo 60398 ;;/echo 60000 ;;/' "$TMP/bin/mysql"
 : > "$STUB_LOG"
 set +e
 PATH="$TMP/bin:$PATH" KEL02_APP_ROOT="$TMP/app" \

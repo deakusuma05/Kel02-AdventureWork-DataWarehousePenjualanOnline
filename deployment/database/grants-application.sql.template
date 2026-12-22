@@ -1,0 +1,30 @@
+-- =============================================================================
+-- Kelompok 02 - grant tertutup untuk akun APLIKASI read-only (MySQL 8.0+).
+-- =============================================================================
+-- Dijalankan oleh scripts/provision-database.sh SETELAH view definer dibuat.
+-- {{SCHEMA}} diganti nama database canonical, {{APP_ACCOUNT}} akun aplikasi
+-- (PHP API dan Mondrian/JPivot: kel02_local_olap_ro).
+--
+-- Akun aplikasi hanya mendapat SELECT pada:
+--   * empat view publik: dim_customer_public, dim_tanggal,
+--     v_dim_currency_cube, v_online_sales_cube;
+--   * empat dimensi referensi non-sensitif yang dibaca kubus Mondrian
+--     langsung: dim_product, dim_territory, dim_promotion, dim_ship_method.
+-- Akun ini TIDAK PERNAH mendapat SELECT pada dim_customer mentah, pada
+-- fact_online_sales, maupun pada dim_date/dim_currency (hanya lewat view).
+-- Tanpa hak tulis, tanpa GRANT OPTION, tanpa akses mysql.*.
+-- Idempotent: REVOKE diulang aman, GRANT diulang aman.
+
+SET NAMES utf8mb4;
+
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM {{APP_ACCOUNT}};
+GRANT USAGE ON *.* TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_customer_public` TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_tanggal`         TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`v_dim_currency_cube` TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`v_online_sales_cube` TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_product`         TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_territory`       TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_promotion`       TO {{APP_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_ship_method`     TO {{APP_ACCOUNT}};
+FLUSH PRIVILEGES;

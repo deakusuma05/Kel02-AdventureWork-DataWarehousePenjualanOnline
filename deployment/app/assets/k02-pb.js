@@ -12,7 +12,7 @@
       jpivot: 'kel02-01_query', api: 'tren',
       question: 'Bagaimana perkembangan nilai transaksi online setiap bulan?',
       sql: `-- PB-01: Perkembangan nilai transaksi online per bulan (READ-ONLY)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT d.tahun, d.kuartal, d.bulan, d.nama_bulan,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        SUM(f.order_qty) AS units,
@@ -22,7 +22,7 @@ JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key
 GROUP BY d.tahun, d.kuartal, d.bulan, d.nama_bulan
 ORDER BY d.tahun, d.bulan;`,
       mdx: `SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Distinct Orders]} ON COLUMNS,
-  NON EMPTY [Tanggal.Kalender].[Bulan].Members ON ROWS
+  NON EMPTY [Waktu].[Bulan].Members ON ROWS
 FROM [OnlineSalesCube]`
     },
     {
@@ -30,7 +30,7 @@ FROM [OnlineSalesCube]`
       jpivot: 'kel02-02_query', api: 'produk_top',
       question: 'Produk dan kategori mana yang memberikan kontribusi nilai terbesar?',
       sql: `-- PB-02: Kontribusi nilai per kategori, subkategori dan produk (READ-ONLY)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT p.category_name, p.subcategory_name, p.product_id,
        MIN(p.product_name) AS product_name,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
@@ -41,7 +41,7 @@ JOIN dim_product p ON p.product_key = f.product_key
 GROUP BY p.category_name, p.subcategory_name, p.product_id
 ORDER BY SUM(f.line_total) DESC, p.product_id;`,
       mdx: `SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity]} ON COLUMNS,
-  NON EMPTY TopCount([Produk.Katalog].[Produk].Members, 10, [Measures].[Sales Amount]) ON ROWS
+  NON EMPTY TopCount([Produk].[Produk].Members, 10, [Measures].[Sales Amount]) ON ROWS
 FROM [OnlineSalesCube]`
     },
     {
@@ -49,7 +49,7 @@ FROM [OnlineSalesCube]`
       jpivot: 'kel02-03_query', api: 'pelanggan_top',
       question: 'Pelanggan mana yang memiliki nilai transaksi terbesar?',
       sql: `-- PB-03: Pelanggan anonim dengan nilai transaksi terbesar (READ-ONLY, non-PII)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT cp.customer_pseudonym,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
@@ -62,7 +62,7 @@ GROUP BY c.customer_key, cp.customer_pseudonym
 ORDER BY SUM(f.line_total) DESC
 LIMIT 10;`,
       mdx: `SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
-  NON EMPTY TopCount([Pelanggan.Profil].[Pelanggan].Members, 10, [Measures].[Sales Amount]) ON ROWS
+  NON EMPTY TopCount([Pelanggan].[Pelanggan].Members, 10, [Measures].[Sales Amount]) ON ROWS
 FROM [OnlineSalesCube]`
     },
     {
@@ -70,7 +70,7 @@ FROM [OnlineSalesCube]`
       jpivot: 'kel02-04_query', api: 'wilayah',
       question: 'Wilayah penjualan mana yang memberikan kontribusi tertinggi?',
       sql: `-- PB-04: Kontribusi per wilayah penjualan & grup regional (READ-ONLY)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT t.territory_group, t.country_code, t.territory_id, t.territory_name,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders
@@ -79,7 +79,7 @@ JOIN dim_territory t ON t.territory_key = f.territory_key
 GROUP BY t.territory_group, t.country_code, t.territory_id, t.territory_name
 ORDER BY SUM(f.line_total) DESC, t.territory_id;`,
       mdx: `SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
-  NON EMPTY [Wilayah.Geografi].[Wilayah].Members ON ROWS
+  NON EMPTY [Wilayah].[Wilayah].Members ON ROWS
 FROM [OnlineSalesCube]`
     },
     {
@@ -87,7 +87,7 @@ FROM [OnlineSalesCube]`
       jpivot: 'kel02-05_query', api: 'promosi',
       question: 'Bagaimana kontribusi transaksi berdasarkan jenis promosi?',
       sql: `-- PB-05: Kontribusi promosi — diskon aktual & estimasi dipisah (READ-ONLY)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT p.category, p.type, p.special_offer_id, p.description,
        COUNT(*) AS details,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
@@ -100,7 +100,7 @@ JOIN dim_promotion p ON p.promotion_key = f.promotion_key
 GROUP BY p.category, p.type, p.special_offer_id, p.description
 ORDER BY SUM(f.line_total) DESC, p.special_offer_id;`,
       mdx: `SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders], [Measures].[Estimated Promo Discount]} ON COLUMNS,
-  NON EMPTY [Promosi.Penawaran].[Penawaran].Members ON ROWS
+  NON EMPTY [Promosi].[Penawaran].Members ON ROWS
 FROM [OnlineSalesCube]`
     },
     {
@@ -108,7 +108,7 @@ FROM [OnlineSalesCube]`
       jpivot: 'kel02-06_query', api: 'kurs',
       question: 'Bagaimana distribusi transaksi menurut mata uang dan kelengkapan referensi kurs?',
       sql: `-- PB-06: Distribusi mata uang tujuan & kelengkapan referensi kurs (READ-ONLY)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT c.rate_status, c.to_currency_code,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        COUNT(*) AS details,
@@ -118,7 +118,7 @@ JOIN v_dim_currency_cube c ON c.currency_key = f.currency_key
 GROUP BY c.rate_status, c.to_currency_code
 ORDER BY c.rate_status, SUM(f.line_total) DESC;`,
       mdx: `SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS,
-  NON EMPTY [Kurs.Referensi].[Status Kurs].Members ON ROWS
+  NON EMPTY [Mata Uang].[ID Kurs].[Status Kurs].Members ON ROWS
 FROM [OnlineSalesCube]`
     },
     {
@@ -126,7 +126,7 @@ FROM [OnlineSalesCube]`
       jpivot: 'kel02-07_query', api: 'kirim',
       question: 'Metode pengiriman apa yang paling banyak digunakan?',
       sql: `-- PB-07: Frekuensi penggunaan metode pengiriman (READ-ONLY)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT s.ship_method_id, s.ship_method_name,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        COUNT(*) AS details,
@@ -137,7 +137,7 @@ JOIN dim_ship_method s ON s.ship_method_key = f.ship_method_key
 GROUP BY s.ship_method_id, s.ship_method_name
 ORDER BY COUNT(DISTINCT f.sales_order_id) DESC, s.ship_method_id;`,
       mdx: `SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS,
-  NON EMPTY [Pengiriman.Layanan].[Metode].Members ON ROWS
+  NON EMPTY [Metode Kirim].[Metode Pengiriman].Members ON ROWS
 FROM [OnlineSalesCube]`
     }
   ];

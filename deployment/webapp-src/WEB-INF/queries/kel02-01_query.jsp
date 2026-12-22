@@ -4,6 +4,6 @@
 <jp:mondrianQuery id="query01" jdbcDriver="com.mysql.cj.jdbc.Driver"
   jdbcUrl="<%= jdbcUrl %>" jdbcUser="<%= dbUser %>" jdbcPassword="<%= dbPassword %>"
   catalogUri="/WEB-INF/queries/adventureworks_online_sales.xml" connectionPooling="false">
-SELECT {[Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Tanggal.Kalender].[Bulan].Members ON ROWS FROM [OnlineSalesCube]
+SELECT {[Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Waktu].[Bulan].Members ON ROWS FROM [OnlineSalesCube]
 </jp:mondrianQuery>
 <% session.setAttribute("title01", "Kelompok 02 - PB-01 tren bulanan (Q1)"); session.setAttribute("kel02Query", "kel02-01_query"); %>

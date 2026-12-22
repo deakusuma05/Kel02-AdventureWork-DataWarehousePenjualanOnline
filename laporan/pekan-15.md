@@ -5,7 +5,7 @@
 | Komponen | Keterangan |
 |---|---|
 | Proyek | AdventureWorks Online Sales Data Warehouse |
-| Database DW | `adventureworks_dw` (replikasi lokal XAMPP) · `adventureworks_dw_haura_bersih` (produksi LXC, `dim_tanggal` 2.192 baris) |
+| Database DW | `adventureworks_dw` (replikasi lokal XAMPP) · `adventureworks_dw_fp_final` (produksi LXC, `dim_tanggal` 2.192 baris) |
 | URL Produksi Live (Vercel — 24/7) | `https://kel02-online-sales-dashboard.vercel.app/` |
 | Laman Produksi Aktif | Dashboard (`/`), Analysis (`/analysis`), Eksplorasi Sankey (`/eksplorasi`), OLAP View JPivot Native (`/olap/view.jsp?query=mondrian`) |
 | Origin Server Permanen (LXC Proxmox) | `https://kel02-dwo.islab.web.id/` (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot + MySQL via Cloudflare Named Tunnel) |
@@ -27,7 +27,7 @@ Audit ini memeriksa keseluruhan deliverable Pekan 14 dan pembaruan Pekan 15 pada
 | 3 | Analysis mengikuti dimensi schema, temuan/rekomendasi, `data-v`, `data-expect`, Catatan Data, Explorer | **Selesai & teruji lintas perangkat** | Laman Analysis memuat narasi terikat `data-v`, pemeriksaan `data-expect`, perbandingan adil periode sepadan (YTD), Catatan Data (key `-1`, 53,7% tanpa kurs, tahun parsial, SCD Tipe 2), tautan OLAP per PB, dan Penjelajah Pesanan 27.659 nota. |
 | 4 | Mondrian + JPivot Tomcat, schema valid, minimal 5 query, tautan dua arah | **Selesai & teruji lintas lingkungan** | Skema produksi [`deployment/olap/schema.xml`](../deployment/olap/schema.xml) (9 query: `mondrian`, `kel02-00_query`–`kel02-07_query`, 6 *calculated members*, `dim_customer_public` bebas PII) dan paket lokal [`olap/schema.xml`](../olap/schema.xml) (8 query `aw_*.jsp`, bebas `jdbcUser="root"`) sama-sama berjalan tanpa error pada Tomcat 9 / 8.5.96. Seluruh **17 kontrol toolbar JPivot native** lolos uji fungsional live. |
 | 5 | Dari setiap laman, laman lain dapat dibuka dengan satu klik | **Selesai** | Navigasi konsisten satu klik tersedia di header utama **Dashboard**, **Analysis**, **Eksplorasi**, dan **OLAP View**, baik pada aplikasi produksi Vercel/LXC maupun pada jalur lokal `dashboard/`. |
-| 6 | Angka Dashboard/Analysis/Eksplorasi sama dengan OLAP dan SQL per tahun | **Selesai & terverifikasi** | Total keseluruhan identik **`29.358.677,22`** (satuan sumber netral tanpa simbol `$`), `27.659` pesanan unik, `60.398` baris/unit, `18.484` pelanggan aktif (**selisih `0,00`**). Rincian tahunan DW produksi (`adventureworks_dw_haura_bersih`) cocok 100% di seluruh laman, OLAP MDX, dan SQL pembanding. |
+| 6 | Angka Dashboard/Analysis/Eksplorasi sama dengan OLAP dan SQL per tahun | **Selesai & terverifikasi** | Total keseluruhan identik **`29.358.677,22`** (satuan sumber netral tanpa simbol `$`), `27.659` pesanan unik, `60.398` baris/unit, `18.484` pelanggan aktif (**selisih `0,00`**). Rincian tahunan DW produksi (`adventureworks_dw_fp_final`) cocok 100% di seluruh laman, OLAP MDX, dan SQL pembanding. |
 | 7 | README lengkap, bebas kata sandi, dan siap tag `v1.0` | **Selesai** | [`README.md`](../README.md) telah memuat tautan live produksi, angka pemeriksaan baku, panduan instalasi lokal Windows/XAMPP (Bagian 16), dan bebas kata sandi literal. File dump duplikat tidak terpakai (`adventureworks_dw (1).sql`, 20,1 MB) telah dibersihkan. |
 | 8 | Uji dari nol oleh anggota non-penulis README & pengujian live produksi | **Selesai & bukti lengkap** | Uji lokal dari nol oleh **Siti Annisa Safitri** (20 Desember 2026, **40 screenshot PNG** di [`catatan-uji-coba-anggota.md`](../docs/uji-coba-anggota/catatan-uji-coba-anggota.md)) ditambah pengujian live otomatis terhadap produksi LXC & Vercel (21 Desember 2026, [`hasil-pengujian-olap-jpivot-live.md`](../docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md), 320+ tes otomatis). |
 
@@ -52,7 +52,7 @@ Browser Pengguna
   │                            ▼  Cloudflare Named Tunnel (HTTPS)
   └── https://kel02-dwo.islab.web.id/  (Server LXC Proxmox `ildsrv`, Ubuntu 22.04)
         └── Caddy Reverse Proxy (:8081, allowlist host, tanpa Admin API 2019)
-              ├── /api/*  → PHP-FPM (:9000) → MySQL DW (`adventureworks_dw_haura_bersih`, RO)
+              ├── /api/*  → PHP-FPM (:9000) → MySQL DW (`adventureworks_dw_fp_final`, RO)
               └── /olap/* → Apache Tomcat 9 (:8080) → Mondrian ROLAP + JPivot Native (17 toolbar)
 ```
 
@@ -137,7 +137,7 @@ Pengujian otomatis menyeluruh (rincian lengkap pada [`docs/uji-coba-anggota/hasi
 
 ### 8.3 Catatan Rekonsiliasi Tanggal (DW Produksi vs Arsip Lokal XAMPP)
 
-Total keseluruhan pada kedua lingkungan identik **`29.358.677,22`** (`27.659` pesanan unik, `60.398` unit, **selisih `0,00`**). Terdapat perbedaan minor pada batas 1 hari pergantian tahun antara DW produksi (`adventureworks_dw_haura_bersih`, `dim_tanggal` standar 2.192 baris, rentang `30 Mei 2011 – 29 Juni 2014`) dengan arsip dump lokal XAMPP (`adventureworks_dw (2).sql`, rentang `31 Mei 2011 – 30 Juni 2014`):
+Total keseluruhan pada kedua lingkungan identik **`29.358.677,22`** (`27.659` pesanan unik, `60.398` unit, **selisih `0,00`**). Terdapat perbedaan minor pada batas 1 hari pergantian tahun antara DW produksi (`adventureworks_dw_fp_final`, `dim_tanggal` standar 2.192 baris, rentang `30 Mei 2011 – 29 Juni 2014`) dengan arsip dump lokal XAMPP (`adventureworks_dw (2).sql`, rentang `31 Mei 2011 – 30 Juni 2014`):
 
 - **DW Produksi (LXC, Vercel & OLAP JPivot Live):** 2011 `3.881.710,66` (1.207) · 2012 `6.391.633,40` (2.747) · 2013 `10.761.913,88` (12.636) · 2014 `8.323.419,28` (11.069) · **Total `29.358.677,22` (27.659 / 60.398)**.
 - **Arsip Lokal XAMPP (`adventureworks_dw (2).sql`):** 2011 `3.863.120,21` (1.201) · 2012 `6.390.599,95` (2.743) · 2013 `10.732.127,33` (12.584) · 2014 `8.372.829,73` (11.131) · **Total `29.358.677,22` (27.659 / 60.398)**.
@@ -217,6 +217,6 @@ Seluruh tangkapan layar berikut diambil langsung dari deployment publik `https:/
 
 ## 10. Kesimpulan Pekan 15
 
-Seluruh komponen proyek — Data Warehouse `adventureworks_dw` / `adventureworks_dw_haura_bersih`, ETL Pentaho, Backend PHP read-only, aplikasi 4 laman (Dashboard, Analysis, Eksplorasi Sankey, dan OLAP View dengan 17 kontrol JPivot native + panel MDX/SQL), deployment online permanen LXC Proxmox + Vercel, audit keamanan & 320+ tes otomatis, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 40 screenshot) — telah selesai dan terverifikasi.
+Seluruh komponen proyek — Data Warehouse `adventureworks_dw` / `adventureworks_dw_fp_final`, ETL Pentaho, Backend PHP read-only, aplikasi 4 laman (Dashboard, Analysis, Eksplorasi Sankey, dan OLAP View dengan 17 kontrol JPivot native + panel MDX/SQL), deployment online permanen LXC Proxmox + Vercel, audit keamanan & 320+ tes otomatis, serta uji coba dari nol oleh anggota non-penulis README (Siti Annisa Safitri, 40 screenshot) — telah selesai dan terverifikasi.
 
 Status akhir: **Siap untuk pengumpulan final proyek (ILMU2) dan pembaruan tag rilis `v1.0`.**

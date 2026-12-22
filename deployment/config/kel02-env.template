@@ -6,7 +6,7 @@
 KEL02_DB_MODE=@DB_MODE@
 DW_HOST=@DB_HOST@
 DW_PORT=@DB_PORT@
-DW_DATABASE=adventureworks_dw_haura_bersih
+DW_DATABASE=adventureworks_dw_fp_final
 DW_USER=kel02_local_olap_ro
 DW_PASSWORD_FILE=@APP_ROOT@/private/web/mysql-ro.pw
 KEL02_ALLOWED_HOST=@PUBLIC_HOST@

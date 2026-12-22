@@ -4,6 +4,6 @@
 <jp:mondrianQuery id="query01" jdbcDriver="com.mysql.cj.jdbc.Driver"
   jdbcUrl="<%= jdbcUrl %>" jdbcUser="<%= dbUser %>" jdbcPassword="<%= dbPassword %>"
   catalogUri="/WEB-INF/queries/adventureworks_online_sales.xml" connectionPooling="false">
-SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity]} ON COLUMNS, NON EMPTY TopCount([Produk.Katalog].[Produk].Members,10,[Measures].[Sales Amount]) ON ROWS FROM [OnlineSalesCube]
+SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity]} ON COLUMNS, NON EMPTY TopCount([Produk].[Produk].Members,10,[Measures].[Sales Amount]) ON ROWS FROM [OnlineSalesCube]
 </jp:mondrianQuery>
 <% session.setAttribute("title01", "Kelompok 02 - PB-02 kontribusi produk (Q2)"); session.setAttribute("kel02Query", "kel02-02_query"); %>

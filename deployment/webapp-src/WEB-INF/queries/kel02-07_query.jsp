@@ -4,6 +4,6 @@
 <jp:mondrianQuery id="query01" jdbcDriver="com.mysql.cj.jdbc.Driver"
   jdbcUrl="<%= jdbcUrl %>" jdbcUser="<%= dbUser %>" jdbcPassword="<%= dbPassword %>"
   catalogUri="/WEB-INF/queries/adventureworks_online_sales.xml" connectionPooling="false">
-SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Pengiriman.Layanan].[Metode].Members ON ROWS FROM [OnlineSalesCube]
+SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Metode Kirim].[Metode Pengiriman].Members ON ROWS FROM [OnlineSalesCube]
 </jp:mondrianQuery>
 <% session.setAttribute("title01", "Kelompok 02 - PB-07 metode pengiriman (Q6)"); session.setAttribute("kel02Query", "kel02-07_query"); %>

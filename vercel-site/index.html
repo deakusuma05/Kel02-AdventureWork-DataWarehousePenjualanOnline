@@ -685,7 +685,7 @@
         <!-- ===== VIEW 9: DATA AUDIT & RECONCILIATION ===== -->
         <section class="view" hidden id="view-audit">
           <div class="section-top"><div><span class="section-index">09 / PEMERIKSAAN DATA</span><h2>Rekonsiliasi &amp; Kualitas Data Warehouse</h2></div><span class="section-note">TERVERIFIKASI · READ-ONLY</span></div>
-          <div class="audit-hero"><div><span class="section-index">SUMBER DATA WAREHOUSE</span><h3>adventureworks_dw_haura_bersih</h3><p id="source-file">Memeriksa sumber data aktif…</p></div><span class="verified-mark">REKONSILIASI<br>TERVERIFIKASI</span></div>
+          <div class="audit-hero"><div><span class="section-index">SUMBER DATA WAREHOUSE</span><h3>adventureworks_dw_fp_final</h3><p id="source-file">Memeriksa sumber data aktif…</p></div><span class="verified-mark">REKONSILIASI<br>TERVERIFIKASI</span></div>
           <div class="audit-grid">
             <article class="card"><span class="section-index">DETAIL TRANSAKSI</span><h3 id="audit-rows">—</h3><p>Baris terpilih / detail unik</p></article>
             <article class="card"><span class="section-index">PESANAN UNIK</span><h3 id="audit-orders">—</h3><p>COUNT(DISTINCT sales_order_id)</p></article>
@@ -698,7 +698,7 @@
               <div><span class="audit-dot ok"></span><div><b>Privasi Pelanggan Terjaga</b><p>API dan snapshot hanya menyajikan pseudonim (<code>Pelanggan 00001..</code> / <code>#700001..</code>) dari <code>dim_customer_public</code>. Nama asli dan nomor akun tidak pernah dikirim ke browser.</p></div></div>
               <div><span class="audit-dot ok"></span><div><b>Definisi Metrik &amp; Grain Konsisten</b><p>Penjualan = <code>SUM(line_total)</code>, Pesanan = <code>COUNT(DISTINCT sales_order_id)</code>, Unit = <code>SUM(order_qty)</code>, Pelanggan Aktif = <code>COUNT(DISTINCT customer_id)</code> (kecuali unknown -1).</p></div></div>
               <div><span class="audit-dot warn"></span><div><b>Kelengkapan Referensi &amp; Unknown Member</b><p id="audit-references">Menunggu data.</p><p id="audit-unknown">Menunggu data.</p></div></div>
-              <div><span class="audit-dot warn"></span><div><b>Catatan Sumber Data</b><p id="audit-source-notes">Data berasal dari database canonical <code>adventureworks_dw_haura_bersih</code>.</p></div></div>
+              <div><span class="audit-dot warn"></span><div><b>Catatan Sumber Data</b><p id="audit-source-notes">Data berasal dari database canonical <code>adventureworks_dw_fp_final</code>.</p></div></div>
             </div>
             <div class="security-footnote"><span aria-hidden="true">&#9672;</span><span><strong>Keamanan Read-Only:</strong> Seluruh endpoint API memakai PDO prepared statements dengan akun MySQL <code>kel02_local_olap_ro</code> (hanya SELECT).</span></div>
             <div class="hash-row">PRIVASI <code id="source-hash">Nama dan nomor akun pelanggan tidak dipublikasikan</code></div>

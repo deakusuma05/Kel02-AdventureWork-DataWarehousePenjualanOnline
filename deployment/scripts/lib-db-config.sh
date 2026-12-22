@@ -37,7 +37,7 @@ kel02_load_db_config() {
   KEL02_DB_MODE="${KEL02_DB_MODE:-local}"
   KEL02_DB_HOST="${DW_HOST:-127.0.0.1}"
   KEL02_DB_PORT="${DW_PORT:-3306}"
-  KEL02_DB_DATABASE="${DW_DATABASE:-adventureworks_dw_haura_bersih}"
+  KEL02_DB_DATABASE="${DW_DATABASE:-adventureworks_dw_fp_final}"
   KEL02_DB_USER="${DW_USER:-kel02_local_olap_ro}"
   KEL02_DB_PASSWORD_FILE="${DW_PASSWORD_FILE:-}"
 }

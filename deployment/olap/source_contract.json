@@ -17,7 +17,7 @@
   "dim_customer": [
     "customer_id",
     "customer_key",
-    "customer_name",
+    "customer_pseudonym",
     "customer_type"
   ],
   "dim_territory": [

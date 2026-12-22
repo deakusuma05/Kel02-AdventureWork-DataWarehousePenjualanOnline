@@ -1,0 +1,86 @@
+-- =============================================================================
+-- Kelompok 02 - lapisan view analitik SQL SECURITY DEFINER (MySQL 8.0+).
+-- =============================================================================
+-- Dijalankan oleh scripts/provision-database.sh dengan akun admin. {{SCHEMA}}
+-- diganti nama database canonical (default adventureworks_dw_fp_final) dan
+-- {{DEFINER}} diganti akun definer least-privilege (default kel02_view_owner).
+--
+-- Prinsip:
+--   * Tabel fisik dan seluruh record TIDAK diubah: hanya CREATE OR REPLACE VIEW.
+--   * DEFINER hanya punya SELECT pada objek yang dibutuhkan view, tanpa hak
+--     lain dan tanpa GRANT OPTION. Akun aplikasi (read-only) tidak pernah
+--     mendapat SELECT langsung pada tabel dasar atau dim_customer mentah.
+--   * Setiap view memakai daftar kolom eksplisit; tidak ada SELECT *.
+--   * dim_customer_public adalah satu-satunya proyeksi pelanggan untuk
+--     analitik publik: hanya pseudonim, tanpa nama/akun/kota/provinsi.
+--   * Hasil penjualan tidak diubah; hanya label pelanggan yang dianonimkan.
+--   * CREATE OR REPLACE bersifat idempotent: definisi yang sama menghasilkan
+--     state yang sama pada eksekusi berulang.
+
+SET NAMES utf8mb4;
+
+-- -----------------------------------------------------------------------------
+-- 1. Proyeksi publik pelanggan (tanpa identitas mentah).
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER={{DEFINER}} SQL SECURITY DEFINER VIEW `{{SCHEMA}}`.`dim_customer_public` AS
+SELECT
+  `customer_key` AS `customer_key`,
+  CASE WHEN `customer_id` = -1 THEN -1 ELSE `customer_id` END AS `customer_id`,
+  `customer_type` AS `customer_type`,
+  CASE
+    WHEN `customer_id` = -1 THEN 'Unknown'
+    ELSE CONVERT(CONCAT('Pelanggan ', LPAD(`customer_key`, 5, '0')) USING utf8mb4) COLLATE utf8mb4_unicode_ci
+  END AS `customer_pseudonym`
+FROM `{{SCHEMA}}`.`dim_customer`;
+
+-- -----------------------------------------------------------------------------
+-- 2. Waktu: nama tabel fisik dim_date, kolom tetap (kontrak Mondrian).
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER={{DEFINER}} SQL SECURITY DEFINER VIEW `{{SCHEMA}}`.`dim_tanggal` AS
+SELECT
+  `tanggal_key`, `tanggal`, `tahun`, `semester`, `kuartal`, `bulan`,
+  `nama_bulan`, `minggu_dalam_tahun`, `tanggal_dalam_bulan`,
+  `hari_dalam_minggu`, `nama_hari`, `is_akhir_pekan`
+FROM `{{SCHEMA}}`.`dim_date`;
+
+-- -----------------------------------------------------------------------------
+-- 3. Mata uang + status referensi kurs (dipakai dimensi [Mata Uang]).
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER={{DEFINER}} SQL SECURITY DEFINER VIEW `{{SCHEMA}}`.`v_dim_currency_cube` AS
+SELECT
+  `m`.`currency_key` AS `currency_key`,
+  `m`.`currency_rate_id` AS `currency_rate_id`,
+  `m`.`from_currency_code` AS `from_currency_code`,
+  `m`.`to_currency_code` AS `to_currency_code`,
+  `m`.`average_rate` AS `average_rate`,
+  `m`.`end_of_day_rate` AS `end_of_day_rate`,
+  CASE WHEN `m`.`currency_rate_id` = -1 THEN 'Tanpa referensi kurs' ELSE 'Memiliki referensi kurs' END AS `rate_status`
+FROM `{{SCHEMA}}`.`dim_currency` `m`;
+
+-- -----------------------------------------------------------------------------
+-- 4. Fakta kubus OLAP: grain satu baris = satu detail pesanan online.
+--    customer_business_id tetap NULL untuk unknown member, sama seperti
+--    measure [Active Customers] (distinct-count customer_business_id).
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER={{DEFINER}} SQL SECURITY DEFINER VIEW `{{SCHEMA}}`.`v_online_sales_cube` AS
+SELECT
+  `f`.`sales_detail_key` AS `sales_detail_key`,
+  `f`.`sales_order_id` AS `sales_order_id`,
+  `f`.`tanggal_key` AS `tanggal_key`,
+  `f`.`product_key` AS `product_key`,
+  `f`.`customer_key` AS `customer_key`,
+  `f`.`territory_key` AS `territory_key`,
+  `f`.`promotion_key` AS `promotion_key`,
+  `f`.`currency_key` AS `currency_key`,
+  `f`.`ship_method_key` AS `ship_method_key`,
+  `f`.`order_qty` AS `order_qty`,
+  `f`.`unit_price` AS `unit_price`,
+  `f`.`unit_price_discount` AS `unit_price_discount`,
+  `f`.`line_total` AS `line_total`,
+  CASE WHEN `c`.`customer_id` = -1 THEN NULL ELSE `c`.`customer_id` END AS `customer_business_id`,
+  (`f`.`line_total` * `p`.`discount_pct`) AS `estimated_promo_discount_value`,
+  CASE WHEN `r`.`currency_rate_id` = -1 THEN `f`.`sales_order_id` ELSE NULL END AS `orders_without_currencyrate_key`
+FROM `{{SCHEMA}}`.`fact_online_sales` `f`
+JOIN `{{SCHEMA}}`.`dim_customer` `c` ON `c`.`customer_key` = `f`.`customer_key`
+JOIN `{{SCHEMA}}`.`dim_promotion` `p` ON `p`.`promotion_key` = `f`.`promotion_key`
+JOIN `{{SCHEMA}}`.`v_dim_currency_cube` `r` ON `r`.`currency_key` = `f`.`currency_key`;

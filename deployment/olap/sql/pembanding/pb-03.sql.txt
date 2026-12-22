@@ -1,7 +1,7 @@
 -- PB-03: Pelanggan anonim dengan nilai transaksi terbesar.
 -- READ-ONLY. Tidak menampilkan nama pribadi; ID pelanggan tetap anonim.
 -- Distinct customer_id valid dibanding customer_key (SCD dan unknown -1).
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT c.customer_id,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        ROUND(SUM(f.line_total), 4) AS sales_amount,

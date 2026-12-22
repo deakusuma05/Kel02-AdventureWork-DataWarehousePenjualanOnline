@@ -1,5 +1,5 @@
 -- D03: Top 10 produk pada tahun 2013.
 SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity]} ON COLUMNS,
-       NON EMPTY TopCount([Produk.Katalog].[Produk].Members, 10, [Measures].[Sales Amount]) ON ROWS
+       NON EMPTY TopCount([Produk].[Produk].Members, 10, [Measures].[Sales Amount]) ON ROWS
 FROM [OnlineSalesCube]
-WHERE ([Tanggal.Kalender].[2013])
+WHERE ([Waktu].[2013])

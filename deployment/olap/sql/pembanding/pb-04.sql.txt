@@ -1,7 +1,7 @@
 -- PB-04: Kontribusi per wilayah penjualan dan subtotal grup terpisah.
 -- READ-ONLY. territory_group adalah grup wilayah penjualan, BUKAN negara.
 -- country_code hanyalah atribut level, bukan endpoint negara terpisah.
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT t.territory_group, t.country_code, t.territory_id, t.territory_name,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders

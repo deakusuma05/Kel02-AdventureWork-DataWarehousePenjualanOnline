@@ -1,2 +1,2 @@
 -- Q7 — Kelengkapan referensi kurs dan penjualan
-SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Kurs.Referensi].[Status Kurs].Members ON ROWS FROM [OnlineSalesCube]
+SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Mata Uang].[ID Kurs].[Status Kurs].Members ON ROWS FROM [OnlineSalesCube]

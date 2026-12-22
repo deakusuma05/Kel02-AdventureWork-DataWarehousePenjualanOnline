@@ -1,4 +1,4 @@
 -- D04: Contoh calculated member non-margin (tidak memerlukan HPP).
 SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Average Order Value], [Measures].[Revenue Per Unit]} ON COLUMNS,
-       NON EMPTY [Tanggal.Kalender].[Tahun].Members ON ROWS
+       NON EMPTY [Waktu].[Tahun].Members ON ROWS
 FROM [OnlineSalesCube]

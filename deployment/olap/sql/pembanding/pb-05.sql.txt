@@ -4,7 +4,7 @@
 -- validasi satuan unit_price dan unit_price_discount.
 -- Estimasi = SUM(line_total * discount_pct) sesuai proyeksi lama.
 -- Jangan mengklaim dampak kausal atau diskon aktual dari tarif program.
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT p.category, p.type, p.special_offer_id, p.description,
        COUNT(*) AS details,
        ROUND(SUM(f.line_total), 4) AS sales_amount,

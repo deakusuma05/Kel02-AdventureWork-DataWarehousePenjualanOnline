@@ -30,7 +30,7 @@ DUMP=""
 DB_PW_FILE=""
 ROOT_PW_FILE=""
 ADMIN_USER="root"
-SCHEMA=adventureworks_dw_haura_bersih
+SCHEMA=adventureworks_dw_fp_final
 RO_USER=kel02_local_olap_ro
 EXISTING_DB="${KEL02_DB_MODE:-local}"
 
@@ -47,7 +47,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 [ "$(id -u)" -eq 0 ] || { echo "Jalankan sebagai root (otorisasi pemilik)." >&2; exit 1; }
-[ "$SCHEMA" = adventureworks_dw_haura_bersih ] || { echo "Schema hanya adventureworks_dw_haura_bersih (canonical)." >&2; exit 1; }
+[ "$SCHEMA" != adventureworks_dw_haura_bersih ] || { echo "Database rollback historis adventureworks_dw_haura_bersih tidak boleh disentuh." >&2; exit 1; }
 [ -f "$DB_PW_FILE" ] || { echo "--db-password-file wajib." >&2; exit 1; }
 
 # --- existing database mode: never create/drop/re-import ------------------

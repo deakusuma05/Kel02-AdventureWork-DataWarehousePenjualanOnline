@@ -10,7 +10,7 @@ Dokumen ini melengkapi catatan uji coba lokal non-penulis README ([`catatan-uji-
 | Branch Sumber Kode | `release/kel02-production` |
 | Origin LXC (Cloudflare Tunnel → Caddy → Tomcat 9 + PHP-FPM) | `https://kel02-dwo.islab.web.id` |
 | Produksi Vercel (Static UI + Resilient OLAP Proxy) | `https://kel02-online-sales-dashboard.vercel.app` |
-| Database DW Canonical | `adventureworks_dw_haura_bersih` (MySQL 8, akun read-only `kel02_local_olap_ro`) |
+| Database DW Canonical | `adventureworks_dw_fp_final` (MySQL 8, akun read-only `kel02_local_olap_ro`) |
 | Metode Pengujian | Playwright Chromium live, SQL rekonsiliasi langsung, dan `deployment/tests/run-all.sh` (320+ assertion) |
 
 ---

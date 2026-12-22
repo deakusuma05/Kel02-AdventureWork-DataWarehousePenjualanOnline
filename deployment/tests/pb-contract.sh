@@ -21,13 +21,13 @@ for n in 01 02 03 04 05 06 07; do
 done
 
 # Alias ditentukan oleh ISI query JPivot, bukan urutan nomor file.
-contains "01 = tren bulanan (PB-01)" "$W/kel02-01_query.jsp" 'Tanggal.Kalender].[Bulan].Members'
-contains "02 = produk (PB-02)" "$W/kel02-02_query.jsp" 'Produk.Katalog].[Produk].Members'
-contains "03 = pelanggan (PB-03)" "$W/kel02-03_query.jsp" 'Pelanggan.Profil].[Pelanggan].Members'
-contains "04 = wilayah (PB-04)" "$W/kel02-04_query.jsp" 'Wilayah.Geografi].[Wilayah].Members'
-contains "05 = promosi (PB-05)" "$W/kel02-05_query.jsp" 'Promosi.Penawaran].[Penawaran].Members'
-contains "06 = kurs (PB-06)" "$W/kel02-06_query.jsp" 'Kurs.Referensi].[Status Kurs].Members'
-contains "07 = pengiriman (PB-07)" "$W/kel02-07_query.jsp" 'Pengiriman.Layanan].[Metode].Members'
+contains "01 = tren bulanan (PB-01)" "$W/kel02-01_query.jsp" '[Waktu].[Bulan].Members'
+contains "02 = produk (PB-02)" "$W/kel02-02_query.jsp" '[Produk].[Produk].Members'
+contains "03 = pelanggan (PB-03)" "$W/kel02-03_query.jsp" '[Pelanggan].[Pelanggan].Members'
+contains "04 = wilayah (PB-04)" "$W/kel02-04_query.jsp" '[Wilayah].[Wilayah].Members'
+contains "05 = promosi (PB-05)" "$W/kel02-05_query.jsp" '[Promosi].[Penawaran].Members'
+contains "06 = kurs (PB-06)" "$W/kel02-06_query.jsp" '[Mata Uang].[ID Kurs].[Status Kurs].Members'
+contains "07 = pengiriman (PB-07)" "$W/kel02-07_query.jsp" '[Metode Kirim].[Metode Pengiriman].Members'
 
 # Halaman /analysis dengan anchor pb-01..pb-07 dan tautan dua arah.
 AN="$A/analysis/index.html"
@@ -51,7 +51,7 @@ contains "jawaban menautkan anchor analysis" "$JS" '/analysis#'
 for n in 01 02 03 04 05 06 07; do
   S="$PKG_DIR/olap/sql/pembanding/pb-$n.sql.txt"
   check "SQL pembanding pb-$n ada" test -s "$S"
-  contains "pb-$n memakai DW canonical" "$S" 'adventureworks_dw_haura_bersih'
+  contains "pb-$n memakai DW canonical" "$S" 'adventureworks_dw_fp_final'
   not_contains "pb-$n bukan arsip uji lama" "$S" 'kel02_dw_uji'
   contains "pb-$n read-only" "$S" 'READ-ONLY'
 done

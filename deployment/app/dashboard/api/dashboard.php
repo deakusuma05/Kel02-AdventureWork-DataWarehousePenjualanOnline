@@ -109,18 +109,16 @@ try {
     // the actual current DW views instead of same-named compatibility views.
     $sources = [
         'dim_tanggal' => 'dim_tanggal', 'dim_product' => 'dim_product',
-        'dim_customer' => 'dim_customer', 'dim_territory' => 'dim_territory',
+        'dim_customer' => 'dim_customer_public', 'dim_territory' => 'dim_territory',
         'dim_promotion' => 'dim_promotion', 'dim_currency' => 'v_dim_currency_cube',
         'dim_ship_method' => 'dim_ship_method', 'fact_online_sales' => 'v_online_sales_cube',
     ];
     // Accept either schema-scoped SELECT or object-level SELECT grants used by
     // kel02_local_olap_ro. Never accept global SELECT, write privileges, extra
-    // objects, or grant option. INVOKER views evaluate with the caller's grants,
-    // so SELECT on the base tables behind the eight analytical objects is also
-    // permitted; the allowlist stays closed.
-    $viewObjects = array_values(array_unique(array_merge(array_values($sources), ['dim_customer','dim_customer_public','dim_date','dim_promotion'])));
-    $baseObjects = ['dim_pelanggan','dim_produk','dim_promosi','dim_wilayah','dim_metode_kirim','dim_mata_uang','fact_penjualan_online'];
-    $allowedObjects = array_values(array_unique(array_merge($viewObjects, $baseObjects)));
+    // objects, or grant option. All analytical views are SECURITY DEFINER, so
+    // the application account needs no SELECT on the base tables.
+    $viewObjects = array_values(array_unique(array_merge(array_values($sources), ['dim_customer_public'])));
+    $allowedObjects = $viewObjects;
     $allowedObjectPattern = implode('|', array_map(static fn(string $name): string => preg_quote($name, '/'), $allowedObjects));
     $allowedSelectSchema = '/^GRANT SELECT ON [`]?' . preg_quote($database, '/') . '[`]?\.\* TO /i';
     $allowedSelectObject = '/^GRANT SELECT ON [`]?' . preg_quote($database, '/') . '[`]?\.[`]?(' . $allowedObjectPattern . ')[`]?\s+TO /i';
@@ -226,9 +224,9 @@ try {
         foreach ($columns as $column) {
             if ($row[$column] === null) { throw new RuntimeException('Required fact value absent'); }
             if ($column === 'sales_order_id') {
-                // The current adapter uses SO-prefixed strings, while the
-                // versioned browser payload contract stores the numeric ID.
-                if (!preg_match('/^SO([0-9]+)$/D', (string)$row[$column], $match)) {
+                // The canonical fact stores a numeric order id (43697); the
+                // browser payload contract stores the same numeric id.
+                if (!preg_match('/^([0-9]{1,15})$/D', (string)$row[$column], $match)) {
                     throw new RuntimeException('Invalid order identifier');
                 }
                 $orderId = filter_var($match[1], FILTER_VALIDATE_INT, [
@@ -243,7 +241,7 @@ try {
         }
         $facts[] = $values;
     }
-    $metrics = $pdo->query('SELECT COUNT(*) AS details, COUNT(DISTINCT f.sales_order_id) AS orders, SUM(f.order_qty) AS units, SUM(f.line_total) AS revenue, COUNT(DISTINCT CASE WHEN c.customer_id <> -1 THEN c.customer_id END) AS active_customers, COUNT(DISTINCT DATE_FORMAT(d.tanggal, "%Y-%m")) AS months, MIN(d.tanggal) AS first_date, MAX(d.tanggal) AS last_date, COUNT(DISTINCT CASE WHEN r.currency_rate_id=-1 THEN f.sales_order_id END) AS orders_without_rate, SUM(f.order_qty*f.unit_price-f.line_total) AS actual_discount, SUM(f.line_total*p.discount_pct) AS estimated_promo_discount FROM `' . $sources['fact_online_sales'] . '` f JOIN dim_customer c ON c.customer_key=f.customer_key JOIN dim_tanggal d ON d.tanggal_key=f.tanggal_key JOIN v_dim_currency_cube r ON r.currency_key=f.currency_key JOIN dim_promotion p ON p.promotion_key=f.promotion_key')->fetch();
+    $metrics = $pdo->query('SELECT COUNT(*) AS details, COUNT(DISTINCT f.sales_order_id) AS orders, SUM(f.order_qty) AS units, SUM(f.line_total) AS revenue, COUNT(DISTINCT CASE WHEN c.customer_id <> -1 THEN c.customer_id END) AS active_customers, COUNT(DISTINCT DATE_FORMAT(d.tanggal, "%Y-%m")) AS months, MIN(d.tanggal) AS first_date, MAX(d.tanggal) AS last_date, COUNT(DISTINCT CASE WHEN f.currency_key IN (SELECT currency_key FROM v_dim_currency_cube WHERE currency_rate_id=-1) THEN f.sales_order_id END) AS orders_without_rate, SUM(f.order_qty*f.unit_price-f.line_total) AS actual_discount, SUM(f.estimated_promo_discount_value) AS estimated_promo_discount FROM `' . $sources['fact_online_sales'] . '` f JOIN dim_customer_public c ON c.customer_key=f.customer_key JOIN dim_tanggal d ON d.tanggal_key=f.tanggal_key')->fetch();
     $metrics['revenue_scaled'] = scaled((string)($metrics['revenue'] ?? '0'));
     $metrics['actual_discount_scaled'] = scaled((string)($metrics['actual_discount'] ?? '0'));
     unset($metrics['revenue'], $metrics['actual_discount']);

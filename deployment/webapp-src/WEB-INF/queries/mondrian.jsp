@@ -4,8 +4,8 @@
 <%--
   Halaman pivot awal AdventureWorks (query=mondrian).
   - Kontrak id tetap query01, judul dari session title01.
-  - Nama dimensi mengikuti schema rilis yang benar-benar dipakai:
-    [Tanggal.Kalender] dan [Produk.Katalog] (bukan [Waktu]/[Produk]).
+  - Nama dimensi mengikuti kontrak semantik canonical (olap/schema.xml):
+    [Waktu] (Tahun > Semester > Kuartal > Bulan > Tanggal) dan [Produk].
   - Tujuh measure sesuai urutan yang diminta. Total Rows dan Average Unit
     Price adalah calculated member kompatibel yang didefinisikan di schema.
 --%>
@@ -25,12 +25,12 @@ SELECT
 
     NON EMPTY CrossJoin(
         Union(
-            {[Tanggal.Kalender].[Semua Tanggal]},
-            [Tanggal.Kalender].[Tahun].Members
+            {[Waktu].[Semua Waktu]},
+            [Waktu].[Tahun].Members
         ),
         Union(
-            {[Produk.Katalog].[Semua Produk]},
-            [Produk.Katalog].[Kategori].Members
+            {[Produk].[Semua Produk]},
+            [Produk].[Kategori].Members
         )
     ) ON ROWS
 

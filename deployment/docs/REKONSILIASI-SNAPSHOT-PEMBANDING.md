@@ -1,15 +1,18 @@
 # Rekonsiliasi Snapshot Pembanding vs DW Canonical
 
-Tanggal: 2026-12-20. Sumber DW: `adventureworks_dw_haura_bersih` (akun SELECT-only).
+Tanggal: 2026-12-20 (diperbarui 2026-12-22). Sumber DW: `adventureworks_dw_fp_final` (akun SELECT-only).
 File pembanding: `KEL02-PEMBANDING-SNAPSHOT.csv` (341 baris, di Downloads; hanya pembanding tambahan).
 
 ## Kesimpulan
-CSV pembanding adalah **arsip snapshot lama yang tanggalnya bergeser +1 hari**, bukan DW live dan
-bukan snapshot rilis saat ini. Total keseluruhan identik; hanya batas tahun/bulan berbeda.
+CSV pembanding adalah **arsip snapshot lama yang tanggalnya bergeser +1 hari**, bukan DW live.
+Setelah snapshot diregenerasi dari DW canonical pada 2026-12-22, angka 2013 snapshot
+**sama dengan CSV** dan keduanya cocok dengan DW; pergeseran +1 hari pada CSV hanya
+memindahkan baris di batas tahun/bulan, bukan mengubah total.
 
-- Snapshot rilis saat ini (`snapshot-anonymized.json`, dibuat 2026-12-17) **cocok persis** dengan DW:
-  2013 = 12.636 pesanan / 10.761.913,8829.
+- Snapshot rilis saat ini (`snapshot-anonymized.json`, dibuat 2026-12-22 dari DW canonical) **cocok persis** dengan DW:
+  2013 = 12.584 pesanan / 10.732.127,3300.
 - CSV: 2013 = 12.584 pesanan / 10.732.127,3300.
+- Snapshot lama (2026-12-17, tanggal bergeser) melaporkan 2013 = 12.636 pesanan / 10.761.913,8829.
 
 ## Bukti per transaksi (batas tahun)
 DW per 31 Desember:
@@ -38,7 +41,7 @@ Nilai juga cocok: 2011 -18.590,4482; 2012 -1.033,4489; 2013 -29.786,5529; 2014 +
 - 1.908.059,49 - 1.514,29 + 44.650,70 = 1.951.195,90 dan 2.218 - 34 + 48 = 2.232. Cocok.
 - Puncak tetap Mei 2014, tetapi nilainya yang benar adalah 1.908.059,49.
 
-Pesanan 43697 pada DW bertanggal 2011-05-30 (CSV 2011-05-31, konsisten dengan +1 hari).
+Pesanan 43697 pada DW bertanggal 2011-05-31 (CSV 2011-05-32 setara 2011-06-01, konsisten dengan +1 hari pada arsip lama; DW canonical berada pada 2011-05-31..2014-06-30).
 Tidak ada pesanan yang tersebar di lebih dari satu tanggal (0 kasus), jadi pergeseran ini
 hanya berpengaruh pada batas periode, bukan pada isi pesanan.
 

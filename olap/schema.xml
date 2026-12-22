@@ -29,7 +29,7 @@
     <Hierarchy hasAll="true" allMemberName="Semua Waktu" primaryKey="tanggal_key">
       <Table name="dim_date"/>
       <Level name="Tahun" column="tahun" type="Numeric" uniqueMembers="true" levelType="TimeYears"/>
-      <Level name="Semester" column="semester" type="Numeric" uniqueMembers="false" levelType="TimeHalfYears"/>
+      <Level name="Semester" column="semester" type="Numeric" uniqueMembers="false" levelType="TimeHalfYear"/>
       <Level name="Kuartal" column="kuartal" type="Numeric" uniqueMembers="false" levelType="TimeQuarters"/>
       <Level name="Bulan" column="nama_bulan" ordinalColumn="bulan" type="String" uniqueMembers="false" levelType="TimeMonths"/>
       <Level name="Tanggal" column="tanggal" type="Date" uniqueMembers="true" levelType="TimeDays"/>

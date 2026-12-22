@@ -34,7 +34,7 @@ if (process.argv.includes('--with-php')) {
     ...process.env,
     DW_HOST: '127.0.0.1',
     DW_PORT: '3306',
-    DW_DATABASE: 'adventureworks_dw_haura_bersih',
+    DW_DATABASE: 'adventureworks_dw_fp_final',
     DW_USER: 'kel02_local_olap_ro',
     DW_PASSWORD: dbPassword,
     KEL02_TOMCAT_ORIGIN: `http://${TOMCAT_HOST}:${TOMCAT_PORT}`

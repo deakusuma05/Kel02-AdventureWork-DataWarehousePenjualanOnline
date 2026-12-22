@@ -120,11 +120,10 @@ try {
             PDO::ATTR_TIMEOUT => 5,
             PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
         ]);
-    // Objek analitis + view publik pelanggan; allowlist tertutup.
-    $objects = ['dim_customer', 'dim_customer_public', 'dim_product', 'dim_promotion', 'dim_ship_method',
-        'dim_tanggal', 'dim_territory', 'v_dim_currency_cube', 'v_online_sales_cube',
-        'dim_pelanggan', 'dim_produk', 'dim_promosi', 'dim_wilayah', 'dim_metode_kirim',
-        'dim_mata_uang', 'fact_penjualan_online'];
+    // Objek analitis publik saja: akun aplikasi tidak punya SELECT pada
+    // dim_customer mentah maupun tabel fakta fisik.
+    $objects = ['dim_customer_public', 'dim_tanggal', 'v_dim_currency_cube', 'v_online_sales_cube',
+        'dim_product', 'dim_territory', 'dim_promotion', 'dim_ship_method'];
     $objectPattern = implode('|', array_map(static fn(string $name): string => preg_quote($name, '/'), $objects));
     // Account may hold schema-scoped SELECT or object-level SELECT; anything
     // else (INSERT/UPDATE/DELETE, grant option) is rejected.
@@ -146,8 +145,8 @@ try {
     if ($region !== '') { $where[] = 't.territory_name = :region'; $params[':region'] = $region; }
     if ($category !== '') { $where[] = 'p.category_name = :category'; $params[':category'] = $category; }
     $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
-    // Pelanggan: kecualikan unknown member apa pun filter yang aktif.
-    $whereCustomer = $whereSql === '' ? ' WHERE c.customer_id <> -1' : $whereSql . ' AND c.customer_id <> -1';
+    // Pelanggan: hanya proyeksi publik (pseudonim); unknown member dikecualikan.
+    $whereCustomer = $whereSql === '' ? ' WHERE cp.customer_id <> -1' : $whereSql . ' AND cp.customer_id <> -1';
     $from = ' FROM v_online_sales_cube f'
         . ' JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key'
         . ' JOIN dim_territory t ON t.territory_key = f.territory_key'
@@ -163,12 +162,11 @@ try {
             . ' SUM(f.line_total) AS revenue, SUM(f.order_qty) AS units, COUNT(DISTINCT f.sales_order_id) AS orders'
             . $from . $whereSql . ' GROUP BY p.category_name, p.subcategory_name, p.product_id'
             . ' ORDER BY revenue DESC LIMIT 10',
-        'pelanggan_top' => 'SELECT c.customer_key, MAX(cp.customer_pseudonym) AS label,'
+        'pelanggan_top' => 'SELECT cp.customer_key, MAX(cp.customer_pseudonym) AS label,'
             . ' SUM(f.line_total) AS revenue, COUNT(DISTINCT f.sales_order_id) AS orders'
-            . $from . ' JOIN dim_customer c ON c.customer_key = f.customer_key'
-            . ' JOIN dim_customer_public cp ON cp.customer_key = c.customer_key'
+            . $from . ' JOIN dim_customer_public cp ON cp.customer_key = f.customer_key'
             . $whereCustomer
-            . ' GROUP BY c.customer_key ORDER BY revenue DESC LIMIT 10',
+            . ' GROUP BY cp.customer_key ORDER BY revenue DESC LIMIT 10',
         'wilayah' => 'SELECT t.territory_group AS group_name, t.territory_name AS label,'
             . ' SUM(f.line_total) AS revenue, COUNT(DISTINCT f.sales_order_id) AS orders'
             . $from . $whereSql . ' GROUP BY t.territory_group, t.territory_name ORDER BY revenue DESC',

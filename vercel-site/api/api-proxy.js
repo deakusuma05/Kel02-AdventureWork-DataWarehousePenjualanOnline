@@ -39,28 +39,27 @@ function sanitizeOrigin(raw) {
   return ALLOWED_ORIGIN_RE.test(trimmed) ? trimmed : null;
 }
 
-function readBundledEntries() {
+function readBundledOrigins() {
   try {
     const p = path.join(__dirname, '..', 'olap', 'failover-origin.json');
     if (!fs.existsSync(p)) return [];
     const data = JSON.parse(fs.readFileSync(p, 'utf8'));
-    const ts = data && data.updated_at ? Date.parse(data.updated_at) || 0 : 0;
     const list = [];
     if (data && data.origin) list.push(data.origin);
     if (data && Array.isArray(data.origins)) list.push(...data.origins);
-    return list.map(sanitizeOrigin).filter(Boolean).map((origin) => ({ origin, ts: ts + 1 }));
+    return list.map(sanitizeOrigin).filter(Boolean);
   } catch {
     return [];
   }
 }
 
-async function fetchRemoteFailoverEntries() {
+async function fetchRemoteFailoverOrigins() {
   const now = Date.now();
   if (now - cachedRemote.ts < 15000) return cachedRemote.list;
   const found = [];
   for (const url of GITHUB_FAILOVER_URLS) {
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 1200);
+    const timer = setTimeout(() => ac.abort(), 1500);
     try {
       const r = await fetch(`${url}?t=${Math.floor(now / 15000)}`, {
         method: 'GET',
@@ -70,30 +69,21 @@ async function fetchRemoteFailoverEntries() {
       clearTimeout(timer);
       if (r.ok) {
         const data = await r.json();
-        const ts = data && data.updated_at ? Date.parse(data.updated_at) || 0 : 0;
-        if (data && data.origin) {
-          const s = sanitizeOrigin(data.origin);
-          if (s) found.push({ origin: s, ts });
-        }
-        if (data && Array.isArray(data.origins)) {
-          for (const item of data.origins) {
-            const s = sanitizeOrigin(item);
-            if (s) found.push({ origin: s, ts });
-          }
-        }
+        if (data && data.origin) found.push(data.origin);
+        if (data && Array.isArray(data.origins)) found.push(...data.origins);
       }
     } catch {
       clearTimeout(timer);
     }
   }
-  cachedRemote = { ts: now, list: found };
-  return found;
+  const clean = [...new Set(found.map(sanitizeOrigin).filter(Boolean))];
+  cachedRemote = { ts: now, list: clean };
+  return clean;
 }
 
 async function buildCandidateOrigins() {
-  const bundled = readBundledEntries();
-  const remote = await fetchRemoteFailoverEntries();
-  const dynamicSorted = [...bundled, ...remote].sort((a, b) => b.ts - a.ts);
+  const remote = await fetchRemoteFailoverOrigins();
+  const bundled = readBundledOrigins();
   const envRaw = [
     process.env.KEL02_OLAP_PRIMARY_ORIGIN || PRIMARY_ORIGIN,
     ...(process.env.KEL02_OLAP_FALLBACK_ORIGINS || '').split(','),
@@ -105,8 +95,9 @@ async function buildCandidateOrigins() {
     if (s && !ordered.includes(s)) ordered.push(s);
   };
   pushUnique(envRaw[0]);
+  for (const r of remote) pushUnique(r);
   for (const e of envRaw.slice(1)) pushUnique(e);
-  for (const d of dynamicSorted) pushUnique(d.origin);
+  for (const b of bundled) pushUnique(b);
   return ordered;
 }
 
@@ -140,7 +131,7 @@ async function handler(req, res) {
   for (let i = 0; i < candidates.length; i++) {
     const origin = candidates[i];
     const isPrimary = origin === PRIMARY_ORIGIN;
-    const timeoutMs = isPrimary && i < candidates.length - 1 ? 2000 : 5000;
+    const timeoutMs = isPrimary && i < candidates.length - 1 ? 3000 : 12000;
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), timeoutMs);
     try {

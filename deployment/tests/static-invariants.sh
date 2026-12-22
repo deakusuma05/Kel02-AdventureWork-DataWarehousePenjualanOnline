@@ -111,15 +111,16 @@ contains "validator mendukung host/port" "$PKG_DIR/scripts/validate-database.sh"
 # Existing-database mode never imports: it only prepares views and grants.
 contains "INSTALL mendukung --existing-db" "$PKG_DIR/INSTALL-KEL02.sh" '--existing-db'
 contains "importer melewati impor untuk DB existing" "$PKG_DIR/scripts/import-database.sh" 'prepare-database.sh'
-contains "prepare memakai template view" "$PKG_DIR/scripts/prepare-database.sh" 'views-invoker.sql.template'
-contains "prepare memakai grant read-only" "$PKG_DIR/scripts/prepare-database.sh" 'grants-readonly.sql.template'
+contains "prepare memakai provisioner definer" "$PKG_DIR/scripts/prepare-database.sh" 'provision-database.sh'
 contains "prepare menjalankan validasi" "$PKG_DIR/scripts/prepare-database.sh" 'validate-database.sh'
+contains "provision memakai template view definer" "$PKG_DIR/scripts/provision-database.sh" 'views-definer.sql.template'
+contains "provision memakai grant aplikasi" "$PKG_DIR/scripts/provision-database.sh" 'grants-application.sql.template'
 # The admin account is configurable (e.g. root1) and its password is passed
 # via a private 600 option file - never on the command line (`ps` visible).
-contains "prepare mendukung --admin-user" "$PKG_DIR/scripts/prepare-database.sh" '--admin-user)'
-contains "prepare memakai defaults-file privat" "$PKG_DIR/scripts/prepare-database.sh" '--defaults-file="$ADMIN_CNF"'
-not_contains "prepare tanpa --user=root hardcoded" "$PKG_DIR/scripts/prepare-database.sh" '--user=root'
-not_contains "prepare tanpa --password= di argv" "$PKG_DIR/scripts/prepare-database.sh" '--password="\$ADMIN_PW"'
+contains "prepare mendukung --admin-user" "$PKG_DIR/scripts/prepare-database.sh" '--admin-user'
+contains "provision memakai defaults-file privat" "$PKG_DIR/scripts/provision-database.sh" '--defaults-file="$ADMIN_CNF"'
+not_contains "provision tanpa --user=root hardcoded" "$PKG_DIR/scripts/provision-database.sh" '--user=root'
+not_contains "provision tanpa --password= di argv" "$PKG_DIR/scripts/provision-database.sh" '--password="\$ADMIN_PW"'
 contains "DEPLOY mendukung --admin-user" "$PKG_DIR/DEPLOY-EXISTING-LXC.sh" '--admin-user)'
 contains "DEPLOY meneruskan --admin-user ke prepare" "$PKG_DIR/DEPLOY-EXISTING-LXC.sh" 'prepare-database.sh" --db-password-file "$DB_PW_FILE" \'
 not_contains "DEPLOY tanpa --user=root hardcoded" "$PKG_DIR/DEPLOY-EXISTING-LXC.sh" '--user=root'

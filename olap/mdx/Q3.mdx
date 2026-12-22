@@ -1,2 +1,2 @@
 -- Q3 — Distribusi nilai dan pesanan per wilayah
-SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS, NON EMPTY [Wilayah.Geografi].[Wilayah].Members ON ROWS FROM [OnlineSalesCube]
+SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS, NON EMPTY [Wilayah].[Wilayah].Members ON ROWS FROM [OnlineSalesCube]

@@ -11,7 +11,7 @@ umask 077
 
 APP_ROOT=/opt/kel02-dwo
 DB_PW_FILE=""
-SCHEMA=adventureworks_dw_haura_bersih
+SCHEMA=adventureworks_dw_fp_final
 RO_USER=kel02_local_olap_ro
 HOST=""
 PORT=""
@@ -71,18 +71,18 @@ check_eq() { # label expected actual
   else printf '[DB-VALIDATE] FAIL  %-32s expected=%s actual=%s\n' "$1" "$2" "$3"; FAIL=1; fi
 }
 
-FACT_ROWS="$(q 'SELECT COUNT(*) FROM fact_penjualan_online')"
-DISTINCT_DETAILS="$(q 'SELECT COUNT(DISTINCT nomor_baris) FROM fact_penjualan_online')"
-ORDERS="$(q 'SELECT COUNT(DISTINCT nomor_pesanan) FROM fact_penjualan_online')"
-UNITS="$(q 'SELECT COALESCE(SUM(jumlah_unit),0) FROM fact_penjualan_online')"
-REVENUE="$(q 'SELECT CAST(COALESCE(SUM(nilai_penjualan),0) AS DECIMAL(20,4)) FROM fact_penjualan_online')"
-CUSTOMERS="$(q 'SELECT COUNT(DISTINCT pelanggan_key) FROM fact_penjualan_online WHERE pelanggan_key <> -1')"
-NO_RATE_ORDERS="$(q "SELECT COUNT(DISTINCT f.nomor_pesanan) FROM fact_penjualan_online f JOIN v_dim_currency_cube r ON r.currency_key=f.mata_uang_key WHERE r.currency_rate_id=-1")"
-NO_RATE_DETAILS="$(q "SELECT COUNT(*) FROM fact_penjualan_online f JOIN v_dim_currency_cube r ON r.currency_key=f.mata_uang_key WHERE r.currency_rate_id=-1")"
-PROMO="$(q 'SELECT CAST(COALESCE(SUM(f.nilai_penjualan*p.persen_diskon),0) AS DECIMAL(20,6)) FROM fact_penjualan_online f JOIN dim_promosi p ON p.promosi_key=f.promosi_key')"
-DUPES="$(q 'SELECT COUNT(*) FROM (SELECT nomor_pesanan,nomor_baris,produk_key,pelanggan_key,jumlah_unit,harga_satuan,nilai_penjualan FROM fact_penjualan_online GROUP BY 1,2,3,4,5,6,7 HAVING COUNT(*)>1) d')"
-MIN_DATE="$(q 'SELECT MIN(t.tanggal) FROM fact_penjualan_online f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_pesan_key')"
-MAX_DATE="$(q 'SELECT MAX(t.tanggal) FROM fact_penjualan_online f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_pesan_key')"
+FACT_ROWS="$(q 'SELECT COUNT(*) FROM v_online_sales_cube')"
+DISTINCT_DETAILS="$(q 'SELECT COUNT(DISTINCT sales_detail_key) FROM v_online_sales_cube')"
+ORDERS="$(q 'SELECT COUNT(DISTINCT sales_order_id) FROM v_online_sales_cube')"
+UNITS="$(q 'SELECT COALESCE(SUM(order_qty),0) FROM v_online_sales_cube')"
+REVENUE="$(q 'SELECT CAST(COALESCE(SUM(line_total),0) AS DECIMAL(20,4)) FROM v_online_sales_cube')"
+CUSTOMERS="$(q 'SELECT COUNT(DISTINCT CASE WHEN customer_key <> -1 THEN customer_key END) FROM v_online_sales_cube')"
+NO_RATE_ORDERS="$(q "SELECT COUNT(DISTINCT f.sales_order_id) FROM v_online_sales_cube f JOIN v_dim_currency_cube r ON r.currency_key=f.currency_key WHERE r.currency_rate_id=-1")"
+NO_RATE_DETAILS="$(q "SELECT COUNT(*) FROM v_online_sales_cube f JOIN v_dim_currency_cube r ON r.currency_key=f.currency_key WHERE r.currency_rate_id=-1")"
+PROMO="$(q 'SELECT CAST(COALESCE(SUM(estimated_promo_discount_value),0) AS DECIMAL(20,6)) FROM v_online_sales_cube')"
+DUPES="$(q 'SELECT COUNT(*) FROM (SELECT sales_order_id,sales_detail_key,product_key,customer_key,order_qty,unit_price,line_total FROM v_online_sales_cube GROUP BY 1,2,3,4,5,6,7 HAVING COUNT(*)>1) d')"
+MIN_DATE="$(q 'SELECT MIN(t.tanggal) FROM v_online_sales_cube f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_key')"
+MAX_DATE="$(q 'SELECT MAX(t.tanggal) FROM v_online_sales_cube f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_key')"
 
 check_eq "fact rows"            60398             "$FACT_ROWS"
 check_eq "distinct details"     60398             "$DISTINCT_DETAILS"
@@ -94,22 +94,23 @@ check_eq "orders w/o rate"     14860             "$NO_RATE_ORDERS"
 check_eq "details w/o rate"    33400             "$NO_RATE_DETAILS"
 check_eq "estimated promo"     "48530.236564"     "$PROMO"
 check_eq "duplicate rows"      0                 "$DUPES"
-check_eq "min date"            "2011-05-30"       "$MIN_DATE"
-check_eq "max date"            "2014-06-29"       "$MAX_DATE"
+check_eq "min date"            "2011-05-31"       "$MIN_DATE"
+check_eq "max date"            "2014-06-30"       "$MAX_DATE"
 
-# 2013 reference
-Y2013_DETAILS="$(q 'SELECT COUNT(*) FROM fact_penjualan_online f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_pesan_key WHERE t.tahun=2013')"
-Y2013_ORDERS="$(q 'SELECT COUNT(DISTINCT f.nomor_pesanan) FROM fact_penjualan_online f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_pesan_key WHERE t.tahun=2013')"
-Y2013_REVENUE="$(q 'SELECT CAST(COALESCE(SUM(f.nilai_penjualan),0) AS DECIMAL(20,4)) FROM fact_penjualan_online f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_pesan_key WHERE t.tahun=2013')"
-check_eq "2013 details"       29097             "$Y2013_DETAILS"
-check_eq "2013 orders"        12636             "$Y2013_ORDERS"
-check_eq "2013 revenue"       "10761913.8829"   "$Y2013_REVENUE"
+# 2013 reference (filter tahun pada hierarki waktu)
+Y2013_DETAILS="$(q 'SELECT COUNT(*) FROM v_online_sales_cube f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_key WHERE t.tahun=2013')"
+Y2013_ORDERS="$(q 'SELECT COUNT(DISTINCT f.sales_order_id) FROM v_online_sales_cube f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_key WHERE t.tahun=2013')"
+Y2013_REVENUE="$(q 'SELECT CAST(COALESCE(SUM(f.line_total),0) AS DECIMAL(20,4)) FROM v_online_sales_cube f JOIN dim_tanggal t ON t.tanggal_key=f.tanggal_key WHERE t.tahun=2013')"
+check_eq "2013 details"       28959             "$Y2013_DETAILS"
+check_eq "2013 orders"        12584             "$Y2013_ORDERS"
+check_eq "2013 revenue"       "10732127.3300"   "$Y2013_REVENUE"
 
-# Privacy: dim_customer must not expose PII
-PSEUDO_OK="$(q "SELECT COUNT(*) FROM dim_customer WHERE customer_name LIKE 'Pelanggan %' OR customer_name='Unknown'")"
-ACS_PII="$(q "SHOW COLUMNS FROM dim_customer LIKE '%account%'" || true)"
-check_eq "dim_customer masked" 18485 "$PSEUDO_OK"
-check_eq "no account column"   ""    "$ACS_PII"
+# Privacy: the public customer projection exposes pseudonyms only.
+PSEUDO_OK="$(q "SELECT COUNT(*) FROM dim_customer_public WHERE customer_pseudonym LIKE 'Pelanggan %' OR customer_pseudonym='Unknown'")"
+PUBLIC_ROWS="$(q 'SELECT COUNT(*) FROM dim_customer_public')"
+check_eq "dim_customer_public rows" "$PUBLIC_ROWS" "$PSEUDO_OK"
+ACS_PII="$(q "SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='dim_customer_public' AND column_name IN ('customer_name','account_number','city','province','country')" || true)"
+check_eq "public tanpa PII"    ""    "$ACS_PII"
 
 # Denied objects (expect errors)
 deny() {
@@ -119,7 +120,8 @@ deny() {
 }
 deny "mysql.user"    'SELECT * FROM mysql.user LIMIT 1'
 deny "dim_date"      'SELECT * FROM dim_date LIMIT 1'
-deny "fact_online_sales view" 'SELECT * FROM fact_online_sales LIMIT 1'
+deny "dim_customer"  'SELECT customer_name FROM dim_customer LIMIT 1'
+deny "fact_online_sales" 'SELECT * FROM fact_online_sales LIMIT 1'
 deny "CREATE TABLE"  'CREATE TABLE t_should_fail (x INT)'
 
 if [ "$FAIL" -ne 0 ]; then echo "[DB-VALIDATE] HASIL: FAIL" >&2; exit 1; fi

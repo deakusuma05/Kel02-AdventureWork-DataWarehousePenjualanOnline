@@ -1,12 +1,14 @@
-// Kelompok 02 - compare the snapshot aggregates with the local MySQL DW.
-// Read-only. Same definitions as the OLAP workbench (sum of line_total_scaled,
-// distinct order ids, distinct customers). Output: per-scenario results.
+// Kelompok 02 - compare the snapshot aggregates with the canonical MySQL DW.
+// Read-only. Same definitions as the OLAP workbench (sum of line_total scaled
+// to 10000, distinct order ids, distinct customer keys). The SQL side reads the
+// public DEFINER views only, exactly like the application account.
+// Output: per-scenario results.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const MYSQL = "C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysql.exe";
-const DB = "adventureworks_dw_haura_bersih";
-const snap = JSON.parse(readFileSync("vercel-site/assets/data/snapshot-anonymized.json", "utf8"));
+const MYSQL = process.env.KEL02_MYSQL_CLIENT || "mysql";
+const DB = "adventureworks_dw_fp_final";
+const snap = JSON.parse(readFileSync("deployment/app/assets/data/snapshot-anonymized.json", "utf8"));
 const C = snap.fact_columns;
 const ix = (n) => C.indexOf(n);
 const iO = ix("sales_order_id"), iT = ix("tanggal_key"), iP = ix("product_key"), iC = ix("customer_key");
@@ -27,21 +29,18 @@ const snapAgg = (filter) => {
   return { sales, qty, details, orders: orders.size, customers: cust.size };
 };
 const catOf = (r) => D.dim_product[String(r[iP])]?.category_name || "Unknown";
-const subOf = (r) => D.dim_product[String(r[iP])]?.subcategory_name || "Unknown";
 const yearOf = (r) => D.dim_tanggal[String(r[iT])]?.tahun;
-const monthOf = (r) => String(D.dim_tanggal[String(r[iT])]?.tanggal || "").slice(0, 7);
-const quarterOf = (r) => { const d = D.dim_tanggal[String(r[iT])]; return d ? `${d.tahun}-Q${d.kuartal}` : "?"; };
 const terrOf = (r) => D.dim_territory[String(r[iTe])]?.territory_name || "Unknown";
 const promoOf = (r) => D.dim_promotion[String(r[iPr])]?.description || "Unknown";
 const curOf = (r) => { const c = D.dim_currency[String(r[iCu])]; return Number(c?.currency_rate_id) > 0 ? c.to_currency_code : "Tanpa referensi kurs"; };
 const shipOf = (r) => D.dim_ship_method[String(r[iS])]?.ship_method_name || "Unknown";
 
-// SQL side: join the same dimensions (views are public, INVOKER).
-const F = "fact_penjualan_online f";
+// SQL side: the public DEFINER views (the application account's whole world).
+const F = "v_online_sales_cube f";
 const joinYear = "JOIN dim_tanggal d ON d.tanggal_key=f.tanggal_key";
-const joinProd = "JOIN dim_produk p ON p.product_key=f.product_key";
+const joinProd = "JOIN dim_product p ON p.product_key=f.product_key";
 const sqlAgg = (extraJoin, where) => {
-  const rows = sql(`SELECT COALESCE(SUM(f.line_total_scaled),0), COALESCE(SUM(f.order_qty),0), COUNT(*),
+  const rows = sql(`SELECT COALESCE(SUM(ROUND(f.line_total*10000)),0), COALESCE(SUM(f.order_qty),0), COUNT(*),
       COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_key)
     FROM ${F} ${extraJoin} WHERE 1=1 ${where}`);
   const [s, q, d, o, c] = rows[0].map(Number);

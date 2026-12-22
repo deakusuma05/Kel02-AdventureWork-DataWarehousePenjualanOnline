@@ -2,7 +2,7 @@
 -- READ-ONLY. Nilai pada satuan sumber (tanpa konversi mata uang).
 -- Jangan menjumlahkan Distinct Orders antar kelompok.
 -- Urut kronologis di dalam tahun: tahun, bulan (ordinal angka).
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT d.tahun, d.kuartal, d.bulan, d.nama_bulan,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        SUM(f.order_qty) AS units,

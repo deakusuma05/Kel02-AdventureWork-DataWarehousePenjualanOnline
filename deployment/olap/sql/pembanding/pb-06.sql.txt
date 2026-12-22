@@ -2,7 +2,7 @@
 -- READ-ONLY. Nilai pada satuan sumber; tanpa konversi mata uang.
 -- Reference tanpa rate harus tetap "tanpa referensi", JANGAN dimasukkan ke USD
 -- walau baris fallback memuat USD.
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 -- Ringkas per status referensi.
 SELECT c.rate_status,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,

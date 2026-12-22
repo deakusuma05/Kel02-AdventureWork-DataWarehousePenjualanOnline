@@ -26,13 +26,13 @@
   const tip = () => K02.shell;
 
   const SCHEMA_MAP = {
-    'PB-01': 'schema.xml → [Tanggal.Kalender] × [Sales Amount], [Distinct Orders]',
-    'PB-02': 'schema.xml → [Produk.Katalog] (Kategori → Subkategori → Produk)',
-    'PB-03': 'schema.xml → [Pelanggan.Profil] (dim_customer_public · non-PII)',
-    'PB-04': 'schema.xml → [Wilayah.Geografi] (Grup Regional → Negara → Wilayah)',
-    'PB-05': 'schema.xml → [Promosi.Penawaran] × [Estimated Promo Discount]',
-    'PB-06': 'schema.xml → [Kurs.Referensi] (Status Kurs → Kode Tujuan · Key -1)',
-    'PB-07': 'schema.xml → [Pengiriman.Layanan] (Metode Pengiriman)'
+    'PB-01': 'schema.xml → [Waktu] × [Sales Amount], [Distinct Orders]',
+    'PB-02': 'schema.xml → [Produk] (Kategori → Subkategori → Produk)',
+    'PB-03': 'schema.xml → [Pelanggan] (dim_customer_public · non-PII)',
+    'PB-04': 'schema.xml → [Wilayah] (Grup Wilayah → Negara → Wilayah)',
+    'PB-05': 'schema.xml → [Promosi] × [Estimated Promo Discount]',
+    'PB-06': 'schema.xml → [Mata Uang] (ID Kurs · properti Status Kurs · key -1)',
+    'PB-07': 'schema.xml → [Metode Kirim] (Metode Pengiriman)'
   };
 
   function liveNum(text, field, provenance, expect) {

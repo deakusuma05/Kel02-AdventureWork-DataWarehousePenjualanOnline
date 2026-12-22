@@ -60,7 +60,7 @@ NPM. 23082010048
 1. Tabel 0.1 — Indikator Final Terverifikasi Proyek
 2. Tabel 2.1 — Arsitektur Perangkat dan Lingkungan Teknologi Proyek
 3. Tabel 3.1 — Ringkasan Pelaksanaan Proyek Pekan 9–15
-4. Tabel 3.2 — Ringkasan Objek dan Jumlah Baris Basis Data DW Produksi (`adventureworks_dw_haura_bersih`)
+4. Tabel 3.2 — Ringkasan Objek dan Jumlah Baris Basis Data DW Produksi (`adventureworks_dw_fp_final`)
 5. Tabel 3.3 — Ringkasan Pemetaan Sumber, Transformasi, dan Validasi ETL
 6. Tabel 3.4 — Daftar Query MDX OLAP pada Kubus `OnlineSalesCube`
 7. Tabel 3.5 — Pemetaan Pertanyaan Bisnis, Visualisasi, dan Filter Dashboard
@@ -84,7 +84,7 @@ NPM. 23082010048
 6. **PB-06 (Mata Uang/Kurs):** Berapa proporsi pesanan online yang memiliki referensi kurs dibandingkan tanpa referensi kurs?
 7. **PB-07 (Pengiriman):** Bagaimana sebaran pesanan online menurut metode pengiriman yang digunakan?
 
-**Sumber Data dan Cakupan:** Basis data OLTP `adventureworks` (MySQL/MariaDB), difilter khusus untuk transaksi penjualan online (`OnlineOrderFlag = 1`), mencakup 38 bulan aktif pada rentang `30 Mei 2011 – 29 Juni 2014` (DW produksi `adventureworks_dw_haura_bersih`) dengan grain satu baris detail produk pesanan (`SalesOrderDetailID`). Pajak (`TaxAmt`) dan ongkos kirim (`Freight`) tingkat header serta `SalesPersonID` (seluruhnya `NULL` pada transaksi online) tidak dijadikan measure aditif untuk mencegah penggandaan nilai. Seluruh nominal ditampilkan dalam **satuan sumber netral** (tanpa simbol `$`) karena 53,7% pesanan tidak memiliki referensi kurs.
+**Sumber Data dan Cakupan:** Basis data OLTP `adventureworks` (MySQL/MariaDB), difilter khusus untuk transaksi penjualan online (`OnlineOrderFlag = 1`), mencakup 38 bulan aktif pada rentang `30 Mei 2011 – 29 Juni 2014` (DW produksi `adventureworks_dw_fp_final`) dengan grain satu baris detail produk pesanan (`SalesOrderDetailID`). Pajak (`TaxAmt`) dan ongkos kirim (`Freight`) tingkat header serta `SalesPersonID` (seluruhnya `NULL` pada transaksi online) tidak dijadikan measure aditif untuk mencegah penggandaan nilai. Seluruh nominal ditampilkan dalam **satuan sumber netral** (tanpa simbol `$`) karena 53,7% pesanan tidak memiliki referensi kurs.
 
 **Tabel 0.1 — Indikator Final Terverifikasi Proyek**
 
@@ -175,7 +175,7 @@ Proses ETL mengekstrak data dari OLTP `adventureworks` (`Extract`), membersihkan
 
 | Komponen | Produksi Permanen (Always-Online 24/7) | Replikasi Lokal (`README.md` Bag. 16) |
 |---|---|---|
-| Sumber & DBMS DW | MySQL 8 (`adventureworks_dw_haura_bersih`, `dim_tanggal` 2.192 baris) | MariaDB `10.4.32` (XAMPP v3.3.0, `adventureworks_dw`) |
+| Sumber & DBMS DW | MySQL 8 (`adventureworks_dw_fp_final`, `dim_tanggal` 2.192 baris) | MariaDB `10.4.32` (XAMPP v3.3.0, `adventureworks_dw`) |
 | ETL | Pentaho Data Integration (PDI 9.x / Spoon & Kitchen CLI) | Pentaho Data Integration (PDI 9.x / Spoon & Kitchen CLI) |
 | OLAP Engine & Server | Mondrian ROLAP + JPivot pada Apache Tomcat 9 (LXC Ubuntu 22.04), OpenJDK 11 | Mondrian ROLAP + JPivot pada Tomcat `8.5.96` / 9, Connector/J `8.0.33`, JDK 11 |
 | Backend API | PHP-FPM (`:9000`) via Caddy (`:8081`), akun read-only `SELECT` | PHP `8.0.30` / `8.2.12` built-in server (`:3333`), akun `dashboard_ro` |
@@ -224,7 +224,7 @@ Pelaksanaan proyek mengikuti alur Kimball dari Pekan 9 hingga Pekan 15: (1) Piag
 ### 3.3 Implementasi Database Data Warehouse
 Basis data fisik menerapkan tipe numerik presisi (`DECIMAL`) untuk nilai uang, *foreign key* pada seluruh kolom kunci fakta, view kubus publik non-PII (`v_online_sales_cube` dan `dim_customer_public` pada lingkungan produksi), serta akun baca-saja yang hanya memiliki hak `SELECT` (terbukti menolak perintah `DELETE` dengan `ERROR 1142 (42000): DELETE command denied`).
 
-**Tabel 3.2 — Ringkasan Objek dan Jumlah Baris Basis Data DW Produksi (`adventureworks_dw_haura_bersih`)**
+**Tabel 3.2 — Ringkasan Objek dan Jumlah Baris Basis Data DW Produksi (`adventureworks_dw_fp_final`)**
 
 | Objek | Jumlah Baris | Keterangan |
 |---|---:|---|
@@ -326,7 +326,7 @@ Laman OLAP View (`https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?
 *Gambar 3.9 — Tampilan **Setelah Drill-Down** pada OLAP View live: klik tombol `+` pada tahun `2013` (`10.761.913,88`) mengurai hierarki ke Kuartal `1` (`1.508.560,02`), `2` (`1.978.972,74`), `3` (`2.963.547,58`), dan `4` (`4.310.833,55`) untuk setiap kategori produk (*Accessories*, *Bikes*, *Clothing*) dengan jumlah subtotal cocok 100%.*
 
 ### 3.9 Rekonsiliasi Angka
-Pengujian konsistensi dilakukan pada 4 jalur (Dashboard, Analysis/Eksplorasi, OLAP MDX JPivot, dan SQL Pembanding) terhadap basis data DW produksi (`adventureworks_dw_haura_bersih`).
+Pengujian konsistensi dilakukan pada 4 jalur (Dashboard, Analysis/Eksplorasi, OLAP MDX JPivot, dan SQL Pembanding) terhadap basis data DW produksi (`adventureworks_dw_fp_final`).
 
 **Tabel 3.7 — Rekonsiliasi Angka per Tahun (Dashboard, Analysis/API, OLAP MDX, dan SQL Pembanding)**
 

@@ -189,7 +189,7 @@
     olapQuery: 'kel02-00_query',
     note: 'Baseline terverifikasi: 60.398 detail fakta, 27.659 pesanan unik, 60.398 unit, 29.358.677,2207 penjualan (satuan sumber), 18.484 pelanggan aktif.',
     sql: `-- Q0: Baseline seluruh measure AdventureWorks Online Sales DW (READ-ONLY)
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT COUNT(*) AS fact_details,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        SUM(f.order_qty) AS total_units,
@@ -234,7 +234,7 @@ FROM [OnlineSalesCube]`
         pb: `${pbItem.id} (${pbItem.legacy.join(', ')})`,
         sql: pbItem.sql,
         mdx: pbItem.mdx,
-        note: `Query resmi dari registry PB (${pbItem.short}) pada database adventureworks_dw_haura_bersih dan cube OnlineSalesCube.`,
+        note: `Query resmi dari registry PB (${pbItem.short}) pada database adventureworks_dw_fp_final dan cube OnlineSalesCube.`,
         olapQuery: pbItem.jpivot
       });
     });

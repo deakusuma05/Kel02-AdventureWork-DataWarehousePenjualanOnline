@@ -1,7 +1,7 @@
 /* Kelompok 02 — Panel Uji MDX, SQL Pembanding, Rekonsiliasi & Spesifikasi Cube
  * Dipasang di bawah tabel pivot JPivot native (view.jsp) tanpa mengganggu form/sesi WCF.
  * Seluruh query MDX, SQL pembanding, dan angka rekonsiliasi berasal dari artefak resmi
- * adventureworks_dw_haura_bersih & adventureworks_online_sales.xml (READ-ONLY, non-PII).
+ * adventureworks_dw_fp_final & adventureworks_online_sales.xml (READ-ONLY, non-PII).
  */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
       pbAnchor: '/analysis#ringkasan',
       pbLabel: 'Buka Ringkasan Analysis',
       cube: 'OnlineSalesCube',
-      dims: '[Tanggal.Kalender].[Tahun] × [Produk.Katalog].[Kategori]',
+      dims: '[Waktu].[Tahun] × [Produk].[Kategori]',
       measures: 'Sales Amount, Order Quantity, Distinct Orders, Active Customers, Total Rows, Average Order Value, Average Unit Price',
       sourceFile: 'WEB-INF/queries/mondrian.jsp',
       note: 'Menampilkan total keseluruhan (Semua Tanggal × Semua Produk) sekaligus rincian tahun 2011–2014 dan kategori Bikes, Accessories, Clothing. Klik + / − pada baris untuk drill-down hingga Kuartal/Bulan atau Subkategori/Produk.',
@@ -30,13 +30,13 @@
         '    [Measures].[Average Unit Price]\n' +
         '  } ON COLUMNS,\n' +
         '  NON EMPTY CrossJoin(\n' +
-        '    Union({[Tanggal.Kalender].[Semua Tanggal]}, [Tanggal.Kalender].[Tahun].Members),\n' +
-        '    Union({[Produk.Katalog].[Semua Produk]}, [Produk.Katalog].[Kategori].Members)\n' +
+        '    Union({[Waktu].[Semua Waktu]}, [Waktu].[Tahun].Members),\n' +
+        '    Union({[Produk].[Semua Produk]}, [Produk].[Kategori].Members)\n' +
         '  ) ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- SQL Pembanding Ringkasan (Tahun × Kategori) — READ-ONLY\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT d.tahun, p.category_name,\n' +
         '       ROUND(SUM(f.line_total), 2) AS sales_amount,\n' +
         '       SUM(f.order_qty) AS order_quantity,\n' +
@@ -82,7 +82,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- SQL Pembanding Q0 Baseline Keseluruhan — READ-ONLY\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT ROUND(SUM(line_total), 2) AS sales_amount,\n' +
         '       COUNT(DISTINCT sales_order_id) AS distinct_orders,\n' +
         '       COUNT(DISTINCT customer_business_id) AS active_customers,\n' +
@@ -106,17 +106,17 @@
       pbAnchor: '/analysis#pb-01',
       pbLabel: 'Buka Analisis PB-01',
       cube: 'OnlineSalesCube',
-      dims: '[Tanggal.Kalender] (Tahun › Kuartal › Bulan › Tanggal)',
+      dims: '[Waktu] (Tahun › Semester › Kuartal › Bulan › Tanggal)',
       measures: 'Sales Amount (plus Order Quantity & Distinct Orders di SQL pembanding)',
       sourceFile: 'WEB-INF/queries/kel02-01_query.jsp · olap/sql/pembanding/pb-01.sql.txt',
       note: 'Tahun 2011 (Mei–Des, 8 bln) dan 2014 (Jan–Jun, 6 bln) bersifat parsial. Urutan bulan memakai ordinalColumn="bulan" agar kronologis.',
       mdx:
         'SELECT {[Measures].[Sales Amount]} ON COLUMNS,\n' +
-        '  NON EMPTY [Tanggal.Kalender].[Bulan].Members ON ROWS\n' +
+        '  NON EMPTY [Waktu].[Bulan].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-01: Perkembangan nilai transaksi online per bulan (READ-ONLY)\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT d.tahun, d.kuartal, d.bulan, d.nama_bulan,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       SUM(f.order_qty) AS units,\n' +
@@ -128,7 +128,7 @@
       recon: [
         ['Tahun 2011 (parsial 8 bln) — Sales / Orders', '3,881,710.66 / 1,207', '3,881,710.66 / 1,207', '0.00'],
         ['Tahun 2012 (penuh 12 bln) — Sales / Orders', '6,391,633.40 / 2,747', '6,391,633.40 / 2,747', '0.00'],
-        ['Tahun 2013 (penuh 12 bln) — Sales / Orders', '10,761,913.88 / 12,636', '10,761,913.88 / 12,636', '0.00'],
+        ['Tahun 2013 (penuh 12 bln) — Sales / Orders', '10,732,127.33 / 12,584', '10,732,127.33 / 12,584', '0.00'],
         ['Tahun 2014 (parsial 6 bln) — Sales / Orders', '8,323,419.28 / 11,069', '8,323,419.28 / 11,069', '0.00']
       ]
     },
@@ -139,17 +139,17 @@
       pbAnchor: '/analysis#pb-02',
       pbLabel: 'Buka Analisis PB-02',
       cube: 'OnlineSalesCube',
-      dims: '[Produk.Katalog] (Kategori › Subkategori › Produk · TopCount 10)',
+      dims: '[Produk] (Kategori › Subkategori › Produk · TopCount 10)',
       measures: 'Sales Amount, Order Quantity',
       sourceFile: 'WEB-INF/queries/kel02-02_query.jsp · olap/sql/pembanding/pb-02.sql.txt',
       note: 'Agregasi lintas SCD Type 2 memakai natural key product_id. Bikes menyumbang 96,5% omset; Accessories memimpin jumlah unit (36.092 unit).',
       mdx:
         'SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity]} ON COLUMNS,\n' +
-        '  NON EMPTY TopCount([Produk.Katalog].[Produk].Members, 10, [Measures].[Sales Amount]) ON ROWS\n' +
+        '  NON EMPTY TopCount([Produk].[Produk].Members, 10, [Measures].[Sales Amount]) ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-02: Kontribusi nilai per kategori, subkategori dan produk (READ-ONLY)\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT p.category_name, p.subcategory_name, p.product_id,\n' +
         '       MIN(p.product_name) AS product_name,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
@@ -175,17 +175,17 @@
       pbAnchor: '/analysis#pb-03',
       pbLabel: 'Buka Analisis PB-03',
       cube: 'OnlineSalesCube',
-      dims: '[Pelanggan.Profil] (Tipe Pelanggan › Pelanggan anonim via dim_customer_public)',
+      dims: '[Pelanggan] (Tipe Pelanggan › Pelanggan anonim via dim_customer_public)',
       measures: 'Sales Amount, Distinct Orders',
       sourceFile: 'WEB-INF/queries/kel02-03_query.jsp · olap/sql/pembanding/pb-03.sql.txt',
       note: 'Demi privasi PII, dimensi pelanggan memakai view publik dim_customer_public (pseudonim "Pelanggan XXXXX"), tanpa nama asli atau nomor rekening.',
       mdx:
         'SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,\n' +
-        '  NON EMPTY TopCount([Pelanggan.Profil].[Pelanggan].Members, 10, [Measures].[Sales Amount]) ON ROWS\n' +
+        '  NON EMPTY TopCount([Pelanggan].[Pelanggan].Members, 10, [Measures].[Sales Amount]) ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-03: Top 10 pelanggan anonim berdasarkan nilai transaksi (READ-ONLY)\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT c.customer_id, c.customer_pseudonym,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
@@ -210,17 +210,17 @@
       pbAnchor: '/analysis#pb-04',
       pbLabel: 'Buka Analisis PB-04',
       cube: 'OnlineSalesCube',
-      dims: '[Wilayah.Geografi] (Grup › Negara › Wilayah)',
+      dims: '[Wilayah] (Grup Wilayah › Negara › Wilayah)',
       measures: 'Sales Amount (plus Distinct Orders di SQL pembanding)',
       sourceFile: 'WEB-INF/queries/kel02-04_query.jsp · olap/sql/pembanding/pb-04.sql.txt',
       note: 'Australia memimpin di level wilayah tunggal (30,9% / 9.061.000,58), sedangkan North America memimpin di level grup regional (38,7% / 11.367.634,37).',
       mdx:
         'SELECT {[Measures].[Sales Amount]} ON COLUMNS,\n' +
-        '  NON EMPTY [Wilayah.Geografi].[Wilayah].Members ON ROWS\n' +
+        '  NON EMPTY [Wilayah].[Wilayah].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-04: Kontribusi per wilayah penjualan dan grup regional (READ-ONLY)\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT t.territory_group, t.country_code, t.territory_id, t.territory_name,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders\n' +
@@ -242,7 +242,7 @@
       pbAnchor: '/analysis#pb-05',
       pbLabel: 'Buka Analisis PB-05',
       cube: 'OnlineSalesCube',
-      dims: '[Promosi.Penawaran] (Kategori Promosi › Tipe Promosi › Penawaran)',
+      dims: '[Promosi] (Kategori Promosi › Tipe Promosi › Penawaran)',
       measures: 'Sales Amount, Distinct Orders, Estimated Promo Discount',
       sourceFile: 'WEB-INF/queries/kel02-05_query.jsp · olap/sql/pembanding/pb-05.sql.txt',
       note: 'Diskon tarif transaksi aktual (unit_price_discount) pada fakta online adalah 0,00. Angka 48.530,24 adalah estimasi referensi katalog (line_total × discount_pct) yang dipisahkan secara tegas.',
@@ -252,11 +252,11 @@
         '  [Measures].[Distinct Orders],\n' +
         '  [Measures].[Estimated Promo Discount]\n' +
         '} ON COLUMNS,\n' +
-        '  NON EMPTY [Promosi.Penawaran].[Penawaran].Members ON ROWS\n' +
+        '  NON EMPTY [Promosi].[Penawaran].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-05: Kontribusi promosi (diskon aktual dipisah dari estimasi) — READ-ONLY\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT p.category, p.type, p.special_offer_id, p.description,\n' +
         '       COUNT(*) AS details,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
@@ -282,17 +282,17 @@
       pbAnchor: '/analysis#pb-06',
       pbLabel: 'Buka Analisis PB-06',
       cube: 'OnlineSalesCube',
-      dims: '[Kurs.Referensi] (Status Kurs › Kode Tujuan › ID Kurs)',
+      dims: '[Mata Uang] (Mata Uang Asal › Mata Uang Tujuan › ID Kurs · properti Status Kurs)',
       measures: 'Distinct Orders, Sales Amount',
       sourceFile: 'WEB-INF/queries/kel02-06_query.jsp · olap/sql/pembanding/pb-06.sql.txt',
       note: '14.860 pesanan (53,7%) tidak memiliki CurrencyRateID (key -1). Dipisahkan tegas agar tidak diasumsikan otomatis sebagai USD; 0 pesanan berkonflik status.',
       mdx:
         'SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS,\n' +
-        '  NON EMPTY [Kurs.Referensi].[Status Kurs].Members ON ROWS\n' +
+        '  NON EMPTY [Mata Uang].[ID Kurs].[Status Kurs].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-06: Kelengkapan referensi kurs & distribusi kode tujuan (READ-ONLY)\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT c.rate_status,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       COUNT(*) AS details,\n' +
@@ -314,17 +314,17 @@
       pbAnchor: '/analysis#pb-07',
       pbLabel: 'Buka Analisis PB-07',
       cube: 'OnlineSalesCube',
-      dims: '[Pengiriman.Layanan] (Metode)',
+      dims: '[Metode Kirim] (Metode Pengiriman)',
       measures: 'Distinct Orders, Sales Amount',
       sourceFile: 'WEB-INF/queries/kel02-07_query.jsp · olap/sql/pembanding/pb-07.sql.txt',
       note: '100% transaksi kanal penjualan online tercatat menggunakan metode tunggal XRQ - TRUCK GROUND (metode katalog lain hanya muncul di kanal offline/reseller).',
       mdx:
         'SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS,\n' +
-        '  NON EMPTY [Pengiriman.Layanan].[Metode].Members ON ROWS\n' +
+        '  NON EMPTY [Metode Kirim].[Metode Pengiriman].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-07: Metode pengiriman yang paling banyak digunakan (READ-ONLY)\n' +
-        'USE adventureworks_dw_haura_bersih;\n' +
+        'USE adventureworks_dw_fp_final;\n' +
         'SELECT s.ship_method_id, s.ship_method_name,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       COUNT(*) AS details,\n' +
@@ -392,13 +392,13 @@
       tag: 'CONTOH 1 · SLICE',
       title: 'Slice Tahun 2013 per Kategori Produk',
       desc: 'Salin MDX ini lalu tempel di MDX Editor (ikon ke-2 toolbar di atas) dan klik OK untuk memotong data khusus tahun 2013.',
-      expect: 'Total 2013 = 10,761,913.88 (Bikes 10,237,993.14 · Accessories 354,557.53 · Clothing 169,363.21).',
+      expect: 'Total 2013 = 10,732,127.33 (Bikes 10,237,993.14 · Accessories 354,557.53 · Clothing 169,363.21).',
       mdx:
         'SELECT\n' +
         '  {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Distinct Orders], [Measures].[Average Order Value]} ON COLUMNS,\n' +
-        '  NON EMPTY Union({[Produk.Katalog].[Semua Produk]}, [Produk.Katalog].[Kategori].Members) ON ROWS\n' +
+        '  NON EMPTY Union({[Produk].[Semua Produk]}, [Produk].[Kategori].Members) ON ROWS\n' +
         'FROM [OnlineSalesCube]\n' +
-        'WHERE ([Tanggal.Kalender].[2013])'
+        'WHERE ([Waktu].[2013])'
     },
     {
       id: 'ex-dice-bikes-region',
@@ -409,9 +409,9 @@
       mdx:
         'SELECT\n' +
         '  {[Measures].[Sales Amount], [Measures].[Distinct Orders], [Measures].[Order Quantity]} ON COLUMNS,\n' +
-        '  NON EMPTY Order([Wilayah.Geografi].[Wilayah].Members, [Measures].[Sales Amount], BDESC) ON ROWS\n' +
+        '  NON EMPTY Order([Wilayah].[Wilayah].Members, [Measures].[Sales Amount], BDESC) ON ROWS\n' +
         'FROM [OnlineSalesCube]\n' +
-        'WHERE ([Produk.Katalog].[Bikes])'
+        'WHERE ([Produk].[Bikes])'
     },
     {
       id: 'ex-drill-q-2013',
@@ -422,7 +422,7 @@
       mdx:
         'SELECT\n' +
         '  {[Measures].[Sales Amount], [Measures].[Distinct Orders], [Measures].[Average Order Value]} ON COLUMNS,\n' +
-        '  NON EMPTY [Tanggal.Kalender].[2013].Children ON ROWS\n' +
+        '  NON EMPTY [Waktu].[2013].Children ON ROWS\n' +
         'FROM [OnlineSalesCube]'
     },
     {
@@ -434,7 +434,7 @@
       mdx:
         'SELECT\n' +
         '  {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Average Unit Price]} ON COLUMNS,\n' +
-        '  NON EMPTY TopCount([Produk.Katalog].[Subkategori].Members, 5, [Measures].[Sales Amount]) ON ROWS\n' +
+        '  NON EMPTY TopCount([Produk].[Subkategori].Members, 5, [Measures].[Sales Amount]) ON ROWS\n' +
         'FROM [OnlineSalesCube]'
     },
     {
@@ -446,7 +446,7 @@
       mdx:
         'SELECT\n' +
         '  {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,\n' +
-        '  NON EMPTY CrossJoin([Wilayah.Geografi].[Grup].Members, [Tanggal.Kalender].[Tahun].Members) ON ROWS\n' +
+        '  NON EMPTY CrossJoin([Wilayah].[Grup Wilayah].Members, [Waktu].[Tahun].Members) ON ROWS\n' +
         'FROM [OnlineSalesCube]'
     },
     {
@@ -458,7 +458,7 @@
       mdx:
         'SELECT\n' +
         '  {[Measures].[Distinct Orders], [Measures].[Sales Amount], [Measures].[Estimated Promo Discount]} ON COLUMNS,\n' +
-        '  NON EMPTY CrossJoin([Kurs.Referensi].[Status Kurs].Members, [Promosi.Penawaran].[Kategori Promosi].Members) ON ROWS\n' +
+        '  NON EMPTY CrossJoin([Mata Uang].[ID Kurs].[Status Kurs].Members, [Promosi].[Kategori Promosi].Members) ON ROWS\n' +
         'FROM [OnlineSalesCube]'
     }
   ];
@@ -639,7 +639,7 @@
           '<div class="kel02-ops-grid">' + opsHtml + '</div>' +
           '<div class="kel02-cube-spec">' +
             '<div><strong>Schema XML &amp; Fact View:</strong> <code>adventureworks_online_sales.xml</code> &rarr; <code>v_online_sales_cube</code> (60.398 baris detail &middot; grain 1 item pesanan &middot; 27.659 pesanan unik &middot; 18.484 pelanggan aktif).</div>' +
-            '<div><strong>7 Dimensi Resmi:</strong> <code>Tanggal.Kalender</code> (Tahun &rsaquo; Kuartal &rsaquo; Bulan &rsaquo; Tanggal), <code>Produk.Katalog</code> (Kategori &rsaquo; Subkategori &rsaquo; Produk), <code>Pelanggan.Profil</code> (Tipe &rsaquo; Pelanggan anonim), <code>Wilayah.Geografi</code> (Grup &rsaquo; Negara &rsaquo; Wilayah), <code>Promosi.Penawaran</code> (Kategori &rsaquo; Tipe &rsaquo; Penawaran), <code>Kurs.Referensi</code> (Status &rsaquo; Kode Tujuan &rsaquo; ID Kurs), <code>Pengiriman.Layanan</code> (Metode).</div>' +
+            '<div><strong>7 Dimensi Resmi:</strong> <code>Waktu</code> (Tahun &rsaquo; Semester &rsaquo; Kuartal &rsaquo; Bulan &rsaquo; Tanggal), <code>Produk</code> (Kategori &rsaquo; Subkategori &rsaquo; Produk), <code>Pelanggan</code> (Tipe Pelanggan &rsaquo; Pelanggan anonim), <code>Wilayah</code> (Grup Wilayah &rsaquo; Negara &rsaquo; Wilayah), <code>Promosi</code> (Kategori Promosi &rsaquo; Tipe Promosi &rsaquo; Penawaran), <code>Mata Uang</code> (Asal &rsaquo; Tujuan &rsaquo; ID Kurs), <code>Metode Kirim</code> (Metode Pengiriman).</div>' +
             '<div><strong>Keamanan &amp; Privasi:</strong> Akun database <code>READ-ONLY</code>, identitas pelanggan disamarkan lewat <code>dim_customer_public</code> (non-PII), tanpa servlet eksekusi MDX bebas maupun XMLA, dan cetak PDF aman lewat <code>print.jsp</code>.</div>' +
           '</div>' +
         '</div>';

@@ -32,78 +32,81 @@
 
   const DIMS = {
     product: {
-      name: '[Produk.Katalog]',
+      name: '[Produk]',
       short: 'Produk',
       allLabel: 'Semua Produk',
       levels: [
-        { label: 'Kategori', mdx: '[Produk.Katalog].[Kategori]', get: (r) => r.category },
-        { label: 'Subkategori', mdx: '[Produk.Katalog].[Subkategori]', get: (r) => r.subcategory },
-        { label: 'Produk', mdx: '[Produk.Katalog].[Produk]', get: (r) => r.product }
+        { label: 'Kategori', mdx: '[Produk].[Kategori]', get: (r) => r.category },
+        { label: 'Subkategori', mdx: '[Produk].[Subkategori]', get: (r) => r.subcategory },
+        { label: 'Produk', mdx: '[Produk].[Produk]', get: (r) => r.product }
       ]
     },
     time: {
-      name: '[Tanggal.Kalender]',
+      name: '[Waktu]',
       short: 'Waktu',
       allLabel: 'Semua Waktu',
       levels: [
-        { label: 'Tahun', mdx: '[Tanggal.Kalender].[Tahun]', get: (r) => r.year },
-        { label: 'Kuartal', mdx: '[Tanggal.Kalender].[Kuartal]', get: (r) => `${r.year} · Q${r.kuartal}` },
-        { label: 'Bulan', mdx: '[Tanggal.Kalender].[Bulan]', get: (r) => r.month }
+        { label: 'Tahun', mdx: '[Waktu].[Tahun]', get: (r) => r.year },
+        { label: 'Semester', mdx: '[Waktu].[Semester]', get: (r) => `${r.year} · S${r.semester}` },
+        { label: 'Kuartal', mdx: '[Waktu].[Kuartal]', get: (r) => `${r.year} · Q${r.kuartal}` },
+        { label: 'Bulan', mdx: '[Waktu].[Bulan]', get: (r) => r.month }
       ]
     },
     geo: {
-      name: '[Wilayah.Geografi]',
+      name: '[Wilayah]',
       short: 'Wilayah',
       allLabel: 'Semua Wilayah',
       levels: [
-        { label: 'Grup Regional', mdx: '[Wilayah.Geografi].[Grup Regional]', get: (r) => r.regionGroup },
-        { label: 'Negara', mdx: '[Wilayah.Geografi].[Negara]', get: (r) => r.country },
-        { label: 'Wilayah', mdx: '[Wilayah.Geografi].[Wilayah]', get: (r) => r.territory }
+        { label: 'Grup Regional', mdx: '[Wilayah].[Grup Wilayah]', get: (r) => r.regionGroup },
+        { label: 'Negara', mdx: '[Wilayah].[Negara]', get: (r) => r.country },
+        { label: 'Wilayah', mdx: '[Wilayah].[Wilayah]', get: (r) => r.territory }
       ]
     },
     customer: {
-      name: '[Pelanggan.Profil]',
+      name: '[Pelanggan]',
       short: 'Pelanggan',
       allLabel: 'Semua Pelanggan',
       levels: [
-        { label: 'Tipe Pelanggan', mdx: '[Pelanggan.Profil].[Tipe]', get: (r) => r.customerType },
-        { label: 'Pelanggan Anonim', mdx: '[Pelanggan.Profil].[Pelanggan]', get: (r) => r.customerLabel }
+        { label: 'Tipe Pelanggan', mdx: '[Pelanggan].[Tipe Pelanggan]', get: (r) => r.customerType },
+        { label: 'Pelanggan Anonim', mdx: '[Pelanggan].[Pelanggan]', get: (r) => r.customerLabel }
       ]
     },
     promo: {
-      name: '[Promosi.Penawaran]',
+      name: '[Promosi]',
       short: 'Promosi',
       allLabel: 'Semua Promosi',
       levels: [
-        { label: 'Tipe Promosi', mdx: '[Promosi.Penawaran].[Tipe]', get: (r) => r.promoType },
-        { label: 'Penawaran', mdx: '[Promosi.Penawaran].[Penawaran]', get: (r) => r.promoDesc }
+        { label: 'Kategori Promosi', mdx: '[Promosi].[Kategori Promosi]', get: (r) => r.promoCategory },
+        { label: 'Tipe Promosi', mdx: '[Promosi].[Tipe Promosi]', get: (r) => r.promoType },
+        { label: 'Penawaran', mdx: '[Promosi].[Penawaran]', get: (r) => r.promoDesc }
       ]
     },
     currency: {
-      name: '[Kurs.Referensi]',
-      short: 'Kurs',
-      allLabel: 'Semua Kurs',
+      name: '[Mata Uang]',
+      short: 'Mata Uang',
+      allLabel: 'Semua Mata Uang',
       levels: [
-        { label: 'Status Kurs', mdx: '[Kurs.Referensi].[Status Kurs]', get: (r) => r.rateStatus },
-        { label: 'Kode Tujuan', mdx: '[Kurs.Referensi].[Kode Tujuan]', get: (r) => r.currencyCode }
+        { label: 'Mata Uang Asal', mdx: '[Mata Uang].[Mata Uang Asal]', get: (r) => r.fromCurrency },
+        { label: 'Mata Uang Tujuan', mdx: '[Mata Uang].[Mata Uang Tujuan]', get: (r) => r.currencyCode },
+        { label: 'Status Kurs', mdx: '[Mata Uang].[ID Kurs].[Status Kurs]', get: (r) => r.rateStatus }
       ]
     },
     ship: {
-      name: '[Pengiriman.Layanan]',
-      short: 'Pengiriman',
+      name: '[Metode Kirim]',
+      short: 'Metode Kirim',
       allLabel: 'Semua Metode',
       levels: [
-        { label: 'Metode Kirim', mdx: '[Pengiriman.Layanan].[Metode]', get: (r) => r.shipMethod }
+        { label: 'Metode Kirim', mdx: '[Metode Kirim].[Metode Pengiriman]', get: (r) => r.shipMethod }
       ]
     }
   };
 
   const COL_DIMS = {
     '': { label: 'Measures', allLabel: 'Semua', mdx: null, get: null, childGet: null },
-    year: { label: 'Waktu', allLabel: 'Semua Waktu', mdx: '[Tanggal.Kalender].[Tahun].Members', get: (r) => r.year, childGet: (r) => `${r.year}-Q${r.kuartal}` },
-    category: { label: 'Produk', allLabel: 'Semua Kategori', mdx: '[Produk.Katalog].[Kategori].Members', get: (r) => r.category, childGet: (r) => r.subcategory },
-    regionGroup: { label: 'Wilayah', allLabel: 'Semua Wilayah', mdx: '[Wilayah.Geografi].[Grup Regional].Members', get: (r) => r.regionGroup, childGet: (r) => r.territory },
-    rateStatus: { label: 'Status Kurs', allLabel: 'Semua Kurs', mdx: '[Kurs.Referensi].[Status Kurs].Members', get: (r) => r.rateStatus, childGet: (r) => r.currencyCode }
+    year: { label: 'Waktu', allLabel: 'Semua Waktu', mdx: '[Waktu].[Tahun].Members', get: (r) => r.year, childGet: (r) => `${r.year}-Q${r.kuartal}` },
+    category: { label: 'Produk', allLabel: 'Semua Kategori', mdx: '[Produk].[Kategori].Members', get: (r) => r.category, childGet: (r) => r.subcategory },
+    regionGroup: { label: 'Wilayah', allLabel: 'Semua Wilayah', mdx: '[Wilayah].[Grup Wilayah].Members', get: (r) => r.regionGroup, childGet: (r) => r.territory },
+    rateStatus: { label: 'Status Kurs', allLabel: 'Semua Mata Uang', mdx: '[Mata Uang].[ID Kurs].[Status Kurs].Members', get: (r) => r.rateStatus, childGet: (r) => r.currencyCode }
   };
 
   const MEASURES = [
@@ -321,9 +324,9 @@
       : `{${ms.join(', ')}}`;
     const rowExpr = `${state.nonEmpty ? 'NON EMPTY ' : ''}Hierarchize(Union({${dim.name}.[All]}, ${dim.levels[depth].mdx}.Members))`;
     const slicers = [];
-    if (state.sliceYear) slicers.push(`[Tanggal.Kalender].[${state.sliceYear}]`);
-    if (state.sliceCat) slicers.push(`[Produk.Katalog].[${state.sliceCat}]`);
-    if (state.sliceRegion) slicers.push(`[Wilayah.Geografi].[${state.sliceRegion}]`);
+    if (state.sliceYear) slicers.push(`[Waktu].[${state.sliceYear}]`);
+    if (state.sliceCat) slicers.push(`[Produk].[${state.sliceCat}]`);
+    if (state.sliceRegion) slicers.push(`[Wilayah].[${state.sliceRegion}]`);
     const whereClause = slicers.length ? `\nWHERE (${slicers.join(', ')})` : '';
     return `SELECT\n  ${colMdx} ON COLUMNS,\n  ${rowExpr} ON ROWS\nFROM [OnlineSalesCube]${whereClause}`;
   }
@@ -334,7 +337,7 @@
       const item = K02.pb?.list?.find((x) => x.id === presetObj.pb);
       if (item?.sql) return item.sql;
     }
-    return `-- Query SQL pembanding OnlineSalesCube (READ-ONLY)\nUSE adventureworks_dw_haura_bersih;\nSELECT p.category_name, d.tahun,\n       ROUND(SUM(f.line_total), 4) AS sales_amount,\n       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n       SUM(f.order_qty) AS order_quantity\nFROM v_online_sales_cube f\nJOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\nJOIN dim_product p ON p.product_key = f.product_key\nGROUP BY p.category_name, d.tahun\nORDER BY sales_amount DESC, d.tahun;`;
+    return `-- Query SQL pembanding OnlineSalesCube (READ-ONLY)\nUSE adventureworks_dw_fp_final;\nSELECT p.category_name, d.tahun,\n       ROUND(SUM(f.line_total), 4) AS sales_amount,\n       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n       SUM(f.order_qty) AS order_quantity\nFROM v_online_sales_cube f\nJOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\nJOIN dim_product p ON p.product_key = f.product_key\nGROUP BY p.category_name, d.tahun\nORDER BY sales_amount DESC, d.tahun;`;
   }
 
   function renderSlicerBar(rows, grandAgg) {

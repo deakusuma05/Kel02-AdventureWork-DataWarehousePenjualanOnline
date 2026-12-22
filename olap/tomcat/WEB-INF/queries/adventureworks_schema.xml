@@ -3,7 +3,7 @@
   =============================================================================
   SKEMA MONDRIAN OLAP: ADVENTUREWORKS ONLINE SALES CUBE
   Kelompok 2 · Data Warehouse & OLAP · UPN "Veteran" Jawa Timur
-  File: olap/tomcat/WEB-INF/queries/adventureworks_schema.xml (diselaraskan dengan olap/schema.xml)
+  File: olap/schema.xml
   Target DBMS: MySQL/MariaDB (adventureworks_dw)
   Standar: Pentaho Schema Workbench 3.x / Mondrian 3.x & 4.x
   
@@ -15,7 +15,7 @@
   5. Privasi & Satuan Netral: Level Pelanggan memakai ID numerik (bebas PII nama asli) dan format angka netral #,##0.00 (tidak memaksa simbol "$").
 
   Catatan Arsitektur:
-  - File ini diselaraskan penuh dengan olap/schema.xml untuk replikasi lokal XAMPP pada database adventureworks_dw.
+  - File ini (olap/schema.xml) adalah skema lokal XAMPP untuk database adventureworks_dw.
   - Skema produksi ter-hardening yang aktif di LXC & Vercel (v_online_sales_cube + dim_customer_public) berada di deployment/olap/schema.xml.
   =============================================================================
 -->
@@ -29,7 +29,7 @@
     <Hierarchy hasAll="true" allMemberName="Semua Waktu" primaryKey="tanggal_key">
       <Table name="dim_date"/>
       <Level name="Tahun" column="tahun" type="Numeric" uniqueMembers="true" levelType="TimeYears"/>
-      <Level name="Semester" column="semester" type="Numeric" uniqueMembers="false" levelType="TimeHalfYears"/>
+      <Level name="Semester" column="semester" type="Numeric" uniqueMembers="false" levelType="TimeHalfYear"/>
       <Level name="Kuartal" column="kuartal" type="Numeric" uniqueMembers="false" levelType="TimeQuarters"/>
       <Level name="Bulan" column="nama_bulan" ordinalColumn="bulan" type="String" uniqueMembers="false" levelType="TimeMonths"/>
       <Level name="Tanggal" column="tanggal" type="Date" uniqueMembers="true" levelType="TimeDays"/>

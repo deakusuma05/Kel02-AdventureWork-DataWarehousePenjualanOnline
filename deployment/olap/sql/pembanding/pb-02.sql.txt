@@ -1,6 +1,6 @@
 -- PB-02: Kontribusi nilai per kategori, subkategori dan produk.
 -- READ-ONLY. Aturan seri: nilai DESC, lalu natural ID ASC.
-USE adventureworks_dw_haura_bersih;
+USE adventureworks_dw_fp_final;
 SELECT p.category_name, p.subcategory_name, p.product_id,
        MIN(p.product_name) AS product_name,
        ROUND(SUM(f.line_total), 4) AS sales_amount,

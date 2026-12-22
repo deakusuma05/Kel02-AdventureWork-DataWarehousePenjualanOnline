@@ -1,7 +1,7 @@
 -- Kelompok 02 analytical view layer (MySQL 8.0, canonical schema).
 -- Applied by scripts/import-database.sh and scripts/configure.sh after the
 -- base tables are imported. {{SCHEMA}} is replaced with the canonical schema
--- name adventureworks_dw_haura_bersih; no other schema is accepted.
+-- name adventureworks_dw_fp_final; no other schema is accepted.
 --
 -- Security design:
 --   * SQL SECURITY INVOKER: views run with the privileges of the caller

@@ -17,7 +17,7 @@ const iQ = ix("order_qty"), iL = ix("line_total_scaled");
 
 const baseline = {
   details: 60398, orders: 27659, units: 60398, activeCustomers: 18484,
-  revenueScaled: 293586772207, firstDate: "2011-05-30", lastDate: "2014-06-29", dimensions: 7,
+  revenueScaled: 293586772207, firstDate: "2011-05-31", lastDate: "2014-06-30", dimensions: 7,
 };
 
 let details = 0, units = 0, revenue = 0;

@@ -114,12 +114,11 @@ try {
             PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
         ]);
 
-    // Eight analytical objects plus base tables behind the INVOKER views
-    // (INVOKER views evaluate with the caller's grants). Closed allowlist.
-    $objects = ['dim_customer', 'dim_customer_public', 'dim_product', 'dim_promotion', 'dim_ship_method',
-        'dim_tanggal', 'dim_territory', 'v_dim_currency_cube', 'v_online_sales_cube',
-        'dim_pelanggan', 'dim_produk', 'dim_promosi', 'dim_wilayah', 'dim_metode_kirim',
-        'dim_mata_uang', 'fact_penjualan_online'];
+    // Public analytical objects only (all DEFINER views) plus the four
+    // non-sensitive reference dimensions read by the Mondrian cube. The
+    // application account has no SELECT on the physical base tables.
+    $objects = ['dim_customer_public', 'dim_tanggal', 'v_dim_currency_cube', 'v_online_sales_cube',
+        'dim_product', 'dim_territory', 'dim_promotion', 'dim_ship_method'];
     $objectPattern = implode('|', array_map(static fn(string $name): string => preg_quote($name, '/'), $objects));
     // Account may hold schema-scoped SELECT or object-level SELECT; anything
     // else (INSERT/UPDATE/DELETE, grant option) is rejected.
@@ -138,26 +137,26 @@ try {
     $where = [];
     $params = [];
     if ($query !== '') {
-        $where[] = 'f.sales_order_id LIKE :order_id';
-        $params[':order_id'] = 'SO%' . $query . '%';
+        $where[] = 'CAST(f.sales_order_id AS CHAR) LIKE :order_id';
+        $params[':order_id'] = '%' . $query . '%';
     }
     if ($yearValue !== '') {
         $where[] = 'd.tahun = :year';
         $params[':year'] = (int)$yearValue;
     }
     if ($region !== '') {
-        $where[] = 't.territory_name = :region';
+        $where[] = 'cp.customer_pseudonym = :region';
         $params[':region'] = $region;
     }
     if ($category !== '') {
-        $where[] = 'p.category_name = :category';
-        $params[':category'] = $category;
+        $where[] = 'f.product_key = :category';
+        $params[':category'] = (int)$category;
     }
     $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
     $fromSql = ' FROM v_online_sales_cube f'
         . ' JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key'
-        . ' JOIN dim_territory t ON t.territory_key = f.territory_key'
-        . ' JOIN dim_product p ON p.product_key = f.product_key';
+        . ' LEFT JOIN dim_customer_public cp ON cp.customer_key = f.customer_key'
+        . ' LEFT JOIN v_dim_currency_cube cur ON cur.currency_key = f.currency_key';
 
     $count = $pdo->prepare('SELECT COUNT(DISTINCT f.sales_order_id)' . $fromSql . $whereSql);
     foreach ($params as $name => $value) {
@@ -184,7 +183,9 @@ try {
     $statement->execute();
     $orders = [];
     foreach ($statement as $row) {
-        if (!preg_match('/^SO([0-9]+)$/D', (string)$row['sales_order_id'], $match)) {
+        // The canonical fact stores a numeric order id (43697); the browser
+        // contract expects the numeric id too, so no prefix is added.
+        if (!preg_match('/^([0-9]{1,15})$/D', (string)$row['sales_order_id'], $match)) {
             throw new RuntimeException('Invalid order identifier');
         }
         $id = filter_var($match[1], FILTER_VALIDATE_INT, [

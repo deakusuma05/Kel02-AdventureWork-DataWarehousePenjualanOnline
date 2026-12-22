@@ -1,0 +1,23 @@
+-- =============================================================================
+-- Kelompok 02 - grant least-privilege untuk akun DEFINER (MySQL 8.0+).
+-- =============================================================================
+-- Dijalankan oleh scripts/provision-database.sh SEBELUM view definer dibuat.
+-- {{SCHEMA}} diganti nama database canonical, {{DEFINER_ACCOUNT}} akun definer.
+--
+-- Akun definer hanya membaca objek yang dibutuhkan empat view definer:
+-- dim_customer (proyeksi publik), dim_date (waktu), dim_currency (kurs),
+-- dim_promotion dan fact_online_sales (kubus fakta). Tanpa hak tulis, tanpa
+-- GRANT OPTION, tanpa akses mysql.* atau tabel dasar lain.
+-- Idempotent: REVOKE diulang aman, GRANT diulang aman.
+
+SET NAMES utf8mb4;
+
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM {{DEFINER_ACCOUNT}};
+GRANT USAGE ON *.* TO {{DEFINER_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_customer`      TO {{DEFINER_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_date`          TO {{DEFINER_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_currency`      TO {{DEFINER_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`v_dim_currency_cube` TO {{DEFINER_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`dim_promotion`     TO {{DEFINER_ACCOUNT}};
+GRANT SELECT ON `{{SCHEMA}}`.`fact_online_sales` TO {{DEFINER_ACCOUNT}};
+FLUSH PRIVILEGES;

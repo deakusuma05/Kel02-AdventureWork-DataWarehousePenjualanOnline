@@ -10,7 +10,7 @@
 #   1. detects where the installation really lives (/opt/kel02-dwo/current or
 #      an older layout outside it, e.g. a Tomcat webapp deployed by hand)
 #   2. detects the EXISTING MySQL/MariaDB server and database
-#      adventureworks_dw_haura_bersih from the rendered config or common
+#      adventureworks_dw_fp_final from the rendered config or common
 #      local defaults (it never assumes the database is absent just because
 #      the mysql client is missing from PATH)
 #   3. installs only the missing pieces: mysql client (existing server),
@@ -53,7 +53,7 @@ umask 077
 APP_ROOT=/opt/kel02-dwo
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEPLOY_DIR="$REPO_ROOT/deployment"
-SCHEMA=adventureworks_dw_haura_bersih
+SCHEMA=adventureworks_dw_fp_final
 
 MODE=full
 NON_INTERACTIVE=no

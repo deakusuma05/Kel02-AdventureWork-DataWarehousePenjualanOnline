@@ -9,7 +9,7 @@
 -- 2013 / 10761913.882900; 2014 / 8323419.280000
 -- SQL: SELECT d.tahun,SUM(f.line_total) FROM adventureworks_dw_haura_bersih.v_online_sales_cube f JOIN adventureworks_dw_haura_bersih.dim_tanggal d ON d.tanggal_key=f.tanggal_key GROUP BY d.tahun ORDER BY d.tahun;
 SELECT {[Measures].[Sales Amount]} ON COLUMNS,
-  NON EMPTY [Tanggal.Kalender].[Tahun].Members ON ROWS
+  NON EMPTY [Waktu].[Tahun].Members ON ROWS
 FROM [OnlineSalesCube]
 
 -- Q2. How many distinct orders were placed each year? Same order-date filter.
@@ -17,7 +17,7 @@ FROM [OnlineSalesCube]
 -- 2013/12636; 2014/11069. All-year distinct total = 27659.
 -- SQL: SELECT d.tahun,COUNT(DISTINCT f.sales_order_id) FROM adventureworks_dw_haura_bersih.v_online_sales_cube f JOIN adventureworks_dw_haura_bersih.dim_tanggal d ON d.tanggal_key=f.tanggal_key GROUP BY d.tahun ORDER BY d.tahun;
 SELECT {[Measures].[Distinct Orders]} ON COLUMNS,
-  NON EMPTY [Tanggal.Kalender].[Tahun].Members ON ROWS
+  NON EMPTY [Waktu].[Tahun].Members ON ROWS
 FROM [OnlineSalesCube]
 
 -- Q3. Which product categories contribute revenue? No slicer.
@@ -25,7 +25,7 @@ FROM [OnlineSalesCube]
 -- Clothing/339772.610000.
 -- SQL: SELECT p.category_name,SUM(f.line_total) FROM adventureworks_dw_haura_bersih.v_online_sales_cube f JOIN adventureworks_dw_haura_bersih.dim_product p USING(product_key) GROUP BY p.category_name ORDER BY p.category_name;
 SELECT {[Measures].[Sales Amount]} ON COLUMNS,
-  NON EMPTY [Produk.Katalog].[Kategori].Members ON ROWS
+  NON EMPTY [Produk].[Kategori].Members ON ROWS
 FROM [OnlineSalesCube]
 
 -- Q4. How do promotion categories compare in revenue and order count? No slicer.
@@ -33,7 +33,7 @@ FROM [OnlineSalesCube]
 -- Reseller/2051070.138200/2104 orders.
 -- SQL: SELECT pr.category,SUM(f.line_total),COUNT(DISTINCT f.sales_order_id) FROM adventureworks_dw_haura_bersih.v_online_sales_cube f JOIN adventureworks_dw_haura_bersih.dim_promotion pr USING(promotion_key) GROUP BY pr.category ORDER BY pr.category;
 SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
-  NON EMPTY [Promosi.Penawaran].[Kategori Promosi].Members ON ROWS
+  NON EMPTY [Promosi].[Kategori Promosi].Members ON ROWS
 FROM [OnlineSalesCube]
 
 -- Q5. How does revenue and distinct orders vary by territory group? No slicer.
@@ -42,5 +42,5 @@ FROM [OnlineSalesCube]
 -- Pacific/9061000.584400/6718 orders.
 -- SQL: SELECT t.territory_group,SUM(f.line_total),COUNT(DISTINCT f.sales_order_id) FROM adventureworks_dw_haura_bersih.v_online_sales_cube f JOIN adventureworks_dw_haura_bersih.dim_territory t USING(territory_key) GROUP BY t.territory_group ORDER BY t.territory_group;
 SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
-  NON EMPTY [Wilayah.Geografi].[Grup].Members ON ROWS
+  NON EMPTY [Wilayah].[Grup Wilayah].Members ON ROWS
 FROM [OnlineSalesCube]
