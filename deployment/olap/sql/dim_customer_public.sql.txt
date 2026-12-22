@@ -3,12 +3,15 @@
 --   mysql <schema> < dim_customer_public.sql.txt
 -- Dijalankan pemilik database saat instalasi, sebelum Tomcat dimulai.
 -- READ-ONLY untuk aplikasi: akun OLAP hanya mendapat SELECT.
+-- Definisi ini sama dengan view aktif di adventureworks_dw_fp_final:
+-- pelanggan unknown (customer_id = -1) tidak membocorkan id asli.
 CREATE OR REPLACE VIEW dim_customer_public AS
 SELECT customer_key,
-       customer_id,
+       CASE WHEN customer_id = -1 THEN -1 ELSE customer_id END AS customer_id,
        customer_type,
-       CONCAT('Pelanggan ', LPAD(customer_key, 5, '0')) AS customer_pseudonym
+       CASE WHEN customer_id = -1 THEN 'Unknown'
+            ELSE CONCAT('Pelanggan ', LPAD(customer_key, 5, '0')) END AS customer_pseudonym
 FROM dim_customer;
 
 -- Ganti <akun_olap> dengan akun baca-saja yang sudah disetujui.
--- GRANT SELECT ON adventureworks_dw_haura_bersih.dim_customer_public TO '<akun_olap>'@'localhost';
+-- GRANT SELECT ON adventureworks_dw_fp_final.dim_customer_public TO '<akun_olap>'@'localhost';

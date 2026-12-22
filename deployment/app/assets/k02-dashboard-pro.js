@@ -234,7 +234,7 @@ FROM [OnlineSalesCube]`
         pb: `${pbItem.id} (${pbItem.legacy.join(', ')})`,
         sql: pbItem.sql,
         mdx: pbItem.mdx,
-        note: `Query resmi dari registry PB (${pbItem.short}) pada database adventureworks_dw_fp_final dan cube OnlineSalesCube.`,
+        note: `Query resmi dari registry PB (${pbItem.short}) pada database adventureworks_dw dan cube OnlineSalesCube.`,
         olapQuery: pbItem.jpivot
       });
     });

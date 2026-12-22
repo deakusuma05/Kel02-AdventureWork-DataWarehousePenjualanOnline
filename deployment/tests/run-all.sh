@@ -15,6 +15,7 @@ bash "$D/caddy-lan-bind.sh" || rc=1
 bash "$D/olap-landing.sh" || rc=1
 bash "$D/olap-visual.sh" || rc=1
 bash "$D/pb-contract.sh" || rc=1
+bash "$D/db-naming-contract.sh" || rc=1
 bash "$D/mdx-schema-consistency.sh" || rc=1
 if [ "${1:-}" = "--live" ]; then
   bash "$D/live-smoke.sh" || rc=1

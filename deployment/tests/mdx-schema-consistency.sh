@@ -168,4 +168,30 @@ while IFS= read -r ref; do
 done < <(grep -hoE 'FROM \[[^]]+\]' "${SOURCES[@]}" 2>/dev/null | sort -u)
 [ "$bad_cube" -eq 0 ] && pass "semua MDX memakai cube $CUBE"
 
+# --- No active file may target an old/historical database ------------------
+# adventureworks_dw_haura_bersih is a preserved rollback archive, never the
+# release database. References are allowed only in provisioning scripts that
+# explicitly FORBID it and in docs that label it as historical.
+CANON=adventureworks_dw_fp_final
+ACTIVE=()
+while IFS= read -r f; do ACTIVE+=("$f"); done < <(
+  find "$PKG_DIR" -type f \( -name '*.jsp' -o -name '*.js' -o -name '*.mdx' -o -name '*.php' \
+       -o -name '*.json' -o -name '*.sql.txt' -o -name '*.xml' -o -name '*.jspf' \) \
+    ! -path "*/runtime/*" ! -path "*/failover-origin.json" | sort
+)
+[ -d "$PKG_DIR/../vercel-site" ] && while IFS= read -r f; do
+  case "$f" in */assets/data/*|*/failover-origin.json) continue ;; esac
+  ACTIVE+=("$f")
+done < <(find "$PKG_DIR/../vercel-site" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.json' -o -name '*.html' \) | sort)
+
+bad_db=0
+for f in "${ACTIVE[@]}"; do
+  [ -f "$f" ] || continue
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    fail "referensi database lama di file aktif: ${f#"$PKG_DIR"/} -> $hit"; bad_db=$((bad_db + 1))
+  done < <(grep -oE 'adventureworks_dw_[a-z0-9_]+' "$f" 2>/dev/null | sort -u | grep -vxF -- "$CANON" || true)
+done
+[ "$bad_db" -eq 0 ] && pass "tidak ada file aktif yang memakai database selain $CANON (${#ACTIVE[@]} file diperiksa)"
+
 summary

@@ -295,6 +295,10 @@ body.kel02-olap {
   display: inline-block; padding: 2.5px 9px; border-radius: 999px;
   background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; letter-spacing: 0.03em;
 }
+.kel02-bad-badge {
+  display: inline-block; padding: 2.5px 9px; border-radius: 999px;
+  background: #FEE2E2; color: #B91C1C; font-size: 11px; font-weight: 800; letter-spacing: 0.03em;
+}
 
 .kel02-ops-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;

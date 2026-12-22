@@ -45,7 +45,7 @@
         <thead><tr><th>Cube</th><th>Dimensi</th><th>Ukuran</th><th>Aksi</th></tr></thead>
         <tbody>
           <tr>
-            <td><strong>OnlineSalesCube</strong><br><small>adventureworks_dw_fp_final</small></td>
+            <td><strong>OnlineSalesCube</strong><br><small>adventureworks_dw</small></td>
             <td>Tanggal, Produk, Pelanggan, Wilayah, Promosi, Kurs, Pengiriman</td>
             <td>Sales Amount, Order Quantity, Distinct Orders, Active Customers, Total Rows, Average Order Value, Average Unit Price</td>
             <td><a class="kel02-button" href="view.jsp?query=mondrian">Buka pivot</a></td>

@@ -35,21 +35,61 @@
         '  ) ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
-        '-- SQL Pembanding Ringkasan (Tahun × Kategori) — READ-ONLY\n' +
+        '-- SQL Pembanding Ringkasan - 4 tingkat agregasi yang sama dengan MDX\n' +
+        '-- (grand total, tahun, kategori, tahun x kategori) - READ-ONLY\n' +
         'USE adventureworks_dw_fp_final;\n' +
-        'SELECT d.tahun, p.category_name,\n' +
-        '       ROUND(SUM(f.line_total), 2) AS sales_amount,\n' +
-        '       SUM(f.order_qty) AS order_quantity,\n' +
-        '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
-        '       COUNT(DISTINCT f.customer_business_id) AS active_customers,\n' +
-        '       COUNT(*) AS total_rows,\n' +
-        '       ROUND(SUM(f.line_total) / NULLIF(COUNT(DISTINCT f.sales_order_id), 0), 2) AS average_order_value,\n' +
-        '       ROUND(SUM(f.line_total) / NULLIF(SUM(f.order_qty), 0), 2) AS average_unit_price\n' +
-        'FROM v_online_sales_cube f\n' +
-        'JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\n' +
-        'JOIN dim_product p ON p.product_key = f.product_key\n' +
-        'GROUP BY d.tahun, p.category_name\n' +
-        'ORDER BY d.tahun, p.category_name;',
+        'SELECT tingkat, tahun, category_name,\n' +
+        '       ROUND(sales_amount, 2) AS sales_amount,\n' +
+        '       order_quantity, distinct_orders, active_customers, total_rows,\n' +
+        '       ROUND(sales_amount / NULLIF(distinct_orders, 0), 2) AS average_order_value,\n' +
+        '       ROUND(sales_amount / NULLIF(order_quantity, 0), 2) AS average_unit_price\n' +
+        'FROM (\n' +
+        '  SELECT 1 AS urutan, \'Grand total\' AS tingkat, NULL AS tahun, NULL AS category_name,\n' +
+        '         SUM(f.line_total) AS sales_amount, SUM(f.order_qty) AS order_quantity,\n' +
+        '         COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
+        '         COUNT(DISTINCT f.customer_business_id) AS active_customers,\n' +
+        '         COUNT(*) AS total_rows\n' +
+        '  FROM v_online_sales_cube f\n' +
+        '  UNION ALL\n' +
+        '  SELECT 2, CONCAT(\'Tahun \', d.tahun), CAST(d.tahun AS CHAR), NULL,\n' +
+        '         SUM(f.line_total), SUM(f.order_qty),\n' +
+        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_business_id), COUNT(*)\n' +
+        '  FROM v_online_sales_cube f JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\n' +
+        '  GROUP BY d.tahun\n' +
+        '  UNION ALL\n' +
+        '  SELECT 3, CONCAT(\'Kategori \', p.category_name), NULL, p.category_name,\n' +
+        '         SUM(f.line_total), SUM(f.order_qty),\n' +
+        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_business_id), COUNT(*)\n' +
+        '  FROM v_online_sales_cube f JOIN dim_product p ON p.product_key = f.product_key\n' +
+        '  GROUP BY p.category_name\n' +
+        '  UNION ALL\n' +
+        '  SELECT 4, CONCAT(d.tahun, \' x \', p.category_name), CAST(d.tahun AS CHAR), p.category_name,\n' +
+        '         SUM(f.line_total), SUM(f.order_qty),\n' +
+        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_business_id), COUNT(*)\n' +
+        '  FROM v_online_sales_cube f\n' +
+        '  JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\n' +
+        '  JOIN dim_product p ON p.product_key = f.product_key\n' +
+        '  GROUP BY d.tahun, p.category_name\n' +
+        ') q\n' +
+        'ORDER BY urutan, tahun, category_name;',
+      reconTingkat: [
+        ['Grand total (Semua Waktu x Semua Produk)', '29,358,677.22', '29,358,677.22', '0.00'],
+        ['Tahun 2011 (parsial)', '3,863,120.21', '3,863,120.21', '0.00'],
+        ['Tahun 2012 (penuh)', '6,390,599.95', '6,390,599.95', '0.00'],
+        ['Tahun 2013 (penuh)', '10,732,127.33', '10,732,127.33', '0.00'],
+        ['Tahun 2014 (parsial)', '8,372,829.73', '8,372,829.73', '0.00'],
+        ['Kategori Accessories', '700,759.96', '700,759.96', '0.00'],
+        ['Kategori Bikes', '28,318,144.65', '28,318,144.65', '0.00'],
+        ['Kategori Clothing', '339,772.61', '339,772.61', '0.00'],
+        ['2011 x Bikes', '3,863,120.21', '3,863,120.21', '0.00'],
+        ['2012 x Bikes', '6,390,599.95', '6,390,599.95', '0.00'],
+        ['2013 x Accessories', '352,909.43', '352,909.43', '0.00'],
+        ['2013 x Bikes', '10,210,873.92', '10,210,873.92', '0.00'],
+        ['2013 x Clothing', '168,343.98', '168,343.98', '0.00'],
+        ['2014 x Accessories', '347,850.53', '347,850.53', '0.00'],
+        ['2014 x Bikes', '7,853,550.57', '7,853,550.57', '0.00'],
+        ['2014 x Clothing', '171,428.63', '171,428.63', '0.00']
+      ],
       recon: [
         ['Semua Tanggal × Semua Produk — Sales Amount', '29,358,677.22', '29,358,677.22', '0.00'],
         ['Semua Tanggal × Semua Produk — Order Quantity / Total Rows', '60,398', '60,398', '0'],
@@ -126,10 +166,10 @@
         'GROUP BY d.tahun, d.kuartal, d.bulan, d.nama_bulan\n' +
         'ORDER BY d.tahun, d.bulan;',
       recon: [
-        ['Tahun 2011 (parsial 8 bln) — Sales / Orders', '3,881,710.66 / 1,207', '3,881,710.66 / 1,207', '0.00'],
-        ['Tahun 2012 (penuh 12 bln) — Sales / Orders', '6,391,633.40 / 2,747', '6,391,633.40 / 2,747', '0.00'],
+        ['Tahun 2011 (parsial 8 bln) — Sales / Orders', '3,863,120.21 / 1,201', '3,863,120.21 / 1,201', '0.00'],
+        ['Tahun 2012 (penuh 12 bln) — Sales / Orders', '6,390,599.95 / 2,743', '6,390,599.95 / 2,743', '0.00'],
         ['Tahun 2013 (penuh 12 bln) — Sales / Orders', '10,732,127.33 / 12,584', '10,732,127.33 / 12,584', '0.00'],
-        ['Tahun 2014 (parsial 6 bln) — Sales / Orders', '8,323,419.28 / 11,069', '8,323,419.28 / 11,069', '0.00']
+        ['Tahun 2014 (parsial 6 bln) — Sales / Orders', '8,372,829.73 / 11,131', '8,372,829.73 / 11,131', '0.00']
       ]
     },
     {
@@ -346,7 +386,7 @@
       badge: 'DRILL-DOWN',
       title: 'Bedah Tahun → Kuartal → Bulan',
       step: 'Klik ikon + pada baris 2013 di tabel pivot di atas untuk membuka Kuartal 1–4 lalu bulan Januari–Desember.',
-      expect: 'Total 2013 tetap 10,761,913.88 (29,097 unit · 12,636 pesanan).',
+      expect: 'Total 2013 tetap 10,732,127.33 (28,959 unit · 12,584 pesanan).',
       href: 'view.jsp?query=mondrian'
     },
     {
@@ -359,14 +399,14 @@
     {
       badge: 'SLICE',
       title: 'Filter Tahun 2013 via Cube Navigator',
-      step: 'Klik ikon 1 (Cube Navigator) → Kalender → pilih hanya 2013 → OK untuk menyaring seluruh tabel ke tahun 2013.',
-      expect: 'Sales Amount = 10,761,913.88 · Distinct Orders = 12,636.',
+      step: 'Klik ikon 1 (Cube Navigator) → Waktu (Tahun) → pilih hanya 2013 → OK untuk menyaring seluruh tabel ke tahun 2013.',
+      expect: 'Sales Amount = 10,732,127.33 · Distinct Orders = 12,584.',
       href: 'view.jsp?query=mondrian'
     },
     {
       badge: 'DICE',
       title: 'Irisan Multi-Dimensi (Bikes × Australia)',
-      step: 'Di Cube Navigator, pindahkan Wilayah.Geografi ke baris/filter lalu pilih Bikes dan Australia.',
+      step: 'Di Cube Navigator, pindahkan Wilayah (Grup Wilayah > Negara > Wilayah) ke baris/filter lalu pilih Bikes dan Australia.',
       expect: 'Sales Bikes di Australia = 8,852,050.00 (4,472 pesanan unik).',
       href: 'view.jsp?query=kel02-04_query'
     },
@@ -556,14 +596,16 @@
           }).join('') +
           '</div>';
       } else if (state.tab === 'recon') {
-        var rowsHtml = q.recon.map(function (r) {
+        var reconRows = (q.reconTingkat || []).concat(q.recon);
+        var rowsHtml = reconRows.map(function (r) {
+          var cocok = String(r[3]).replace(',', '.') === '0' || String(r[3]).replace(',', '.') === '0.00';
           return (
             '<tr>' +
               '<td>' + esc(r[0]) + '</td>' +
               '<td class="num">' + esc(r[1]) + '</td>' +
               '<td class="num">' + esc(r[2]) + '</td>' +
               '<td class="num">' + esc(r[3]) + '</td>' +
-              '<td><span class="kel02-ok-badge">COCOK</span></td>' +
+              '<td><span class="kel02-' + (cocok ? 'ok' : 'bad') + '-badge">' + (cocok ? 'COCOK' : 'SELISIH') + '</span></td>' +
             '</tr>'
           );
         }).join('');

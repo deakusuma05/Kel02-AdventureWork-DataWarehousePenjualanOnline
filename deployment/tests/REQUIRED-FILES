@@ -9,4 +9,6 @@ tests/run-all.sh
 tests/package-completeness.sh
 tests/packaging-hygiene.sh
 tests/pb-contract.sh
+tests/db-naming-contract.sh
 tests/mdx-schema-consistency.sh
+tests/reconcile-mdx-sql.sh
