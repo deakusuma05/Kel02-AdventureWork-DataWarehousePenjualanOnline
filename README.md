@@ -2,11 +2,11 @@
 
 **Kelompok 2 | Proyek Data Warehouse | Sistem Informasi — UPN "Veteran" Jawa Timur**
 
-> **Tautan Aplikasi Produksi Live & Demo EAS (Siap Uji):**
-> - **Produksi 24/7 + Auto-Failover Live MySQL & OLAP JPivot (Vercel):** https://kel02-online-sales-dashboard.vercel.app/
+> **Tautan Aplikasi Produksi Live & Demo EAS (Siap Uji — Angka 100% Identik):**
+> - **Portal Live Demo & Integrasi Penuh (Cloudflare Workers + Smart Fallback 24/7 — MySQL PDO & Mondrian Live):** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/
+> - **Portal Publik 24/7 + Auto-Failover Live MySQL & OLAP JPivot (Vercel):** https://kel02-online-sales-dashboard.vercel.app/
 > - **OLAP JPivot Native Langsung (17 Toolbar & 9 Query Resmi, Auto-Failover LXC / Tomcat Laptop):** https://kel02-online-sales-dashboard.vercel.app/olap/view.jsp?query=mondrian
 > - **Origin LXC Proxmox (Caddy + PHP-FPM + Tomcat 9 Mondrian/JPivot):** https://kel02-dwo.islab.web.id/
-> - **Jalur Demo Cloudflare Workers (`dashboard/` + MySQL PDO & Mondrian Live):** https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/
 
 ## 1. Deskripsi Proyek
 
@@ -260,11 +260,8 @@ adventureworks-online-sales-dw/
 │   ├── pekan-14.md
 │   ├── pekan-15.md
 │   ├── laporan-akhir-proyek.md
-│   ├── DW-Kelompok-2-Laporan-Akhir.pdf              # Nama berkas resmi pengumpulan ILMU2 (Kubela Pekan 15, <=20 hlm isi)
-│   ├── Laporan-Akhir-Proyek-Kelompok-02-FINAL.pdf   # Versi formal UPN (Times New Roman + logo resmi)
-│   ├── Laporan-Akhir-Proyek-Kelompok-02.pdf
-│   ├── audit-perbandingan-dashboard-eas.md
-│   └── Audit-Perbandingan-Dashboard-EAS.pdf
+│   ├── DW-Kelompok 2 - Laporan Akhir Proyek.pdf     # Laporan Akhir PDF resmi (Times New Roman + logo UPN, <=20 hlm isi)
+│   └── audit-perbandingan-dashboard-eas.md
 │
 ├── etl/
 │   ├── t01_ekstrak.ktr
@@ -287,9 +284,12 @@ adventureworks-online-sales-dw/
 │   ├── sql/pembanding/
 │   └── tomcat/
 │
-├── dashboard/                         # Dashboard & PHP API untuk replikasi lokal XAMPP (bagian 16)
-│   ├── wireframe-dashboard.html
-│   ├── analysis.html
+├── dashboard/                         # Aplikasi 4 laman & PHP API untuk replikasi lokal XAMPP + Workers (bagian 16)
+│   ├── wireframe-dashboard.html       # Laman Dashboard (KPI, tren, cross-filter, Unduh CSV aman, Ringkasan PB-01–PB-07)
+│   ├── analysis.html                  # Laman Analysis (narasi live, Penjelajah Pesanan, 3-kartu Insight/Temuan/Rekomendasi)
+│   ├── eksplorasi.html                # Laman Eksplorasi (Interactive Sankey 3 Tahap & Simulator What-If)
+│   ├── olap-view.html                 # Laman OLAP View (JPivot live + Panel MDX, SQL Pembanding & Rekonsiliasi per PB)
+│   ├── assets/data/api-fallback.json  # Snapshot bebas-PII (82 key) untuk Smart Fallback 24/7 Cloudflare Workers
 │   └── api/
 │
 ├── deployment/                        # Paket produksi Linux LXC ter-hardening (Caddy + PHP-FPM + Tomcat 9 + 320+ tes)
@@ -302,7 +302,7 @@ adventureworks-online-sales-dw/
 │
 ├── vercel-site/                       # Frontend produksi Vercel + proxy MySQL & OLAP auto-failover (api/api-proxy.js & api/olap-proxy.js)
 ├── scripts/                           # Skrip verifikasi & failover Tomcat laptop non-Cloudflare (START-LAPTOP-FAILOVER-TUNNEL.ps1)
-├── worker.js                          # Reverse proxy Cloudflare Workers (/api/api.php & /mondrian/*)
+├── worker.js                          # Reverse proxy Cloudflare Workers (/api/api.php & /mondrian/*) + Smart Fallback 24/7
 └── wrangler.jsonc                     # Konfigurasi Cloudflare Workers (static dashboard/ + proxy origin)
 ```
 **Peta Jalur Penggunaan:**
@@ -407,7 +407,7 @@ Setiap anggota wajib mendokumentasikan hasil pekerjaannya dan berkoordinasi apab
   - [x] Uji rekonsiliasi data dan audit kualitas finansial ([`pengujian-rekonsiliasi.sql`](sql/pengujian/pengujian-rekonsiliasi.sql))
   - [x] Penyusunan Laporan Progres Steering Review Pekan 13 ([`laporan/pekan-13.md`](laporan/pekan-13.md))
 - [x] **Pekan 14:** Implementasi Kubus OLAP Mondrian (`olap/`), Integrasi Visual Dashboard Web (`dashboard/`), Analysis, query JPivot per bagian, dan panduan deployment
-- [x] **Pekan 15:** Hardening Produksi LXC & Vercel (`deployment/` + `vercel-site/`), Eksplorasi Sankey 17 Subkategori, 17 Kontrol JPivot + Panel Inspektor MDX/SQL, Uji Coba Anggota Non-Penulis README ([`catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md)), Pengujian Live OLAP/Keamanan ([`hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md)), dan Laporan Akhir ([`Laporan-Akhir-Proyek-Kelompok-02.pdf`](laporan/Laporan-Akhir-Proyek-Kelompok-02.pdf))
+- [x] **Pekan 15:** Hardening Produksi LXC, Vercel, & Cloudflare Workers Smart Fallback 24/7 (`deployment/`, `vercel-site/`, `worker.js`), 4 Laman Terpadu (Dashboard, Analysis, Eksplorasi Sankey & What-If, OLAP View + Panel MDX/SQL & Rekonsiliasi), Uji Coba Anggota Non-Penulis README ([`catatan-uji-coba-anggota.md`](docs/uji-coba-anggota/catatan-uji-coba-anggota.md)), Pengujian Live OLAP/Keamanan ([`hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md)), dan Laporan Akhir ([`DW-Kelompok 2 - Laporan Akhir Proyek.pdf`](laporan/DW-Kelompok%202%20-%20Laporan%20Akhir%20Proyek.pdf))
 
 Checklist ini diperbarui berdasarkan bukti yang tersedia dalam repositori.
 
@@ -439,7 +439,9 @@ Ikuti bagian ini dari atas ke bawah pada laptop baru. Semua perintah PowerShell 
 |---|---|
 | Dashboard | `http://127.0.0.1:3333/wireframe-dashboard.html` |
 | Analysis | `http://127.0.0.1:3333/analysis.html` |
-| OLAP/JPivot | `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks` |
+| Eksplorasi (Sankey & What-If) | `http://127.0.0.1:3333/eksplorasi.html` |
+| OLAP View (Terpadu) | `http://127.0.0.1:3333/olap-view.html` |
+| OLAP/JPivot Langsung | `http://localhost:8080/mondrian/testpage.jsp?query=adventureworks` |
 | Database | `adventureworks_dw` pada MySQL/MariaDB port `3306` |
 | API | `http://127.0.0.1:3333/api/api.php?q=kpi` mengembalikan JSON |
 
@@ -554,7 +556,7 @@ SELECT COUNT(*) AS date_rows FROM dim_date;
 | Jumlah Pesanan Unik (`COUNT(DISTINCT sales_order_id)`) | `27.659` pesanan |
 | Pelanggan Aktif Unik (`COUNT(DISTINCT customer_id)`) | `18.484` pelanggan |
 | Total Nilai Penjualan (`SUM(line_total)`, satuan sumber netral) | `29.358.677,22` |
-| Rincian Penjualan Tahunan (2011 / 2012 / 2013 / 2014) | `3.881.710,66` / `6.391.633,40` / `10.761.913,88` / `8.323.419,28` |
+| Rincian Penjualan Tahunan (2011 / 2012 / 2013 / 2014) | `3.863.120,21` / `6.390.599,95` / `10.732.127,33` / `8.372.829,73` |
 | Pesanan Tanpa Referensi Kurs (`currency_key = -1`) | `14.860` pesanan (`53,7%`, 33.400 baris detail) |
 
 Tabel minimal yang harus ada adalah `fact_online_sales`, `dim_date`, `dim_product`, `dim_customer`, `dim_territory`, `dim_promotion`, `dim_currency`, dan `dim_ship_method`.
@@ -613,6 +615,8 @@ Keduanya harus menghasilkan status `200` dan JSON. Setelah itu buka:
 
 - `http://127.0.0.1:3333/wireframe-dashboard.html`
 - `http://127.0.0.1:3333/analysis.html`
+- `http://127.0.0.1:3333/eksplorasi.html`
+- `http://127.0.0.1:3333/olap-view.html`
 
 Jika muncul **API Offline**, periksa MySQL aktif, nama database, user/password, ekstensi `pdo_mysql`, dan keberadaan `dashboard/api/config.php`.
 
@@ -723,7 +727,7 @@ Bukti pengujian yang telah diselesaikan:
 - **Uji otomatis end-to-end OLAP JPivot 17 kontrol, 9 query resmi, & 9 skenario keamanan pada LXC & Vercel** (21 Desember 2026): [`docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md`](docs/uji-coba-anggota/hasil-pengujian-olap-jpivot-live.md).
 - **Audit perbandingan jalur deployment Cloudflare Workers (`workers.dev`) vs Vercel/LXC & kesiapan EAS** (21 Desember 2026): [`laporan/audit-perbandingan-dashboard-eas.md`](laporan/audit-perbandingan-dashboard-eas.md).
 
-Tag `v1.0` dipakai sebagai penanda commit final pengumpulan proyek ([`laporan/DW-Kelompok-2-Laporan-Akhir.pdf`](laporan/DW-Kelompok-2-Laporan-Akhir.pdf)).
+Tag `v1.0` dipakai sebagai penanda commit final pengumpulan proyek ([`laporan/DW-Kelompok 2 - Laporan Akhir Proyek.pdf`](laporan/DW-Kelompok%202%20-%20Laporan%20Akhir%20Proyek.pdf)).
 
 ## 17. Mode Failover: Tomcat Laptop + Non-Cloudflare Tunnel (Saat Server LXC Down)
 
