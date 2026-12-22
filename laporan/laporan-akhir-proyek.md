@@ -134,19 +134,29 @@ Seluruh tangkapan layar di bawah diambil langsung dari sistem live terbaru (`wor
 - **Repositori GitHub:** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline
 - **Tag Rilis (`v1.0`):** https://github.com/deakusuma05/Kel02-AdventureWork-DataWarehousePenjualanOnline/releases/tag/v1.0
 - **Tautan Video Paparan (5–10 menit):** *[Isi tautan YouTube Unlisted / Google Drive "Siapa saja yang memiliki link" setelah diunggah]*
-- **Jalur Live Demo Utama EAS — Cloudflare Workers (4 Laman MySQL PDO Live + Mondrian JPivot Live + Panel MDX/SQL & Rekonsiliasi):**
-  - Dashboard: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/wireframe-dashboard.html
-  - Analysis: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/analysis.html
-  - Eksplorasi (Sankey & What-If): https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/eksplorasi.html
-  - OLAP View: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/olap-view.html
-- **Jalur Publik 24/7 (Vercel Snapshot Non-PII + Eksplorasi Sankey) & Paket Produksi LXC:**
-  - Dashboard & Eksplorasi 24/7: https://kel02-online-sales-dashboard.vercel.app/ (`/analysis`, `/eksplorasi`, `/olap/view.jsp?query=mondrian`) · Origin LXC: https://kel02-dwo.islab.web.id/
+
+Untuk memastikan keandalan demonstrasi sekaligus ketersediaan akses publik 24/7, Kelompok 2 menyediakan **dua jalur deployment yang saling melengkapi** dengan basis angka Data Warehouse yang 100% identik (`$29.358.677,22` · `27.659` pesanan · `60.398` unit · `18.484` pelanggan):
+
+1. **Portal Live Demo & Integrasi Penuh (Cloudflare Workers + Smart Fallback 24/7):**
+   - Dashboard: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/wireframe-dashboard.html
+   - Analysis: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/analysis.html
+   - Eksplorasi (Sankey & What-If): https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/eksplorasi.html
+   - OLAP View: https://kel02-adventurework-datawarehousepenjualanonline.deakuzuma24.workers.dev/olap-view.html
+2. **Portal Publik 24/7 (Vercel) & Paket Produksi Server LXC:**
+   - Dashboard & Eksplorasi 24/7: https://kel02-online-sales-dashboard.vercel.app/ (`/analysis`, `/eksplorasi`, `/olap/view.jsp?query=mondrian`) · Origin LXC: https://kel02-dwo.islab.web.id/
+
+| Aspek | Portal Live Demo & Integrasi Penuh (Cloudflare Workers — Dea) | Portal Publik 24/7 & Paket LXC (Vercel + LXC — Haura) |
+|---|---|---|
+| **Tujuan Utama** | Demonstrasi *end-to-end live* UAS (MySQL PDO + Mondrian JPivot dalam 1 domain) | Akses publik statis permanen 24/7 & paket deployment server LXC |
+| **Sumber Data** | **Hybrid otomatis:** `mysql-live` saat server lokal aktif, otomatis beralih ke `snapshot-fallback` (`api-fallback.json`, bebas PII) 24/7 saat offline | Snapshot JSON statis bebas-PII di Vercel dengan proxy failover OLAP ke server LXC |
+| **Fitur Utama** | 4 laman terpadu (Dashboard + Unduh CSV aman, Analysis + 3-kartu Insight/Temuan/Rekomendasi per PB, Eksplorasi Sankey & What-If, OLAP View + Panel MDX/SQL & Rekonsiliasi live per PB) | Tampilan editorial statis, Eksplorasi Sankey interaktif, auto-failover OLAP, dan paket otomasi LXC (`deployment/`) |
+| **OLAP Mondrian** | Langsung ke Tomcat Mondrian live (drill-down & `JSESSIONID`), dengan *Mode Standby 24/7* + tombol OLAP lokal saat offline | Proxy OLAP ke origin LXC (`kel02-dwo.islab.web.id`) / failover lokal |
 
 ### 3.5 Kontribusi Anggota Kelompok 2
 
 | Nama (NPM) | Peran | Pekerjaan Utama | Bukti di Repositori (Folder / Commit) |
 |---|---|---|---|
-| **Dea Kusuma Ningrum** (23082010048) | Project Manager & Business Analyst | Piagam proyek & PB-01–PB-07; koordinasi lintas bagian; **audit menyeluruh (database, rekonsiliasi 4 arah, aturan EAS, keamanan repo, perbandingan deployment)**; revisi `README.md` & portabilitas Mondrian; pembangunan **OLAP View standalone (`olap-view.html`) + panel MDX/SQL**, query **PB-03 (`aw_pelanggan.jsp`)**, fitur **Unduh CSV aman** & pencarian pelanggan; implementasi & hardening **Cloudflare Workers live** (`worker.js`, `wrangler.jsonc`, `.assetsignore`); finalisasi laporan Pekan 10–15 & Laporan Akhir | `docs/piagam-proyek.md`, `laporan/`, `README.md`, `dashboard/olap-view.html`, `dashboard/wireframe-dashboard.html`, `olap/tomcat/WEB-INF/queries/aw_pelanggan.jsp`, `worker.js`, `wrangler.jsonc` (`18f82ad`, `bc6e044`, `0cbb651`, `516b5bd`, `489f010`) |
+| **Dea Kusuma Ningrum** (23082010048) | Project Manager & Business Analyst | Piagam proyek & PB-01–PB-07; koordinasi lintas bagian; **audit menyeluruh (database, rekonsiliasi 4 arah, aturan EAS, keamanan repo, perbandingan deployment)**; revisi `README.md` & portabilitas Mondrian; pembangunan **OLAP View standalone (`olap-view.html`) + panel MDX/SQL**, query **PB-03 (`aw_pelanggan.jsp`)**, fitur **Unduh CSV aman** & pencarian pelanggan; implementasi, hardening & **Smart Fallback 24/7 Cloudflare Workers** (`worker.js`, `wrangler.jsonc`, `.assetsignore`, `api-fallback.json`); finalisasi laporan Pekan 10–15 & Laporan Akhir | `docs/piagam-proyek.md`, `laporan/`, `README.md`, `dashboard/olap-view.html`, `dashboard/wireframe-dashboard.html`, `olap/tomcat/WEB-INF/queries/aw_pelanggan.jsp`, `worker.js`, `wrangler.jsonc`, `dashboard/assets/data/api-fallback.json` (`18f82ad`, `bc6e044`, `0cbb651`, `516b5bd`, `489f010`, `5f692b9`) |
 | **Fivediniar Edra Primaulidina** (23082010046) | Data Engineer & ETL Developer | Implementasi DDL `adventureworks_dw`, pembangunan & eksekusi 8 transformasi + Master Job ETL Pentaho (SCD Tipe 2 + idempotensi), backend PHP PDO `dashboard/api/api.php`, portabilitas JSP Tomcat & navbar 3 laman | `sql/ddl.sql`, `etl/`, `dashboard/api/api.php`, `bukti/etl/` (`a7f14a2`, `51d671d`, `2b95563`) |
 | **Siti Annisa Safitri** (23082010045) | DW & Dimensional Modeler | Perancangan *Bus Matrix*, *Star Schema V2*, skema Mondrian `olap/schema.xml` (`DimensionUsage` & `ordinalColumn`), serta **pelaksana *fresh-install test* dari nol (40 screenshot PNG)** | `docs/Star-Schema-V2.png`, `olap/schema.xml`, `docs/uji-coba-anggota/` (`052f459`, `0584de5`, `48d464b`) |
 | **Haura Taqiya Azza Nabila** (23082010165) | OLAP & Dashboard Developer | Kueri MDX PB-01–PB-07, *calculated members*, paket deployment LXC/Vercel (`deployment/`, `vercel-site/`), Eksplorasi Sankey, pseudonimisasi PII `api.php`, auto-failover proxy OLAP, dan skrip pengujian otomatis | `olap/query.mdx`, `deployment/`, `vercel-site/`, `scripts/` (`2db216c`, `5aeced6`) |
@@ -165,7 +175,7 @@ Data Warehouse `adventureworks_dw` (60.398 baris fakta, 7 dimensi, 27.659 pesana
 |:---:|---|---|---|
 | 1 | **Urutan bulan alfabetis di Mondrian OLAP** | Level Bulan semula tampil urut abjad (*Agustus, April, Desember, ...*). | Menambahkan atribut `ordinalColumn="bulan"` pada level Bulan di `olap/schema.xml` agar urut kalender Januari–Desember. |
 | 2 | **Perbedaan lingkungan antar-laptop saat *fresh-install test*** | Path XAMPP berbeda (`C:\xampp4\tomcat`), versi Tomcat beragam (`8.5.96` vs `9`), driver Connector/J belum terpasang, serta Dashboard sempat dibuka lewat `file://`. | Menstandarkan variabel `$tomcat` dan MySQL Connector/J `8.0.33`, melengkapi troubleshooting di `README.md`, lalu memvalidasi ulang hingga 40 screenshot lulus. |
-| 3 | **Integrasi lintas port (PHP `:3333` + MySQL `:3306` + Tomcat `:8080`) secara online & sesi `JSESSIONID`** | Static hosting biasa tidak menjalankan PHP/Tomcat dan rawan error CORS/sesi. | Membangun reverse proxy **Cloudflare Workers** (`worker.js` + `wrangler.jsonc` + 2 Quick Tunnel HTTP/2) dengan forwarding cookie `JSESSIONID` + fallback `530→502`, disertai jalur cadangan permanen LXC/Vercel. |
+| 3 | **Integrasi lintas port (PHP `:3333` + MySQL `:3306` + Tomcat `:8080`) secara online & sesi `JSESSIONID`** | Static hosting biasa tidak menjalankan PHP/Tomcat dan rawan error CORS/sesi. | Membangun reverse proxy **Cloudflare Workers** (`worker.js` + `wrangler.jsonc` + 2 Quick Tunnel HTTP/2) dengan forwarding cookie `JSESSIONID` serta **Smart Fallback 24/7** (`api-fallback.json` bebas PII) saat server lokal offline, disertai jalur cadangan permanen Vercel/LXC. |
 | 4 | **Keamanan kredensial & privasi data (PII) di GitHub publik** | Password contoh sempat tertulis literal di file SQL/README dan nama asli pelanggan sempat tampil di API. | Mengganti seluruh password literal menjadi placeholder, memblokir `/api/config.php` & `.sql` (`403`) serta metode selain `GET`/`HEAD` (`405`), sanitasi *formula injection* CSV (`csvCell`), dan pseudonimisasi pelanggan (`Pelanggan NNNNN`). |
 | 5 | **Periode parsial (2011 & 2014) & kurs kosong (`53,7%`)** | Berisiko menimbulkan salah tafsir tren pertumbuhan maupun asumsi USD. | Menerapkan perbandingan periode sepadan (*Year-to-Date*) pada Dashboard/Analysis serta memetakan kurs kosong ke *unknown member* `-1` (*Tanpa Referensi Kurs*). |
 
