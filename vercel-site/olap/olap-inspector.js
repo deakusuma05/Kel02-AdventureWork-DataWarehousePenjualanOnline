@@ -38,7 +38,7 @@
         '-- SQL Pembanding Ringkasan - 4 tingkat agregasi yang sama dengan MDX\n' +
         '-- (grand total, tahun, kategori, tahun x kategori) - READ-ONLY\n' +
         '-- Target eksekusi: adventureworks_dw_fp_final (nama fisik server; label publik: adventureworks_dw)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT tingkat, tahun, category_name,\n' +
         '       ROUND(sales_amount, 2) AS sales_amount,\n' +
         '       order_quantity, distinct_orders, active_customers, total_rows,\n' +
@@ -123,7 +123,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- Q0 Baseline Keseluruhan - READ-ONLY - target: adventureworks_dw_fp_final (label publik: adventureworks_dw)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT ROUND(SUM(f.line_total), 2) AS sales_amount,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       COUNT(DISTINCT CASE WHEN c.customer_id = -1 THEN NULL ELSE c.customer_id END) AS active_customers,\n' +
@@ -160,7 +160,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-01: Perkembangan nilai transaksi online per bulan (READ-ONLY)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT d.tahun, d.kuartal, d.bulan, d.nama_bulan,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       SUM(f.order_qty) AS units,\n' +
@@ -193,7 +193,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-02: Kontribusi nilai per kategori, subkategori dan produk (READ-ONLY)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT p.category_name, p.subcategory_name, p.product_id,\n' +
         '       MIN(p.product_name) AS product_name,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
@@ -230,7 +230,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-03: Pelanggan anonim dengan nilai transaksi terbesar (READ-ONLY, non-PII)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT cp.customer_pseudonym,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
@@ -265,7 +265,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-04: Kontribusi per wilayah penjualan & grup regional (READ-ONLY)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT t.territory_group, t.country_code, t.territory_id, t.territory_name,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders\n' +
@@ -301,7 +301,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-05: Kontribusi promosi - diskon aktual & estimasi dipisah (READ-ONLY)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT p.category, p.type, p.special_offer_id, p.description,\n' +
         '       COUNT(*) AS details,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
@@ -339,7 +339,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-06: Distribusi mata uang tujuan & kelengkapan referensi kurs (READ-ONLY)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT c.rate_status, c.to_currency_code,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       COUNT(*) AS details,\n' +
@@ -371,7 +371,7 @@
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-07: Frekuensi penggunaan metode pengiriman (READ-ONLY)\n' +
-        'USE adventureworks_dw_fp_final;\n' +
+        'USE adventureworks_dw;\n' +
         'SELECT s.ship_method_id, s.ship_method_name,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       COUNT(*) AS details,\n' +
