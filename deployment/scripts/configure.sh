@@ -92,12 +92,32 @@ install -d -m 700 -o root -g root "$APP_ROOT/private"
 install -d -m 751 -o root -g root "$APP_ROOT/private"
 install -d -m 750 -o root -g kel02-web  "$APP_ROOT/private/web"
 install -d -m 750 -o root -g kel02-olap "$APP_ROOT/private/olap"
-install -m 400 -o kel02-web  -g kel02-web  "$DB_PW_FILE"   "$APP_ROOT/private/web/mysql-ro.pw"
-install -m 400 -o kel02-olap -g kel02-olap "$OLAP_PW_FILE" "$APP_ROOT/private/olap/tomcat-olap.pw"
-install -m 400 -o kel02-olap -g kel02-olap "$DB_PW_FILE"   "$APP_ROOT/private/olap/mysql-ro.pw"
+
+# install_secret <mode> <owner> <group> <source> <destination>
+# Idempotent: on an existing installation the LXC commonly passes the already
+# installed file (e.g. /opt/kel02-dwo/private/mysql-root.pw) as the source.
+# `install` refuses to copy a file onto itself ("are the same file"), which
+# aborted configure.sh after the Git pull/backup/staging steps. When source and
+# destination are the same file (same inode - also through the private/*.pw
+# symlinks) only the ownership and permission are enforced; content is never
+# re-read or rewritten.
+install_secret() {
+  local mode="$1" owner="$2" group="$3" src="$4" dst="$5"
+  if [ -e "$dst" ] && [ "$src" -ef "$dst" ]; then
+    chown "$owner:$group" "$dst"
+    chmod "$mode" "$dst"
+    log "Secret $(basename "$dst") sudah terpasang (source = destination); permission $mode dipastikan"
+    return 0
+  fi
+  install -m "$mode" -o "$owner" -g "$group" "$src" "$dst"
+}
+
+install_secret 400 kel02-web  kel02-web  "$DB_PW_FILE"   "$APP_ROOT/private/web/mysql-ro.pw"
+install_secret 400 kel02-olap kel02-olap "$OLAP_PW_FILE" "$APP_ROOT/private/olap/tomcat-olap.pw"
+install_secret 400 kel02-olap kel02-olap "$DB_PW_FILE"   "$APP_ROOT/private/olap/mysql-ro.pw"
 ln -sfn "$APP_ROOT/private/web/mysql-ro.pw" "$APP_ROOT/private/mysql-ro.pw"
 ln -sfn "$APP_ROOT/private/olap/tomcat-olap.pw" "$APP_ROOT/private/tomcat-olap.pw"
-[ -n "$ROOT_PW_FILE" ] && install -m 600 -o root -g root "$ROOT_PW_FILE" "$APP_ROOT/private/mysql-root.pw"
+[ -n "$ROOT_PW_FILE" ] && install_secret 600 root root "$ROOT_PW_FILE" "$APP_ROOT/private/mysql-root.pw"
 log "Secret file dipasang (tidak ditampilkan)"
 
 # --- tomcat-users.xml with salted SHA-256 digest ---------------------------

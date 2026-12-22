@@ -61,6 +61,18 @@ LIVE_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 'http://127.0.
 # Tomcat loopback responds (login page or redirect)
 TC_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8080/olap/testpage.jsp?query=kel02-00_query 2>/dev/null || echo 000)"
 case "$TC_CODE" in 200|302|303) ok "tomcat /olap -> $TC_CODE" ;; *) bad "tomcat /olap -> $TC_CODE" ;; esac
+# The public OLAP pivot must actually render: a Mondrian/schema error returns
+# HTTP 500 here (e.g. "MDX object '[Waktu].[Semua Waktu]' not found") even when
+# the login-protected testpage above answers 302. Two queries cover the default
+# page and a PB page. The login wall is not bypassed: view.jsp is the public page.
+for q in mondrian kel02-01_query; do
+  PIV="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "http://127.0.0.1:8080/olap/view.jsp?query=$q" 2>/dev/null || echo 000)"
+  case "$PIV" in
+    200|302|303) ok "olap view.jsp?query=$q -> $PIV (bukan 500)" ;;
+    500) bad "olap view.jsp?query=$q -> 500 (error Mondrian/schema - periksa logs/tomcat)" ;;
+    *) bad "olap view.jsp?query=$q -> $PIV" ;;
+  esac
+done
 # JPivot chart rendering uses AWT fonts. Without system fonts the chart button
 # fails (Fontconfig head is null) while the pivot table still works, so this is
 # a WARN, not a FAIL. Install: apt-get install -y --no-install-recommends \

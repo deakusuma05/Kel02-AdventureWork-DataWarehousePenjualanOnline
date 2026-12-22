@@ -85,6 +85,28 @@ for f in olap/schema.xml olap/query.mdx webapp-src/WEB-INF/queries/adventurework
   [ -s "$APP_ROOT/current/$f" ] && pass "file $f ada" || fail "file $f hilang/kosong"
 done
 
+# --- the deployed webapp really carries the active release's OLAP files ----
+# Tomcat serves runtime/tomcat-webapp/olap, not the release tree. If deployment
+# did not refresh it (or Tomcat kept an old copy), the OLD schema/JSP stays
+# active even though `current` points at the new release - exactly the state
+# that produced "MDX object '[Waktu].[Semua Waktu]' not found".
+DEPLOYED="$APP_ROOT/runtime/tomcat-webapp/olap/WEB-INF/queries"
+RELQ="$APP_ROOT/current/olap"
+if [ -d "$DEPLOYED" ]; then
+  if cmp -s "$DEPLOYED/adventureworks_online_sales.xml" "$RELQ/schema.xml"; then
+    pass "schema aktif di Tomcat identik dengan release"
+  else
+    fail "schema aktif di Tomcat BUKAN schema release (deploy-webapp.sh/restart belum dijalankan)"
+  fi
+  if cmp -s "$DEPLOYED/mondrian.jsp" "$APP_ROOT/current/webapp-src/WEB-INF/queries/mondrian.jsp"; then
+    pass "mondrian.jsp aktif identik dengan release"
+  else
+    fail "mondrian.jsp aktif di Tomcat berbeda dari release"
+  fi
+else
+  fail "webapp Tomcat tidak ditemukan di $DEPLOYED"
+fi
+
 TOTAL_NOTE="$TOTAL checks, $FAIL gagal"
 if [ -n "$JSON_OUT" ]; then
   mkdir -p "$(dirname "$JSON_OUT")"

@@ -202,7 +202,7 @@ JOIN dim_customer c ON c.customer_key = f.customer_key;`,
   [Measures].[Sales Amount],
   [Measures].[Order Quantity],
   [Measures].[Distinct Orders],
-  [Measures].[Detail Transaksi],
+  [Measures].[Total Rows],
   [Measures].[Active Customers],
   [Measures].[Average Order Value]
 } ON COLUMNS

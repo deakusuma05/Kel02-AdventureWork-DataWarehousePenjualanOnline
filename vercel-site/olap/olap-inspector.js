@@ -288,7 +288,7 @@
       note: '14.860 pesanan (53,7%) tidak memiliki CurrencyRateID (key -1). Dipisahkan tegas agar tidak diasumsikan otomatis sebagai USD; 0 pesanan berkonflik status.',
       mdx:
         'SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS,\n' +
-        '  NON EMPTY [Mata Uang].[ID Kurs].[Status Kurs].Members ON ROWS\n' +
+        '  NON EMPTY [Mata Uang].[ID Kurs].Members PROPERTIES [Mata Uang].[ID Kurs].[Status Kurs] ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
         '-- PB-06: Kelengkapan referensi kurs & distribusi kode tujuan (READ-ONLY)\n' +
@@ -458,7 +458,7 @@
       mdx:
         'SELECT\n' +
         '  {[Measures].[Distinct Orders], [Measures].[Sales Amount], [Measures].[Estimated Promo Discount]} ON COLUMNS,\n' +
-        '  NON EMPTY CrossJoin([Mata Uang].[ID Kurs].[Status Kurs].Members, [Promosi].[Kategori Promosi].Members) ON ROWS\n' +
+        '  NON EMPTY CrossJoin([Mata Uang].[ID Kurs].Members, [Promosi].[Kategori Promosi].Members) ON ROWS\n' +
         'FROM [OnlineSalesCube]'
     }
   ];

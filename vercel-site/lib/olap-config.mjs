@@ -7,7 +7,7 @@ export const QUERIES = Object.freeze({
   customer_type: `SELECT {[Measures].[Sales Amount], [Measures].[Active Customers]} ON COLUMNS, NON EMPTY [Pelanggan].[Tipe Pelanggan].Members ON ROWS FROM [OnlineSalesCube]`,
   region: `SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS, NON EMPTY [Wilayah].[Grup Wilayah].Members ON ROWS FROM [OnlineSalesCube]`,
   promo: `SELECT {[Measures].[Sales Amount], [Measures].[Promo Discount Estimate Raw]} ON COLUMNS, NON EMPTY [Promosi].[Kategori Promosi].Members ON ROWS FROM [OnlineSalesCube]`,
-  currency: `SELECT {[Measures].[Distinct Orders], [Measures].[Orders Without CurrencyRate]} ON COLUMNS, NON EMPTY [Mata Uang].[ID Kurs].[Status Kurs].Members ON ROWS FROM [OnlineSalesCube]`,
+  currency: `SELECT {[Measures].[Distinct Orders], [Measures].[Orders Without CurrencyRate]} ON COLUMNS, NON EMPTY [Mata Uang].[ID Kurs].Members PROPERTIES [Mata Uang].[ID Kurs].[Status Kurs] ON ROWS FROM [OnlineSalesCube]`,
   ship: `SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS, NON EMPTY [Metode Kirim].[Metode Pengiriman].Members ON ROWS FROM [OnlineSalesCube]`
 });
 export function config(){

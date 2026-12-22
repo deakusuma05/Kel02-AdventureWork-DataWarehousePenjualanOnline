@@ -26,7 +26,10 @@ contains "02 = produk (PB-02)" "$W/kel02-02_query.jsp" '[Produk].[Produk].Member
 contains "03 = pelanggan (PB-03)" "$W/kel02-03_query.jsp" '[Pelanggan].[Pelanggan].Members'
 contains "04 = wilayah (PB-04)" "$W/kel02-04_query.jsp" '[Wilayah].[Wilayah].Members'
 contains "05 = promosi (PB-05)" "$W/kel02-05_query.jsp" '[Promosi].[Penawaran].Members'
-contains "06 = kurs (PB-06)" "$W/kel02-06_query.jsp" '[Mata Uang].[ID Kurs].[Status Kurs].Members'
+# Status Kurs adalah PROPERTI level ID Kurs, bukan level/member: ia hanya valid
+# setelah PROPERTIES, bukan sebagai [level].[properti].Members.
+contains "06 = kurs (PB-06)" "$W/kel02-06_query.jsp" '[Mata Uang].[ID Kurs].Members PROPERTIES [Mata Uang].[ID Kurs].[Status Kurs]'
+not_contains "06 tanpa properti sebagai level" "$W/kel02-06_query.jsp" '[Status Kurs].Members'
 contains "07 = pengiriman (PB-07)" "$W/kel02-07_query.jsp" '[Metode Kirim].[Metode Pengiriman].Members'
 
 # Halaman /analysis dengan anchor pb-01..pb-07 dan tautan dua arah.

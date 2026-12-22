@@ -39,3 +39,19 @@ rm -rf "$RUNTIME/tomcat-webapp/mondrian"
 chown -R kel02-olap:kel02-olap "$RUNTIME/tomcat-webapp"
 find "$RUNTIME/tomcat-webapp" -type d -exec chmod 755 {} +
 log "Webapp dibangun dari release: $(basename "$REL")"
+
+# --- reload Tomcat so the NEW schema/JSPs are the ones being served --------
+# Tomcat compiled the JSPs and Mondrian cached the parsed schema in memory.
+# Replacing the files alone is not enough: without clearing the work directory
+# and restarting kel02-tomcat, the old query/schema stays active and the
+# production error "MDX object '[Waktu].[Semua Waktu]' not found" persists
+# even after a successful deployment. Only the kel02 unit is restarted.
+if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files kel02-tomcat.service >/dev/null 2>&1; then
+  rm -rf "$RUNTIME/tomcat-base/work"/* "$RUNTIME/tomcat-base/temp"/* 2>/dev/null || true
+  if systemctl is-active --quiet kel02-tomcat.service; then
+    log "Me-restart kel02-tomcat agar schema/JSP terbaru dimuat (cache Mondrian dibuang)"
+    systemctl restart kel02-tomcat.service || die "kel02-tomcat gagal restart."
+  else
+    log "kel02-tomcat tidak aktif: cache dibersihkan, schema dimuat saat service start."
+  fi
+fi

@@ -33,6 +33,7 @@
   const DIMS = {
     product: {
       name: '[Produk]',
+      allMember: '[Produk].[Semua Produk]',
       short: 'Produk',
       allLabel: 'Semua Produk',
       levels: [
@@ -43,6 +44,7 @@
     },
     time: {
       name: '[Waktu]',
+      allMember: '[Waktu].[Semua Waktu]',
       short: 'Waktu',
       allLabel: 'Semua Waktu',
       levels: [
@@ -54,6 +56,7 @@
     },
     geo: {
       name: '[Wilayah]',
+      allMember: '[Wilayah].[Semua Wilayah]',
       short: 'Wilayah',
       allLabel: 'Semua Wilayah',
       levels: [
@@ -64,6 +67,7 @@
     },
     customer: {
       name: '[Pelanggan]',
+      allMember: '[Pelanggan].[Semua Pelanggan]',
       short: 'Pelanggan',
       allLabel: 'Semua Pelanggan',
       levels: [
@@ -73,6 +77,7 @@
     },
     promo: {
       name: '[Promosi]',
+      allMember: '[Promosi].[Semua Promosi]',
       short: 'Promosi',
       allLabel: 'Semua Promosi',
       levels: [
@@ -83,16 +88,18 @@
     },
     currency: {
       name: '[Mata Uang]',
+      allMember: '[Mata Uang].[Semua Mata Uang]',
       short: 'Mata Uang',
       allLabel: 'Semua Mata Uang',
       levels: [
         { label: 'Mata Uang Asal', mdx: '[Mata Uang].[Mata Uang Asal]', get: (r) => r.fromCurrency },
         { label: 'Mata Uang Tujuan', mdx: '[Mata Uang].[Mata Uang Tujuan]', get: (r) => r.currencyCode },
-        { label: 'Status Kurs', mdx: '[Mata Uang].[ID Kurs].[Status Kurs]', get: (r) => r.rateStatus }
+        { label: 'ID Kurs', mdx: '[Mata Uang].[ID Kurs]', get: (r) => r.rateStatus }
       ]
     },
     ship: {
       name: '[Metode Kirim]',
+      allMember: '[Metode Kirim].[Semua Metode Kirim]',
       short: 'Metode Kirim',
       allLabel: 'Semua Metode',
       levels: [
@@ -106,16 +113,16 @@
     year: { label: 'Waktu', allLabel: 'Semua Waktu', mdx: '[Waktu].[Tahun].Members', get: (r) => r.year, childGet: (r) => `${r.year}-Q${r.kuartal}` },
     category: { label: 'Produk', allLabel: 'Semua Kategori', mdx: '[Produk].[Kategori].Members', get: (r) => r.category, childGet: (r) => r.subcategory },
     regionGroup: { label: 'Wilayah', allLabel: 'Semua Wilayah', mdx: '[Wilayah].[Grup Wilayah].Members', get: (r) => r.regionGroup, childGet: (r) => r.territory },
-    rateStatus: { label: 'Status Kurs', allLabel: 'Semua Mata Uang', mdx: '[Mata Uang].[ID Kurs].[Status Kurs].Members', get: (r) => r.rateStatus, childGet: (r) => r.currencyCode }
+    rateStatus: { label: 'Status Kurs', allLabel: 'Semua Mata Uang', mdx: '[Mata Uang].[ID Kurs]', get: (r) => r.rateStatus, childGet: (r) => r.currencyCode }
   };
 
   const MEASURES = [
     { key: 'sales', label: 'Nilai Penjualan', mdx: '[Measures].[Sales Amount]', fmt: (a) => money(a.sales), val: (a) => a.sales },
     { key: 'orders', label: 'Pesanan Unik', mdx: '[Measures].[Distinct Orders]', fmt: (a) => nf.format(a.orders.size), val: (a) => a.orders.size },
     { key: 'units', label: 'Unit Terjual', mdx: '[Measures].[Order Quantity]', fmt: (a) => nf.format(a.units), val: (a) => a.units },
-    { key: 'details', label: 'Detail Transaksi', mdx: '[Measures].[Detail Transaksi]', fmt: (a) => nf.format(a.details), val: (a) => a.details },
+    { key: 'details', label: 'Detail Transaksi', mdx: '[Measures].[Total Rows]', fmt: (a) => nf.format(a.details), val: (a) => a.details },
     { key: 'aov', label: 'AOV (Calc)', mdx: '[Measures].[Average Order Value]', fmt: (a) => money(a.orders.size ? a.sales / a.orders.size : 0), val: (a) => (a.orders.size ? a.sales / a.orders.size : 0) },
-    { key: 'rpu', label: 'Rev/Unit (Calc)', mdx: '[Measures].[Revenue per Unit]', fmt: (a) => money(a.units ? a.sales / a.units : 0), val: (a) => (a.units ? a.sales / a.units : 0) },
+    { key: 'rpu', label: 'Rev/Unit (Calc)', mdx: '[Measures].[Average Unit Price]', fmt: (a) => money(a.units ? a.sales / a.units : 0), val: (a) => (a.units ? a.sales / a.units : 0) },
     { key: 'estPromo', label: 'Est. Promo', mdx: '[Measures].[Estimated Promo Discount]', fmt: (a) => money(a.estPromo), val: (a) => a.estPromo }
   ];
 
@@ -322,7 +329,7 @@
     const colMdx = state.colDim
       ? `CrossJoin({${COL_DIMS[state.colDim].mdx}}, {${ms.join(', ')}})`
       : `{${ms.join(', ')}}`;
-    const rowExpr = `${state.nonEmpty ? 'NON EMPTY ' : ''}Hierarchize(Union({${dim.name}.[All]}, ${dim.levels[depth].mdx}.Members))`;
+    const rowExpr = `${state.nonEmpty ? 'NON EMPTY ' : ''}Hierarchize(Union({${dim.allMember}}, ${dim.levels[depth].mdx}.Members))`;
     const slicers = [];
     if (state.sliceYear) slicers.push(`[Waktu].[${state.sliceYear}]`);
     if (state.sliceCat) slicers.push(`[Produk].[${state.sliceCat}]`);

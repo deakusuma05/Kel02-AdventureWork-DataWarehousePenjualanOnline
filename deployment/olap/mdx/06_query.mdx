@@ -1,1 +1,1 @@
-SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Mata Uang].[ID Kurs].[Status Kurs].Members ON ROWS FROM [OnlineSalesCube]
+SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS, NON EMPTY [Mata Uang].[ID Kurs].Members PROPERTIES [Mata Uang].[ID Kurs].[Status Kurs] ON ROWS FROM [OnlineSalesCube]

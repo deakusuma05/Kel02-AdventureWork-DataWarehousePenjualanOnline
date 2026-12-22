@@ -118,7 +118,7 @@ JOIN v_dim_currency_cube c ON c.currency_key = f.currency_key
 GROUP BY c.rate_status, c.to_currency_code
 ORDER BY c.rate_status, SUM(f.line_total) DESC;`,
       mdx: `SELECT {[Measures].[Distinct Orders], [Measures].[Sales Amount]} ON COLUMNS,
-  NON EMPTY [Mata Uang].[ID Kurs].[Status Kurs].Members ON ROWS
+  NON EMPTY [Mata Uang].[ID Kurs].Members PROPERTIES [Mata Uang].[ID Kurs].[Status Kurs] ON ROWS
 FROM [OnlineSalesCube]`
     },
     {
