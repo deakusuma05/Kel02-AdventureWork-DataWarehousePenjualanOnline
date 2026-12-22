@@ -1,12 +1,13 @@
 -- PB-02: Kontribusi nilai per kategori, subkategori dan produk.
 -- READ-ONLY. Aturan seri: nilai DESC, lalu natural ID ASC.
+-- Target eksekusi: adventureworks_dw_fp_final (label publik: adventureworks_dw).
 USE adventureworks_dw_fp_final;
 SELECT p.category_name, p.subcategory_name, p.product_id,
        MIN(p.product_name) AS product_name,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        SUM(f.order_qty) AS units,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders
-FROM v_online_sales_cube f
+FROM fact_online_sales f
 JOIN dim_product p ON p.product_key = f.product_key
 GROUP BY p.category_name, p.subcategory_name, p.product_id
 ORDER BY SUM(f.line_total) DESC, p.product_id;
@@ -16,7 +17,7 @@ SELECT p.category_name,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        SUM(f.order_qty) AS units,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders
-FROM v_online_sales_cube f
+FROM fact_online_sales f
 JOIN dim_product p ON p.product_key = f.product_key
 GROUP BY p.category_name
 ORDER BY SUM(f.line_total) DESC;

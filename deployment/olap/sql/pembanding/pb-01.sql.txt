@@ -1,13 +1,11 @@
 -- PB-01: Perkembangan nilai transaksi online per bulan.
--- READ-ONLY. Nilai pada satuan sumber (tanpa konversi mata uang).
--- Jangan menjumlahkan Distinct Orders antar kelompok.
--- Urut kronologis di dalam tahun: tahun, bulan (ordinal angka).
+-- READ-ONLY. Target eksekusi: adventureworks_dw_fp_final (label publik: adventureworks_dw).
 USE adventureworks_dw_fp_final;
 SELECT d.tahun, d.kuartal, d.bulan, d.nama_bulan,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        SUM(f.order_qty) AS units,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders
-FROM v_online_sales_cube f
-JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key
+FROM fact_online_sales f
+JOIN dim_date d ON d.tanggal_key = f.tanggal_key
 GROUP BY d.tahun, d.kuartal, d.bulan, d.nama_bulan
 ORDER BY d.tahun, d.bulan;

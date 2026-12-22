@@ -54,7 +54,30 @@ for view in "$PKG_DIR/webapp-src/index.jsp" "$PKG_DIR/app/index.html" "$PKG_DIR/
   if [ "$hits" -ge 1 ]; then pass "tampilan: $rel menampilkan label $PUBLIC"; else fail "tampilan: $rel tidak menampilkan $PUBLIC"; fi
 done
 
-# --- 3. Tidak ada nama lama di kode aktif ----------------------------------
+# --- 3. SQL pembanding aktif memakai struktur fisik, bukan view lama --------
+# fact_online_sales + dim_date adalah struktur resmi; v_online_sales_cube dan
+# dim_tanggal adalah kompatibilitas lama yang tidak boleh dipakai di SQL
+# pembanding yang ditampilkan ke pengguna.
+COMPARATORS=()
+for n in 01 02 03 04 05 06 07; do COMPARATORS+=("$PKG_DIR/olap/sql/pembanding/pb-$n.sql.txt"); done
+COMPARATORS+=("$PKG_DIR/webapp-src/olap-inspector.js" "$PKG_DIR/../vercel-site/olap/olap-inspector.js"
+              "$PKG_DIR/app/assets/k02-pb.js" "$PKG_DIR/../vercel-site/assets/k02-pb.js"
+              "$PKG_DIR/app/assets/k02-dashboard-pro.js" "$PKG_DIR/../vercel-site/assets/k02-dashboard-pro.js"
+              "$PKG_DIR/../vercel-site/assets/k02-olap-workbench.js")
+for f in "${COMPARATORS[@]}"; do
+  [ -f "$f" ] || continue
+  rel="${f#"$PKG_DIR"/}"
+  not_contains "struktur: $rel tanpa v_online_sales_cube di SQL" "$f" 'FROM v_online_sales_cube'
+  not_contains "struktur: $rel tanpa JOIN dim_tanggal" "$f" 'JOIN dim_tanggal'
+  not_contains "struktur: $rel tanpa .dim_tanggal dalam SQL" "$f" '\.dim_tanggal d '
+done
+for n in 01 02 03 04 05 06 07; do
+  f="$PKG_DIR/olap/sql/pembanding/pb-$n.sql.txt"
+  contains "pb-$n menargetkan $PHYS secara eksplisit" "$f" "USE $PHYS;"
+  contains "pb-$n memakai fact_online_sales" "$f" 'fact_online_sales'
+done
+
+# --- 4. Tidak ada nama lama di kode aktif ----------------------------------
 ACTIVE=()
 while IFS= read -r f; do ACTIVE+=("$f"); done < <(
   find "$PKG_DIR" -type f \( -name '*.jsp' -o -name '*.js' -o -name '*.mdx' -o -name '*.php' \

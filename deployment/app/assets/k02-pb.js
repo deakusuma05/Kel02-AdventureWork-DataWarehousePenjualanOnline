@@ -17,8 +17,8 @@ SELECT d.tahun, d.kuartal, d.bulan, d.nama_bulan,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        SUM(f.order_qty) AS units,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders
-FROM v_online_sales_cube f
-JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key
+FROM fact_online_sales f
+JOIN dim_date d ON d.tanggal_key = f.tanggal_key
 GROUP BY d.tahun, d.kuartal, d.bulan, d.nama_bulan
 ORDER BY d.tahun, d.bulan;`,
       mdx: `SELECT {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Distinct Orders]} ON COLUMNS,
@@ -36,7 +36,7 @@ SELECT p.category_name, p.subcategory_name, p.product_id,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        SUM(f.order_qty) AS units,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders
-FROM v_online_sales_cube f
+FROM fact_online_sales f
 JOIN dim_product p ON p.product_key = f.product_key
 GROUP BY p.category_name, p.subcategory_name, p.product_id
 ORDER BY SUM(f.line_total) DESC, p.product_id;`,
@@ -54,11 +54,10 @@ SELECT cp.customer_pseudonym,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        ROUND(SUM(f.line_total) / NULLIF(COUNT(DISTINCT f.sales_order_id), 0), 4) AS average_order_value
-FROM v_online_sales_cube f
-JOIN dim_customer c ON c.customer_key = f.customer_key
-JOIN dim_customer_public cp ON cp.customer_key = c.customer_key
-WHERE c.customer_id <> -1
-GROUP BY c.customer_key, cp.customer_pseudonym
+FROM fact_online_sales f
+JOIN dim_customer_public cp ON cp.customer_key = f.customer_key
+WHERE cp.customer_id <> -1
+GROUP BY cp.customer_key, cp.customer_pseudonym
 ORDER BY SUM(f.line_total) DESC
 LIMIT 10;`,
       mdx: `SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
@@ -74,7 +73,7 @@ USE adventureworks_dw_fp_final;
 SELECT t.territory_group, t.country_code, t.territory_id, t.territory_name,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders
-FROM v_online_sales_cube f
+FROM fact_online_sales f
 JOIN dim_territory t ON t.territory_key = f.territory_key
 GROUP BY t.territory_group, t.country_code, t.territory_id, t.territory_name
 ORDER BY SUM(f.line_total) DESC, t.territory_id;`,
@@ -86,7 +85,7 @@ FROM [OnlineSalesCube]`
       id: 'PB-05', anchor: 'pb-05', legacy: ['Q5'], short: 'Analisis Promosi',
       jpivot: 'kel02-05_query', api: 'promosi',
       question: 'Bagaimana kontribusi transaksi berdasarkan jenis promosi?',
-      sql: `-- PB-05: Kontribusi promosi — diskon aktual & estimasi dipisah (READ-ONLY)
+      sql: `-- PB-05: Kontribusi promosi - diskon aktual & estimasi dipisah (READ-ONLY)
 USE adventureworks_dw_fp_final;
 SELECT p.category, p.type, p.special_offer_id, p.description,
        COUNT(*) AS details,
@@ -94,8 +93,8 @@ SELECT p.category, p.type, p.special_offer_id, p.description,
        SUM(f.order_qty) AS units,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        ROUND(SUM(f.order_qty * f.unit_price * f.unit_price_discount), 4) AS discount_from_transaction_rate,
-       ROUND(SUM(f.estimated_promo_discount_value), 4) AS estimated_promo_discount
-FROM v_online_sales_cube f
+       ROUND(SUM(f.line_total * p.discount_pct), 4) AS estimated_promo_discount
+FROM fact_online_sales f
 JOIN dim_promotion p ON p.promotion_key = f.promotion_key
 GROUP BY p.category, p.type, p.special_offer_id, p.description
 ORDER BY SUM(f.line_total) DESC, p.special_offer_id;`,
@@ -113,7 +112,7 @@ SELECT c.rate_status, c.to_currency_code,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        COUNT(*) AS details,
        ROUND(SUM(f.line_total), 4) AS sales_amount
-FROM v_online_sales_cube f
+FROM fact_online_sales f
 JOIN v_dim_currency_cube c ON c.currency_key = f.currency_key
 GROUP BY c.rate_status, c.to_currency_code
 ORDER BY c.rate_status, SUM(f.line_total) DESC;`,
@@ -132,7 +131,7 @@ SELECT s.ship_method_id, s.ship_method_name,
        COUNT(*) AS details,
        SUM(f.order_qty) AS units,
        ROUND(SUM(f.line_total), 4) AS sales_amount
-FROM v_online_sales_cube f
+FROM fact_online_sales f
 JOIN dim_ship_method s ON s.ship_method_key = f.ship_method_key
 GROUP BY s.ship_method_id, s.ship_method_name
 ORDER BY COUNT(DISTINCT f.sales_order_id) DESC, s.ship_method_id;`,

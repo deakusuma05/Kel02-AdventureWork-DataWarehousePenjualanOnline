@@ -196,8 +196,8 @@ SELECT COUNT(*) AS fact_details,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        COUNT(DISTINCT CASE WHEN c.customer_id <> -1 THEN c.customer_id END) AS active_customers,
        ROUND(SUM(f.line_total) / NULLIF(COUNT(DISTINCT f.sales_order_id), 0), 4) AS average_order_value
-FROM v_online_sales_cube f
-JOIN dim_customer c ON c.customer_key = f.customer_key;`,
+FROM fact_online_sales f
+JOIN dim_customer_public c ON c.customer_key = f.customer_key;`,
     mdx: `SELECT {
   [Measures].[Sales Amount],
   [Measures].[Order Quantity],

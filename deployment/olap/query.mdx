@@ -7,7 +7,7 @@
 -- SQL comparator: year / revenue
 -- 2011 / 3863120.213400; 2012 / 6390599.947300;
 -- 2013 / 10732127.330000; 2014 / 8372829.730000
--- SQL: SELECT d.tahun,SUM(f.line_total) FROM adventureworks_dw_fp_final.v_online_sales_cube f JOIN adventureworks_dw_fp_final.dim_tanggal d ON d.tanggal_key=f.tanggal_key GROUP BY d.tahun ORDER BY d.tahun;
+-- SQL pembanding (tabel fisik fact_online_sales + dim_date): olap/sql/pembanding/pb-01.sql.txt
 SELECT {[Measures].[Sales Amount]} ON COLUMNS,
   NON EMPTY [Waktu].[Tahun].Members ON ROWS
 FROM [OnlineSalesCube]
@@ -15,7 +15,7 @@ FROM [OnlineSalesCube]
 -- Q2. How many distinct orders were placed each year? Same order-date filter.
 -- SQL comparator: year / distinct orders = 2011/1201; 2012/2743;
 -- 2013/12584; 2014/11131. Total distinct tahunan = 27659.
--- SQL: SELECT d.tahun,COUNT(DISTINCT f.sales_order_id) FROM adventureworks_dw_fp_final.v_online_sales_cube f JOIN adventureworks_dw_fp_final.dim_tanggal d ON d.tanggal_key=f.tanggal_key GROUP BY d.tahun ORDER BY d.tahun;
+-- SQL pembanding (tabel fisik fact_online_sales + dim_date): olap/sql/pembanding/pb-01.sql.txt (kolom distinct_orders)
 SELECT {[Measures].[Distinct Orders]} ON COLUMNS,
   NON EMPTY [Waktu].[Tahun].Members ON ROWS
 FROM [OnlineSalesCube]
@@ -23,7 +23,7 @@ FROM [OnlineSalesCube]
 -- Q3. Which product categories contribute revenue? No slicer.
 -- SQL comparator: Accessories/700759.960000; Bikes/28318144.650700;
 -- Clothing/339772.610000.
--- SQL: SELECT p.category_name,SUM(f.line_total) FROM adventureworks_dw_fp_final.v_online_sales_cube f JOIN adventureworks_dw_fp_final.dim_product p USING(product_key) GROUP BY p.category_name ORDER BY p.category_name;
+-- SQL pembanding (tabel fisik fact_online_sales + dim_product): olap/sql/pembanding/pb-02.sql.txt
 SELECT {[Measures].[Sales Amount]} ON COLUMNS,
   NON EMPTY [Produk].[Kategori].Members ON ROWS
 FROM [OnlineSalesCube]
@@ -31,7 +31,7 @@ FROM [OnlineSalesCube]
 -- Q4. How do promotion categories compare in revenue and order count? No slicer.
 -- SQL comparator: No Discount/27307607.082500/27119 orders;
 -- Reseller/2051070.138200/2104 orders.
--- SQL: SELECT pr.category,SUM(f.line_total),COUNT(DISTINCT f.sales_order_id) FROM adventureworks_dw_fp_final.v_online_sales_cube f JOIN adventureworks_dw_fp_final.dim_promotion pr USING(promotion_key) GROUP BY pr.category ORDER BY pr.category;
+-- SQL pembanding (tabel fisik fact_online_sales + dim_promotion): olap/sql/pembanding/pb-05.sql.txt
 SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
   NON EMPTY [Promosi].[Kategori Promosi].Members ON ROWS
 FROM [OnlineSalesCube]
@@ -40,7 +40,7 @@ FROM [OnlineSalesCube]
 -- SQL comparator: Europe/8930042.263400/7999 orders;
 -- North America/11367634.372900/12942 orders;
 -- Pacific/9061000.584400/6718 orders.
--- SQL: SELECT t.territory_group,SUM(f.line_total),COUNT(DISTINCT f.sales_order_id) FROM adventureworks_dw_fp_final.v_online_sales_cube f JOIN adventureworks_dw_fp_final.dim_territory t USING(territory_key) GROUP BY t.territory_group ORDER BY t.territory_group;
+-- SQL pembanding (tabel fisik fact_online_sales + dim_territory): olap/sql/pembanding/pb-04.sql.txt
 SELECT {[Measures].[Sales Amount], [Measures].[Distinct Orders]} ON COLUMNS,
   NON EMPTY [Wilayah].[Grup Wilayah].Members ON ROWS
 FROM [OnlineSalesCube]

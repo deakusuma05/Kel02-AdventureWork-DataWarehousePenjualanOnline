@@ -1,21 +1,22 @@
 -- PB-03: Pelanggan anonim dengan nilai transaksi terbesar.
--- READ-ONLY. Tidak menampilkan nama pribadi; ID pelanggan tetap anonim.
--- Distinct customer_id valid dibanding customer_key (SCD dan unknown -1).
+-- READ-ONLY. Tidak menampilkan nama pribadi; hanya pseudonim dan ID anonim
+-- dari proyeksi publik dim_customer_public.
+-- Target eksekusi: adventureworks_dw_fp_final (label publik: adventureworks_dw).
 USE adventureworks_dw_fp_final;
-SELECT c.customer_id,
+SELECT c.customer_id, c.customer_pseudonym,
        COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
        ROUND(SUM(f.line_total), 4) AS sales_amount,
        ROUND(SUM(f.line_total) / NULLIF(COUNT(DISTINCT f.sales_order_id), 0), 4) AS average_order_value
-FROM v_online_sales_cube f
-JOIN dim_customer c ON c.customer_key = f.customer_key
+FROM fact_online_sales f
+JOIN dim_customer_public c ON c.customer_key = f.customer_key
 WHERE c.customer_id <> -1
-GROUP BY c.customer_id
+GROUP BY c.customer_id, c.customer_pseudonym
 ORDER BY SUM(f.line_total) DESC, c.customer_id
 LIMIT 10;
 
--- Sanity SCD/unknown: baris per customer_id vs customer_key.
+-- Sanity SCD/unknown: baris per customer_id vs customer_key (dari proyeksi publik).
 SELECT COUNT(DISTINCT c.customer_id) AS distinct_customer_id,
        COUNT(DISTINCT c.customer_key) AS distinct_customer_key,
        SUM(c.customer_id = -1) AS rows_unknown
-FROM v_online_sales_cube f
-JOIN dim_customer c ON c.customer_key = f.customer_key;
+FROM fact_online_sales f
+JOIN dim_customer_public c ON c.customer_key = f.customer_key;

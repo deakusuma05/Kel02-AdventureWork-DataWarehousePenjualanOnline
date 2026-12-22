@@ -37,6 +37,7 @@
       sql:
         '-- SQL Pembanding Ringkasan - 4 tingkat agregasi yang sama dengan MDX\n' +
         '-- (grand total, tahun, kategori, tahun x kategori) - READ-ONLY\n' +
+        '-- Target eksekusi: adventureworks_dw_fp_final (nama fisik server; label publik: adventureworks_dw)\n' +
         'USE adventureworks_dw_fp_final;\n' +
         'SELECT tingkat, tahun, category_name,\n' +
         '       ROUND(sales_amount, 2) AS sales_amount,\n' +
@@ -47,31 +48,31 @@
         '  SELECT 1 AS urutan, \'Grand total\' AS tingkat, NULL AS tahun, NULL AS category_name,\n' +
         '         SUM(f.line_total) AS sales_amount, SUM(f.order_qty) AS order_quantity,\n' +
         '         COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
-        '         COUNT(DISTINCT f.customer_business_id) AS active_customers,\n' +
+        '         COUNT(DISTINCT f.customer_key) AS active_customers,\n' +
         '         COUNT(*) AS total_rows\n' +
-        '  FROM v_online_sales_cube f\n' +
+        '  FROM fact_online_sales f\n' +
         '  UNION ALL\n' +
         '  SELECT 2, CONCAT(\'Tahun \', d.tahun), CAST(d.tahun AS CHAR), NULL,\n' +
         '         SUM(f.line_total), SUM(f.order_qty),\n' +
-        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_business_id), COUNT(*)\n' +
-        '  FROM v_online_sales_cube f JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\n' +
+        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_key), COUNT(*)\n' +
+        '  FROM fact_online_sales f JOIN dim_date d ON d.tanggal_key = f.tanggal_key\n' +
         '  GROUP BY d.tahun\n' +
         '  UNION ALL\n' +
         '  SELECT 3, CONCAT(\'Kategori \', p.category_name), NULL, p.category_name,\n' +
         '         SUM(f.line_total), SUM(f.order_qty),\n' +
-        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_business_id), COUNT(*)\n' +
-        '  FROM v_online_sales_cube f JOIN dim_product p ON p.product_key = f.product_key\n' +
+        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_key), COUNT(*)\n' +
+        '  FROM fact_online_sales f JOIN dim_product p ON p.product_key = f.product_key\n' +
         '  GROUP BY p.category_name\n' +
         '  UNION ALL\n' +
         '  SELECT 4, CONCAT(d.tahun, \' x \', p.category_name), CAST(d.tahun AS CHAR), p.category_name,\n' +
         '         SUM(f.line_total), SUM(f.order_qty),\n' +
-        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_business_id), COUNT(*)\n' +
-        '  FROM v_online_sales_cube f\n' +
-        '  JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\n' +
+        '         COUNT(DISTINCT f.sales_order_id), COUNT(DISTINCT f.customer_key), COUNT(*)\n' +
+        '  FROM fact_online_sales f\n' +
+        '  JOIN dim_date d ON d.tanggal_key = f.tanggal_key\n' +
         '  JOIN dim_product p ON p.product_key = f.product_key\n' +
         '  GROUP BY d.tahun, p.category_name\n' +
         ') q\n' +
-        'ORDER BY urutan, tahun, category_name;',
+        'ORDER BY urutan, tahun, category_name;\n',
       reconTingkat: [
         ['Grand total (Semua Waktu x Semua Produk)', '29,358,677.22', '29,358,677.22', '0.00'],
         ['Tahun 2011 (parsial)', '3,863,120.21', '3,863,120.21', '0.00'],
@@ -109,7 +110,7 @@
       dims: 'Agregat keseluruhan tanpa slicer (2011–2014)',
       measures: 'Sales Amount, Distinct Orders, Active Customers, Order Quantity, Estimated Promo Discount, Orders Without CurrencyRate',
       sourceFile: 'WEB-INF/queries/kel02-00_query.jsp · olap/mdx/00_query.mdx',
-      note: 'Q0 adalah query baseline KPI (bukan PB-01..PB-07) untuk memastikan seluruh metrik utama OLAP identik dengan tabel fakta v_online_sales_cube.',
+      note: 'Q0 adalah query baseline KPI (bukan PB-01..PB-07) untuk memastikan seluruh metrik utama OLAP identik dengan tabel fakta fact_online_sales dan dimensi aktual.',
       mdx:
         'SELECT {\n' +
         '  [Measures].[Sales Amount],\n' +
@@ -121,15 +122,18 @@
         '} ON COLUMNS\n' +
         'FROM [OnlineSalesCube]',
       sql:
-        '-- SQL Pembanding Q0 Baseline Keseluruhan — READ-ONLY\n' +
+        '-- Q0 Baseline Keseluruhan - READ-ONLY - target: adventureworks_dw_fp_final (label publik: adventureworks_dw)\n' +
         'USE adventureworks_dw_fp_final;\n' +
-        'SELECT ROUND(SUM(line_total), 2) AS sales_amount,\n' +
-        '       COUNT(DISTINCT sales_order_id) AS distinct_orders,\n' +
-        '       COUNT(DISTINCT customer_business_id) AS active_customers,\n' +
-        '       SUM(order_qty) AS order_quantity,\n' +
-        '       ROUND(SUM(estimated_promo_discount_value), 2) AS estimated_promo_discount,\n' +
-        '       COUNT(DISTINCT orders_without_currencyrate_key) AS orders_without_currencyrate\n' +
-        'FROM v_online_sales_cube;',
+        'SELECT ROUND(SUM(f.line_total), 2) AS sales_amount,\n' +
+        '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
+        '       COUNT(DISTINCT CASE WHEN c.customer_id = -1 THEN NULL ELSE c.customer_id END) AS active_customers,\n' +
+        '       SUM(f.order_qty) AS order_quantity,\n' +
+        '       ROUND(SUM(f.line_total * p.discount_pct), 2) AS estimated_promo_discount,\n' +
+        '       COUNT(DISTINCT CASE WHEN r.rate_status = \'Tanpa referensi kurs\' THEN f.sales_order_id END) AS orders_without_currencyrate\n' +
+        'FROM fact_online_sales f\n' +
+        'JOIN dim_customer_public c ON c.customer_key = f.customer_key\n' +
+        'JOIN dim_promotion p ON p.promotion_key = f.promotion_key\n' +
+        'JOIN v_dim_currency_cube r ON r.currency_key = f.currency_key;\n',
       recon: [
         ['Sales Amount (satuan sumber)', '29,358,677.22', '29,358,677.22', '0.00'],
         ['Distinct Orders (non-aditif)', '27,659', '27,659', '0'],
@@ -161,10 +165,10 @@
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       SUM(f.order_qty) AS units,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders\n' +
-        'FROM v_online_sales_cube f\n' +
-        'JOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\n' +
+        'FROM fact_online_sales f\n' +
+        'JOIN dim_date d ON d.tanggal_key = f.tanggal_key\n' +
         'GROUP BY d.tahun, d.kuartal, d.bulan, d.nama_bulan\n' +
-        'ORDER BY d.tahun, d.bulan;',
+        'ORDER BY d.tahun, d.bulan;\n',
       recon: [
         ['Tahun 2011 (parsial 8 bln) — Sales / Orders', '3,863,120.21 / 1,201', '3,863,120.21 / 1,201', '0.00'],
         ['Tahun 2012 (penuh 12 bln) — Sales / Orders', '6,390,599.95 / 2,743', '6,390,599.95 / 2,743', '0.00'],
@@ -195,17 +199,18 @@
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       SUM(f.order_qty) AS units,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders\n' +
-        'FROM v_online_sales_cube f\n' +
+        'FROM fact_online_sales f\n' +
         'JOIN dim_product p ON p.product_key = f.product_key\n' +
         'GROUP BY p.category_name, p.subcategory_name, p.product_id\n' +
-        'ORDER BY SUM(f.line_total) DESC, p.product_id;',
+        'ORDER BY SUM(f.line_total) DESC, p.product_id;\n',
       recon: [
         ['Kategori Bikes — Sales / Unit', '28,318,144.65 / 15,205', '28,318,144.65 / 15,205', '0.00'],
         ['Kategori Accessories — Sales / Unit', '700,759.96 / 36,092', '700,759.96 / 36,092', '0.00'],
         ['Kategori Clothing — Sales / Unit', '339,772.61 / 9,101', '339,772.61 / 9,101', '0.00'],
         ['Top #1: Mountain-200 Black, 46 (ID 784)', '1,373,469.55 / 620', '1,373,469.55 / 620', '0.00'],
         ['Top #2: Mountain-200 Black, 42 (ID 783)', '1,363,142.09 / 614', '1,363,142.09 / 614', '0.00'],
-        ['Top #3: Mountain-200 Silver, 38 (ID 779)', '1,339,462.79 / 596', '1,339,462.79 / 596', '0.00']
+        ['Top #3: Mountain-200 Silver, 38 (ID 779)', '1,339,462.79 / 596', '1,339,462.79 / 596', '0.00'],
+        ['Subtotal kategori Bikes / Accessories / Clothing', '28,318,144.65 / 700,759.96 / 339,772.61', '28,318,144.65 / 700,759.96 / 339,772.61', '0.00']
       ]
     },
     {
@@ -224,18 +229,18 @@
         '  NON EMPTY TopCount([Pelanggan].[Pelanggan].Members, 10, [Measures].[Sales Amount]) ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
-        '-- PB-03: Top 10 pelanggan anonim berdasarkan nilai transaksi (READ-ONLY)\n' +
+        '-- PB-03: Pelanggan anonim dengan nilai transaksi terbesar (READ-ONLY, non-PII)\n' +
         'USE adventureworks_dw_fp_final;\n' +
-        'SELECT c.customer_id, c.customer_pseudonym,\n' +
+        'SELECT cp.customer_pseudonym,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       ROUND(SUM(f.line_total) / NULLIF(COUNT(DISTINCT f.sales_order_id), 0), 4) AS average_order_value\n' +
-        'FROM v_online_sales_cube f\n' +
-        'JOIN dim_customer_public c ON c.customer_key = f.customer_key\n' +
-        'WHERE c.customer_id <> -1\n' +
-        'GROUP BY c.customer_id, c.customer_pseudonym\n' +
-        'ORDER BY SUM(f.line_total) DESC, c.customer_id\n' +
-        'LIMIT 10;',
+        'FROM fact_online_sales f\n' +
+        'JOIN dim_customer_public cp ON cp.customer_key = f.customer_key\n' +
+        'WHERE cp.customer_id <> -1\n' +
+        'GROUP BY cp.customer_key, cp.customer_pseudonym\n' +
+        'ORDER BY SUM(f.line_total) DESC\n' +
+        'LIMIT 10;\n',
       recon: [
         ['Total Pelanggan Aktif Unik', '18,484', '18,484', '0'],
         ['Top #1: Pelanggan 01302 — Sales / Orders', '13,295.38 / 5', '13,295.38 / 5', '0.00'],
@@ -259,15 +264,15 @@
         '  NON EMPTY [Wilayah].[Wilayah].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
-        '-- PB-04: Kontribusi per wilayah penjualan dan grup regional (READ-ONLY)\n' +
+        '-- PB-04: Kontribusi per wilayah penjualan & grup regional (READ-ONLY)\n' +
         'USE adventureworks_dw_fp_final;\n' +
         'SELECT t.territory_group, t.country_code, t.territory_id, t.territory_name,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders\n' +
-        'FROM v_online_sales_cube f\n' +
+        'FROM fact_online_sales f\n' +
         'JOIN dim_territory t ON t.territory_key = f.territory_key\n' +
         'GROUP BY t.territory_group, t.country_code, t.territory_id, t.territory_name\n' +
-        'ORDER BY SUM(f.line_total) DESC, t.territory_id;',
+        'ORDER BY SUM(f.line_total) DESC, t.territory_id;\n',
       recon: [
         ['Wilayah #1: Australia (Pacific) — Sales / Orders', '9,061,000.58 / 6,718', '9,061,000.58 / 6,718', '0.00'],
         ['Wilayah #2: Southwest (North America) — Sales / Orders', '5,718,150.81 / 5,473', '5,718,150.81 / 5,473', '0.00'],
@@ -295,24 +300,26 @@
         '  NON EMPTY [Promosi].[Penawaran].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
-        '-- PB-05: Kontribusi promosi (diskon aktual dipisah dari estimasi) — READ-ONLY\n' +
+        '-- PB-05: Kontribusi promosi - diskon aktual & estimasi dipisah (READ-ONLY)\n' +
         'USE adventureworks_dw_fp_final;\n' +
         'SELECT p.category, p.type, p.special_offer_id, p.description,\n' +
         '       COUNT(*) AS details,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount,\n' +
+        '       SUM(f.order_qty) AS units,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       ROUND(SUM(f.order_qty * f.unit_price * f.unit_price_discount), 4) AS discount_from_transaction_rate,\n' +
-        '       ROUND(SUM(f.estimated_promo_discount_value), 4) AS estimated_promo_discount\n' +
-        'FROM v_online_sales_cube f\n' +
+        '       ROUND(SUM(f.line_total * p.discount_pct), 4) AS estimated_promo_discount\n' +
+        'FROM fact_online_sales f\n' +
         'JOIN dim_promotion p ON p.promotion_key = f.promotion_key\n' +
         'GROUP BY p.category, p.type, p.special_offer_id, p.description\n' +
-        'ORDER BY SUM(f.line_total) DESC, p.special_offer_id;',
+        'ORDER BY SUM(f.line_total) DESC, p.special_offer_id;\n',
       recon: [
         ['No Discount — Sales / Orders', '27,307,607.08 / 27,119', '27,307,607.08 / 27,119', '0.00'],
         ['Volume Discount 11 to 14 — Sales / Est. Diskon', '2,005,230.23 / 40,104.60', '2,005,230.23 / 40,104.60', '0.00'],
         ['Touring-1000 Promotion — Sales / Est. Diskon', '30,992.91 / 6,198.58', '30,992.91 / 6,198.58', '0.00'],
         ['Touring-3000 Promotion — Sales / Est. Diskon', '14,847.00 / 2,227.05', '14,847.00 / 2,227.05', '0.00'],
-        ['Diskon Tarif Transaksi Aktual vs Estimasi Katalog', '0.00 vs 48,530.24', '0.00 vs 48,530.24', '0.00']
+        ['Diskon Tarif Transaksi Aktual vs Estimasi Katalog', '0.00 vs 48,530.24', '0.00 vs 48,530.24', '0.00'],
+        ['Subtotal Reseller (semua penawaran) — Sales', '2,051,070.14', '2,051,070.14', '0.00']
       ]
     },
     {
@@ -331,16 +338,16 @@
         '  NON EMPTY [Mata Uang].[ID Kurs].Members PROPERTIES [Mata Uang].[ID Kurs].[Status Kurs] ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
-        '-- PB-06: Kelengkapan referensi kurs & distribusi kode tujuan (READ-ONLY)\n' +
+        '-- PB-06: Distribusi mata uang tujuan & kelengkapan referensi kurs (READ-ONLY)\n' +
         'USE adventureworks_dw_fp_final;\n' +
-        'SELECT c.rate_status,\n' +
+        'SELECT c.rate_status, c.to_currency_code,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       COUNT(*) AS details,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount\n' +
-        'FROM v_online_sales_cube f\n' +
+        'FROM fact_online_sales f\n' +
         'JOIN v_dim_currency_cube c ON c.currency_key = f.currency_key\n' +
-        'GROUP BY c.rate_status\n' +
-        'ORDER BY c.rate_status;',
+        'GROUP BY c.rate_status, c.to_currency_code\n' +
+        'ORDER BY c.rate_status, SUM(f.line_total) DESC;\n',
       recon: [
         ['Memiliki referensi kurs — Orders / Sales', '12,799 / 14,665,211.90', '12,799 / 14,665,211.90', '0.00'],
         ['Tanpa referensi kurs (key -1) — Orders / Sales', '14,860 / 14,693,465.32', '14,860 / 14,693,465.32', '0.00'],
@@ -363,16 +370,17 @@
         '  NON EMPTY [Metode Kirim].[Metode Pengiriman].Members ON ROWS\n' +
         'FROM [OnlineSalesCube]',
       sql:
-        '-- PB-07: Metode pengiriman yang paling banyak digunakan (READ-ONLY)\n' +
+        '-- PB-07: Frekuensi penggunaan metode pengiriman (READ-ONLY)\n' +
         'USE adventureworks_dw_fp_final;\n' +
         'SELECT s.ship_method_id, s.ship_method_name,\n' +
         '       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n' +
         '       COUNT(*) AS details,\n' +
+        '       SUM(f.order_qty) AS units,\n' +
         '       ROUND(SUM(f.line_total), 4) AS sales_amount\n' +
-        'FROM v_online_sales_cube f\n' +
+        'FROM fact_online_sales f\n' +
         'JOIN dim_ship_method s ON s.ship_method_key = f.ship_method_key\n' +
         'GROUP BY s.ship_method_id, s.ship_method_name\n' +
-        'ORDER BY COUNT(DISTINCT f.sales_order_id) DESC, s.ship_method_id;',
+        'ORDER BY COUNT(DISTINCT f.sales_order_id) DESC, s.ship_method_id;\n',
       recon: [
         ['XRQ - TRUCK GROUND — Distinct Orders', '27,659 (100%)', '27,659 (100%)', '0'],
         ['XRQ - TRUCK GROUND — Detail Baris', '60,398', '60,398', '0'],
@@ -432,7 +440,7 @@
       tag: 'CONTOH 1 · SLICE',
       title: 'Slice Tahun 2013 per Kategori Produk',
       desc: 'Salin MDX ini lalu tempel di MDX Editor (ikon ke-2 toolbar di atas) dan klik OK untuk memotong data khusus tahun 2013.',
-      expect: 'Total 2013 = 10,732,127.33 (Bikes 10,237,993.14 · Accessories 354,557.53 · Clothing 169,363.21).',
+      expect: 'Total 2013 = 10,732,127.33 (Bikes 10,210,873.92 · Accessories 352,909.43 · Clothing 168,343.98).',
       mdx:
         'SELECT\n' +
         '  {[Measures].[Sales Amount], [Measures].[Order Quantity], [Measures].[Distinct Orders], [Measures].[Average Order Value]} ON COLUMNS,\n' +
@@ -680,7 +688,7 @@
           '</div>' +
           '<div class="kel02-ops-grid">' + opsHtml + '</div>' +
           '<div class="kel02-cube-spec">' +
-            '<div><strong>Schema XML &amp; Fact View:</strong> <code>adventureworks_online_sales.xml</code> &rarr; <code>v_online_sales_cube</code> (60.398 baris detail &middot; grain 1 item pesanan &middot; 27.659 pesanan unik &middot; 18.484 pelanggan aktif).</div>' +
+            '<div><strong>Schema XML &amp; Fact View:</strong> <code>adventureworks_online_sales.xml</code> &rarr; <code>fact_online_sales</code> + dimensi (60.398 baris detail &middot; grain 1 item pesanan &middot; 27.659 pesanan unik &middot; 18.484 pelanggan aktif).</div>' +
             '<div><strong>7 Dimensi Resmi:</strong> <code>Waktu</code> (Tahun &rsaquo; Semester &rsaquo; Kuartal &rsaquo; Bulan &rsaquo; Tanggal), <code>Produk</code> (Kategori &rsaquo; Subkategori &rsaquo; Produk), <code>Pelanggan</code> (Tipe Pelanggan &rsaquo; Pelanggan anonim), <code>Wilayah</code> (Grup Wilayah &rsaquo; Negara &rsaquo; Wilayah), <code>Promosi</code> (Kategori Promosi &rsaquo; Tipe Promosi &rsaquo; Penawaran), <code>Mata Uang</code> (Asal &rsaquo; Tujuan &rsaquo; ID Kurs), <code>Metode Kirim</code> (Metode Pengiriman).</div>' +
             '<div><strong>Keamanan &amp; Privasi:</strong> Akun database <code>READ-ONLY</code>, identitas pelanggan disamarkan lewat <code>dim_customer_public</code> (non-PII), tanpa servlet eksekusi MDX bebas maupun XMLA, dan cetak PDF aman lewat <code>print.jsp</code>.</div>' +
           '</div>' +

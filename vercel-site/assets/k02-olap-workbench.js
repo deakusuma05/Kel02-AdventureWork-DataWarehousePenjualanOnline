@@ -344,7 +344,18 @@
       const item = K02.pb?.list?.find((x) => x.id === presetObj.pb);
       if (item?.sql) return item.sql;
     }
-    return `-- Query SQL pembanding OnlineSalesCube (READ-ONLY)\nUSE adventureworks_dw_fp_final;\nSELECT p.category_name, d.tahun,\n       ROUND(SUM(f.line_total), 4) AS sales_amount,\n       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,\n       SUM(f.order_qty) AS order_quantity\nFROM v_online_sales_cube f\nJOIN dim_tanggal d ON d.tanggal_key = f.tanggal_key\nJOIN dim_product p ON p.product_key = f.product_key\nGROUP BY p.category_name, d.tahun\nORDER BY sales_amount DESC, d.tahun;`;
+    return `-- Query SQL pembanding OnlineSalesCube (READ-ONLY)
+-- Target eksekusi: adventureworks_dw_fp_final (label publik: adventureworks_dw)
+USE adventureworks_dw_fp_final;
+SELECT p.category_name, d.tahun,
+       ROUND(SUM(f.line_total), 4) AS sales_amount,
+       COUNT(DISTINCT f.sales_order_id) AS distinct_orders,
+       SUM(f.order_qty) AS order_quantity
+FROM fact_online_sales f
+JOIN dim_date d ON d.tanggal_key = f.tanggal_key
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY p.category_name, d.tahun
+ORDER BY sales_amount DESC, d.tahun;`;
   }
 
   function renderSlicerBar(rows, grandAgg) {
